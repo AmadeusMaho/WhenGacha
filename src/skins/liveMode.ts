@@ -1,15 +1,13 @@
 /**
  * Fondos animados: en movimiento o estáticos (13 nov 2026, el dueño: "en móvil consume bastante"). Selector en el menú de skins
  * (SkinPicker.tsx), solo con una skin que tenga fondos; se guarda en el navegador (`whengacha:live-mode`).
- * - "auto" (por defecto): según la conexión (Network Information API). Estáticos con ahorro de datos, con datos móviles (`type: cellular`) o
- *   con conexión lenta (`effectiveType` 2g/3g). Si el navegador no dice nada de la conexión (Safari/iPhone, Firefox), en móvil quedan
- *   estáticos (es donde se paga por datos) y en escritorio se mueven.
+ * - "auto" (por defecto): en móvil (táctil o ≤ 700 px), estáticos; en escritorio, en movimiento salvo con ahorro de datos (ver compute).
  * - "on": siempre en movimiento. "off": siempre estáticos.
  * Con "reducir movimiento" del sistema, siempre estáticos.
  * Estático = el fotograma fijo de cada fondo (su póster, ~45 KB): no se descarga el vídeo.
  */
 export type LiveMode = 'auto' | 'on' | 'off'
-type Conn = EventTarget & { saveData?: boolean; type?: string; effectiveType?: string }
+type Conn = EventTarget & { saveData?: boolean }
 
 const KEY = 'whengacha:live-mode'
 const conn = () => (navigator as Navigator & { connection?: Conn }).connection
@@ -20,22 +18,14 @@ let mode: LiveMode = (() => { try { const v = localStorage.getItem(KEY); return 
 const listeners = new Set<() => void>()
 const emit = () => { snap = compute(); listeners.forEach(l => l()) }
 
-/** ¿La conexión actual aconseja no descargar vídeo? `undefined` si el navegador no informa. */
-function meteredOrSlow(): boolean | undefined {
-  const c = conn()
-  if (!c) return undefined
-  if (c.saveData) return true
-  if (c.type === 'cellular') return true
-  if (c.effectiveType && /^(slow-2g|2g|3g)$/.test(c.effectiveType)) return true
-  // Chrome de escritorio no da `type`: con `effectiveType` 4g y sin ahorro de datos, se mueven.
-  return c.type || c.effectiveType ? false : undefined
-}
-
+// "auto" (28 nov 2026, el dueño): en móvil, siempre estático (ahorra batería y datos); en escritorio, siempre en movimiento salvo con ahorro de
+// datos. Antes en escritorio también miraba la conexión, y Chrome estima `effectiveType` por la latencia medida: con wifi a veces decía "3g" y
+// el fondo se paraba solo a mitad de la visita. Un vídeo de 960 px a 24 fps se decodifica por hardware: en PC apenas gasta.
 function compute(): { mode: LiveMode; animated: boolean } {
   if (reduced.matches) return { mode, animated: false }
   if (mode !== 'auto') return { mode, animated: mode === 'on' }
-  const m = meteredOrSlow()
-  return { mode, animated: m === undefined ? !mobile.matches : !m }
+  if (mobile.matches) return { mode, animated: false }
+  return { mode, animated: !conn()?.saveData }
 }
 let snap = compute()
 
