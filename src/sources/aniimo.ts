@@ -167,14 +167,17 @@ function event(gameId: string, kind: Kind, title: string, regions: Regions, extr
 }
 
 /** Eventos, Lightweave y temporada de un aviso de Steam. */
+/** Fin del mantenimiento que anuncia un aviso de Steam ("I. Maintenance Schedule": «"Aniimo-Americas" 2026/11/26 02:00 ~ 07:00 UTC-4»), si lo trae. */
+export function updateEnd(post: SteamPost): number | undefined {
+  const maint = sectionsOf(postLines(post.contents)).find(s => /maintenance (schedule|time)/i.test(s.title))
+  return maint?.lines.map(l => regionLine(l, post.date * 1000, 7)).find(Boolean)?.range.end
+}
+
 export function aniimoPost(gameId: string, post: SteamPost): { events: GameEvent[]; patches: Patch[] } {
   const lines = postLines(post.contents)
   const posted = post.date * 1000
   // Fin del mantenimiento de la versión: el mismo instante en las tres regiones (07:00 UTC el 29 oct, 11:00 UTC el 12 nov).
-  let update = posted
-  const maint = sectionsOf(lines).find(s => /maintenance (schedule|time)/i.test(s.title))
-  const ml = maint?.lines.map(l => regionLine(l, posted, 7)).find(Boolean)
-  if (ml) update = ml.range.end
+  const update = updateEnd(post) ?? posted
   const hourUtc = new Date(update).getUTCHours()
   const header = /\{STEAM_CLAN_IMAGE\}(\S+?\.(?:png|jpe?g|gif|webp))/i.exec(post.contents)?.[1]
   const image = header ? `${CLAN_IMG}${header}` : undefined
@@ -324,7 +327,7 @@ const overlap = (a: { start: number; end: number }, b: { start: number; end: num
  * Une Steam (manda en nombres y horas) con Game8 (imagen y recompensas): misma clave de nombre y periodos que se solapan, o un nombre que
  * contiene al otro y comparten al menos el 60 % del más largo. Lo que solo tiene Game8 se añade con horas aproximadas ("≈").
  */
-export function mergeAniimo(gameId: string, official: GameEvent[], rows: G8Row[], now = Date.now()): GameEvent[] {
+export function mergeAniimo(gameId: string, official: GameEvent[], rows: G8Row[], now = Date.now(), updates: number[] = []): GameEvent[] {
   const events = official.map(e => ({ ...e }))
   const span = (e: GameEvent) => ({ start: +new Date(e.start), end: +new Date(e.end) })
   for (const g of rows) {
@@ -346,9 +349,12 @@ export function mergeAniimo(gameId: string, official: GameEvent[], rows: G8Row[]
     }
     if (g.end < now - 3 * DAY) continue
     const kind: Kind = CHALLENGE.test(g.title) ? 'challenge' : 'event'
+    // Game8 solo da el día: si ese día hubo actualización (aviso de mantenimiento de Steam, `updates`), empieza a su fin previsto (sigue "≈":
+    // el aviso dice "Maintenance may take more or less time than scheduled"). 30 nov 2026: Whisperwake Isles Expedition, 12 nov 08:00 → 11:00 UTC.
+    const upd = updates.find(u => u > g.start - 6 * HOUR && u < g.start + 18 * HOUR && u < g.end)
     events.push({
       id: `${gameId}:${kind}:g8:${k}:${iso(g.start).slice(0, 10)}`, gameId, kind, title: g.title, description: g.description, image: g.image,
-      start: iso(g.start), end: iso(g.end), items: g.items, featured: g.featured, pulls: 0, source: 'api', precision: 'approx',
+      start: iso(upd ?? g.start), end: iso(g.end), items: g.items, featured: g.featured, pulls: 0, source: 'api', precision: 'approx',
       ...(MINOR.test(g.title) ? { minor: true } : {}),
     })
   }
@@ -397,7 +403,8 @@ export async function syncAniimo(gameId: string, now = Date.now()): Promise<Game
   })
 
   const rows = g8.status === 'fulfilled' ? aniimoGame8(g8.value, now) : []
-  const events = [...mergeAniimo(gameId, official, rows, now), ...holoInterlink(gameId, now)]
+  const updates = posts.map(updateEnd).filter((u): u is number => u !== undefined)
+  const events = [...mergeAniimo(gameId, official, rows, now, updates), ...holoInterlink(gameId, now)]
 
   // Temporada siguiente: empieza al acabar la actual (anunciada en los avisos como "the S2 season version update"), fecha estimada.
   const list = [...patches.values()].sort((a, b) => +new Date(a.date) - +new Date(b.date))

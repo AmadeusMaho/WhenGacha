@@ -90,7 +90,9 @@ function parseNotes(gameId: string, html: string, out: GameEvent[], seen: Set<st
       g.names.push(title)
       continue
     }
-    const banner = /Special Recruit/i.test(m[1] ?? '')
+    // "* Limited-Time Recruitment duration: …" (notas del 3 dic 2026: Bready, Quiry, Diesel y Brid) también es un banner; antes salía como evento y el banner
+    // quedaba solo con la hora aproximada de Prydwen.
+    const banner = /Special Recruit/i.test(m[1] ?? '') || /(?:pick[- ]?up|limited[- ]time) recruit\w*\s+duration/i.test(l)
     const kind: Kind = banner ? 'banner' : CHALLENGE_SECTION.test(section) ? 'challenge' : 'event'
     // "Limited Costume Rerun: Crown - Naked King" → "Crown - Naked King" (como los trajes que llegan por Discord).
     const name = commodity ? title.replace(/^(?:Limited\s+)?Costume(?:\s+(?:Rerun|Gacha))?\s*:\s*/i, '').trim()

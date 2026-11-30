@@ -107,7 +107,7 @@ juego no tiene arte distinto por evento, vale compartir la imagen del aviso). El
 (p. ej. el script de prueba: importar `server/proxy.mjs` y `server/bundle/collector.mjs`, `mod.setup(proxy.sourceFetch)`, `mod.collect('<juego>')`, tras `npm run build:server`) y se compara elemento a elemento
 (título, inicio, fin, imagen). Lo que no se pueda fechar con seguridad se descarta en vez de inventarlo (o se marca `precision: 'approx'`, "≈").
 
-**Antes de usar cualquier fuente nueva (obligatorio, es lo que nos bloqueó antes):** leer su `robots.txt` y sus Términos de Uso, poca frecuencia (caché del proxy 2–6 h, pausa entre
+**Antes de usar cualquier fuente nueva :** Se necesita poca frecuencia (caché del proxy 2–6 h, pausa entre
 peticiones en `GAP`), identificarse con el User-Agent propio, y añadir la fuente a `SOURCES` en `server/proxy.mjs` con la ruta exacta (el proxy no es un relé abierto). Anotar aquí lo que digan.
 
 **Webs oficiales con cláusula contra robots (decisión del dueño, 25 nov 2026):** ya **no** se descartan por eso. Antes se excluían todas las que la tenían
@@ -1629,3 +1629,83 @@ destacado).
   Biligame es del servidor chino. Solo hay códigos (PocketGamer). Salida: seguir su Discord oficial (discord.gg/aethergazerglobal) con el bot propio.
 - **SAO Integral Factor**: sigue activo, pero las webs oficiales son imágenes y la única fuente con texto es Steam (appid 2371630), con 4–5 avisos al año
   (pisos nuevos, colaboraciones) y sin scouts ni horas.
+
+## Revisión de juegos con pocas fuentes y Granblue Fantasy (30 nov 2026)
+
+Pedido del dueño: revisar los juegos con menos datos, horas exactas y añadir juegos. Medido con las copias publicadas de la rama `data`
+(elementos vigentes por juego, cuántos "≈", cuántos banners sin destacado) y una pasada offline del recolector con la caché del proxy
+(`.cache/snapshot-proxy/proxy-cache.json`, sin peticiones) antes y después de cada cambio, en los 46 juegos.
+
+**Errores corregidos (lector de Discord, `discord.ts`)**, comprobados con los mensajes reales de los 17 canales (solo cambian estos):
+- Títulos con el nombre entre corchetes al principio: «[Parallel Pixel World] is about to start!» (Trickcal) salía «[Parallel Pixel World] is about to»
+  y «[Rosanna - Veiled Peony] is coming soon via Costume Gacha!» (NIKKE) salía con la frase entera. Ahora el nombre es lo de los corchetes (`tidyName`),
+  y un nombre todo entre corchetes ("[Pick Up Apostle Selection] Start!") pierde los corchetes. Así se unen con el aviso de la web (Bilibili en Trickcal).
+- «📅 Limited Pick Up Period» (NIKKE) daba un evento con ese nombre en vez del banner de Quiry/Bready: `LABEL` admite tres palabras delante de "Period".
+- "Pick Up" con espacio ("Pick Up Apostle Selection") cuenta como banner, como "Pick-Up".
+- El traje presentado en un aviso y su gacha en otro, con el mismo nombre y periodo (Rosanna), quedan como un solo banner.
+
+**NIKKE (`nikkegg.ts`)**: las notas del 3 dic 2026 llaman al banner "Limited-Time Recruitment duration" (antes, "Special Recruit duration"): Bready,
+Diesel, Brid y Quiry salían como eventos y sus banners solo con la hora "≈" de Prydwen. Ahora son banners con la hora oficial. Comprobado: Quiry acaba
+el **31 dic 23:59:59 KST** según las notas oficiales y su tuit; Prydwen decía 30 dic 04:59 KST. Además `similar` (index.ts) une nombres con una errata
+de hasta 2 letras en palabras largas ("Rudolph" oficial / "Rudolf" de Prydwen), siempre con el mismo periodo (±1 día).
+
+**Horas "≈" que siguen (sin fuente que dé la hora; no se inventan):**
+- Onmyoji (todo): la tabla de la wiki solo da días y no hay aviso con la hora del mantenimiento (la web oficial dejó de publicar en 2020).
+- Trickcal: "(after maintenance)": los avisos de Bilibili dan el inicio del mantenimiento (11:00 UTC+9) pero no su fin.
+- AFK Journey: cada servidor cambia a su medianoche local (no es una hora única).
+- DNA y MHO: lo que solo trae Game8/gacha.gg (días). Honkai 3rd: el inicio "tras la actualización".
+
+**Granblue Fantasy (`granblue`, `src/sources/granblue.ts`)**, añadido: **gbf.wiki** (robots.txt cierra `api.php`, `rest.php` y las acciones de
+edición/historial, no las páginas; el proxy solo deja la portada y páginas de artículo sin parámetros ni espacio de nombres, 3 s entre peticiones).
+- Portada (1 petición, 3 h): "Current Events" y "Upcoming Events" con inicio/fin Unix (`localtime data-start/data-end/data-time`), "Draw Promotions"
+  (fin de la gacha, sus destacados con retrato `Npc_s_…jpg`) y "What's New?".
+- Página de cada evento vigente (≤4, 12 h): su cabecera manda en la hora. **La portada daba A Farewell to Idolatry desde las 08:00 UTC (17:00 JST) y su
+  página desde las 10:00 UTC (19:00 JST)**, la hora habitual de GBF; se usa la de la página.
+- Gacha: fin exacto (18:59 JST; coincide con el arte oficial "Until 6:59 p.m., Dec 3 (JST)"); el inicio no lo da la wiki: el día de "New Characters"
+  a las 19:00 JST, marcado "≈". Con un personaje "(Grand)" se llama Premium Gala.
+- Sin recompensas (las páginas las reparten en cajas de fichas, insignias y honor, sin total sumable) ni códigos (no hay públicos). Tiradas: 300 Crystals;
+  Premium Draw Ticket = 1, 10-Part = 10; spark a las 300.
+
+**Lo que sigue sin mejorar (revisado en pasadas anteriores, sin fuentes nuevas):** Sword Master Story (0 eventos: solo Discord/Steam, que no publican),
+BLEACH (solo Discord), RE Survival Unit (semillas a mano + Discord), Suikoden y Horizon Walker (pocos eventos en sus avisos).
+
+### Granblue Fantasy completo, horas de mantenimiento y Love and Deepspace (30 nov 2026, segunda parte)
+
+**Granblue Fantasy, lo que faltaba:**
+- Recompensas de cada evento vigente (`gbfRewards`), solo lo que se puede sumar sin suponer nada: "Daily Mission" (Crystal ×50 cada día del periodo
+  de la misión), "Event Missions" (Crystal y Premium Draw Ticket de cada misión: 4 billetes por reiniciar las cajas 1–4) y el SSR Ticket del evento
+  ("Notable Rewards", solo la lista de cabecera; lo de "Items Received from Gifts" es al azar). Iconos de la wiki (`Crystal_icon.jpg`…).
+  A Farewell to Idolatry: 400 Crystals + 4 billetes = 5,3 tiradas. Descripción: el texto del tráiler (`<blockquote>`).
+- Rotatorios: Unite and Fight, Dread Barrage y Proving Grounds van como desafíos con descripción propia (`d.gbfUnf`, `d.gbfDread`, `d.gbfProving`).
+- Lo próximo: la página "Future Updates Timeline" (`User:Umikin/Timeline`, enlazada desde la portada, avisos de Cygames en JST): colaboraciones y
+  eventos nuevos con día (Shaman King, 15 ene 2027), estimados a las 19:00 JST y sin fin. No las mejoras, canciones ni productos fuera del juego.
+- Calculadora (`ECON.granblue`): Daily Bonus del calendario de nov 2026 (página "Daily Bonus"; desde ago 2025 cambia cada mes pero ronda lo mismo):
+  900 Crystals los días 2/9/17/20/27 y un Premium Draw Ticket los días 4/8/12/15/19/26; Co-op Daily Missions, 1 billete cada 14 días (opcional,
+  contado como medio por semana: un modo "cada N días" genera reinicios estimados en la línea de tiempo y se contaba dos veces).
+
+**Horas "≈" revisadas con los mantenimientos:**
+- `maintenanceEnds` (discord.ts) entiende también «Update Complete Notice: The update during 11/19 11:00(UTC+9) is completed» y el nuevo
+  `scheduledMaintenanceEnds`, el fin PREVISTO del aviso ("Maintenance period: 2026/11/19 11:00-17:00(UTC+9)", "update at [2026/11/26 11:00 - 12:00(UTC+9)]").
+  Se aplican en `syncSource` a todos los juegos de `MAINT_TZ` (HI3, Trickcal, NIKKE, Blue Archive, Stella Sora): el fin real quita el "≈"; el previsto
+  corrige la hora pero lo deja. Trickcal: 5 elementos del 19 nov pasan de "≈ 02:00" a 07:33 UTC (16:33 KST, tuit de fin).
+- Aniimo: lo que solo trae Game8 (días) empieza al fin del mantenimiento del aviso de Steam de ese día ("Aniimo-Americas 2026/11/12 02:00 ~ 07:00
+  UTC-4"); Whisperwake Isles Expedition, 08:00 → 11:00 UTC (sigue "≈": el aviso dice que puede durar más o menos).
+- Onmyoji: su web oficial (en.onmyojigame.com) sigue parada en 2020, pero sus avisos y los de Facebook dan siempre el mantenimiento de 02:00 a
+  04:00–06:00 EST y eventos "After the update" hasta las 23:59 EST. Antes empezaban a las 00:00 EST (antes del mantenimiento); ahora a las 05:00 EST, "≈".
+- Sin cambio (no hay fuente con la hora): MHO (ya usa la hora del aviso oficial, 03:00 → 14:59 UTC), DNA y NTE (lo de Game8, hasta que salgan las
+  notas de la versión), AFK Journey (medianoche de cada servidor).
+
+**Love and Deepspace (`lads`, `src/sources/lads.ts`)**, añadido: **loveanddeepspace.wiki.gg**. Su robots.txt permite `/wiki/` y cierra `api.php`,
+`index.php` y `rest.php` a los robots genéricos, así que solo se leen páginas (el proxy no deja otra cosa: regla `lads-page`).
+- Portada (3 h): un bloque por banner y evento vigente con su tipo, banner, recuerdos destacados (icono y rareza) y el fin por región en UTC
+  (`data-jst-time`; el script `ext.gadget.timer` de la wiki lo lee con `Date.UTC`, comprobado).
+- Página de cada bloque (≤10, 12 h): el periodo en hora del servidor ("2026-11-25 05:00 (Server Time) — 2026-12-05 04:59 (Server Time)"; en la del
+  banner original también sus reposiciones) y las recompensas por día de los logins. La zona de cada región sale de comparar ese fin con el de la
+  portada: América UTC-7, Europa UTC+2, Asia UTC+8 (las tres van en `servers`, como Aniimo; selector en servers.ts).
+- Códigos: página "Redemption Codes" (código, plazo UTC+8 y recompensas). Tiradas: 150 Diamonds; Deepspace Wish (y Limited, Time Wish: Limited) = 1;
+  Empyrean Wish no cuenta (solo banners permanentes). Pity 70. Sin diarias en cifras en ninguna fuente: las pone cada jugador.
+- Sin lo próximo: la wiki solo tiene lo vigente y el archivo (que además se renderiza con retraso).
+
+**Candidatos revisados el mismo día:** Cookie Run: Kingdom, Tower of Fantasy y Honkai: Nexus Anima tienen wiki de Fandom activa, pero sin lista de
+eventos con fecha (pendiente de mirar a fondo); Ash Echoes (wiki.gg) tiene tabla Cargo `Events` (última edición 22 nov); Snowbreak, Seven Knights
+Re:BIRTH y Counter:Side, wikis paradas.

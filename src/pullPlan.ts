@@ -323,6 +323,21 @@ const ECON: Record<string, Econ> = {
   dblegends: { currency: 'Chrono Crystal', per: 100, pass: 0, pity: 0, sources: [] },
   // Pokémon TCG Pocket: un sobre = 12 Pack Hourglass (o la stamina, que da 2 al día).
   ptcgp: { currency: 'Pack Hourglass', per: 12, pass: 0, pity: 0, sources: [] },
+  // Love and Deepspace (30 nov 2026, página "Wish" de loveanddeepspace.wiki.gg): 150 Diamonds por deseo; 5★ seguro a los 70 y el del evento, como
+  // mucho a los 140 (50/50). Ninguna fuente publica las diarias en cifras: sin `sources`, cada jugador pone las suyas.
+  lads: { currency: 'Diamond', iconUrl: 'https://loveanddeepspace.wiki.gg/images/Diamond_icon.png', ticket: 'Deepspace Wish', per: 150, pass: 0, pity: 70, sources: [] },
+  // Granblue Fantasy (30 nov 2026, gbf.wiki): 300 Crystals por tirada; "spark" a las 300 tiradas (se elige el destacado). Ingresos fijos:
+  //  - Daily Bonus (página "Daily Bonus", calendario de nov 2026; desde ago 2025 cambia cada mes, pero todos rondan lo mismo: 800–1000 Crystals y
+  //    5–8 Premium Draw Tickets): Crystal ×100/150/200/200/250 los días 2, 9, 17, 20 y 27 (900 al mes: 180 cada uno) y un Premium Draw Ticket los días
+  //    4, 8, 12, 15, 19 y 26. El billete del 6 % SSR del día 6 no es una tirada de la gacha.
+  //  - Co-op Daily Missions: un Premium Draw Ticket cada 14 días si se hacen todos los días (página "Recurring Tasks"); opcional.
+  // Lo demás depende del evento (misiones diarias del evento, 50 al día; cajas de fichas: ya van en cada evento) o de campañas sueltas (+200 al día).
+  granblue: { currency: 'Crystal', iconUrl: 'https://gbf.wiki/images/5/54/Crystal_icon.jpg', ticket: 'Premium Draw Ticket', per: 300, pass: 0, pity: 300, sources: [
+    { name: 'Daily Bonus · Crystal', amount: 180, per: 'month', days: [2, 9, 17, 20, 27] },
+    { name: 'Daily Bonus · Premium Draw Ticket', amount: 1, per: 'month', tickets: true, days: [4, 8, 12, 15, 19, 26] },
+    // Medio billete por semana (= 1 cada 14 días): como "cada 14 días" generaría reinicios falsos en la línea de tiempo (estimatedEvents) y se contaba dos veces.
+    { name: 'Co-op Daily Missions', amount: 0.5, per: 'week', tickets: true, endgame: true },
+  ] },
 }
 
 /** Juegos sin economía conocida (los que añades a mano): moneda genérica a 160 por tirada, que se puede cambiar. */

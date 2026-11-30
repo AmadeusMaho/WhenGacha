@@ -103,11 +103,32 @@ export function maintenanceEnds(messages: Message[], tz: number): Map<string, nu
   const out = new Map<string, number>()
   for (const m of messages) {
     const t = [m.content ?? '', ...(m.embeds ?? []).map(e => e.description ?? ''), componentsOf(m).text].join('\n').replace(/\\([^\w\s])/g, '$1')
-    if (!/maintenance (?:has|is) (?:ended|over|complete|completed|been completed|finished)|update (?:maintenance )?(?:has been|is) (?:complete|completed)|servers? (?:are|is) now (?:up|open|online)/i.test(t)) continue
+    // "Update Complete Notice: The update during 11/19 11:00(UTC+9) is completed." (Trickcal en X, 19 nov 2026).
+    if (!/maintenance (?:has|is) (?:ended|over|complete|completed|been completed|finished)|update (?:maintenance )?(?:during [^.\n]{0,40}?)?(?:has been|is) (?:complete|completed)|update complete notice|servers? (?:are|is) now (?:up|open|online)/i.test(t)) continue
     if (/will|scheduled|upcoming|advance notification/i.test(t.split('\n').find(l => /maintenance/i.test(l)) ?? '')) continue
     const at = Date.parse(m.timestamp)
     const day = new Date(at + tz * 3_600_000).toISOString().slice(0, 10)
     if (!out.has(day) || at < out.get(day)!) out.set(day, at)
+  }
+  return out
+}
+
+/**
+ * Fin PREVISTO de cada mantenimiento, del aviso que lo anuncia: "Maintenance period: 2026/11/19 11:00-17:00(UTC+9)", "we will be performing an update
+ * at [2026/11/26 11:00 - 12:00(UTC+9)]" (Trickcal en X). Por día (zona `tz`); si hay varios avisos, el más reciente (los mensajes llegan del más nuevo).
+ * El propio aviso dice que la hora real "may vary": quien lo use mantiene el "≈"; el fin real lo da `maintenanceEnds`.
+ */
+export function scheduledMaintenanceEnds(messages: Message[], tz: number): Map<string, number> {
+  const out = new Map<string, number>()
+  for (const m of messages) {
+    const t = [m.content ?? '', ...(m.embeds ?? []).map(e => e.description ?? ''), componentsOf(m).text].join('\n').replace(/\\([^\w\s])/g, '$1')
+    if (!/maintenance|update/i.test(t)) continue
+    const r = /(\d{4})\/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})\s*[-~–]\s*(\d{1,2}):(\d{2})\s*\]?\s*\(UTC([+-]\d{1,2})\)/.exec(t)
+    if (!r) continue
+    const off = +r[8]
+    const end = Date.UTC(+r[1], +r[2] - 1, +r[3], +r[6] - off, +r[7])
+    const day = new Date(Date.UTC(+r[1], +r[2] - 1, +r[3], +r[4] - off, +r[5]) + tz * 3_600_000).toISOString().slice(0, 10)
+    if (!out.has(day)) out.set(day, end)
   }
   return out
 }
@@ -287,7 +308,8 @@ const isGreeting = (c: string) => GREETING.test(c) || /^[^.!?:\d]{1,30},$/.test(
  * Rótulos de apartado que no son el nombre de nada: "▌ Event Period", "Recruitment Period", "Details", "Rewards". Si se tomaban como cabecera,
  * el evento se llamaba "Event Period".
  */
-const LABEL = /^(?:[\w-]+\s+){0,2}(?:period|duration|time|dates?|schedule|details?|rewards?|notes?|overview|rules|requirements?|(?:unlock\s+)?conditions?|how to (?:join|participate|play))\s*:?$/i
+// Hasta tres palabras delante: "📅 Limited Pick Up Period" (NIKKE, 28 nov 2026) daba un evento llamado así en vez del banner de Quiry.
+const LABEL = /^(?:[\w-]+\s+){0,3}(?:period|duration|time|dates?|schedule|details?|rewards?|notes?|overview|rules|requirements?|(?:unlock\s+)?conditions?|how to (?:join|participate|play))\s*:?$/i
 /**
  * Nombre dentro de una frase. `loose` añade el patrón "X will be available", que solo vale en la propia línea del periodo (en una frase cualquiera
  * daba nombres como "A new hotfix for Stella Sora").
@@ -324,7 +346,13 @@ export function tidyName(s: string): string {
   // Titular en pregunta: "Did someone say 200 FREE RECRUITMENTS ⁉️" (Blue Archive, 10 nov 2026) → "200 Free Recruitments" (en mayúsculas, se capitaliza).
   const asked = /^(?:did (?:someone|anyone|you) (?:just )?(?:say|hear)|guess what)[,:]?\s+(.{3,60}?)[\s?!⁉‼️]*$/iu.exec(s.trim())
   if (asked) s = /[a-z]/.test(asked[1]) ? asked[1] : asked[1].toLowerCase().replace(/(^|\s)([a-z])/g, (_m, a: string, c: string) => a + c.toUpperCase())
-  return s.replace(/^(?:event\s+)?(?:preview|announcement|notice|reminder)\s*[:：]\s*/i, '')
+  // "[Parallel Pixel World] is about to start!" (Trickcal en X), "[Rosanna - Veiled Peony] is coming soon via Costume Gacha!" (NIKKE en X, 28 nov 2026):
+  // el nombre es lo de los corchetes; antes salía la frase cortada ("[Parallel Pixel World] is about to") y no se unía con el aviso de la web.
+  const lead = /^\[([^\]]{2,60})\]\s+(?:is|are|will)\s+(?:about to|coming|arriving|back|here|now|available|start|begin|open|return)\b/i.exec(s.trim())
+  if (lead) s = lead[1]
+  // Nombre entero entre corchetes ("[Pick Up Apostle Selection] Start!", Trickcal): sin ellos (al final, tras quitar el "Start!"), para unirse con el de la web.
+  const bare = (t: string) => t.replace(/^\[([^[\]]{2,60})\][\s!.]*$/, '$1')
+  return bare(s.replace(/^(?:event\s+)?(?:preview|announcement|notice|reminder)\s*[:：]\s*/i, '')
     // "📢 Announcements | 1st Anniversary Login Celebration! 📢" (BLEACH): `clean` ya quitó la barra y queda "Announcements 1st …".
     .replace(/^announcements\s+(?=\S)/i, '')
     .replace(/^.{0,30}?\bthemed event(?:\s*\d+)?\s*[:：]\s*/i, '')
@@ -339,7 +367,7 @@ export function tidyName(s: string): string {
     .replace(/\s+(?:event\s+)?preview$/i, '')
     // "Apex Challenge Starts Today!" (MHO) → "Apex Challenge".
     // Solo con "today/now" o con "!": "Execution Begins" (BLEACH) es el nombre del evento.
-    .replace(/\s+(?:(?:starts?|begins?|returns?)\s+(?:today|now)|is (?:now )?live|now live|is here)\s*!*$|\s+(?:starts?|begins?)\s*!+$/i, '').trim() || s
+    .replace(/\s+(?:(?:starts?|begins?|returns?)\s+(?:today|now)|is (?:now )?live|now live|is here)\s*!*$|\s+(?:starts?|begins?)\s*!+$/i, '').trim() || s)
 }
 
 /** Tipo delante del nombre en una cabecera: "Event: X", "Limited Headhunting: X", "New Pick-Up Recruitment: X". */
@@ -706,7 +734,7 @@ export function parseNotices(gameId: string, messages: Message[]): GameSync {
       // ("Limited recruitment event: Boundless Journey, Endless Romance…").
       // También la cabecera de la que salió el nombre al limpiarlo ("Upcoming Limited-Time Summon Event: Get Together" → "Get Together", SoC).
       const ctx = [name, bannerName ? 'banner' : '', label, name === heading && !fromHead ? clean(raw[headAt]).slice(0, 120) : '', heading !== name && tidyName(heading) === name ? heading : ''].join(' | ')
-      const kind: Kind = !/\bfree\b.{0,20}(recruit|pulls?|summons?|draws?)/i.test(ctx) && /recruit|banner|pick-?up|rate[- ]?up|gacha|headhunting|resonance|limited.*(trekker|student)|\b(?:exclusive|event|limited|rerun) arrests?\b|\bsummon(?:ing)? event\b|probability of summoning/i.test(ctx) ? 'banner' : 'event'
+      const kind: Kind = !/\bfree\b.{0,20}(recruit|pulls?|summons?|draws?)/i.test(ctx) && /recruit|banner|pick[- ]?up|rate[- ]?up|gacha|headhunting|resonance|limited.*(trekker|student)|\b(?:exclusive|event|limited|rerun) arrests?\b|\bsummon(?:ing)? event\b|probability of summoning/i.test(ctx) ? 'banner' : 'event'
       // Recompensas: los "Nombre xN" / "600 Pyroxenes" del apartado del evento (desde su título hasta el siguiente); tiradas según pulls.ts.
       let nextHead = raw.findIndex((l, j) => j > i && isHeading(l) && clean(l).length <= 90 && !LABEL.test(clean(l)))
       // Sin cabeceras marcadas (BLEACH): el apartado acaba en el título del siguiente periodo (la línea con texto anterior a él).
@@ -766,7 +794,10 @@ export function parseNotices(gameId: string, messages: Message[]): GameSync {
   const exactOver = (a: GameEvent, b: GameEvent) => !a.precision && b.precision === 'approx'
   const twins = out.filter((e, i) => e.kind === 'banner' && out.some((o, j) => j !== i && o.kind === 'banner' && o.title === e.title
     && Math.abs(Date.parse(o.end) - Date.parse(e.end)) <= DAY && (exactOver(o, e) || (!exactOver(e, o) && j < i))))
-  const events = twins.length ? out.filter(e => !twins.includes(e)) : out
+  // El traje presentado en un aviso ("Introducing the new limited costume Rosanna - Veiled Peony") y su gacha en otro, con el mismo nombre y periodo
+  // (NIKKE, 28 nov 2026): queda solo el banner.
+  const costumeTwin = (e: GameEvent) => e.kind === 'event' && !!e.minor && out.some(o => o.kind === 'banner' && o.title === e.title && Math.abs(Date.parse(o.start) - Date.parse(e.start)) <= DAY)
+  const events = out.filter(e => !twins.includes(e) && !costumeTwin(e))
   events.push(...announcedBanners(gameId, messages.map(m => ({ text: textOf(m), at: +new Date(m.timestamp), image: imageOf(m) })), events, now))
   return { events, patches, codes: codesFrom(messages.map(m => ({ text: textOf(m), at: +new Date(m.timestamp) }))) }
 }

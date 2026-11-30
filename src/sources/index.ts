@@ -6,7 +6,7 @@ import { syncBluepoch } from './bluepoch'
 import { withChallengeRewards, type ChallengePage } from './challenges'
 import { alExercise, hi3MemorialArena, pgrPainCage, r99Limbo, pgrWarZone } from './cycles'
 import { syncCznEvents } from './czn'
-import { discordChannel, discordMessages, endingEvents, maintenanceEnds, syncDiscord, tweetImages } from './discord'
+import { discordChannel, discordMessages, endingEvents, maintenanceEnds, scheduledMaintenanceEnds, syncDiscord, tweetImages } from './discord'
 import { syncAfkJourney } from './afkjourney'
 import { syncBd2 } from './bd2'
 import { syncInfinityNikki } from './infinitynikki'
@@ -35,6 +35,8 @@ import { syncSla } from './sla'
 import { syncPmex } from './pmex'
 import { syncMasterDuel } from './masterduel'
 import { syncDbLegends } from './dblegends'
+import { syncGranblue } from './granblue'
+import { syncLads } from './lads'
 import { syncPocket } from './ptcgp'
 import { syncResu, syncSwordMaster } from './mobilegames'
 import { azurPolish, syncAzurLane } from './azurlane'
@@ -88,11 +90,24 @@ function extrasFor(id: string): 'none' | 'events' | 'all' {
 const key = (s: string) => s.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, '')
 
 const wordsOf = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2)
-/** Nombres casi iguales: comparten al menos el 70 % de las palabras (o la misma raíz de 6 letras). */
+/** Distancia de edición entre dos palabras (para erratas de transcripción: "Rudolph" / "Rudolf"). */
+function edits(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    prev = cur
+  }
+  return prev[b.length]
+}
+/**
+ * Nombres casi iguales: comparten al menos el 70 % de las palabras (o la misma raíz de 6 letras, o una errata de hasta 2 letras en palabras de 6 o
+ * más: "Quiry: Blind Rudolph" de las notas oficiales de NIKKE y "Quiry: Blind Rudolf" de Prydwen, 30 nov 2026). Solo se usa con el mismo periodo.
+ */
 function similar(a: string, b: string): boolean {
   const A = wordsOf(a), B = wordsOf(b)
   if (!A.length || !B.length) return false
-  const hit = A.filter(w => B.some(x => x === w || (w.length >= 6 && x.slice(0, 6) === w.slice(0, 6)))).length
+  const hit = A.filter(w => B.some(x => x === w || (w.length >= 6 && x.slice(0, 6) === w.slice(0, 6)) || (w.length >= 6 && x.length >= 6 && edits(w, x) <= 2))).length
   return hit / Math.max(A.length, B.length) >= 0.7
 }
 
@@ -419,13 +434,17 @@ export function mergeOutfitBanners(events: GameEvent[]): GameEvent[] {
  * Los elementos "≈" que empiezan el día de un mantenimiento cuyo fin real se conoce (a 12 h como mucho de esa hora) pasan a empezar a esa hora,
  * exacta. `tz`: zona del servidor en horas (el día del mantenimiento se cuenta en ella).
  */
-export function withMaintenanceEnds(events: GameEvent[], ends: Map<string, number>, tz: number): GameEvent[] {
+/** Zona (horas) del servidor de los juegos cuyo canal de Discord publica el fin de los mantenimientos (ver `syncSource`). */
+const MAINT_TZ: Partial<Record<string, number>> = { honkai3: -5, trickcal: 9, nikke: 9, bluearchive: 9, stellasora: -7 }
+
+export function withMaintenanceEnds(events: GameEvent[], ends: Map<string, number>, tz: number, keepApprox = false): GameEvent[] {
   if (!ends.size) return events
   return events.map(e => {
     if (e.precision !== 'approx') return e
     const t = Date.parse(e.start)
     const end = ends.get(new Date(t + tz * HOUR).toISOString().slice(0, 10))
-    return end !== undefined && Math.abs(end - t) <= 12 * HOUR ? { ...e, start: new Date(end).toISOString(), precision: undefined } : e
+    // `keepApprox`: fin previsto del aviso (no el real): mejor hora, pero sigue "≈".
+    return end !== undefined && Math.abs(end - t) <= 12 * HOUR && end < Date.parse(e.end) ? { ...e, start: new Date(end).toISOString(), precision: keepApprox ? 'approx' : undefined } : e
   })
 }
 
@@ -486,7 +505,14 @@ export async function syncSource(game: Game): Promise<GameSync> {
   if (game.id === 'nikke') s0.events = dropNikkeCoop(s0.events)
   // Honkai 3rd: lo que empieza "tras la actualización" (05:00 UTC-5, la hora prevista, "≈") toma la hora real del tuit de fin de mantenimiento si
   // llega por Discord (canal honkai3; 25 nov 2026 aún sin ninguno: la 9.2 sale hacia el 24 dic). Mismo criterio que Azur Lane.
-  if (game.id === 'honkai3' && discordChannel(game.id)) s0.events = withMaintenanceEnds(s0.events, maintenanceEnds(await discordMessages(game.id).catch(() => []), -5), -5)
+  // 30 nov 2026: lo mismo en todos los juegos cuyo canal publica el fin del mantenimiento ("【Maintenance Ends】" de NIKKE, "today's maintenance has
+  // ended!" de Blue Archive, Stella Sora, "Update Complete Notice" de Trickcal) y, si no llegó, el fin previsto del aviso (sigue "≈").
+  // Zona del servidor para contar el día del mantenimiento. Azur Lane lo hace en azurlane.ts.
+  const tz = MAINT_TZ[game.id]
+  if (tz !== undefined && discordChannel(game.id)) {
+    const msgs = await discordMessages(game.id).catch(() => [])
+    s0.events = withMaintenanceEnds(withMaintenanceEnds(s0.events, maintenanceEnds(msgs, tz), tz), scheduledMaintenanceEnds(msgs, tz), tz, true)
+  }
   if (game.id === 'infinitynikki') {
     s0.events = mergeOutfitBanners(s0.events)
     // Los mensajes ya están en la caché del proxy (los acaba de leer syncDiscord): no es otra petición a Discord.
@@ -595,6 +621,10 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'masterduel': return syncMasterDuel(id)
     case 'dblegends': return syncDbLegends(id)
     case 'ptcgp': return syncPocket(id)
+    // Granblue Fantasy (30 nov 2026): portada y páginas de evento de gbf.wiki, horas exactas en Unix (granblue.ts).
+    case 'granblue': return syncGranblue(id)
+    // Love and Deepspace (30 nov 2026): portada y páginas de loveanddeepspace.wiki.gg, horas por servidor (lads.ts).
+    case 'lads': return syncLads(id)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)

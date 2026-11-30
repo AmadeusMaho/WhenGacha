@@ -189,6 +189,13 @@ export const CATALOG: Game[] = [
   // Pokémon TCG Pocket: expansiones de pokemon-zone.com (la próxima con hora exacta) + eventos de Game8 (src/sources/ptcgp.ts). Sin códigos.
   def('ptcgp', 'Pokémon TCG Pocket', 'PTCGP', 'The Pokémon Company', '#5ec8f2', '#14325a', 0, '', 'Pokémon TCG Pocket', 'ptcgp',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cc/36/be/cc36be7e-34a8-367e-5ebb-343175027e2a/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
+  // Granblue Fantasy: portada y páginas de evento de gbf.wiki (eventos con hora exacta; la promoción de la gacha con sus destacados) (src/sources/granblue.ts). Sin códigos.
+  def('granblue', 'Granblue Fantasy', 'GBF', 'Cygames', '#5fb4e8', '#13314f', 0, '', 'Granblue Fantasy', 'granblue',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/be/a3/af/bea3afc0-e676-0bde-863c-64a08a226375/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/256x256bb.jpg'),
+  // Love and Deepspace: portada y páginas de su wiki (loveanddeepspace.wiki.gg): banners con sus recuerdos, eventos con hora por servidor,
+  // recompensas de los logins y códigos (src/sources/lads.ts).
+  def('lads', 'Love and Deepspace', 'LADS', 'Infold', '#e57fb0', '#2b1838', 0, '', 'Love and Deepspace', 'lads',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d8/27/92/d82792d3-e894-b061-1473-b9e805b35a25/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
   // `wip`: mientras su copia no tenga eventos vigentes, sale como "En construcción" y no se puede seguir.
   // Resident Evil Survival Unit y Sword Master Story: sin web de avisos con fechas (src/sources/mobilegames.ts). Parche de la App Store, códigos y,
   // si el dueño sigue sus anuncios, eventos por Discord (canales "resu" y "swordmaster"). Sword Master Story: también Steam en cuanto publique avisos.

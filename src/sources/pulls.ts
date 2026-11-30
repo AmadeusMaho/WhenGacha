@@ -119,6 +119,11 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   masterduel: [{ item: /^gems?$/i, per: 100 }, { item: /pack tickets?$/i, per: 1 }],
   // Dragon Ball Legends (guías de sportskeeda y playerassist, mismas cifras): 100 Chrono Crystals por invocación (1000 la de 10).
   dblegends: [{ item: /^chrono crystals?$/i, per: 100 }],
+  // Granblue Fantasy (página "Draw" de gbf.wiki): 300 Crystals por tirada (3000 la de 10); Premium Draw Ticket = 1, Premium 10-Part Draw Ticket = 10.
+  // Love and Deepspace (página "Wish" de su wiki): 150 Diamonds por deseo; Deepspace Wish (y sus versiones "Limited" y Time Wish: Limited) = 1.
+  // Empyrean Wish no: solo sirve en el banner permanente y los especiales.
+  lads: [{ item: /^diamonds?$/i, per: 150 }, { item: /^deepspace wish(?:: limited)?$|^time wish: limited$/i, per: 1 }],
+  granblue: [{ item: /^crystals?$/i, per: 300 }, { item: /^premium 10-part draw tickets?$/i, per: 0.1 }, { item: /^premium draw tickets?$/i, per: 1 }],
   // Pokémon TCG Pocket: 12 Pack Hourglass = 1 sobre (la "tirada" del juego); Pack Stamina recarga 1 sobre cada 12 h.
   ptcgp: [{ item: /^pack hourglass(es)?$/i, per: 12 }, { item: /booster$|^promo pack\b/i, per: 1 }],
 }

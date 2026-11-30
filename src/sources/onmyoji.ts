@@ -15,8 +15,14 @@ import { fileKey, fileUrls, wikitext } from './wikifiles'
  *  - Steam (app 551170): sus avisos se quedaron en 2022; no sirve.
  * Horas: la tabla solo da días. El servidor global va en EST, UTC-5 (reloj "Server Time" de la portada de la wiki, plantilla "Clock": "GL
  * _ -5:00 EST"; y el aviso de feb 2018 "Server time (EST) display function is added"). Un solo servidor global: sin selector de región
- * (servers.ts). No se sabe a qué hora acaba el mantenimiento: el día entero, 00:00 → 23:59 (EST), marcado "≈". 2 consultas por ciclo (la página y las imágenes, caché de 12 h en el proxy).
+ * (servers.ts). 2 consultas por ciclo (la página y las imágenes, caché de 12 h en el proxy).
+ * Inicio: los eventos empiezan "After the update" (los miércoles de actualización). Las noticias oficiales de en.onmyojigame.com (que dejó de
+ * publicar en 2020) y de su Facebook dan siempre el mismo mantenimiento: desde las 02:00 EST hasta las 04:00–06:00 EST ("2:00 - 5:00 EST on Apr
+ * 22nd", "2:00 - 6:00 EST on Jan 20th", "2:00 - 6:00 EST on Nov 13th", "2:00 - 4:00 EST on Oct 8"), y los eventos acaban a las 23:59 EST ("April 26th
+ * 23:59 EST"). Antes se ponía el inicio a las 00:00 EST, en pleno día anterior al mantenimiento; ahora a las 05:00 EST (mitad del intervalo
+ * medido), marcado "≈" (revisado el 30 nov 2026).
  */
+const START_HOUR = 5
 const HOST = 'onmyoji.fandom.com'
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -48,7 +54,7 @@ export function onmyojiRange(s: string, year: number): [number, number] | null {
   if (!a || !b) return null
   const ay = a.y ?? year
   const by = b.y ?? (b.m < a.m ? ay + 1 : ay)
-  return [Date.UTC(ay, a.m, a.d, 0 - TZ), Date.UTC(by, b.m, b.d, 23 - TZ, 59, 59)]
+  return [Date.UTC(ay, a.m, a.d, START_HOUR - TZ), Date.UTC(by, b.m, b.d, 23 - TZ, 59, 59)]
 }
 
 /** Shikigami del título de una convocatoria: "Memory Scrolls Iwanaga Hime & SP Hyakuwa Hououka" → ["Iwanaga Hime", "SP Hyakuwa Hououka"]. */

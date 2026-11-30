@@ -64,6 +64,9 @@ const REGIONS: Record<string, Regions> = {
   // el mundo (11/12: mantenimiento 06:00–11:00 UTC+0 = 02:00–07:00 UTC-4 = 14:00–19:00 UTC+8). aniimo.ts guarda las tres (`servers`); lo que
   // solo trae Game8 ("≈") va en hora de América y se desplaza.
   aniimo: { base: 'na', list: [{ id: 'na', label: 'Americas (UTC-4)', offset: -4 }, { id: 'eu', label: 'Europe (UTC+0)', offset: 0 }, { id: 'asia', label: 'Apac (UTC+8)', offset: 8 }] },
+  // Love and Deepspace (30 nov 2026): tres servidores con su "Server Time"; la portada de su wiki da el fin de cada evento en UTC por región
+  // (05:00 de cada servidor = 21:00 UTC Asia, 03:00 UTC Europa, 12:00 UTC América). lads.ts guarda las tres horas (`servers`).
+  lads: { base: 'na', localLaunch: true, list: [{ id: 'na', label: 'America (UTC-7)', offset: -7 }, { id: 'eu', label: 'Europe (UTC+2)', offset: 2 }, { id: 'asia', label: 'Asia (UTC+8)', offset: 8 }] },
   ptn: { base: 'na', localLaunch: true, list: [{ id: 'na', label: 'America (UTC-7)', offset: -7 }, { id: 'eu', label: 'Europe (UTC+2)', offset: 2 }, { id: 'asia', label: 'Asia (UTC+7)', offset: 7 }] },
 }
 
