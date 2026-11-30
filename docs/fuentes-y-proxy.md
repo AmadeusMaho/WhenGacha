@@ -1704,8 +1704,47 @@ BLEACH (solo Discord), RE Survival Unit (semillas a mano + Discord), Suikoden y 
   portada: América UTC-7, Europa UTC+2, Asia UTC+8 (las tres van en `servers`, como Aniimo; selector en servers.ts).
 - Códigos: página "Redemption Codes" (código, plazo UTC+8 y recompensas). Tiradas: 150 Diamonds; Deepspace Wish (y Limited, Time Wish: Limited) = 1;
   Empyrean Wish no cuenta (solo banners permanentes). Pity 70. Sin diarias en cifras en ninguna fuente: las pone cada jugador.
-- Sin lo próximo: la wiki solo tiene lo vigente y el archivo (que además se renderiza con retraso).
+- Lo próximo: solo las temporadas de Hunter Contest (ver "tercera parte"); la wiki no anuncia banners ni eventos.
 
 **Candidatos revisados el mismo día:** Cookie Run: Kingdom, Tower of Fantasy y Honkai: Nexus Anima tienen wiki de Fandom activa, pero sin lista de
 eventos con fecha (pendiente de mirar a fondo); Ash Echoes (wiki.gg) tiene tabla Cargo `Events` (última edición 22 nov); Snowbreak, Seven Knights
 Re:BIRTH y Counter:Side, wikis paradas.
+
+### Love and Deepspace mejorado y retratos que faltaban (30 nov 2026, tercera parte)
+
+**Love and Deepspace (`lads.ts`), con más de su wiki (loveanddeepspace.wiki.gg, solo páginas, como antes):**
+- **Hunter Contest**: la página "Hunter_Contest" (1 petición más por ciclo, regla `lads-page`, 12 h) tiene la tabla "Senior Hunter Contest Season
+  History" con el día de inicio y fin de cada temporada de dos semanas, **también las siguientes** (hasta la 26, 11 ene 2027). Van como desafíos la
+  vigente y las dos siguientes: es lo único próximo que publica la wiki. Cambian a las 05:00 hora del servidor (la del resto del juego; la wiki solo da
+  el día) y las tres regiones salen de la zona medida en los bloques de la portada (si no hay, Asia +8, Europa +2, América −7). La 23 de 2026 figura
+  hasta el 30 nov, el día en que empieza la 24: se corta al empezar la siguiente.
+- **Descripción** de cada evento: la frase destacada de su página (`lads-callout-content`: "Explore Fort Lymbo with him…") o el primer párrafo del
+  correo oficial ("Related Mail"), salvo si ese correo es un aviso de cierre ("…will end in Nov. 30 at 04:59", el de las reposiciones).
+- Revisado sin uso: Events/Archive y Wish/Archive (Cargo; se actualizan con días de retraso y solo traen lo pasado), Game_Version (parada en la 5.0),
+  Abyssal Chaos (ciclos de dos semanas sin fechas), Deepspace Trial (horario semanal de órbitas, no es un evento), Illusio (solo historial).
+  Siguen sin códigos vigentes (el último caducó el 23 jul 2026) y sin banners ni eventos anunciados.
+
+**Retratos e iconos (`ICON_FILES` y `withItemIcons` en `src/collector.ts`)**, comprobados archivo a archivo en cada wiki:
+- NIKKE: "BreadyS.png" / "Bready (Frosty Bite)S.png"; un traje sin archivo propio ("Bready: Santa Stollen", "Quiry: Blind Rudolph") usa el de la Nikke.
+- SoC: "Beryl-icon.png"; las variantes ("Beryl [I] The Magician", "Tarot Beryl") usan el del personaje. Shams y Heshan aún no tienen archivo.
+- MONGIL: también "M.A.D.PortraitL.png" (los nuevos llevan "PortraitL"). Rue e Irrepressible Explosion Junkie aún no tienen archivo.
+- HI3: "<set> Stigma Option" → "<set> (T) (Icon).png".
+- Buscados y **sin archivo en su wiki** (se quedan sin icono): CZN (Sig, Vivian, Edelyn y sus objetos), Epic Seven (billetes, cofres, Covert Service),
+  Blue Archive (Credit Points, informes, piedras), GFL2 (Gift Box), PtN, Reverse: 1999, SLA, NTE (trajes y Dice), Infinity Nikki (los nombres de sus
+  banners no son personajes), FGO (Zhuge Liang (El-Melloi II)), WuWa (Event Sigil), PGR (Assessment Manual Shard Choice).
+- Sin cambios en los juegos sin fuente con fechas (Sword Master Story, BLEACH, RE Survival Unit, Suikoden, Horizon Walker): en esta pasada no se
+  volvieron a buscar fuentes; siguen como en la revisión anterior (ver arriba).
+
+### Retratos que quedaban y arreglos (30 nov 2026, cuarta parte)
+
+- **`withFeaturedIcons`, paso 3** (Fandom e iopwiki): si no hay archivo ni página con el nombre exacto, la búsqueda de la wiki (primer resultado,
+  con todas las palabras del nombre, como mucho dos de más y sin subpáginas; ≤6 por juego y ciclo). Resuelve "Zhuge Liang (El-Melloi II)" →
+  "Zhuge Liang (Lord El-Melloi II)" (FGO) y "Echoes On Hold" → "Echoes on Hold" (NTE). Probado: "Sig" daba "Beryl" en CZN y se descarta.
+- **`bannerArtAsFace`** (último recurso): un banner de un solo destacado sin retrato usa el arte del propio banner, como BLEACH. Cubre los Partners
+  nuevos de CZN (Sig, Vivian, Edelyn: Prydwen aún no tiene su `_icon.webp`, 404), Rue e Irrepressible Explosion Junkie (MONGIL), Scarlet (StarSavior)
+  y Dotted Horizon (NTE). Queda sin retrato "Covert Service" (Epic Seven): comparte banner con Cecilia y no se sabe de quién es el arte.
+- **MONGIL**: un aviso sin línea de "Rewards" listaba el bloque entero como recompensas ("Attempts", "Details" en Bonus Time Event). Ya no.
+- **Lector de Discord, revisado con los 17 canales** (mensajes reales, recolector completo): ninguna fecha imposible ni título roto. Fuera tres avisos
+  que salían como evento: "Update Notice (2026/11/27)" (MHO; sus eventos ya salen uno a uno), "Lingering Crystal Item Adjustment and Related Pack
+  Release Delay" (Infinity Nikki) y "Costume Introduction" (NIKKE). Vuelto a pasar: MHO, Infinity Nikki y NIKKE pierden solo ese; Stella Sora y SoC igual.
+  Siguen sin avisos los canales de Blue Archive, HI3, RE SU y Sword Master (0 elementos de Discord ese día).

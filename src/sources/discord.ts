@@ -716,6 +716,10 @@ export function parseNotices(gameId: string, messages: Message[]): GameSync {
       if (!name) continue
       // Vídeos ("★Azur Lane Black Friday Sale 2026 PV★", 18 nov 2026): anuncian una campaña que ya viene con su propio aviso; no son eventos.
       if (/\b(?:PV|MV|trailer|teaser)\b/i.test(name)) continue
+      // Avisos que no son eventos (revisión de los 17 canales, 30 nov 2026): el título genérico del aviso de MHO ("Update Notice (2026/11/27)",
+      // sus eventos ya salen uno a uno), los de incidencias de Infinity Nikki ("… Item Adjustment and Related Pack Release Delay") y la
+      // presentación de trajes de NIKKE ("Costume Introduction", sin periodo propio: el plazo del mensaje es el del banner).
+      if (/^update notice\b|\b(?:adjustment|release delay|compensation notice|known issues?)\b|^costume introduction$/i.test(name)) continue
       if (near && !lineName) { label = /gacha|banner|recruit|summon/i.test(near) ? near : label; headAt = prevAt }
       // "Reward Claiming Time: …" (Trickcal, Trick Dice) es el plazo para canjear lo ganado, no el evento: solo vale si el mensaje no dio otro periodo
       // para ese nombre (antes, con el evento ya terminado, salía como vigente hasta el fin del canje).

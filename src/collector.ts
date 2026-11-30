@@ -86,9 +86,19 @@ export async function collect(id: string): Promise<Snapshot> {
   if (!game) throw new Error(`juego desconocido: ${id}`)
   const s = await syncSource(game)
   const withArt = await withWikiImages(game, s.events).catch(() => s.events)
-  const withFaces = await withFeaturedIcons(game, withArt).catch(() => withArt)
+  const withFaces = bannerArtAsFace(await withFeaturedIcons(game, withArt).catch(() => withArt))
   const events = await withItemIcons(game, withFaces).catch(() => withFaces)
   return { id, updated: Date.now(), events, patches: s.patches, codes: notExpired(s.codes), ...(s.pcOnly ? { pcOnly: true } : {}) }
+}
+
+/**
+ * Último recurso para el retrato (30 nov 2026): un banner de UN solo destacado que sigue sin retrato tras buscarlo en la wiki usa el arte del propio
+ * banner (es el arte de ese personaje o arma), como ya hacía BLEACH con el arte del aviso. Casos: los Partners nuevos de CZN (Sig, Vivian, Edelyn) y
+ * las armas y personajes de MONGIL y StarSavior que Prydwen ilustra y su wiki aún no tiene. Con varios destacados no se sabe de quién es el arte.
+ */
+function bannerArtAsFace(events: GameEvent[]): GameEvent[] {
+  return events.map(e => (e.kind === 'banner' && e.image && e.featured.length === 1 && !e.featured[0].icon
+    ? { ...e, featured: [{ ...e.featured[0], icon: e.image }] } : e))
 }
 
 /**
@@ -157,7 +167,12 @@ async function withWikiImages(game: Game, events: GameEvent[]): Promise<GameEven
  */
 const ICON_FILES: Partial<Record<string, (n: string) => string[]>> = {
   ptn: n => [`${n} Skin1 Icon.png`],
-  mongil: n => [`${n.replace(/\s+/g, '')}Portrait.png`],
+  // MONGIL: "LouPortrait.png" y, en los nuevos, "M.A.D.PortraitL.png" (30 nov 2026).
+  mongil: n => [`${n.replace(/\s+/g, '')}Portrait.png`, `${n}.PortraitL.png`, `${n.replace(/\s+/g, '')}PortraitL.png`],
+  // NIKKE (Fandom): "BreadyS.png", "Bready (Frosty Bite)S.png". Un traje sin archivo propio ("Bready: Santa Stollen") usa el de la Nikke.
+  nikke: n => [`${n.replace(/:\s*(.+)$/, ' ($1)')}S.png`, `${n.split(':')[0].trim()}S.png`],
+  // SoC (wiki.gg): "Beryl-icon.png"; sus variantes ("Beryl [I] The Magician", "Tarot Beryl") usan el del personaje.
+  soc: n => [`${n}-icon.png`, `${n.replace(/\s*\[[^\]]*\].*$/, '').replace(/^Tarot\s+/i, '').trim()}-icon.png`],
   // Epic Seven ("Yufine s.png"). Los banners de trajes ("Bunny Girl Mafia Yufine", 18 nov 2026) no tienen archivo propio: el del héroe (la última palabra).
   epic7: n => [`${n} s.png`, `${n.split(/\s+/).pop()} s.png`],
   gfl2: n => [`${n} Covenant Avatar.png`],
@@ -208,6 +223,22 @@ async function withFeaturedIcons(game: Game, events: GameEvent[]): Promise<GameE
       }
     } catch { /* sin retratos de este lote */ }
   }
+  // 3) La página con otro título (30 nov 2026): "Echoes On Hold" → "Echoes on Hold" (NTE), "Zhuge Liang (El-Melloi II)" → "Zhuge Liang (Lord
+  //    El-Melloi II)" (FGO). Búsqueda de la wiki, solo el primer resultado y solo si tiene todas las palabras del nombre, como mucho dos de más y no es
+  //    una subpágina ("X/Change History"); su imagen principal. Hasta 6 nombres por juego y ciclo (Fandom e iopwiki: wiki.gg no da PageImages).
+  if (!/\.wiki\.gg$/.test(host)) {
+    const words = (s: string): string[] => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
+    for (const n of names.filter(x => !found.has(x)).slice(0, 6)) {
+      try {
+        const qs = new URLSearchParams({ action: 'query', generator: 'search', gsrsearch: n, gsrlimit: '1', gsrnamespace: '0', prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '160', format: 'json', formatversion: '2', origin: '*' })
+        const res = await fetch(`${api}?${qs}`)
+        const p = ((res.ok ? (await res.json())?.query?.pages : null) ?? [])[0] as { title: string; thumbnail?: { source: string } } | undefined
+        if (!p?.thumbnail || /[/:]/.test(p.title) || /logo|wiki[-_ ]?(?:icon|wordmark)/i.test(p.thumbnail.source)) continue
+        const want = words(n), got = words(p.title)
+        if (want.every(w => got.includes(w)) && got.length - want.length <= 2) found.set(n, p.thumbnail.source)
+      } catch { /* sin retrato */ }
+    }
+  }
   if (!found.size) return events
   return events.map(e => (e.kind === 'banner' && e.featured.some(f => !f.icon && found.has(f.full ?? f.name))
     ? { ...e, featured: e.featured.map(f => (f.icon ? f : { ...f, icon: found.get(f.full ?? f.name) ?? f.icon })) } : e))
@@ -227,9 +258,11 @@ async function withItemIcons(game: Game, events: GameEvent[]): Promise<GameEvent
   // Y con el número romano final en Unicode (Endfield: "Advanced Progression Selection Crate II" → "… Crate Ⅱ.png").
   const ROMAN: Record<string, string> = { I: 'Ⅰ', II: 'Ⅱ', III: 'Ⅲ', IV: 'Ⅳ', V: 'Ⅴ', VI: 'Ⅵ' }
   const roman = (n: string) => n.replace(/ (I{1,3}|IV|VI?)$/, (_m, r: string) => ` ${ROMAN[r]}`)
-  const bases = (n: string) => { const one = n.replace(/ies$/, 'y').replace(/(?<!s)s$/, ''); return [...new Set([n, one, one.replace(/\bExclusive\s+/i, ''), roman(n)])] }
+  // HI3: "Let Time Be Your Name Stigma Option" (elegir pieza) → el set, "Let Time Be Your Name (T) (Icon).png" (30 nov 2026).
+  const set = (n: string) => n.replace(/\s+Stigma\s+(?:Option|Selector|Set)$/i, '')
+  const bases = (n: string) => { const one = n.replace(/ies$/, 'y').replace(/(?<!s)s$/, ''); return [...new Set([n, one, one.replace(/\bExclusive\s+/i, ''), roman(n), set(n)])] }
   // E7: "Skystone Currency.png", "Covenant Bookmarks Currency.png". HI3: "Nostalgic Tides Ticket (Icon).png" (su "X.png" suele ser un enlace roto en los objetos nuevos).
-  const variants = (n: string) => bases(n).flatMap(b => [`Item ${b}.png`, `${b}.png`, `${b} Icon.png`, `Icon ${b}.png`, `${b} (Icon).png`, `${b} Currency.png`, `${b}s Currency.png`])
+  const variants = (n: string) => bases(n).flatMap(b => [`Item ${b}.png`, `${b}.png`, `${b} Icon.png`, `Icon ${b}.png`, `${b} (Icon).png`, `${b} Currency.png`, `${b}s Currency.png`, `${b} (T) (Icon).png`])
   const found = new Map<string, string>() // nombre de archivo (normalizado) → URL
   const files = names.flatMap(variants)
   for (let i = 0; i < files.length; i += 45) {

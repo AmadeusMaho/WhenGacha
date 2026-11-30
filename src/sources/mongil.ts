@@ -70,7 +70,11 @@ export function mongilNotice(gameId: string, a: Article, launch?: number): GameE
     // Recompensas con cantidad ("Compass of Destiny x1"); los "Key Rewards" sin cifra se listan aparte, sin cantidad.
     // Fuera las líneas de misión ("Craft 5★ Equipment x1", "Power up one 5★ Equipment to Lv. 18"): son requisitos, no recompensas.
     const rewards = pullsIn('mongil', block.filter(l => !/^⟪img/.test(l) && !/^(?:craft|power up|complete|clear|reach|obtain|use|log in)\b/i.test(l)))
-    const named = rewards.items.length ? [] : block.slice(block.findIndex(l => /key rewards|rewards$/i.test(l)) + 1)
+    // Solo si el bloque tiene línea de recompensas: sin ella, findIndex daba -1 y se listaba el bloque entero ("Attempts", "Details" en
+    // "Bonus Time Event", 30 nov 2026). Tampoco los encabezados sueltos de sección.
+    const rw = block.findIndex(l => /key rewards|rewards$/i.test(l))
+    const named = rewards.items.length || rw < 0 ? [] : block.slice(rw + 1)
+      .filter(l => !/^(?:details|attempts|notes?|period|caution|precautions)$/i.test(l))
       // Sin frases (la despedida "Thank you." del final del aviso salía como recompensa, 18 nov 2026): un nombre de objeto no acaba en punto.
       .filter(l => !/^⟪img|^-|^※|rewards$|^✨/i.test(l) && /^[A-Z]/.test(l) && l.length < 60 && !/[.!?]$/.test(l) && !/^thank/i.test(l))
       .flatMap(l => l.split(/\s*\/\s*/)).slice(0, 6)
