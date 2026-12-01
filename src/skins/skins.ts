@@ -111,8 +111,8 @@ export const FONDOS: Record<string, string[]> = {
     'persona-5-2', 'persona-5-the-phantom-x'
   ],
   endfield: [
-    'endministrator', 'zhuang-fangyi-rainy-night', 'rossi-redhood', 'zhuang-fangyi-between-mountains-and-rivers', 'sakura-falls',
-    'perlica-in-talos-ii', 'wuling-blossoms', 'lady-si', 'zhuang-fangyi', 'female-endministrator', 'rossi'
+    'zhuang-fangyi-rainy-night', 'rossi-redhood', 'zhuang-fangyi-between-mountains-and-rivers', 'sakura-falls', 'perlica-in-talos-ii',
+    'wuling-blossoms', 'lady-si', 'zhuang-fangyi', 'female-endministrator', 'rossi'
   ],
   navidad: [
     'christmas-trees', 'anime-christmas', 'genshin-christmas', 'niko-holiday', 'hu-tao-winter'
