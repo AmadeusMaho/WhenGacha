@@ -325,6 +325,9 @@ const ECON: Record<string, Econ> = {
   ptcgp: { currency: 'Pack Hourglass', per: 12, pass: 0, pity: 0, sources: [] },
   // Love and Deepspace (30 nov 2026, página "Wish" de loveanddeepspace.wiki.gg): 150 Diamonds por deseo; 5★ seguro a los 70 y el del evento, como
   // mucho a los 140 (50/50). Ninguna fuente publica las diarias en cifras: sin `sources`, cada jugador pone las suyas.
+  // Azur Promilia (30 nov 2026, Game8 Japón "ガチャのおすすめ" y "秘虹晶の集め方"): 160 秘虹晶 por observación; 5★ de personaje seguro a las 90
+  // (sin 50/50, el contador pasa al siguiente banner limitado) y de Anima a las 80. Ninguna guía da aún las diarias en cifras: sin `sources`.
+  azurpromilia: { currency: '秘虹晶', iconUrl: 'https://img.game8.jp/13271299/0d13025ba184b893985c08f6845d7c2e.webp/show', per: 160, pass: 0, pity: 90, sources: [] },
   lads: { currency: 'Diamond', iconUrl: 'https://loveanddeepspace.wiki.gg/images/Diamond_icon.png', ticket: 'Deepspace Wish', per: 150, pass: 0, pity: 70, sources: [] },
   // Granblue Fantasy (30 nov 2026, gbf.wiki): 300 Crystals por tirada; "spark" a las 300 tiradas (se elige el destacado). Ingresos fijos:
   //  - Daily Bonus (página "Daily Bonus", calendario de nov 2026; desde ago 2025 cambia cada mes, pero todos rondan lo mismo: 800–1000 Crystals y

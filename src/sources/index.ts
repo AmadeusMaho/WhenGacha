@@ -37,6 +37,7 @@ import { syncMasterDuel } from './masterduel'
 import { syncDbLegends } from './dblegends'
 import { syncGranblue } from './granblue'
 import { syncLads } from './lads'
+import { syncAzurPromilia } from './azurpromilia'
 import { syncPocket } from './ptcgp'
 import { syncResu, syncSwordMaster } from './mobilegames'
 import { azurPolish, syncAzurLane } from './azurlane'
@@ -87,7 +88,9 @@ function extrasFor(id: string): 'none' | 'events' | 'all' {
   return DEFAULT_EXTRAS[id] ?? 'none'
 }
 
-const key = (s: string) => s.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, '')
+// Letras de cualquier alfabeto (30 nov 2026, Azur Promilia): con [^a-z0-9] un título japonés quedaba vacío y `dedupeEvents` juntaba todos los
+// eventos del mismo tipo y periodo (御霊の戦歌 desaparecía bajo 刃鳴散る！狩猟の祭典). Las tildes se quitan para que "Pokémon" siga casando con "Pokemon".
+const key = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\(.*?\)|[^\p{L}\p{N}]/gu, '')
 
 const wordsOf = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2)
 /** Distancia de edición entre dos palabras (para erratas de transcripción: "Rudolph" / "Rudolf"). */
@@ -625,6 +628,8 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'granblue': return syncGranblue(id)
     // Love and Deepspace (30 nov 2026): portada y páginas de loveanddeepspace.wiki.gg, horas por servidor (lads.ts).
     case 'lads': return syncLads(id)
+    // Azur Promilia (30 nov 2026): calendario de la wiki japonesa (horas exactas en JST) + banners, retratos y códigos de Game8 Japón.
+    case 'azurpromilia': return syncAzurPromilia(id)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)

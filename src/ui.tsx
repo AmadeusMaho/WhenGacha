@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { locale, t } from './i18n'
+import { isTranslated, locale, t } from './i18n'
 import { bannerArt, eventImage, faceOf, gameImage, logoOf, officialArt, wallpaperOf } from './images'
 import { moveTracked, placeTracked, trackedGames } from './logic'
 import type { AppState, Game, GameEvent } from './types'
@@ -188,3 +188,9 @@ export function useArtShape(src?: string): ArtShape | undefined {
 }
 /** Proporción real (ancho / alto) de una imagen ya medida por `useArtShape`. */
 export const ratioOf = (src?: string) => { const z = src ? sizes.get(src) : undefined; return z ? z.w / z.h : undefined }
+
+/** Marca de traducción no oficial junto a un título traducido (Azur Promilia), con el original en el aviso al pasar el ratón. */
+export function TrMark({ e }: { e: { title: string; tr?: GameEvent['tr'] } }) {
+  if (!isTranslated(e)) return null
+  return <span className="tr-mark" title={t('tr.hint', { orig: e.title })} aria-label={t('tr.hint', { orig: e.title })}>{t('tr.mark')}</span>
+}

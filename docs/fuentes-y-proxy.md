@@ -1773,3 +1773,32 @@ Buscado en inglés, japonés, coreano y chino.
   (las que salen son de Brave Souls, Soul Rising o 境·界 刀鳴, otros juegos). Sigue pendiente reenviar al canal `bleach` los tuits de @BleachSRgame.
 - **Horizon Walker, Naver Lounge coreano** (`horizonwalker`, API `comm-api.game.naver.com`, robots.txt lo permite): 587 avisos, pero es el servicio
   coreano, que va por delante del global (2.º aniversario frente al 1.º): sus fechas no valen para el global. No se usa.
+
+## Azur Promilia (añadido el 30 nov 2026)
+
+`src/sources/azurpromilia.ts`. Manjuu (Yostar en Japón, Nexon en Corea); salió el **26 nov 2026 a las 11:00 JST** en Japón, Corea, Taiwán y China.
+Global (inglés): beta abierta prevista para el verano de 2027, así que **no hay fuentes en inglés**: todo sale de sitios japoneses. `title` guarda el
+nombre japonés (lo usan el deduplicado y los cruces); la app muestra una **traducción no oficial** por idioma (`GameEvent.tr`, mapa `TITLES` de
+`azurpromilia.ts`, a mano) con la marca "trad." / "transl." / "译" delante y el original en el aviso y en la ventana del evento (`evTitle`, `TrMark`).
+Un nombre nuevo que no esté en `TITLES` sale en japonés sin marca: añadirlo al salir cada banner o evento. Las descripciones, con `⟦d.ap*⟧`.
+Portada: el arte clave de azurpromilia.jp ("poster", 1920×1080 sin texto; las capturas de la App Store japonesa son verticales). Se quitó de `upcoming.ts`. Horas en **JST**, sin selector de
+servidor (ninguna fuente da otra región; si TW/CN cambian a su hora local, sería 1 h antes de lo mostrado). 4 páginas por ciclo, dos reglas
+nuevas en el proxy:
+- **`azurpromilia-wiki`** (azurpromilia.wikiru.jp, solo `/`, 3 h; robots.txt con "Disallow:" vacío): la portada trae el calendario de eventos como
+  JSON (`var d=[{"s","e","st","et","n","c"}]`), con la **hora exacta** de inicio y fin de cada banner (`gacha`), evento (`event`), evento web
+  (`webevent`, sin hora: "≈" y `minor`) y la salida (`release` → versión 1.0). El personaje entre paréntesis ("桃花の契り（塗山小玉）") es el destacado.
+  Manda en fechas y nombres. El arte de cada evento, del enlace "イベントNNN_<título>" de la misma portada.
+- **`game8-jp`** (game8.jp, solo `/azurpromilia/845666|845667|847880`, 6 h, 5 s entre páginas):
+  - 845667 (ガチャのおすすめ): banners en curso con arte, periodo y retrato del 5★ (los de **Anima** no salen en el calendario de la wiki: solo aquí) y el
+    aviso de lo siguiente («12月17日のメンテナンス後からは、…星弦の観測「焔心を秘めし刀」と、絆心の観測「孤剣は鞘へ」が開催されます»). El de Anima
+    anunciado sin destacado va como `estimated`, con la hora y el fin del banner de personaje que abre ese día.
+  - 847880 (ガチャスケジュール): banners anunciados con arte, periodo y retrato.
+  - 845666 (シリアルコード一覧): **códigos** (`input.a-clipboard__textInput`) con sus recompensas.
+  Game8 da el inicio solo con el día: se usa la hora de un banner de la wiki que empiece ese día (11:00 la salida, 05:00 tras mantenimiento); si no
+  hay, 05:00 y "≈". Nombres que no coinciden (wiki «焔心を秘めし刃», Game8 «焔心を秘めし刀»): se cruzan por el destacado.
+- **Retratos**: de Game8 (mismas imágenes en banners y en los eventos de ese personaje). Sin wiki para `withFeaturedIcons`.
+- **Recompensas de los eventos: sin fuente.** La página de cada evento de la wiki tiene el "星灯り交換所" con "????" y Game8 no tiene páginas de evento
+  (solo dice que los eventos limitados dan ~600 秘虹晶 en total). Revisar cuando la wiki rellene la tabla (`イベント001_花逢ひの縁契りて`).
+- **Tiradas**: 160 秘虹晶 (o 星虹, la de pago) por observación (Game8: 80 tiradas = 12 800). Pity 90 (personaje) y 80 (Anima), sin 50/50, se
+  hereda al siguiente limitado. Calculadora sin ingresos diarios (ninguna guía los da en cifras).
+- Descartadas: AppMedia (solo días), gameplayerzx (copia de AppMedia). La web oficial (azurpromilia.com/jp) no se ha revisado aún como fuente.

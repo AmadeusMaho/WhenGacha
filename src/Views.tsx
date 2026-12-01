@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { getLang, locale, t } from './i18n'
+import { evTitle, evTitleFull, getLang, locale, t } from './i18n'
 import { bannerArt, eventImage, faceOf, officialArt, splashOf, wallpaperOf } from './images'
 import { countdown, eventStatus, trackedGames, verdict } from './logic'
 import { fetchSnapshot, fetchUpcomingLive, type LiveUpcoming } from './net'
 import { enableNotifications } from './notify'
 import { iosNotInstalled, useInstall } from './install'
-import { GameAvatar, Img, ReorderList, Tag, cssVar, fmtDate, fmtDateY, heroOf, useArtShape, type Ctx } from './ui'
+import { GameAvatar, Img, ReorderList, Tag, TrMark, cssVar, fmtDate, fmtDateY, heroOf, useArtShape, type Ctx } from './ui'
 import type { Game, GameEvent, Patch } from './types'
 import { regionsOf, serverOf } from './servers'
 import { upcomingList, type UpcomingGame } from './upcoming'
@@ -220,10 +220,10 @@ function GameCard({ g, ctx, onRemove, onOpen }: { g: Game; ctx: Ctx; onRemove: (
         {live.length ? (
           <ul className="list ev-list">
             {live.slice(0, MAX_LIVE).map(e => (
-              <li key={e.id} className="clickable" onClick={() => open(e)} title={e.title}>
+              <li key={e.id} className="clickable" onClick={() => open(e)} title={evTitleFull(e)}>
                 <span className="ev-row">
                   <span className="ev-thumb"><Img src={eventImage(e)} /></span>
-                  <span className="ev-title">{state.done[e.id] ? '✓ ' : ''}{e.title}</span>
+                  <span className="ev-title">{state.done[e.id] ? '✓ ' : ''}<TrMark e={e} />{evTitle(e)}</span>
                 </span>
                 {/* Menos de 24 h: en rojo, pase lo que pase con su veredicto. */}
                 <Tag tone={!e.open && left(e) < DAY ? 'bad' : verdict(e, now).tone}>{e.open ? t('time.open') : countdown(left(e))}</Tag>
@@ -240,9 +240,9 @@ function GameCard({ g, ctx, onRemove, onOpen }: { g: Game; ctx: Ctx; onRemove: (
             {upcoming.slice(0, MAX_UPCOMING).map(e => {
               const face = e.kind === 'banner' && e.featured[0] ? faceOf(e.gameId, e.featured[0]) : undefined
               return (
-                <button key={e.id} className="up-chip" onClick={() => open(e)} title={`${e.title} · ${t('card.startsIn', { t: countdown(+new Date(e.start) - now) })}`}>
+                <button key={e.id} className="up-chip" onClick={() => open(e)} title={`${evTitleFull(e)} · ${t('card.startsIn', { t: countdown(+new Date(e.start) - now) })}`}>
                   {face && <span className="face-xs"><Img src={face} /></span>}
-                  <span className="up-chip-t">{e.title}</span>
+                  <span className="up-chip-t"><TrMark e={e} />{evTitle(e)}</span>
                   <b>{shortIn(+new Date(e.start) - now)}</b>
                 </button>
               )
@@ -270,10 +270,10 @@ function Portrait({ b, now, onClick, solo }: { b: GameEvent; now: number; onClic
   const art = splash || b.image || bannerArt(b)
   const shape = useArtShape(splash ? undefined : art)
   const left = +new Date(b.end) - now
-  const name = f ? f.name : b.title
+  const name = f ? f.name : evTitle(b)
   const extra = b.featured.length > 1 ? `+${b.featured.length - 1}` : ''
   return (
-    <button className={`bport ${splash ? 'splash' : 'wide'} ${shape ? `art-${shape}` : ''} ${solo ? 'solo' : ''}`} onClick={onClick} title={b.title}>
+    <button className={`bport ${splash ? 'splash' : 'wide'} ${shape ? `art-${shape}` : ''} ${solo ? 'solo' : ''}`} onClick={onClick} title={evTitleFull(b)}>
       {/* Fondo: la misma imagen, desenfocada y oscurecida (da color a los PNG transparentes sin un fondo plano). */}
       <span className="bp-bg" aria-hidden><Img src={art} /></span>
       <Img src={art} className="bp-art" />
@@ -290,7 +290,7 @@ function Portrait({ b, now, onClick, solo }: { b: GameEvent; now: number; onClic
 function MorePortrait({ b, n, onClick }: { b: GameEvent; n: number; onClick: () => void }) {
   const art = splashOf(b.gameId, b.featured[0]) || b.image || bannerArt(b)
   return (
-    <button className={`bport more ${art ? 'has-art' : ''}`} onClick={onClick} title={b.title}>
+    <button className={`bport more ${art ? 'has-art' : ''}`} onClick={onClick} title={evTitleFull(b)}>
       {art && <Img src={art} className="bp-art" />}
       <span className="more-n">+{n}</span>
     </button>
@@ -724,7 +724,7 @@ function VersionContent({ g, p, ctx }: { g: Game; p: Patch; ctx: Ctx }) {
         <div className="phases">
           {phases.slice(0, 3).map((ph, i) => {
             const active = ph.start <= now && ph.end > now
-            const featured = ph.items.flatMap(b => b.featured.length ? b.featured.map(f => ({ ...f, b })) : [{ name: b.title, icon: undefined, b }])
+            const featured = ph.items.flatMap(b => b.featured.length ? b.featured.map(f => ({ ...f, b })) : [{ name: evTitle(b), icon: undefined, b }])
             return (
               <div key={ph.start} className={`phase ${active ? 'on' : ''}`}>
                 <small className="phase-head"><b>{t('patch.phase', { n: i + 1 + offset })}</b> · {fmtDate(ph.start)} → {fmtDate(ph.end)}</small>
@@ -747,7 +747,7 @@ function VersionContent({ g, p, ctx }: { g: Game; p: Patch; ctx: Ctx }) {
           <ul className="list compact">
             {events.map(x => (
               <li key={x.id} className="clickable" onClick={() => open(x)}>
-                <span>{x.title}</span>
+                <span><TrMark e={x} />{evTitle(x)}</span>
                 <small className="muted">{fmtDate(x.start)} → {fmtDate(x.end)}</small>
               </li>
             ))}

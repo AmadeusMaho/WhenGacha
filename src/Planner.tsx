@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react'
-import { t } from './i18n'
+import { evTitle, t } from './i18n'
 import { detailsPulls, partialPulls, trackedGames } from './logic'
 import { bannersOf, cfgOf, econOf, planPulls, type Source, type SourceRow } from './pullPlan'
 import type { Game, PlanCfg } from './types'
@@ -149,7 +149,7 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
           <div className="plan-sum-top">
             <p className="plan-sum-k"><Ico name={useDate ? 'calendar' : 'flag'} />
               {/* Solo el nombre y, en pequeño, cuánto falta (pedido del dueño, 12 nov 2026: menos texto). */}
-              <span>{!useDate && banner && <b>{banner.title}</b>}
+              <span>{!useDate && banner && <b>{evTitle(banner)}</b>}
                 <small className="plan-sum-d">{t(!useDate && banner && cfg.at === 'start' && !started ? 'plan.sumStarts' : 'plan.sumLeft', { date: fmtDate(until), n: r.days })}</small></span></p>
             <p className="plan-sum-n"><b>{r.total}</b><span>{t('plan.pulls')}{cfg.goal > 0 && <> {t('plan.goalOf', { n: cfg.goal })}</>}</span></p>
           </div>
@@ -170,7 +170,7 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
             <label className="plan-field wide">
               <span><Ico name="flag" />{t('plan.banner')}</span>
               <select value={useDate ? 'date' : banner?.id ?? ''} onChange={e => set({ target: e.target.value })}>
-                {banners.map(b => <option key={b.id} value={b.id}>{b.title} · {fmtDate(b.start)} → {fmtDate(b.end)}</option>)}
+                {banners.map(b => <option key={b.id} value={b.id}>{evTitle(b)} · {fmtDate(b.start)} → {fmtDate(b.end)}</option>)}
                 <option value="date">{t('plan.ownDate')}</option>
               </select>
             </label>
@@ -269,7 +269,7 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
                   return (
                     <li key={e.id} className={`clickable plan-ev${left <= 3 ? ' soon' : ''}`} onClick={() => open(e)}>
                       <span className="plan-name">{e.image ? <img className="plan-ev-art" src={e.image} alt="" loading="lazy" /> : <Ico name="flag" />}
-                        <span className="plan-ev-t"><span>{e.title}</span><small>{t('plan.evLeft', { n: left, date: fmtDate(e.end) })}</small></span></span>
+                        <span className="plan-ev-t"><span>{evTitle(e)}</span><small>{t('plan.evLeft', { n: left, date: fmtDate(e.end) })}</small></span></span>
                       <Val cur="" pulls={`+${fmt(e.pulls)}`} share={e.pulls / tot} />
                     </li>
                   )

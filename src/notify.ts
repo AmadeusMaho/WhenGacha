@@ -1,5 +1,5 @@
 import { CATALOG } from './catalog'
-import { t } from './i18n'
+import { evTitle, t } from './i18n'
 import type { AppState } from './types'
 
 const SEEN_KEY = 'whengacha:notified'
@@ -19,7 +19,7 @@ export function buildAlerts(state: AppState, now = Date.now()): Alert[] {
     const kind = t(e.kind === 'banner' ? 'notif.banner' : e.kind === 'challenge' ? 'notif.challenge' : 'notif.event')
     out.push({
       key: `${e.id}:${e.end}`,
-      title: `${g?.short ?? ''} · ${e.title}`,
+      title: `${g?.short ?? ''} · ${evTitle(e)}`,
       body: `${kind}${e.pulls ? t('notif.pulls', { n: e.pulls }) : ''}.`,
       at: end - state.leadHours * HOUR,
       end,

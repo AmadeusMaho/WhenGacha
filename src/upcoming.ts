@@ -51,21 +51,6 @@ const APPICON = (path: string) => `https://is1-ssl.mzstatic.com/image/thumb/${pa
 
 export const UPCOMING: UpcomingGame[] = [
   {
-    id: 'azurpromilia', name: 'Azur Promilia', publisher: 'Manjuu', regions: ['CN', 'JP', 'KR', 'TW'],
-    date: '2026-11-26T00:00:00+08:00', precision: 'day', confirmed: true, status: 'prereg', platforms: 'PC · iOS · Android',
-    url: 'https://apps.apple.com/jp/app/id6787982572',
-    icon: APPICON('Purple211/v4/2f/c5/46/2fc54681-40d6-6023-3c07-52355cf6c2a3/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png'),
-    color: '#5eb3f0', color2: '#1d3c66',
-    sources: ['App Store JP id6787982572 (Yostar, 26 nov 2026)', 'https://www.gematsu.com/2026/10/azur-promilia-launches-november-26-in-japan-south-korea-taiwan-and-china',
-      'https://www.invenglobal.com/articles/27610/nexons-azur-promilia-officially-launches-november-26'],
-    note: {
-      es: 'Solo Asia (Yostar en JP, Nexon en KR). Global: beta abierta en inglés prevista para el verano de 2027.',
-      en: 'Asia only (Yostar in JP, Nexon in KR). Global: English open beta planned for summer 2027.',
-      zh: '仅亚洲地区（日服 Yostar，韩服 Nexon）。国际服：英文公测预计 2027 年夏季。',
-    },
-    checked: '2026-11-12',
-  },
-  {
     id: 'petitplanet', name: 'Petit Planet', publisher: 'HoYoverse', regions: ['Global'],
     date: '2026-12-04T00:00:00+08:00', precision: 'day', confirmed: true, status: 'prereg', platforms: 'PC · iOS · Android',
     url: 'https://planet.hoyoverse.com/en-us/',

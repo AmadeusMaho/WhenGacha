@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { t, tx } from './i18n'
+import { evTitle, isTranslated, t, tx } from './i18n'
 import { bannerArt, eventImage, faceOf, splashOf } from './images'
 import { KIND_LABEL, countdown, eventStatus, partialPulls, pullsBefore, verdict } from './logic'
 import { GameAvatar, Img, Tag, fmtDateTime, fmtEnd, ratioOf, useArtShape, type Ctx } from './ui'
@@ -51,7 +51,7 @@ export default function EventModal({ event: e, onClose, closing, ...ctx }: Ctx &
 
   return (
     <div className={`backdrop ${closing ? 'closing' : ''}`} onClick={onClose}>
-      <div ref={box} className={`modal ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label={e.title}
+      <div ref={box} className={`modal ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label={evTitle(e)}
         style={{ '--c': g?.color } as React.CSSProperties} onClick={ev => ev.stopPropagation()}>
         <button className="close" onClick={onClose} aria-label={t('modal.close')}>×</button>
         <div className={`modal-hero ${charArt ? 'tall' : isBanner && e.gameId === 'uma' && e.image ? 'bnr' : ''} ${backdrop ? 'has-bg' : ''} ${!f0Splash && shape ? `art-${shape}` : ''} ${wideArt ? 'wide-art' : ''} ${wideArt && TRIM_TOP.has(e.gameId) ? 'trim-top' : ''}`}
@@ -64,7 +64,8 @@ export default function EventModal({ event: e, onClose, closing, ...ctx }: Ctx &
             {g && <GameAvatar game={g} state={state} size={44} />}
             <div>
               <small>{g?.name} · {KIND_LABEL[e.kind]}</small>
-              <h2>{e.title}</h2>
+              <h2>{evTitle(e)}</h2>
+              {isTranslated(e) && <small className="tr-orig">{t('tr.hint', { orig: e.title })}</small>}
             </div>
           </div>
         </div>
@@ -87,7 +88,7 @@ export default function EventModal({ event: e, onClose, closing, ...ctx }: Ctx &
                 <ul className="pull-list">
                   {plan.items.map(p => (
                     <li key={p.id}>
-                      <span>{p.title}</span>
+                      <span>{evTitle(p)}</span>
                       <em>~{p.pulls}✦</em>
                       <button className="btn sm ghost" onClick={() => setState(s => ({ ...s, done: { ...s.done, [p.id]: true } }))}>{t('pull.done')}</button>
                     </li>

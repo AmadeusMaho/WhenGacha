@@ -123,6 +123,8 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   // Love and Deepspace (página "Wish" de su wiki): 150 Diamonds por deseo; Deepspace Wish (y sus versiones "Limited" y Time Wish: Limited) = 1.
   // Empyrean Wish no: solo sirve en el banner permanente y los especiales.
   lads: [{ item: /^diamonds?$/i, per: 150 }, { item: /^deepspace wish(?:: limited)?$|^time wish: limited$/i, per: 1 }],
+  // Azur Promilia (Game8 Japón, "花ノ舞ガチャ": 80 tiradas = 12 800): 160 秘虹晶 (o 星虹, la de pago) por observación.
+  azurpromilia: [{ item: /^(秘虹晶|星虹)$/, per: 160 }],
   granblue: [{ item: /^crystals?$/i, per: 300 }, { item: /^premium 10-part draw tickets?$/i, per: 0.1 }, { item: /^premium draw tickets?$/i, per: 1 }],
   // Pokémon TCG Pocket: 12 Pack Hourglass = 1 sobre (la "tirada" del juego); Pack Stamina recarga 1 sobre cada 12 h.
   ptcgp: [{ item: /^pack hourglass(es)?$/i, per: 12 }, { item: /booster$|^promo pack\b/i, per: 1 }],

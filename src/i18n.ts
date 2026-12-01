@@ -57,6 +57,16 @@ export function t(key: Key, params?: Record<string, string | number>): string {
   return s
 }
 
+/** Título que se muestra: la traducción (no oficial) al idioma actual si la hay; si no, el original. */
+export const evTitle = (e: { title: string; tr?: Partial<Record<Lang, string>> }): string => e.tr?.[current] ?? e.title
+
+/** ¿Lo que se muestra es una traducción? (para la marca "trad." y el original). */
+export const isTranslated = (e: { title: string; tr?: Partial<Record<Lang, string>> }): boolean => !!e.tr?.[current] && e.tr[current] !== e.title
+
+/** Para atributos `title` y notificaciones: la traducción con el original y el aviso. */
+export const evTitleFull = (e: { title: string; tr?: Partial<Record<Lang, string>> }): string =>
+  isTranslated(e) ? `${evTitle(e)} — ${t('tr.hint', { orig: e.title })}` : e.title
+
 /**
  * Los adaptadores de datos escriben marcadores ⟦clave|argumento⟧ en vez de texto fijo en un idioma;
  * aquí se resuelven con el idioma actual (así cambiar de idioma no obliga a volver a descargar nada).

@@ -1,4 +1,4 @@
-export type ApiKey = 'genshin' | 'starrail' | 'zenless' | 'arknights' | 'endfield' | 'uma' | 'czn' | 'wuwa' | 'nikke' | 'nte' | 'fgo' | 'bluearchive' | 'limbus' | 'reverse1999' | 'epic7' | 'stellasora' | 'pgr' | 'honkai3' | 'azurlane' | 'bd2' | 'afkjourney' | 'infinitynikki' | 'dna' | 'trickcal' | 'gfl2' | 'mho' | 'bleach' | 'onmyoji' | 'ptn' | 'soc' | 'mongil' | 'suikoden' | 'daphne' | 'aniimo' | 'starsavior' | 'horizonwalker' | 'makedrama' | 'feh' | 'resu' | 'swordmaster' | 'persona5x' | 'sla' | 'pmex' | 'masterduel' | 'dblegends' | 'ptcgp' | 'granblue' | 'lads'
+export type ApiKey = 'genshin' | 'starrail' | 'zenless' | 'arknights' | 'endfield' | 'uma' | 'czn' | 'wuwa' | 'nikke' | 'nte' | 'fgo' | 'bluearchive' | 'limbus' | 'reverse1999' | 'epic7' | 'stellasora' | 'pgr' | 'honkai3' | 'azurlane' | 'bd2' | 'afkjourney' | 'infinitynikki' | 'dna' | 'trickcal' | 'gfl2' | 'mho' | 'bleach' | 'onmyoji' | 'ptn' | 'soc' | 'mongil' | 'suikoden' | 'daphne' | 'aniimo' | 'starsavior' | 'horizonwalker' | 'makedrama' | 'feh' | 'resu' | 'swordmaster' | 'persona5x' | 'sla' | 'pmex' | 'masterduel' | 'dblegends' | 'ptcgp' | 'granblue' | 'lads' | 'azurpromilia'
 export type Kind = 'event' | 'banner' | 'challenge'
 
 export interface Game {
@@ -55,6 +55,11 @@ export interface GameEvent {
   featured: Featured[]
   /** Tiradas aproximadas que otorga. */
   pulls: number
+  /**
+   * Traducción NO oficial del título por idioma (Azur Promilia: el juego solo existe en japonés). `title` sigue siendo el original (lo usan
+   * el deduplicado y las fuentes); la app muestra la traducción con su marca y el original a mano (`evTitle`/`TrMark`).
+   */
+  tr?: Partial<Record<'es' | 'en' | 'zh', string>>
   /** Horas estimadas (opcional, para el veredicto). */
   hours?: number
   /** Campaña menor (p. ej. recompensas de entrenamiento): se oculta por defecto. */

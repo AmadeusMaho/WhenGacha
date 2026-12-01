@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { t } from './i18n'
+import { evTitle, evTitleFull, t } from './i18n'
 import { bannerArt, eventImage, faceOf, officialArt, splashOf, wallpaperOf } from './images'
 import { KIND_LABEL, countdown, eventStatus, packRows, pullsBefore, trackedGames, verdict } from './logic'
-import { FILTER_ICON, GameAvatar, Img, Tag, anyArt, cssVar, fmtDate, fmtEnd, fmtDateTime, ReorderList, ZoneTag, type Ctx } from './ui'
+import { FILTER_ICON, GameAvatar, Img, Tag, TrMark, anyArt, cssVar, fmtDate, fmtEnd, fmtDateTime, ReorderList, ZoneTag, type Ctx } from './ui'
 import { locale } from './i18n'
 import type { AppState, Game, GameEvent, Kind } from './types'
 
@@ -239,9 +239,9 @@ function EndingSoon({ state, games, now, open, showMinor }: Pick<Ctx, 'state' | 
               const left = +new Date(e.end) - now
               const img = e.kind === 'banner' ? bannerArt(e) : eventImage(e)
               return (
-                <button key={e.id} className={`soon-card ${left < 24 * HOUR ? 'urgent' : ''}`} style={cssVar(g)} onClick={() => open(e)} title={e.title}>
+                <button key={e.id} className={`soon-card ${left < 24 * HOUR ? 'urgent' : ''}`} style={cssVar(g)} onClick={() => open(e)} title={evTitleFull(e)}>
                   <Img className="soon-img" src={img} />
-                  <span className="soon-txt"><b>{e.title}</b><small>{g?.short} · {KIND_LABEL[e.kind]}</small></span>
+                  <span className="soon-txt"><b><TrMark e={e} />{evTitle(e)}</b><small>{g?.short} · {KIND_LABEL[e.kind]}</small></span>
                   <em>{countdown(left)}</em>
                 </button>
               )
@@ -393,7 +393,7 @@ function Bar({ e, top, x, maxX, now, done, open }: { e: GameEvent; top: number; 
       className={`bar ${e.kind} ${done ? 'done' : ''} ${en < now ? 'past' : ''} ${s < now && en > now ? 'live' : ''} ${e.precision ? 'est' : ''} ${e.open ? 'open' : ''} ${urgency === 'urgent' || urgency === 'soon' ? urgency : ''}${chip ? ' has-chip' : ''}`}
       style={{ left, width: w, top }}
       onClick={() => open(e)}
-      title={`${e.title}\n${range}${e.pulls ? `\n${t('pulls.about', { n: e.pulls })}` : ''}${e.precision ? `\n≈ ${precHint(e.precision)}` : ''}`}
+      title={`${evTitleFull(e)}\n${range}${e.pulls ? `\n${t('pulls.about', { n: e.pulls })}` : ''}${e.precision ? `\n≈ ${precHint(e.precision)}` : ''}`}
     >
       <span className="bar-clip">
         {img && <Img className="bar-bg" src={img} />}
@@ -402,7 +402,7 @@ function Bar({ e, top, x, maxX, now, done, open }: { e: GameEvent; top: number; 
       {w >= 70 && <span className="bar-in">
         {faces.length ? faces.map(v => <Img key={v.f.name} className="face" src={v.src} />) : <Img className="thumb" src={img} />}
         <span className="bar-txt">
-          <b>{e.precision && '≈ '}{done && '✓ '}{e.title}</b>
+          <b>{e.precision && '≈ '}{done && '✓ '}<TrMark e={e} />{evTitle(e)}</b>
           {/* Primero el estado (lo que más importa): si falta sitio se recortan las fechas, no el "quedan…". */}
           {w > 90 && !chip && <small>{!e.open && <><span className={`when ${urgency}`}>{state}</span>{w > 130 && ' · '}</>}{(w > 130 || e.open) && short}</small>}
         </span>
@@ -522,7 +522,7 @@ function Progress({ e, now }: { e: GameEvent; now: number }) {
   const urgent = !upcoming && (pct >= 80 || left < 2)
   return (
     <div className={`prog ${upcoming ? 'wait' : ''} ${urgent ? 'urgent' : ''}`} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
-      aria-label={t('prog.aria', { title: e.title })} title={upcoming ? t('prog.notStarted') : t('prog.elapsed', { p: Math.round(pct) })}>
+      aria-label={t('prog.aria', { title: evTitle(e) })} title={upcoming ? t('prog.notStarted') : t('prog.elapsed', { p: Math.round(pct) })}>
       <div className="prog-bar"><i style={{ width: `${pct}%` }} /></div>
       <span>{upcoming ? t('prog.upcoming') : `${Math.round(pct)}%`}</span>
     </div>
@@ -605,7 +605,7 @@ function EventCard({ e, g, i, now, done, open, left }: { e: GameEvent; g: Game; 
         </div>
         <div className="bcard-info">
           <small>{g.short} · {KIND_LABEL.banner}{f0?.tag ? ` · ${f0.tag}` : ''} <Precision e={e} /></small>
-          <h3>{e.title}</h3>
+          <h3><TrMark e={e} />{evTitle(e)}</h3>
           <div className="bcard-meta">
             <span>{when}</span>
             <span className="muted">{fmtDate(e.start)} → {e.open ? t('time.open') : fmtEnd(e)}</span>
@@ -634,7 +634,7 @@ function EventCard({ e, g, i, now, done, open, left }: { e: GameEvent; g: Game; 
       </div>
       <div className="ecard-body">
         <small>{g.short} · {KIND_LABEL[e.kind]} <Precision e={e} /></small>
-        <h4>{done ? '✓ ' : ''}{e.title}</h4>
+        <h4>{done ? '✓ ' : ''}<TrMark e={e} />{evTitle(e)}</h4>
         <p className="muted">{fmtDate(e.start)} → {e.open ? t('time.open') : fmtEnd(e)}</p>
         <p><strong>{when}</strong>{e.pulls > 0 && <span className="muted"> · {t('pulls.about', { n: e.pulls })}</span>}</p>
         {left !== undefined && <p className="pull-left">{t('pull.left', { n: left })}</p>}

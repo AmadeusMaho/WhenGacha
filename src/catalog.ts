@@ -78,6 +78,9 @@ const ART: Record<string, string> = {
   // oficial (loveanddeepspace.infoldgames.com, 1670×1000, la de la versión 6.0 con los cinco protagonistas).
   granblue: 'https://granbluefantasy.com/og/img/path/ogp.png',
   lads: 'https://assets.papegames.com/resources/cdn/20260707/d692d73d8b755244.jpg',
+  // Azur Promilia (30 nov 2026): las capturas de la App Store japonesa (id6787982572) son verticales; el arte clave de su web oficial
+  // (azurpromilia.jp, la imagen para compartir "poster", 1920×1080, sin texto), en el CDN de Yostar.
+  azurpromilia: 'https://webusstatic.yo-star.com/azurpromilia-jp/azurpromilia-jp-official-2026/prod/azurpromiliajpofficial2026/assets/poster-DGAu94FG.jpg',
 }
 
 const def = (id: string, name: string, short: string, publisher: string, color: string, color2: string, patchCycleDays: number,
@@ -201,6 +204,10 @@ export const CATALOG: Game[] = [
   // recompensas de los logins y códigos (src/sources/lads.ts).
   def('lads', 'Love and Deepspace', 'LADS', 'Infold', '#e57fb0', '#2b1838', 0, '', 'Love and Deepspace', 'lads',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d8/27/92/d82792d3-e894-b061-1473-b9e805b35a25/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
+  // Azur Promilia (30 nov 2026, solo Asia: JP/KR/TW/CN; global en 2027): calendario de su wiki japonesa (azurpromilia.wikiru.jp: horas exactas
+  // en JST de banners y eventos) + banners en curso y anunciados, retratos y códigos de Game8 Japón (src/sources/azurpromilia.ts). Un solo horario (JST).
+  def('azurpromilia', 'Azur Promilia', 'AP', 'Manjuu', '#5eb3f0', '#1d3c66', 0, '', 'Azur Promilia', 'azurpromilia',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2f/c5/46/2fc54681-40d6-6023-3c07-52355cf6c2a3/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
   // `wip`: mientras su copia no tenga eventos vigentes, sale como "En construcción" y no se puede seguir.
   // Resident Evil Survival Unit y Sword Master Story: sin web de avisos con fechas (src/sources/mobilegames.ts). Parche de la App Store, códigos y,
   // si el dueño sigue sus anuncios, eventos por Discord (canales "resu" y "swordmaster"). Sword Master Story: también Steam en cuanto publique avisos.
