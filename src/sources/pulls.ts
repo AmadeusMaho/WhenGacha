@@ -125,6 +125,11 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   lads: [{ item: /^diamonds?$/i, per: 150 }, { item: /^deepspace wish(?:: limited)?$|^time wish: limited$/i, per: 1 }],
   // Azur Promilia (Game8 Japón, "花ノ舞ガチャ": 80 tiradas = 12 800): 160 秘虹晶 (o 星虹, la de pago) por observación.
   // Etheria: Restart (Sportskeeda, Prydwen "Gacha System"): los banners Apex/limitados cuestan 300 Hydra Crystals por tirada.
+  // HATSUNE MIKU: COLORFUL STAGE!: 300 Crystals por tirada; Gacha Ticket = 1.
+  pjsk: [{ item: /^crystals?$/i, per: 300 }, { item: /^gacha tickets?$/i, per: 1 }],
+  // The Seven Deadly Sins: Origin (aviso oficial de cada Pick Up; guías de topuplist): 300 Star Fragments por tirada; Hero Pick Up Draw Ticket = 1.
+  // Los Regular Hero Draw Tickets son del banner permanente: no cuentan.
+  sevendso: [{ item: /^star fragments?$/i, per: 300 }, { item: /^hero pick up draw tickets?$/i, per: 1 }],
   etheria: [{ item: /^hydra crystals?$/i, per: 300 }],
   azurpromilia: [{ item: /^(秘虹晶|星虹)$/, per: 160 }],
   granblue: [{ item: /^crystals?$/i, per: 300 }, { item: /^premium 10-part draw tickets?$/i, per: 0.1 }, { item: /^premium draw tickets?$/i, per: 1 }],

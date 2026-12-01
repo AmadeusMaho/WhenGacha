@@ -32,7 +32,22 @@ const DAY = 24 * HOUR
 /** Zonas de los servidores (ver arriba). `global` es la base (la de los avisos). */
 export const ZONES: Record<string, number> = { global: -5, asia: 8, eu: 1 }
 
-interface Post { title: string; date: number; contents: string; feedname: string }
+interface Post { title: string; date: number; contents: string; feedname: string; image?: string }
+
+/**
+ * Web oficial (etheria.xd.com/us/news): pide la lista a poster-api.xd.com (bloque "etheria-website-news-global", `language=en_US`) y cada aviso
+ * a website.xdcdn.net (`…/news/<id>_en_US.json`, con `content` en HTML y `cover`). Publica las notas de parche el día antes (SS7.1 el 1 dic 2026,
+ * para el parche del 2 dic) y Steam, más tarde: por eso manda la web y Steam queda de respaldo.
+ */
+const NEWS = 'https://poster-api.xd.com/api/v1.0/form/articles/list?block_code=etheria-website-news-global&language=en_US&page=1&page_size=8'
+interface Article { article_id: string; title: string; category: string; content_url: string; time: string; cover?: string }
+
+/** HTML del aviso → el mismo texto que las notas de Steam: un párrafo por línea y los corchetes del texto escapados («\[Prowess Up]»). */
+export function htmlToNote(html: string): string {
+  return html.replace(/<br\s*\/?>|<\/(?:p|div|li|h\d|tr)>/gi, '\n').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/\[/g, '\\[').replace(/\]/g, '\\]')
+}
 
 const clean = (s: string) => s.replace(/[\s ]+/g, ' ').trim()
 const iso = (t: number) => new Date(t).toISOString()
@@ -83,6 +98,9 @@ export function serversOf(s: Span): Record<string, { start: string; end: string 
 
 /** Personajes de un nombre de banner: «Ashen Dirge - Kethos & Luvia» → [Kethos, Luvia]; «New Apex SSR Thalos (Constant)» → [Thalos]. */
 export function animusOf(s: string): string[] {
+  // «New Kinetic Animus: Sol Badguy (SSR)» (SS7.1).
+  const named = /^New\s+[\w-]+\s+Animus:\s*(.+?)\s*\((?:SSR|SR|R)\)$/i.exec(s)
+  if (named) return [named[1].trim()]
   const nw = /^New\s+(?:Apex\s+|Anima\s+)?(?:SSR|SR|R):?\s+(.+?)(?:\s*\(([^)]+)\))?$/i.exec(s)
   if (nw) return [nw[1].trim()]
   const dash = /\s[-–]\s(.+)$/.exec(s)
@@ -100,7 +118,7 @@ export function sectionTitle(h: string): string {
   const s = clean(h.replace(/^◆\s*/, ''))
   const m = /^\[([^\]]+)\]\s*(.*)$/.exec(s)
   if (!m) return s
-  const rest = m[2].replace(/\b(?:limited-time(?: anniversary)?(?: web)? (?:available|event)|limited-time available|grand opening|now open|available|rerun banner|banner)\b/gi, '').replace(/[\s-]+$/, '').trim()
+  const rest = m[2].replace(/\b(?:limited-time(?: anniversary)?(?: web)? (?:available|event)|limited-time available|grand opening|now open|opens|new gameplay|available|rerun banner|banner)\b/gi, '').replace(/[\s-]+$/, '').trim()
   return rest && !/^(?:event|limited-time)$/i.test(rest) ? `${m[1]}: ${rest}` : m[1]
 }
 
@@ -110,9 +128,9 @@ export function etheriaPost(gameId: string, post: Post, faces: Map<string, strin
   const ls = lines(post.contents)
   const posted = post.date * 1000
   const header = /\{STEAM_CLAN_IMAGE\}(\S+?\.(?:png|jpe?g|gif|webp))/i.exec(post.contents)?.[1]
-  const image = header ? `${CLAN_IMG}${header}` : undefined
+  const image = post.image ?? (header ? `${CLAN_IMG}${header}` : undefined)
   // Los títulos llevan espacios de no separación («Patch Note | SS6.4»).
-  const ver = /Patch\s+Note\s*\|\s*(SS\d+(?:\.\d+)?)/i.exec(clean(post.title))?.[1]
+  const ver = /Patch\s+Notes?\s*\|\s*(SS\d+(?:\.\d+)?)/i.exec(clean(post.title))?.[1]
   const events: GameEvent[] = []
   // Mantenimiento: «2026/11/04 at 03:00 (UTC-5), expected to last 2 hours.»
   const mt = ls.map(l => /(\d{4})\/(\d{1,2})\/(\d{1,2}) at (\d{1,2}):(\d{2}) \(UTC([+-]\d{1,2})\),? expected to last (\d+) hours?/i.exec(l)).find(Boolean)
@@ -143,7 +161,7 @@ export function etheriaPost(gameId: string, post: Post, faces: Map<string, strin
         if (!p || !who) continue
         const names = animusOf(who)
         const v = /\(([^)]+)\)\s*$/.exec(who)?.[1]
-        const variant = v && !/^(?:constant|limited)$/i.test(v) ? v : undefined
+        const variant = v && !/^(?:constant|limited|ssr|sr|r)$/i.test(v) ? v : undefined
         events.push({
           id: `${gameId}:banner:steam:${key(who)}:${iso(p.start).slice(0, 10)}`, gameId, kind: 'banner', title: names[0] ?? who, image,
           description: clean(who), start: iso(p.start), end: iso(p.end), items: [], pulls: 0, source: 'api', official: true,
@@ -184,15 +202,34 @@ async function get(url: string): Promise<string> {
   return res.text()
 }
 
+/** Notas de parche de la web oficial (las de los últimos 90 días, como mucho 4: lista + 1 consulta por aviso, caché de 12 h). */
+async function officialPosts(now: number): Promise<Post[]> {
+  const list = ((JSON.parse(await get(NEWS))?.data?.list ?? []) as Article[])
+    .filter(a => /patch notes?\s*\|/i.test(clean(a.title)) && /^https:\/\/website\.xdcdn\.net\//.test(a.content_url) && now - Date.parse(a.time) < 90 * DAY)
+    .slice(0, 4)
+  const out: Post[] = []
+  for (const a of list) {
+    const j = await get(a.content_url).then(t => JSON.parse(t) as { content?: string; cover?: string }).catch(() => null)
+    if (!j?.content) continue
+    // La fecha de la lista es la de China (UTC+8).
+    out.push({ title: a.title, date: Date.parse(`${a.time}T00:00:00+08:00`) / 1000, contents: htmlToNote(j.content), feedname: 'official', image: j.cover || a.cover })
+  }
+  if (!out.length) throw new Error('sin notas de parche')
+  return out
+}
+
 export async function syncEtheria(gameId: string, now = Date.now()): Promise<GameSync> {
-  const [st, pr, cd] = await Promise.allSettled([get(STEAM), get(PRYDWEN), syncPocketGamerCodes('etheria-restart', 'codes', true)])
-  if (st.status === 'rejected') throw st.reason
-  if (pr.status === 'rejected') console.warn('[etheria] prydwen:', (pr.reason as Error)?.message)
-  if (cd.status === 'rejected') console.warn('[etheria] códigos:', (cd.reason as Error)?.message)
+  const [web, st, pr, cd] = await Promise.allSettled([officialPosts(now), get(STEAM), get(PRYDWEN), syncPocketGamerCodes('etheria-restart', 'codes', true)])
+  if (web.status === 'rejected' && st.status === 'rejected') throw web.reason
+  for (const [name, r] of [['web oficial', web], ['steam', st], ['prydwen', pr], ['códigos', cd]] as const)
+    if (r.status === 'rejected') console.warn(`[etheria] ${name}:`, (r.reason as Error)?.message)
   const faces = pr.status === 'fulfilled' ? prydwenFaces(pr.value) : new Map<string, string>()
-  const posts = ((JSON.parse(st.value)?.appnews?.newsitems ?? []) as Post[])
-    .filter(n => n.feedname === 'steam_community_announcements' && now - n.date * 1000 < 90 * DAY)
-    .sort((a, b) => b.date - a.date)
+  const steam = st.status === 'fulfilled' ? ((JSON.parse(st.value)?.appnews?.newsitems ?? []) as Post[])
+    .filter(n => n.feedname === 'steam_community_announcements' && now - n.date * 1000 < 90 * DAY) : []
+  // La web oficial va primero (publica antes y con portada); de Steam, solo las notas que la web no trae.
+  const official = web.status === 'fulfilled' ? web.value : []
+  const has = new Set(official.map(p => key(p.title)))
+  const posts = [...official, ...steam.filter(p => !has.has(key(p.title)))].sort((a, b) => b.date - a.date)
   const byKey = new Map<string, GameEvent>()
   const patches = new Map<string, Patch>()
   for (const p of posts) {

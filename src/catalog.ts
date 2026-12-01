@@ -80,6 +80,10 @@ const ART: Record<string, string> = {
   lads: 'https://assets.papegames.com/resources/cdn/20260707/d692d73d8b755244.jpg',
   // Azur Promilia (30 nov 2026): las capturas de la App Store japonesa (id6787982572) son verticales; el arte clave de su web oficial
   // (azurpromilia.jp, la imagen para compartir "poster", 1920×1080, sin texto), en el CDN de Yostar.
+  // Project Sekai / HATSUNE MIKU: COLORFUL STAGE! (1 dic 2026): primera captura de la App Store de EE. UU. (apaisada, 2796×1290).
+  pjsk: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/99/64/18/996418dd-d05e-74c6-acfd-a17730d30a21/SEKAI_Screenshot_May26-3_2796x1290_1_v3.jpg/1280x1280bb.jpg',
+  // The Seven Deadly Sins: Origin (1 dic 2026): la primera captura de la App Store (apaisada, 2796×1290).
+  sevendso: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/71/d3/06/71d306b1-ccb9-8c04-b72c-03847f00ea85/SDO_iOS_2796x1290_1_EN.jpg/1280x1280bb.jpg',
   // Etheria: Restart (30 nov 2026): capturas de la App Store verticales; el arte de biblioteca de Steam (library_hero, 1920×620, sin texto).
   etheria: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2084970/library_hero.jpg',
   azurpromilia: 'https://webusstatic.yo-star.com/azurpromilia-jp/azurpromilia-jp-official-2026/prod/azurpromiliajpofficial2026/assets/poster-DGAu94FG.jpg',
@@ -214,6 +218,14 @@ export const CATALOG: Game[] = [
   // rotatorios) + retratos de Prydwen + códigos de PocketGamer (src/sources/etheria.ts). Tres servidores (Global, Asia, Europa: servers.ts).
   def('etheria', 'Etheria: Restart', 'ER', 'XD', '#8f9bff', '#1d2148', 21, '', 'Etheria: Restart', 'etheria',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/48/d8/16/48d81675-f1c4-cc59-adb5-ef5d295d09ec/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
+  // The Seven Deadly Sins: Origin (1 dic 2026): avisos oficiales de su web (7origin.netmarble.com: uno por banner y por evento, con imagen, periodo
+  // en UTC y recompensas) + aviso de versión (temporada de ranking, sectores semanales, códigos) (src/sources/sevendso.ts). Un solo servidor (UTC).
+  def('sevendso', 'The Seven Deadly Sins: Origin', '7DSO', 'Netmarble', '#e0a63f', '#2a1a12', 21, '', 'The Seven Deadly Sins: Origin', 'sevendso',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4e/74/d6/4e74d6d8-989b-a620-334a-75b3f10f5f9d/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
+  // HATSUNE MIKU: COLORFUL STAGE! (Project Sekai EN, 1 dic 2026): base de datos maestra del cliente EN (Sekai-World; eventos y gachas con hora exacta,
+  // también los ya cargados que aún no empiezan) + imágenes del espejo asset3.pjsekai.moe (src/sources/pjsk.ts). Un solo servidor (horas UTC).
+  def('pjsk', 'HATSUNE MIKU: COLORFUL STAGE!', 'PJSK', 'SEGA / Colorful Palette', '#33ccbb', '#123a3a', 0, '', 'Project Sekai', 'pjsk',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/89/2a/bf/892abfe4-c31b-f7ac-5750-34494e386282/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
   // `wip`: mientras su copia no tenga eventos vigentes, sale como "En construcción" y no se puede seguir.
   // Resident Evil Survival Unit y Sword Master Story: sin web de avisos con fechas (src/sources/mobilegames.ts). Parche de la App Store, códigos y,
   // si el dueño sigue sus anuncios, eventos por Discord (canales "resu" y "swordmaster"). Sword Master Story: también Steam en cuanto publique avisos.

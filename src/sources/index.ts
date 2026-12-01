@@ -39,6 +39,8 @@ import { syncGranblue } from './granblue'
 import { syncLads } from './lads'
 import { syncAzurPromilia } from './azurpromilia'
 import { syncEtheria } from './etheria'
+import { sync7dso } from './sevendso'
+import { syncPjsk } from './pjsk'
 import { syncPocket } from './ptcgp'
 import { syncResu, syncSwordMaster } from './mobilegames'
 import { azurPolish, syncAzurLane } from './azurlane'
@@ -633,6 +635,10 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'azurpromilia': return syncAzurPromilia(id)
     // Etheria: Restart (30 nov 2026): notas de parche de Steam (horas exactas por servidor) + retratos de Prydwen + códigos de PocketGamer.
     case 'etheria': return syncEtheria(id)
+    // The Seven Deadly Sins: Origin (1 dic 2026): avisos oficiales de 7origin.netmarble.com (banners, eventos con imagen y recompensas, ranking, códigos).
+    case 'sevendso': return sync7dso(id)
+    // HATSUNE MIKU: COLORFUL STAGE! (1 dic 2026): base de datos maestra del cliente EN (horas exactas) + imágenes del espejo asset3.pjsekai.moe.
+    case 'pjsk': return syncPjsk(id)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)

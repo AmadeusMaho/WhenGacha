@@ -327,6 +327,11 @@ const ECON: Record<string, Econ> = {
   // mucho a los 140 (50/50). Ninguna fuente publica las diarias en cifras: sin `sources`, cada jugador pone las suyas.
   // Azur Promilia (30 nov 2026, Game8 Japón "ガチャのおすすめ" y "秘虹晶の集め方"): 160 秘虹晶 por observación; 5★ de personaje seguro a las 90
   // (sin 50/50, el contador pasa al siguiente banner limitado) y de Anima a las 80. Ninguna guía da aún las diarias en cifras: sin `sources`.
+  // HATSUNE MIKU: COLORFUL STAGE! (1 dic 2026): 300 Crystals por tirada (3000 la de 10); en los gachas con canje, la carta elegida a las 300 tiradas.
+  pjsk: { currency: 'Crystal', per: 300, pass: 0, pity: 300, sources: [] },
+  // The Seven Deadly Sins: Origin (1 dic 2026, aviso oficial de cada Pick Up): 300 Star Fragments (o 1 Hero Pick Up Draw Ticket) por tirada; SSR
+  // seguro a las 80 (50 % de que sea el destacado) y el destacado, como mucho a las 120 ("120th Draw Bonus"). Sin cifra oficial de las diarias.
+  sevendso: { currency: 'Star Fragment', ticket: 'Hero Pick Up Draw Ticket', per: 300, pass: 0, pity: 120, sources: [] },
   // Etheria: Restart (30 nov 2026, guías de Prydwen "Gacha System" y Sportskeeda): 300 Hydra Crystals por tirada en los banners Apex limitados;
   // SSR seguro a las 80 (antes 100; aviso de los desarrolladores). Pase mensual: 100 al día. Sin cifra fiable de las diarias.
   etheria: { currency: 'Hydra Crystal', per: 300, pass: 100, pity: 80, sources: [] },

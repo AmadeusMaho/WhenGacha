@@ -1827,14 +1827,45 @@ nuevas en el proxy:
   alguno antiguo: no hay otra fuente con fechas.
 - **Recompensas**: las notas no dan cifras («rewards such as …»): sin tiradas por evento. Tiradas: 300 Hydra Crystals (banners Apex), pity 80, pase 100/día.
 
-**Descartados el 30 nov 2026** (pedido del dueño: solo juegos con horas exactas, imágenes de banners, rotatorios… como los demás):
-- **The Seven Deadly Sins: Origin** (Steam 3679080): avisos excelentes (horas UTC, banners, temporadas de ranking, sectores semanales, códigos en las
-  notas de versión), pero **sin imágenes ni retratos**: Prydwen no lo cubre, GameWith (gamewith.net/7ds-origin) se quedó antes de Melascula y Game8
-  no tiene lista al día. Volver a mirar si aparece una wiki o Prydwen lo añade.
-- **Project Sekai (EN)**: la base de datos maestra (Sekai-World/sekai-master-db-en-diff) da horas exactas de eventos y gachas, también los próximos.
-  `gachas.json` pesa 44 MB, pero GitHub Pages admite `Range: bytes=-400000` (los últimos ~400 KB, los gachas nuevos) y el proxy podría aceptar el 206.
-  Lo que falla son las **imágenes**: storage.sekai.best (el único que publica los recursos) no respondió ni desde el servidor ni desde el navegador
-  (30 nov 2026). Sin imágenes fiables, no se añade.
-- **Snowbreak: Containment Zone**: sus avisos de Steam se pararon en enero de 2026 y no hay otra fuente con fechas.
-- **Tower of Fantasy**: Steam dejó de publicar los avisos de eventos (con horas) en marzo de 2026; ahora solo el resumen de cada versión.
-- **Heaven Burns Red (global)**, **Ash Echoes (global)**, **Cookie Run: Kingdom**: sin fuente con calendario y horas (ni Steam, ni wiki al día, ni guía).
+**Web oficial de Etheria (1 dic 2026)**: etheria.xd.com publica las notas de parche un día antes que Steam (SS7.1, la colaboración con Guilty Gear,
+salió el 1 dic para el parche del 2 dic). La web pide la lista a poster-api.xd.com (bloque `etheria-website-news-global`, `language=en_US`; con `en` sale
+vacía) y cada aviso a website.xdcdn.net (`/xindong/form/2080001.com/news/<id>_en_US.json`, HTML + `cover`). Reglas nuevas `xd-etheria` y `xdcdn-etheria`.
+Manda la web (con su portada como arte de los banners); de Steam solo entra lo que la web no trae. Nombres nuevos: «New Kinetic Animus: Sol Badguy (SSR)».
+
+## The Seven Deadly Sins: Origin (añadido el 1 dic 2026)
+
+`src/sources/sevendso.ts`. Netmarble, global, un servidor (UTC). Regla nueva `7origin`: la sección de noticias de 7origin.netmarble.com (robots.txt
+"Allow: /") pide al foro de Netmarble `/api/data-list?forumId=7dso_en…` (2 páginas de 12) y `/api/data-article?forumId=7dso_en&id=…&menuSeq=…`.
+- **Un aviso por banner y por evento** (menú 8), con imagen propia y periodo: «November 25 (Wed) 07:00 - December 16 (Wed) 06:59:59 (UTC)» o «After the
+  November 19 (Thu) Maintenance - Until the December 9 (Wed) Maintenance (UTC)». Los bloques «[Melascula Pick Up - Soul Glutton]» y «✦ Hero Melascula
+  Trial Event» de un aviso son elementos aparte.
+- **Mantenimientos**: el aviso «Version 2.4 Maintenance Schedule» (menú 2) da la hora real («01:00 - 09:30 (UTC)»; las tachadas van pegadas: vale la
+  última). Sin aviso, los de versión empiezan hacia las 01:00 y acaban hacia las 09:00 UTC (2.0–2.4): "≈".
+- **Recompensas** con cifra («- Star Fragment x300», «Hero Pick Up Draw Ticket x5») → tiradas: 300 Star Fragments o 1 Hero Pick Up Draw Ticket.
+  Pity: SSR a las 80 y el destacado como mucho a las 120 («120th Draw Bonus»).
+- **Aviso de versión**: versión y nombre («「The Truth Beneath the Water」 Version 2.4»), temporada de ranking, jefe de ranking, sectores semanales de
+  Timespace Junction (miércoles 07:00 UTC) y **códigos** (tabla «Coupon Code | Reward», con su caducidad). La siguiente versión, estimada en el
+  mantenimiento con que acaban los Pick Up (2.5, 9 dic).
+- **Retratos**: la miniatura del aviso «Hero ‘[SSR] Melascula’ Details»; si no, la imagen del banner. Los objetos de las recompensas, sin icono.
+- Steam (3679080) publica los mismos textos sin imágenes: no se usa.
+
+## HATSUNE MIKU: COLORFUL STAGE! / Project Sekai EN (añadido el 1 dic 2026)
+
+`src/sources/pjsk.ts`. Regla nueva `sekai-db`: events, gachas (~44 MB), cards (~30 MB), gameCharacters y eventCards de la base de datos maestra del
+cliente EN (raw.githubusercontent.com/Sekai-World/sekai-master-db-en-diff, la que usa Sekai Viewer). Como `akgamedata`, se descarga entera cada 12 h
+y el proxy guarda solo lo reciente (`sekaiShrink`: 40 eventos, gachas que acaban después de hace 30 días, 500 cartas). Horas exactas (ms) y lo ya
+cargado aunque no haya empezado (5.º aniversario: gachas del 7 dic visibles el 30 nov). Los eventos «Test Event» y los gachas permanentes, de principiante
+y de regreso no se listan; los gratis, de selección, garantizados y COLORFUL+, menores.
+- **Imágenes**: storage.sekai.best (Sekai Viewer) no respondía el 1 dic 2026; se usa el espejo público asset3.pjsekai.moe (arte de carta 630×360 para los
+  banners, icono de carta 128 px para los destacados, banner del evento 488×208). Si deja de responder, los elementos se quedan sin imagen.
+- **Sin códigos** (la versión EN casi no los usa) ni **recompensas por evento** (resourceBoxes pesa 30 MB y no se relaciona con el evento sin más tablas).
+  Tiradas: 300 Crystals; canje a las 300 en los gachas con "ceil".
+- Probado: GitHub Pages admite `Range: bytes=-N` (los últimos N bytes) por si hace falta no bajar los 44 MB.
+
+**Descartados (30 nov y 1 dic 2026)**, buscadas más fuentes para cada uno:
+- **Snowbreak: Containment Zone**: Steam sin avisos desde enero; su web oficial (snowbreak.amazingseasun.com) sigue anunciando la actualización del 29 de enero
+  (el juego estuvo cerrado del 2 mar al 8 may 2026 y no la han puesto al día). Sin fuente con fechas.
+- **Tower of Fantasy**: Steam solo resume cada versión (sin horas de eventos desde marzo de 2026) y el servidor nuevo ("Warp") quitó el gacha.
+- **Heaven Burns Red (global)**: ni Steam ni sección de noticias en su web (heavenburnsred.yo-star.com: solo un carrusel); los avisos salen en X.
+- **Ash Echoes (global)**: cerró el 18 jun 2026.
+- **Cookie Run: Kingdom**: la wiki (cookierun.wiki) da el día del parche sin horas y su robots.txt cierra el sitio a varios robots; sin otra fuente.

@@ -117,6 +117,19 @@ const SOURCES = [
   { name: 'starforce', ttl: 3 * HOUR, test: u => u.hostname === 'poster-api.starforce.tw' && u.pathname === '/api/v1.0/form/articles/list'
     && u.searchParams.get('block_code') === 'ssrpg-website-news' && u.searchParams.get('language') === 'en' && Number(u.searchParams.get('page_size') ?? 0) <= 12
     && [...u.searchParams.keys()].every(k => ['block_code', 'language', 'page', 'page_size'].includes(k)) },
+  // The Seven Deadly Sins: Origin (1 dic 2026): la sección de noticias de su web oficial (7origin.netmarble.com, robots.txt "Allow: /"): lista (2 páginas
+  // de 12) y aviso suelto, del foro "7dso_en" (src/sources/sevendso.ts).
+  { name: '7origin', ttl: 3 * HOUR, test: u => u.hostname === '7origin.netmarble.com' && u.searchParams.get('forumId') === '7dso_en' && (
+    (u.pathname === '/api/data-list' && ['0', '12'].includes(u.searchParams.get('start') ?? '') && u.searchParams.get('rows') === '12'
+      && [...u.searchParams.keys()].every(k => ['forumId', 'start', 'rows', 'name', 'tab', 'parentMenuSeq'].includes(k)))
+    || (u.pathname === '/api/data-article' && /^\d{1,6}$/.test(u.searchParams.get('id') ?? '') && /^\d{1,2}$/.test(u.searchParams.get('menuSeq') ?? '')
+      && [...u.searchParams.keys()].every(k => ['forumId', 'id', 'menuSeq'].includes(k)))) },
+  // Etheria: Restart (1 dic 2026): la web oficial (etheria.xd.com, robots.txt "Allow: /") pide su lista a poster-api.xd.com (bloque de noticias global,
+  // inglés) y cada aviso a website.xdcdn.net (src/sources/etheria.ts). Solo esa lista y los avisos de su carpeta.
+  { name: 'xd-etheria', ttl: 3 * HOUR, test: u => u.hostname === 'poster-api.xd.com' && u.pathname === '/api/v1.0/form/articles/list'
+    && u.searchParams.get('block_code') === 'etheria-website-news-global' && u.searchParams.get('language') === 'en_US' && Number(u.searchParams.get('page_size') ?? 0) <= 12
+    && [...u.searchParams.keys()].every(k => ['block_code', 'language', 'page', 'page_size'].includes(k)) },
+  { name: 'xdcdn-etheria', ttl: 12 * HOUR, test: u => u.hostname === 'website.xdcdn.net' && /^\/xindong\/form\/2080001\.com\/news\/[A-Za-z0-9]{6,20}_en_US\.json$/.test(u.pathname) && !u.search },
   { name: 'xdcdn', ttl: 12 * HOUR, test: u => u.hostname === 'website.xdcdn.net' && /^\/form\/website\/news\/[A-Za-z0-9]{6,20}\/en\.json$/.test(u.pathname) && !u.search },
   // MONGIL: STAR DIVE: avisos oficiales del tablón "Events" (menú 6) del foro de Netmarble, la API pública que usa su web. Lista (máx. 12) y aviso suelto.
   { name: 'netmarble', ttl: 3 * HOUR, test: u => u.hostname === 'forum.netmarble.com' && u.searchParams.get('menuSeq') === '6' && (
@@ -228,6 +241,11 @@ const SOURCES = [
   // Solo páginas de artículo (versión y personaje), sin parámetros ni espacios de nombres especiales.
   { name: 'grayravens', ttl: 12 * HOUR, test: u => u.hostname === 'grayravens.com' && /^\/wiki\/[^/]+$/.test(u.pathname) && !u.search
     && !/^\/wiki\/(Special|File|Talk|User|Category|Template|MediaWiki|Help|Module)(_talk)?:/i.test(u.pathname) },
+  // Project Sekai (1 dic 2026): base de datos maestra del cliente EN (repo público Sekai-World/sekai-master-db-en-diff, el que usa Sekai Viewer).
+  // gachas.json (~44 MB) y cards.json (~30 MB) se descargan cada 12 h y el proxy guarda solo lo reciente y los campos que usa src/sources/pjsk.ts (`sekaiShrink`).
+  { name: 'sekai-db', ttl: 12 * HOUR, maxBody: 48 * 1024 * 1024, test: u => u.hostname === 'raw.githubusercontent.com' && !u.search
+    && /^\/Sekai-World\/sekai-master-db-en-diff\/main\/(events|gachas|cards|gameCharacters|eventCards)\.json$/.test(u.pathname),
+    shrink: j => sekaiShrink(j) },
   // Arknights: datos del cliente EN (repo público actualizado por GitHub Actions con arkprts; sin licencia: decisión del dueño, 6 nov 2026).
   // activity_table pesa ~18 MB: se descarga cada 6 h y el proxy guarda solo el calendario (`shrink`, unos KB), que es lo que reciben recolector y navegadores.
   { name: 'akgamedata', ttl: 6 * HOUR, maxBody: 48 * 1024 * 1024, test: u => u.hostname === 'raw.githubusercontent.com' && /^\/ArknightsAssets\/ArknightsGamedata\/master\/en\/gamedata\/excel\/(activity|gacha|character|campaign|stage)_table\.json$/.test(u.pathname),
@@ -308,6 +326,23 @@ function store(key, entry) {
 }
 
 /**
+ * Project Sekai: recorta un archivo de la base de datos maestra según su forma (eventos, gachas, cartas, personajes, cartas de evento).
+ * Solo lo reciente: los 40 últimos eventos, los gachas que acaban después de hace 30 días, las 500 últimas cartas y las cartas de los 40 últimos eventos.
+ */
+function sekaiShrink(j) {
+  if (!Array.isArray(j) || !j.length) return []
+  const f = j[0]
+  const recent = Date.now() - 30 * 24 * 3_600_000
+  if ('eventType' in f) return j.slice(-40).map(e => ({ id: e.id, name: e.name, eventType: e.eventType, assetbundleName: e.assetbundleName, startAt: e.startAt, aggregateAt: e.aggregateAt, closedAt: e.closedAt, unit: e.unit }))
+  if ('gachaType' in f) return j.filter(g => g.endAt > recent).map(g => ({ id: g.id, name: g.name, gachaType: g.gachaType, assetbundleName: g.assetbundleName, startAt: g.startAt, endAt: g.endAt,
+    ceil: !!g.gachaCeilItemId, pickups: (g.gachaPickups ?? []).map(p => p.cardId) }))
+  if ('cardRarityType' in f) return j.slice(-500).map(c => ({ id: c.id, characterId: c.characterId, prefix: c.prefix, assetbundleName: c.assetbundleName, cardRarityType: c.cardRarityType }))
+  if ('givenName' in f) return j.map(c => ({ id: c.id, firstName: c.firstName, givenName: c.givenName, unit: c.unit }))
+  if ('eventId' in f && 'cardId' in f) { const ids = [...new Set(j.map(x => x.eventId))].slice(-40); return j.filter(x => ids.includes(x.eventId)).map(x => ({ eventId: x.eventId, cardId: x.cardId })) }
+  return []
+}
+
+/**
  * Petición HTTPS simple (solo User-Agent y Accept), sin seguir redirecciones. Se usa en lugar de `fetch` porque algunas
  * fuentes (p. ej. Prydwen) rechazan las cabeceras extra que añade el `fetch` de Node pero aceptan este cliente
  * con el mismo User-Agent identificado. Devuelve una respuesta con la forma mínima de `Response`.
@@ -358,7 +393,7 @@ const BLOCK_PAUSE = 24 * HOUR
 const pauseFor = fails => (fails >= BLOCK_AFTER ? BLOCK_PAUSE : Math.min(10 * MIN * 2 ** Math.max(0, fails - 1), 2 * HOUR))
 
 /** Peticiones a gachafocus de una en una y con esta separación, para no hacer ráfagas (sus reglas de Cloudflare no son públicas). */
-const GAP = { 'gbf.wiki': 3000, 'loveanddeepspace.wiki.gg': 3000, 'bannerhistory.app': 5000, 'api.atlasacademy.io': 1000, 'grandorder.gamepress.gg': 5000, 'api.onstove.com': 3000, 'webapi.browndust2.com': 2000, 'gachafocus.com.br': 2000,  'gachalife-production.up.railway.app': 3000, 'hw-media-cdn-mingchao.kurogame.com': 3000, 'media-cdn-zspms.kurogame.net': 3000, 're1999.bluepoch.com': 3000, 'nikke.gg': 5000, 'neverness.gg': 5000, 'discord.com': 1500, 'game8.co': 5000, 'grayravens.com': 3000, 'lootandwaifus.com': 3000, 'iopwiki.com': 20_000 /* Crawl-delay de su robots.txt (antes 2 s: nos frenaba en Botkeep) */, 'gamewith.ai': 3000, 'gamewith.net': 3000, 'gamewith.jp': 3000, 'game8.jp': 5000, 'azurpromilia.wikiru.jp': 3000, 'forum.netmarble.com': 2000, 'azurlane.yo-star.com': 3000, 'bbs-api-os.hoyolab.com': 3000, 'mobilematters.gg': 3000, 'ptn.aisnogames.com': 3000, 'www.pocketgamer.com': 3000, 'www.kaiden.gg': 3000, 'wizardry.info': 3000, 'poster-api.starforce.tw': 2000, 'website.xdcdn.net': 1000, 'www.game.guide': 3000, 'www.gacha.gg': 3000, 'mad.altterisk.cc': 2000, 'ucngame.com': 3000, 'www.memuplay.com': 3000, 'l11-web-api.biligames.com': 3000, 'gf2-web-us-api.sunborngame.com': 2000, 'sg-community.playerinfinite.com': 3000, 'stellasora.global': 3000, 'api.steampowered.com': 1500, 'www.prydwen.gg': 10_000 /* Crawl-delay de su robots.txt */, 'www.gematsu.com': 10_000 /* ídem */, 'gamingonphone.com': 3000, 'www.siliconera.com': 3000, 'gametora.com': 3000, 'itunes.apple.com': 3500 /* ~20/min */, 'persona5x.com': 5000, 'forum.nexon.com': 4000, 'www.arknights.global': 3000, 'imivi.github.io': 2000, 'feheroes.fandom.com': 6000 /* su API corta tras 2–3 consultas seguidas (feh.ts) */, 'pokemonmasters-game.com': 3000, 'www.serebii.net': 6000 /* corta conexiones seguidas (socket hang up) */, 'dblegends.net': 4000, 'www.masterduelmeta.com': 3000 }
+const GAP = { 'gbf.wiki': 3000, 'loveanddeepspace.wiki.gg': 3000, 'bannerhistory.app': 5000, 'api.atlasacademy.io': 1000, 'grandorder.gamepress.gg': 5000, 'api.onstove.com': 3000, 'webapi.browndust2.com': 2000, 'gachafocus.com.br': 2000,  'gachalife-production.up.railway.app': 3000, 'hw-media-cdn-mingchao.kurogame.com': 3000, 'media-cdn-zspms.kurogame.net': 3000, 're1999.bluepoch.com': 3000, 'nikke.gg': 5000, 'neverness.gg': 5000, 'discord.com': 1500, 'game8.co': 5000, 'grayravens.com': 3000, 'lootandwaifus.com': 3000, 'iopwiki.com': 20_000 /* Crawl-delay de su robots.txt (antes 2 s: nos frenaba en Botkeep) */, 'gamewith.ai': 3000, 'gamewith.net': 3000, 'gamewith.jp': 3000, 'game8.jp': 5000, 'azurpromilia.wikiru.jp': 3000, 'forum.netmarble.com': 2000, 'azurlane.yo-star.com': 3000, 'bbs-api-os.hoyolab.com': 3000, 'mobilematters.gg': 3000, 'ptn.aisnogames.com': 3000, 'www.pocketgamer.com': 3000, 'www.kaiden.gg': 3000, 'wizardry.info': 3000, 'poster-api.starforce.tw': 2000, 'website.xdcdn.net': 1000, 'poster-api.xd.com': 2000, '7origin.netmarble.com': 2000, 'www.game.guide': 3000, 'www.gacha.gg': 3000, 'mad.altterisk.cc': 2000, 'ucngame.com': 3000, 'www.memuplay.com': 3000, 'l11-web-api.biligames.com': 3000, 'gf2-web-us-api.sunborngame.com': 2000, 'sg-community.playerinfinite.com': 3000, 'stellasora.global': 3000, 'api.steampowered.com': 1500, 'www.prydwen.gg': 10_000 /* Crawl-delay de su robots.txt */, 'www.gematsu.com': 10_000 /* ídem */, 'gamingonphone.com': 3000, 'www.siliconera.com': 3000, 'gametora.com': 3000, 'itunes.apple.com': 3500 /* ~20/min */, 'persona5x.com': 5000, 'forum.nexon.com': 4000, 'www.arknights.global': 3000, 'imivi.github.io': 2000, 'feheroes.fandom.com': 6000 /* su API corta tras 2–3 consultas seguidas (feh.ts) */, 'pokemonmasters-game.com': 3000, 'www.serebii.net': 6000 /* corta conexiones seguidas (socket hang up) */, 'dblegends.net': 4000, 'www.masterduelmeta.com': 3000 }
 const gates = new Map() // host -> promesa de la última petición en cola
 function throttle(host) {
   const gap = GAP[host]
