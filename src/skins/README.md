@@ -552,3 +552,58 @@ fondo real (antes tomaba el degradado como fondo y daba 1:1).
   salvo los marcados `IMG` (texto sobre arte) y la "×" del botón de cerrar (transparente a propósito: el aspa va en una máscara).
   - **Cambio en `skin-contrast.js`:** si la primera capa de fondo es un adorno de tamaño fijo en px y el elemento tiene color de fondo, mide contra ese color.
 - **Pendiente del dueño:** fondos animados con Wallpaureka (id `endfield` ya en `SKIN_NAMES`); mientras, cuatro pantallas de carga del juego.
+
+## Skin Reverse: 1999 (1 dic 2026)
+
+- **`reverse1999.css`**: la interfaz del juego. Cuero oscuro y latón, papel crema mecanografiado y sellos de lacre (latón de adorno `#c9a45c`,
+  latón como texto `#e0bf78` = 9,4:1, papel `#ebe0c7` con tinta `#2a1f14` = 12,6:1, lacre `#8c2a22` con texto crema = 7,6:1). Fuentes Playfair Display
+  (títulos), Lora (texto) y Special Elite (máquina de escribir: fechas, etiquetas, sellos), de Google Fonts (OFL).
+  - **La lluvia que sube** (el fenómeno de "La Tormenta"): sustituye a las motas de `.skin-live-fx` sobre los fondos fijos y va en `.aurora::before`
+    sin fondo; tres rejillas de 220, 330 y 165 px (dividen 660) que suben 660 px por vuelta con transform. Encima, grano de película (SVG en línea) y viñeta.
+  - **Pestañas**: carpetas de expediente con el icono de línea del menú del juego (máscara, toma el color del texto); la elegida, papel crema con un punto de lacre.
+  - **Paneles**: doble filete de latón (`--r9-frame`). **Títulos**: rombo de latón y filete que se apaga. **Lo urgente**: sello de goma rojo torcido.
+  - **Línea de tiempo**: "1999" en la esquina; barras con el canto de su tipo (banner latón, evento papel, desafío lacre); lo transcurrido es una película
+    perforada; rótulos de sección como etiqueta de papel mecanografiada.
+  - **Destacados**: fotos antiguas con paspartú crema, cinta adhesiva arriba y el nombre a máquina en el margen; cada una inclinada a un lado.
+    **Cabeceras de la ventana del evento**: etiqueta de papel con el ojal. Cerrar: botón de latón redondo.
+  - **Pie**: la película perforada de un cine de los años 20 en el borde de arriba. **Al cambiar de pestaña**: el destello parpadeante de un proyector.
+  - **Nombre de la web**: Playfair cursiva del crema al latón con el filete y el rombo del logo; **insignia Premium**: entrada de cine con los bordes troquelados.
+- **Recursos** (`public/skins/reverse1999/`): del repo público github.com/myssal/Reverse-1999-CN-Asset (cliente CN, © Bluepoch; el dueño decidió usarlo).
+  El repo pesa ~34 GB: se exploró con la API de árboles de GitHub y se bajaron solo las piezas (scratchpad `r99/tree.mjs`). Lista en la cabecera del CSS:
+  iconos del menú principal (`ic-*.webp`), fondos de inicio de sesión, de la Maleta y la calle de neón (`still-*.webp`, 1600 px, recortados a 16:9).
+  En "Mis gachas", la sala de la Maleta, quieta (`tabLive`).
+- **Reproductor** (`.tv-reverse1999` en skins.css): una radio de capilla de los años 20 (nogal con veta; en el arco, la tela del altavoz tras
+  listones de nogal y una placa de latón "1999"), el vídeo en su marco de latón, debajo el **casete** del menú de música del juego (el juego
+  guarda cada canción en una cinta: `bgmtoggle_spriteset/1011001_2`) metido en la pletina: su carátula está vaciada y por ahí asoma la
+  **miniatura de la canción que suena** (`--tv-thumb`, con un velo sepia; sin ella, la carátula original), los carretes giran en sus agujeros y el
+  título va a máquina en una etiqueta de papel pegada. Los modos son teclas de marfil (la elegida hundida y de lacre) y hay tres mandos de
+  baquelita. Por detrás asoma una **bocina de gramófono renderizada en 3D** (`horn.webp`, `scripts/skin-r1999-horn3d.py`: superficie
+  de revolución con labio enrollado, luz cálida, contraluz fría, brillo especular y metal cepillado; necesita numpy) que solo se balancea
+  un poco (1,2° en 4 s) y suelta notas que suben con una curva (`.tv-grille`). ~230 × 390 px más la bocina; en móvil, margen derecho de 62 px para que la bocina acabe en el borde de 375 px.
+  - Versiones descartadas el mismo día (dueño): una bocina SVG propia ("se veía como flash"); la bocina del aparato de música del juego
+    (`bgmtoggle_mechine`: desenfocada y, sobre todo, cortada por arriba en el original); un abanico de rayos de latón en el arco ("parecía un
+    sol"); un casete hecho en CSS; el casete real pegado encima de la madera ("se ve superpuesto", con el corte de abajo atravesando la
+    pieza inferior de la cinta): ahora va dentro de una ventana de pletina de 192×96 con marco de latón, sombra interior y reflejo de cristal,
+    cortado tras la franja de la etiqueta; y un latido con destello en la bocina ("se ve muy IA"). En el repo no hay otro gramófono nítido (se miraron los atlas `v1a3_radio` y `v1a4_dustyrecords`).
+  **Música**: el audio oficial está en "The 1999 - Topic", pero sin listas por álbum que se puedan cargar. "Todas": recopilaciones de _Merui (la grande, cuyas
+  200 primeras llegan de la 4.1 a la 2.4, y las de cada versión 2.0–2.8), la del juego base (Jonooit) y la lista "EP" del canal oficial. "Populares": los 20 EP
+  oficiales más vistos (Vertin EP "Unexpected Storm", 2,4 M). Todas con oEmbed 200.
+- Revisada con `skin-contrast.js` en Línea, Cuadrícula, ventana del evento, Mis gachas (códigos desplegados), Parches, Tiradas, Filtros, idioma, menú de skins
+  y ventana de apoyo, a 1366, 1000 y 375 px: sin avisos. A 1000 px la cabecera pasa a dos filas, igual que Persona y FGO.
+- **Letrero de "Hoy"** (también en Persona 5X, 1 dic 2026): la hoja base lo centra en la línea con `transform: translateX(-50%)`; un `transform`
+  con solo el giro lo pisaba y el letrero quedaba corrido medio ancho a la derecha. Ahora `translateX(-50%) rotate(…)` con el giro desde la punta,
+  y la flechita del color del letrero. Una skin que gire o incline el letrero tiene que conservar el `translateX(-50%)` (como ZZZ).
+- **Pendiente del dueño**: fondos animados con Wallpaureka (id `reverse1999` ya en `SKIN_NAMES`).
+
+## Lo animado de los reproductores sigue a la música (1 dic 2026)
+
+El ecualizador de Endfield se movía aunque no sonara nada (dueño). Un espectro de verdad no es posible: el audio va dentro de la ventana de
+YouTube (otro origen) y el navegador no deja analizarlo. Lo que sí manda YouTube en sus mensajes es el estado (`onStateChange`, o `playerState`
+en `infoDelivery`: 1 sonando, 2 pausa, 0 terminado, 3 cargando) y el volumen (`volume` 0–100, `muted`). `SkinMusic.tsx` lo pasa al aparato:
+`data-playing` solo mientras suena y no está en silencio, y `--tv-level` (0–1) con el volumen.
+- **Endfield**: las barras solo se animan con `data-playing` y su altura va con el volumen (`scaleY(.35 + .65 × nivel)`); en reposo, sin animación,
+  iguales y aplastadas en una línea tenue (transición de .45 s).
+- **Reverse: 1999**: los carretes del casete se paran y las notas de la bocina desaparecen cuando no suena.
+- Comprobado con órdenes a la ventana (`pauseVideo`, `playVideo`, `setVolume 40`, `mute`, `unMute`): cada cambio se refleja en ~1 s.
+- Una skin nueva con algo animado "de música" debería engancharse igual (`.music-dock.tv-<id>[data-playing]`). Pendiente: el disco de PGR y el
+  globo de FGO siguen girando en pausa.

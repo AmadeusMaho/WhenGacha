@@ -99,6 +99,9 @@ const MUSIC: Record<string, Music> = {
     // "ReDreaming Angel" (5.7 M), Ellen EP "Shark's Gotta Bite" (4.2 M), Billy EP "Billy Mode" (4.0 M), Claret EP "Link Up" (3.6 M), Lighter EP
     // "Fearless" (3.5 M), Norma EP "chaos.exe" (3.2 M), Ju Fufu EP (3.1 M), Yuzuha EP "Wonderland Trickery" (2.9 M). Se quitó "モエチャッカファイア"
     // (108 M): es una canción de 弌誠 en su propio canal, no música de ZZZ.
+    // Vista previa (1 dic 2026, dueño): empieza con «Burning Desires» (el EP de Burnice, 10.2 M en "Sān-Z - Topic", oEmbed 200) en vez de la de Tiësto.
+    // Se comparó con lo más visto de Astra Yao: el MV «Wonderland Reverie» (2.5 M) y «Original Me» (2.0 M).
+    first: 'LCo0KdbVIJM',
     top: ['GkgtQOlJp0Y', 'R3tZmmiKi0o', 'LCo0KdbVIJM', 'NCzUV95VIEI', 'TU5Bt8MLPjk', 'FaxI5oNATLE', 'AkWvzeXDUxY', '7wMz8mDyHgM', 'cK1ABiGuiG0', 'JNfm_nR4OWo', 'Ln0ilmPqXU0', 't_Ng_b28uxM', 'QBGEahKfeco', 'ftIfHp2h7eg', 'fFU7rj7IoLo'],
     // Toda la banda sonora (14 nov 2026): Álbumes de NightBunny8 (pistas de "Sān-Z - Topic"), versiones 3.x de Finding Purposes y la lista "MV" del canal oficial.
     all: { lists: [
@@ -464,14 +467,44 @@ const MUSIC: Record<string, Music> = {
       ['PL3ZV9DVJDWH4ADIYaom_LOR59cYUud9-8', 12], // EP (canal oficial)
     ] },
   },
+  reverse1999: {
+    // Populares (1 dic 2026, vistas de YouTube con yt-dlp; todas con oEmbed 200): los EP del canal oficial "Reverse: 1999" (lista "EP"), de más a menos.
+    // Vertin EP - "Unexpected Storm" (2.4 M), Regulus EP - "ReReReRegulus!" (1.8 M), Druvis III EP - "Take Me Back to You" (1.3 M), Version 2.2 EP - "Goodbye"
+    // (970 k), Version 1.7 Special EP - "Salvation" (632 k), Version 2.5 EP - "Rock Solid" (396 k), Version 1.9 EP - "Dust to Dust" (345 k), Version 1.8 Special
+    // EP - "Polar Night" (334 k), Campbell EP (323 k), Isolde EP - "The Doors" (292 k), 2nd Anniversary EP - "Where All Paths Align" (292 k), Version 1.9 Special
+    // EP - "Reasons" (285 k), Apeiron EP - "Numbers" (279 k), Jiu Niangzi EP - "Fortune Walk" (273 k), Version 1.5 EP - "Go Together" (244 k), Jiu Niangzi EP -
+    // "Where Will She Go" (240 k), Version 2.0 Special EP - "Frisco" (169 k), The Winter Special - "Fairy's Blessing" (151 k), Version 3.2 EP - "Glory Reclaimed"
+    // (121 k), Version 2.0 Special EP - "Disco Through the Night!" (113 k)
+    top: ['s6jaeSFznV8', 'RZUvfUiQuWQ', 'EWDv4g0RFos', 'W56q0syYyTU', 'j354K7WBKnw', 'HWSg_PfkkzU', '00s1oGssVk8', 'w5hG5YUofEI', 'STmX4futgT8', 'lIwhamk88WQ',
+      'QIRATEycEvU', 'y3LHD4bCv1A', 'fGukTzgvQVY', 'Ptl86B6Lyxg', 'SW7mnOT__aw', 'hYDxTd1N3_g', 'AG-ZYJkaB8g', 'E934pEN0vN8', '8ebjaG1VaFs', 'bULLcIlMXhk'],
+    // Toda la banda sonora (1 dic 2026): el audio de la distribuidora ("The 1999 - Topic") no tiene listas por álbum que se puedan cargar, así que van
+    // las recopilaciones de _Merui (la grande, de 4.1 hacia atrás: sus 200 primeras llegan a la 2.4; y las de cada versión 2.0–2.8 para lo anterior), la de
+    // Jonooit con la música del juego base (1.x) y la lista "EP" del canal oficial. Todas con oEmbed 200; algunas pistas se repiten entre listas.
+    all: { lists: [
+      ['PLLubeXa_lNx-H7C9aBC2VUgIk5hb04-py', 424], // Reverse: 1999 OST (_Merui; cuenta como 200)
+      ['PLLubeXa_lNx9qi78Y_z7kKrIdplcFIbvA', 10], // 2.0 "Floor it! To the Golden City"
+      ['PLLubeXa_lNx-vVLqjGDgmvDcwzt9LI-QY', 13], // 2.2 "Tristes Tropiques"
+      ['PLLubeXa_lNx-9OGqxLb8qP8GZ4HZ9A7Ye', 10], // 2.3 "London Dawning"
+      ['PLLubeXa_lNx91qnoSoRBSe2v2VvXg3JcP', 9], // 2.4 "Last Evenings on Earth"
+      ['PLLubeXa_lNx_2UJgv7H3BhHBoTNOuy_dM', 13], // 2.5 "Showdown in Chinatown"
+      ['PLLubeXa_lNx-OcADGrzJjuImonXc5_m1Z', 8], // 2.6 "Folie et Déraison"
+      ['PLLubeXa_lNx-jG88KfgopFEf-lfOqWRoY', 11], // 2.7 "1987 Cosmic Overture"
+      ['PLLubeXa_lNx8bPHxCA9VZPsecfU7I0d3f', 20], // 2.8 "Paradise Regained"
+      ['PLLubeXa_lNx--DKCtKZDYHPalvMLxXh62', 13], // colaboración con Assassin's Creed
+      ['PLcLHktqMeBkLxswQdqVrN0389_Vf4BiG8', 40], // juego base (Jonooit)
+      ['PLMiE0lLmpd0ZsrcqwqSzhEm7e7ApeqsxP', 66], // EP (canal oficial)
+    ] },
+  },
 }
 
 /** Skins con reproductor temático compacto (además de ZZZ, que tiene la tele): HSR funda de vinilo, Genshin pergamino, NIKKE el teléfono del
  *  comandante, WuWa el sintonizador de Frecuencia, Arknights ficha de PRTS, Uma entrada del Winning Live, Blue Archive una conversación de MomoTalk,
  *  PGR el reproductor de CD del juego (caja, disco girando y brazo), FGO CHALDEAS (el globo en la esfera armilar, sobre su
  *  plataforma holográfica), Persona 5X el móvil del Ladrón Fantasma (chat de bocadillos recortados), Endfield una ventana del juego
- *  ("// DIJIANG RADIO", cerrar redondo, corchetes amarillos y el interruptor ON/OFF de Ajustes como modos). Las que no estén aquí usan la ventanita sencilla. */
-const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield'])
+ *  ("// DIJIANG RADIO", cerrar redondo, corchetes amarillos y el interruptor ON/OFF de Ajustes como modos), Reverse: 1999 una radio de capilla de los
+ *  años 20 con la bocina de gramófono de latón y el casete del juego (carretes que giran, título mecanografiado en la etiqueta).
+ *  Las que no estén aquí usan la ventanita sencilla. */
+const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield', 'reverse1999'])
 
 /** Capas de cada aro de CHALDEAS (FGO): más capas = más grosor de canto. */
 const FGO_LAYERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -640,6 +673,36 @@ export default function SkinMusic({ skin, name, lang, preview = false }: { skin:
     setList(t.list)
   }, [open, mode, m])
   const src = m && open ? srcOf(m, mode, list, preview, chunk) : ''
+  // Si suena de verdad y a qué volumen (1 dic 2026, dueño: el ecualizador de Endfield se movía aunque no sonara nada). El audio va dentro de la
+  // ventana de YouTube (otro origen): no se puede analizar, así que no hay espectro real. Lo que sí dice YouTube en sus mensajes es el estado
+  // (onStateChange, o playerState en infoDelivery: 1 = sonando, 2 = pausa, 0 = terminado, 3 = cargando) y el volumen (volume 0–100 y muted).
+  // El aparato recibe `data-playing` solo mientras suena y no está en silencio, y `--tv-level` (0–1) con el volumen: lo animado de cada skin
+  // (las barras de Endfield, los carretes del casete de Reverse: 1999) se mueve solo entonces y con esa fuerza (skins.css).
+  const [audio, setAudio] = useState<{ on: boolean; level: number }>({ on: false, level: 1 })
+  useEffect(() => {
+    setAudio({ on: false, level: 1 })
+    if (!open) return
+    let on = false, vol = 100, muted = false
+    const onMsg = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow || typeof e.data !== 'string') return
+      let d: { event?: string; info?: unknown } | null = null
+      try { d = JSON.parse(e.data) } catch { return }
+      if (!d) return
+      const info = d.info as { playerState?: number; volume?: number; muted?: boolean } | number | null | undefined
+      let st: number | undefined
+      if (d.event === 'onStateChange' && typeof info === 'number') st = info
+      else if (info && typeof info === 'object') {
+        if (typeof info.playerState === 'number') st = info.playerState
+        if (typeof info.volume === 'number') vol = info.volume
+        if (typeof info.muted === 'boolean') muted = info.muted
+      }
+      if (st !== undefined) on = st === 1
+      const level = muted ? 0 : Math.max(0, Math.min(1, vol / 100))
+      setAudio(a => (a.on === on && a.level === level ? a : { on, level }))
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [open, src])
   useEffect(() => {
     if (!open) return
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
@@ -715,7 +778,8 @@ export default function SkinMusic({ skin, name, lang, preview = false }: { skin:
            Las demás skins de MINI reutilizan este HTML con otra silueta, compacta y sin mueble de tele (skins.css, "Temas compactos"):
            la primera versión les ponía a todas el mismo mueble y acababan pareciendo teles (13 nov 2026). */
         <div className={`music-dock tv ${skin === 'zzz' ? '' : 'tv-mini '}tv-${skin} ${side}${preview ? ' preview' : ''}`} role="region" aria-label={`${s.title} · ${name}`}
-          style={vid ? { '--tv-thumb': `url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)` } as React.CSSProperties : undefined}>
+          data-playing={audio.on && audio.level > 0 ? '' : undefined}
+          style={{ ...(vid ? { '--tv-thumb': `url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)` } : {}), '--tv-level': audio.level } as React.CSSProperties}>
           {skin !== 'zzz' && <span className="tv-deco" aria-hidden />}
           {/* FGO (16 nov 2026): los aros de la esfera armilar de CHALDEAS, con VOLUMEN: cada aro es una pila de capas separadas en
               profundidad (preserve-3d); de frente coinciden y de canto forman una banda gruesa, no una hoja de papel. Solo gira el aro

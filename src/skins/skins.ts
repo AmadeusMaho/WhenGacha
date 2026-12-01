@@ -175,6 +175,13 @@ export const SKINS: SkinDef[] = [
   { id: 'endfield', game: 'endfield', name: 'Arknights: Endfield', short: 'Endfield', fonts: 'family=Saira:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700',
     live: FONDOS.endfield?.length ? cdn('endfield') : stills('endfield', ['factory1', 'valley', 'factory2', 'dijiang']),
     tabLive: { mine: { poster: '/skins/endfield/still-logo.webp', fixed: true } } },
+  // reverse1999.css (1 dic 2026): skin "Reverse: 1999", la interfaz del juego (cuero y latón, papel crema mecanografiado, la lluvia que sube de
+  // "La Tormenta"). Piezas del cliente CN (repo myssal/Reverse-1999-CN-Asset) en public/skins/reverse1999/ (ver la cabecera del CSS). Fondos animados
+  // con Wallpaureka (FONDOS.reverse1999); mientras esté vacío, el escenario y el zepelín de la pantalla de inicio de sesión, la calle de neón de los años 20,
+  // el salón de la Maleta de día y al atardecer y el bosque-teatro; en "Mis gachas", la sala de la Maleta, quieta.
+  { id: 'reverse1999', game: 'reverse1999', name: 'Reverse: 1999', fonts: 'family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Lora:wght@400;500;600;700&family=Special+Elite',
+    live: FONDOS.reverse1999?.length ? cdn('reverse1999') : stills('reverse1999', ['stage', 'street', 'hub', 'zeppelin', 'dusk', 'forest']),
+    tabLive: { mine: { poster: '/skins/reverse1999/still-room.webp', fixed: true } } },
 ]
 
 const KEY = 'whengacha:skin'

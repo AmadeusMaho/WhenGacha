@@ -1,0 +1,369 @@
+/* ===== Skin "Reverse: 1999" (1 dic 2026) =====
+   La interfaz del juego: cuero oscuro y latón, papel crema mecanografiado, sellos de lacre y la lluvia que SUBE (el fenómeno de "La Tormenta",
+   que hace retroceder el tiempo). Pestañas como carpetas de expediente de la Fundación San Pablo; destacados como fotos antiguas con cinta
+   adhesiva; cabeceras de la ventana del evento como etiquetas de papel con el ojal; pie con la película perforada de un cine de los años 20.
+   Colores: latón de adorno #c9a45c; latón como texto sobre oscuro #e0bf78 (9.4:1); papel #ebe0c7 con tinta #2a1f14 (12.6:1); lacre #8c2a22 con
+   texto crema #f5ecd9 (7.6:1); lacre como texto sobre oscuro #ec7a6c (6.1:1). Texto #f1e8d6 / #cdbfa3 sobre #1a140f.
+   public/skins/reverse1999/ (cliente CN del juego, repo público github.com/myssal/Reverse-1999-CN-Asset, © Bluepoch; el dueño decidió usarlas):
+   - ic-*.webp = iconos de línea del menú principal (atlassrc/ui_spriteset/main: act_icon_10 la torre, _2 la caja, _12 el sombrero y el libro,
+     _7 la puerta, ), pasados a blanco con su alfa y a 64 px: se usan como máscara (toman el color del texto).
+   - still-*.webp = fondos fijos a 1600 px recortados a 16:9: stage/zeppelin/forest = singlebg/loginbg (bg_denglubeijing_b01/b02/b03), street =
+     storybg/bg/huaerjie (la calle de neón), hub/dusk/room = singlebg/mainsceneswitch_singlebg (randombg01, 02 y 06: el salón de la Maleta).
+   - horn.webp = bocina de gramófono renderizada en 3D (scripts/skin-r1999-horn3d.py). La del aparato del menú de música del juego
+     (bgmtoggle_mechine) viene desenfocada y cortada por arriba; un SVG propio anterior "se veía como flash" (dueño, 1 dic 2026).
+   - cassette.webp = el casete del mismo menú (atlassrc/ui_spriteset/bgmtoggle_spriteset/1011001_2.png) hasta la franja de color, con la carátula
+     vaciada para que asome la miniatura de la canción; cassette-art.webp = su carátula original (respaldo mientras no hay miniatura).
+   Fuentes (Google Fonts, OFL): Playfair Display (títulos, el aire art déco del logo), Lora (texto) y Special Elite (máquina de escribir: fechas,
+   etiquetas, sellos). Solo aplica con <html data-skin="reverse1999">. */
+
+html[data-skin="reverse1999"] {
+  --r9-brass: #c9a45c;    /* adornos */
+  --r9-brass-t: #e0bf78;  /* latón como texto sobre oscuro */
+  --r9-brass-d: rgba(201, 164, 92, .34);
+  --r9-paper: #ebe0c7;
+  --r9-paper2: #f3ead6;
+  --r9-ink: #2a1f14;
+  --r9-ink2: #54432e;     /* tinta suave sobre papel (7.3:1) */
+  --r9-seal: #8c2a22;     /* lacre con texto crema */
+  --r9-seal-t: #ec7a6c;   /* lacre como texto sobre oscuro */
+  --r9-leather: #1a140f;
+  --r9-panel: rgba(24, 19, 14, .92);
+  --r9-panel2: rgba(32, 25, 18, .95);
+  --r9-head: 'Playfair Display', 'Georgia', serif;
+  --r9-type: 'Special Elite', 'Courier New', monospace;
+  /* Doble filete de latón de los marcos del juego (dentro del borde, debajo del contenido). */
+  --r9-frame: inset 0 0 0 1px rgba(201, 164, 92, .45), inset 0 0 0 4px rgba(18, 14, 10, .6), inset 0 0 0 5px rgba(201, 164, 92, .16);
+  /* Grano de película (ruido SVG en línea). */
+  --r9-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .82 0 0 0 0 .66 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  /* La lluvia que sube: gotas alargadas (elipses de 1 px) en tres rejillas de 220, 330 y 165 px de alto (las tres dividen 660: la capa sube
+     660 px por vuelta y el bucle no salta) y anchos distintos, así no se ve la cuadrícula. */
+  --r9-rain: radial-gradient(1px 13px at 40px 60px, rgba(236, 220, 180, .85), transparent),
+    radial-gradient(1px 10px at 115px 170px, rgba(236, 220, 180, .65), transparent),
+    radial-gradient(1px 9px at 70px 200px, rgba(236, 220, 180, .7), transparent),
+    radial-gradient(1px 12px at 20px 40px, rgba(236, 220, 180, .55), transparent),
+    radial-gradient(1.3px 16px at 150px 90px, rgba(236, 220, 180, .6), transparent);
+  --r9-rain-size: 150px 220px, 150px 220px, 110px 330px, 110px 330px, 230px 165px;
+  --bg: #120e0a;
+  --panel: var(--r9-panel);
+  --panel2: var(--r9-panel2);
+  --line: rgba(201, 164, 92, .22);
+  --text: #f1e8d6;
+  --muted: #cdbfa3;
+  --acc: var(--r9-brass-t);
+  --acc2: #f0d59a;
+  color-scheme: dark;
+}
+html[data-skin="reverse1999"] body { background: var(--bg); font-family: 'Lora', 'Georgia', serif; }
+html[data-skin="reverse1999"] :is(h1, h2, h3, h4, b, strong) { font-weight: 700; }
+html[data-skin="reverse1999"] :is(h2, .sec-title, .stats b, .plan-total b, .modal-title h2, .month b) { font-family: var(--r9-head); letter-spacing: .01em; }
+html[data-skin="reverse1999"] ::selection { background: var(--r9-seal); color: #f5ecd9; }
+html[data-skin="reverse1999"] * { scrollbar-color: var(--r9-brass) #120e0a; }
+
+/* ===== Fondo: cuero sepia con viñeta, grano de película y la lluvia que sube ===== */
+html[data-skin="reverse1999"] .aurora { background: radial-gradient(ellipse 120% 90% at 50% 0, #2c2117, #120e0a 70%); }
+html[data-skin="reverse1999"] .aurora { overflow: hidden; }
+html[data-skin="reverse1999"] .aurora::after { display: block; content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 90% 80% at 50% 40%, transparent 40%, rgba(0, 0, 0, .75)), var(--r9-grain) 0 0 / 160px 160px repeat; }
+/* La lluvia: una capa más alta que la pantalla que sube con transform (sin repintar). Sin fondo de pestaña va en el ::before del fondo; con un
+   fondo fijo sustituye a las motas de luz de .skin-live-fx (skins.css), que ya suben del mismo modo. */
+html[data-skin="reverse1999"] :is(.aurora, .skin-live-fx)::before { display: block; content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 660px);
+  pointer-events: none; background: var(--r9-rain); background-size: var(--r9-rain-size); opacity: .8;
+  animation: r9-rain 5.5s linear infinite; will-change: transform; }
+@keyframes r9-rain { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -660px, 0); } }
+html[data-skin="reverse1999"] .skin-live { filter: brightness(.5) sepia(.28) saturate(.9) contrast(1.05); }
+/* Sobre el fondo de la pestaña: grano y viñeta, bajo el contenido. */
+html[data-skin="reverse1999"] body:has(> .skin-live)::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 90% 80% at 50% 40%, transparent 38%, rgba(8, 5, 2, .8)), var(--r9-grain) 0 0 / 160px 160px repeat; }
+html[data-skin="reverse1999"] main { position: relative; }
+
+/* ===== Cabecera: cuero con el doble filete de latón debajo ===== */
+html[data-skin="reverse1999"] .app > header { background: linear-gradient(180deg, #221a12, #15100b); border-bottom: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, .55); }
+html[data-skin="reverse1999"] .app > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--r9-brass) 15%, var(--r9-brass) 85%, transparent) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(201, 164, 92, .5) 25%, rgba(201, 164, 92, .5) 75%, transparent) 0 4px / 100% 1px no-repeat; }
+
+/* Pestañas: carpetas de expediente. Cuero con filo de latón y el icono de línea del menú del juego; la elegida es la pestaña de papel crema de
+   la carpeta (esquinas de arriba redondeadas) con la tinta oscura y un punto de lacre. */
+html[data-skin="reverse1999"] header nav { gap: 6px; padding: 0 4px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
+html[data-skin="reverse1999"] header nav .nav-ind { display: none; }
+html[data-skin="reverse1999"] header nav button { position: relative; border: 0 !important; border-radius: 7px 7px 2px 2px !important; background: #1d1610 !important;
+  color: var(--r9-paper) !important; box-shadow: inset 0 0 0 1px var(--r9-brass-d) !important; padding: 7px 14px 7px 38px !important;
+  font-family: var(--r9-head); font-weight: 700; font-size: .98rem; letter-spacing: .01em; transition: transform .18s ease, background-color .15s, color .15s; }
+html[data-skin="reverse1999"] header nav button:not(.on):hover { background: #2a2017 !important; color: var(--r9-brass-t) !important; transform: translateY(-2px); }
+html[data-skin="reverse1999"] header nav button.on { background: linear-gradient(180deg, var(--r9-paper2), var(--r9-paper)) !important; color: var(--r9-ink) !important; z-index: 1;
+  box-shadow: inset 0 0 0 1px #fff8e6, 0 0 0 1px var(--r9-brass), 0 4px 10px rgba(0, 0, 0, .45) !important; transform: translateY(-2px); }
+html[data-skin="reverse1999"] header nav button::before { content: ""; position: absolute; left: 11px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%);
+  background-color: var(--r9-brass-t); -webkit-mask: var(--r9-ic) center / contain no-repeat; mask: var(--r9-ic) center / contain no-repeat; }
+html[data-skin="reverse1999"] header nav button.on::before { background-color: var(--r9-ink); }
+/* Punto de lacre en la pestaña elegida. */
+html[data-skin="reverse1999"] header nav button.on::after { content: ""; position: absolute; right: 5px; top: 5px; width: 6px; height: 6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #c2463b, var(--r9-seal) 70%); box-shadow: 0 0 0 1px rgba(60, 10, 6, .5); }
+html[data-skin="reverse1999"] header nav button:nth-of-type(1) { --r9-ic: url(/skins/reverse1999/ic-timeline.webp); }
+html[data-skin="reverse1999"] header nav button:nth-of-type(2) { --r9-ic: url(/skins/reverse1999/ic-mine.webp); }
+html[data-skin="reverse1999"] header nav button:nth-of-type(3) { --r9-ic: url(/skins/reverse1999/ic-patches.webp); }
+html[data-skin="reverse1999"] header nav button:nth-of-type(4) { --r9-ic: url(/skins/reverse1999/ic-pulls.webp); }
+html[data-skin="reverse1999"] header nav button:focus-visible { outline: 2px solid var(--r9-brass-t); outline-offset: 3px; }
+@media (max-width: 700px) {
+  html[data-skin="reverse1999"] header nav { gap: 4px; padding: 2px 4px; }
+  html[data-skin="reverse1999"] header nav button { padding: 6px 5px 6px 23px !important; font-size: .8rem; }
+  html[data-skin="reverse1999"] header nav button::before { left: 5px; width: 15px; height: 15px; }
+  html[data-skin="reverse1999"] header nav button.on::after { right: 3px; top: 3px; width: 5px; height: 5px; } }
+
+/* ===== Botones: cuero con el doble filete de latón; el principal, lacre con texto crema ===== */
+html[data-skin="reverse1999"] .btn { border-radius: 3px; border: 1px solid var(--r9-brass-d); background: #1d1610; color: var(--r9-paper);
+  box-shadow: inset 0 0 0 2px #1d1610, inset 0 0 0 3px rgba(201, 164, 92, .18); text-shadow: none; font-weight: 600;
+  transition: background-color .15s, color .15s, border-color .15s; }
+html[data-skin="reverse1999"] .btn::after { display: none; }
+html[data-skin="reverse1999"] .btn:hover:not(:disabled) { background: #2a2017 !important; color: var(--r9-brass-t); border-color: var(--r9-brass); }
+html[data-skin="reverse1999"] .btn:active:not(:disabled) { transform: translateY(1px); }
+html[data-skin="reverse1999"] :is(.btn.primary, .site-foot a.btn.donate), html[data-skin="reverse1999"] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) {
+  background: linear-gradient(180deg, #9c3128, var(--r9-seal)) !important; color: #f5ecd9; border-color: var(--r9-brass);
+  box-shadow: inset 0 0 0 2px rgba(140, 42, 34, .9), inset 0 0 0 3px rgba(240, 213, 154, .35), 0 3px 10px rgba(0, 0, 0, .4); font-weight: 700; }
+html[data-skin="reverse1999"] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) { background: linear-gradient(180deg, #a8362c, #962e25) !important; }
+html[data-skin="reverse1999"] :is(.btn.primary, .site-foot a.btn.donate) .spark { color: #f5ecd9; }
+html[data-skin="reverse1999"] .btn:disabled { opacity: 1; background: #17120d; border-color: rgba(201, 164, 92, .2); color: #a99a80; }
+html[data-skin="reverse1999"] .btn.mark .spark { color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] :is(.btn, .chip, .ichip, .seg button, .bar, .pick):focus-visible { outline: 2px solid var(--r9-brass-t); outline-offset: 2px; }
+html[data-skin="reverse1999"] header .btn { background: #1d1610; }
+html[data-skin="reverse1999"] header .btn.on { background: var(--r9-paper) !important; color: var(--r9-ink); border-color: var(--r9-brass); }
+html[data-skin="reverse1999"] :is(select, input:not([type="checkbox"]):not([type="range"])) { border-radius: 3px; border: 1px solid var(--r9-brass-d); background: #120e0a; color: var(--r9-paper); }
+html[data-skin="reverse1999"] :is(input, select):focus { border-color: var(--r9-brass); box-shadow: 0 0 0 2px rgba(201, 164, 92, .25); outline: none; }
+html[data-skin="reverse1999"] :is(input, textarea)::placeholder { color: #a99a80; opacity: 1; }
+html[data-skin="reverse1999"] :is(input[type="checkbox"], input[type="range"]) { accent-color: var(--r9-brass); }
+
+/* ===== Chips y filtros: filete de latón; el elegido, papel crema con tinta ===== */
+html[data-skin="reverse1999"] :is(.chip, .ichip, .seg, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip, .pick-search) {
+  border-radius: 3px; border: 1px solid var(--r9-brass-d); background: #1a140f; color: var(--r9-paper); box-shadow: none; }
+html[data-skin="reverse1999"] :is(.chip, .ichip, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip):hover { border-color: var(--r9-brass); background: #261d15 !important; }
+html[data-skin="reverse1999"] .seg { padding: 2px; gap: 2px; }
+html[data-skin="reverse1999"] .seg button { border-radius: 2px; color: #ddd0b6; }
+html[data-skin="reverse1999"] :is(.chip.on, .seg button.on, .ichip.on:not(.banner):not(.event):not(.challenge), .fopt.on),
+html[data-skin="reverse1999"] :is(.chip.on, .seg button.on):hover { background: var(--r9-paper) !important; color: var(--r9-ink); border-color: var(--r9-brass);
+  box-shadow: inset 0 0 0 1px #fff8e6; }
+html[data-skin="reverse1999"] .codes-chip :is(.cc-txt, .cc-chev) { color: var(--r9-paper) !important; }
+
+/* ===== Etiquetas: mecanografiadas; lo urgente, un sello de goma rojo torcido ===== */
+html[data-skin="reverse1999"] .tag { border-radius: 2px; border: 1px solid var(--r9-brass-d); background: #120e0a; color: var(--r9-paper); font-family: var(--r9-type); font-weight: 400; letter-spacing: .02em; }
+html[data-skin="reverse1999"] .tag.great { color: #f0d59a; border-color: rgba(240, 213, 154, .6); }
+html[data-skin="reverse1999"] .tag.good { color: #a9d8a0; }
+html[data-skin="reverse1999"] .tag.mid { color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] .tag.bad { color: var(--r9-seal-t); }
+html[data-skin="reverse1999"] .pill.hot { border-radius: 3px; background: rgba(140, 42, 34, .92); color: #f5ecd9; font-family: var(--r9-type); font-weight: 400;
+  box-shadow: inset 0 0 0 1px rgba(245, 236, 217, .55), inset 0 0 0 3px rgba(140, 42, 34, .92), inset 0 0 0 4px rgba(245, 236, 217, .35); transform: rotate(-4deg); }
+html[data-skin="reverse1999"] .pill.new { border-radius: 2px; background: var(--r9-paper); color: var(--r9-ink); font-family: var(--r9-type); font-weight: 400; transform: rotate(2deg); }
+html[data-skin="reverse1999"] .today-flag { border-radius: 2px; background: var(--r9-seal); color: #f5ecd9; font-family: var(--r9-type); font-weight: 400; letter-spacing: .04em;
+  transform: translateX(-50%) rotate(-3deg); transform-origin: 50% 100%; box-shadow: inset 0 0 0 1px rgba(245, 236, 217, .5); } /* conserva el centrado de la base */
+html[data-skin="reverse1999"] .today-flag::after { border-top-color: var(--r9-seal); }
+html[data-skin="reverse1999"] .soon-card em { border-radius: 2px; background: #120e0a; color: var(--r9-brass-t); font-family: var(--r9-type); font-style: normal; }
+html[data-skin="reverse1999"] .soon-card.urgent em { background: var(--r9-seal); color: #f5ecd9; transform: rotate(-3deg); display: inline-block; }
+
+/* ===== Títulos: Playfair en crema con el rombo de latón y un filete que se apaga hacia el borde ===== */
+html[data-skin="reverse1999"] h3 { color: var(--r9-paper2); font-family: var(--r9-head); font-weight: 700; letter-spacing: .01em; font-size: 1.1rem; }
+html[data-skin="reverse1999"] h3::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--r9-brass); transform: rotate(45deg);
+  box-shadow: 0 0 0 2px #120e0a, 0 0 0 3px var(--r9-brass-d); margin: 0 3px; }
+html[data-skin="reverse1999"] h3:not(:has(> button, > .btn, > a))::after { content: ""; flex: 1 1 0; min-width: 0; height: 5px; margin-left: 8px;
+  background: linear-gradient(90deg, var(--r9-brass), rgba(201, 164, 92, .15) 70%, transparent) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, rgba(201, 164, 92, .5), transparent 45%) 0 4px / 100% 1px no-repeat; }
+html[data-skin="reverse1999"] h3 small { color: var(--muted); font-family: 'Lora', serif; font-weight: 500; letter-spacing: 0; }
+html[data-skin="reverse1999"] h3:has(> .sec-ico)::before { display: none; }
+html[data-skin="reverse1999"] h3 > .sec-ico { color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] :is(.bcard, .ecard, .soon-card, .up-card) h3 { font-family: 'Lora', serif; font-weight: 700; letter-spacing: 0; font-size: inherit; color: var(--text); }
+html[data-skin="reverse1999"] :is(.bcard, .ecard, .soon-card, .up-card) h3::before, html[data-skin="reverse1999"] :is(.bcard, .ecard, .soon-card, .up-card) h3::after { display: none; }
+
+/* ===== Paneles: cuero con el doble filete de latón (los marcos de los menús del juego) ===== */
+html[data-skin="reverse1999"] :is(.tl, .gcard, .psec, .gsec, .up-card, .soon-card, .current, .next-patch, .modal, .support-dialog, .skin-panel, .lang-menu, .sheet, .consent, .ecard, .bcard) {
+  border-radius: 4px; border: 1px solid rgba(201, 164, 92, .42); background-color: var(--r9-panel); box-shadow: var(--r9-frame), 0 10px 28px rgba(0, 0, 0, .5); }
+html[data-skin="reverse1999"] :is(.psec, .gsec, .current, .next-patch, .gcard, .up-card) { position: relative; }
+html[data-skin="reverse1999"] :is(.gcard-body, .ecard-body, .modal-body, .grid.even .codes[open] > ul) { background: #17120d; }
+html[data-skin="reverse1999"] :is(.gcard-hero, .ecard-img) { background-color: #2a1f14; }
+html[data-skin="reverse1999"] :is(.gcard-hero .fade, .ecard-img .fade) { background: linear-gradient(transparent 20%, rgba(23, 18, 13, .97)); }
+html[data-skin="reverse1999"] .ecard.bnr .fade { background: linear-gradient(transparent 70%, rgba(23, 18, 13, .97)); }
+html[data-skin="reverse1999"] :is(.modal-hero-fade, .modal-hero.bnr .modal-hero-fade, .modal-hero.wide-art .modal-hero-fade) { background: linear-gradient(transparent 35%, rgba(23, 18, 13, .98)); }
+html[data-skin="reverse1999"] :is(.gcard, .ecard, .bcard, .up-card, .soon-card) { transition: transform .2s ease, box-shadow .2s, border-color .2s; }
+html[data-skin="reverse1999"] :is(.gcard, .ecard, .bcard, .up-card, .soon-card):hover { transform: translateY(-3px); border-color: var(--r9-brass);
+  box-shadow: var(--r9-frame), 0 14px 32px rgba(0, 0, 0, .6), 0 0 18px rgba(201, 164, 92, .14); }
+html[data-skin="reverse1999"] .soon-card.urgent { box-shadow: var(--r9-frame), inset 4px 0 0 var(--r9-seal), 0 10px 28px rgba(0, 0, 0, .5); }
+html[data-skin="reverse1999"] .gsec-head { background: #1d1610; border-radius: 3px; box-shadow: inset 0 -1px 0 var(--r9-brass-d), inset 3px 0 0 var(--r9-brass); }
+html[data-skin="reverse1999"] .gsec-head .fold { border-radius: 2px; }
+html[data-skin="reverse1999"] :is(.lang-menu, .skin-panel) { background-color: #17120d; }
+html[data-skin="reverse1999"] :is(.lang-menu, .skin-panel) button { border-radius: 2px; }
+html[data-skin="reverse1999"] :is(.lang-menu, .skin-panel) button.on { background: var(--r9-paper); color: var(--r9-ink); box-shadow: inset 3px 0 0 var(--r9-seal); }
+html[data-skin="reverse1999"] :is(.lang-menu, .skin-panel) button.on :is(i, span, small) { color: var(--r9-ink); }
+html[data-skin="reverse1999"] :is(.lang-menu, .skin-panel) button:not(.on):hover { background: #2a2017; color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] :is(.lang-menu, .skin-panel) button:not(.on):hover :is(i, span, small) { color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] .skin-panel :is(.skin-try, .skin-lock) { color: var(--r9-brass-t); border-color: rgba(224, 191, 120, .5); opacity: 1; }
+html[data-skin="reverse1999"] .skin-panel button.on :is(.skin-try, .skin-lock) { color: var(--r9-seal); border-color: rgba(140, 42, 34, .5); }
+html[data-skin="reverse1999"] .skin-panel .skin-title { color: var(--r9-paper2) !important; font-family: var(--r9-head); box-shadow: inset 0 -1px 0 var(--r9-brass); }
+html[data-skin="reverse1999"] :is(.support-dialog, .skin-panel, .consent, .modal-body, .psec, .gsec, .current, .next-patch, .gcard-body) :is(a:not(.btn), .linkbtn, .link-btn) { color: #f0d59a !important; }
+
+/* Filas de listas: tiras de cuero con el filo de latón a la izquierda. */
+html[data-skin="reverse1999"] :is(.list li, .hist li) { margin: 0 0 4px; padding: 7px 10px; border-radius: 2px; background: rgba(36, 28, 20, .85); border: 0; box-shadow: inset 2px 0 0 var(--r9-brass-d); }
+html[data-skin="reverse1999"] :is(.list li, .hist li):hover { background: #2a2017; box-shadow: inset 3px 0 0 var(--r9-brass); }
+html[data-skin="reverse1999"] .progress { border-radius: 1px; background: #2a2017; box-shadow: inset 0 0 0 1px rgba(201, 164, 92, .2); }
+html[data-skin="reverse1999"] .progress i { border-radius: 1px; background: linear-gradient(90deg, #8a6a30, var(--r9-brass), #f0d59a) !important; box-shadow: none !important; }
+html[data-skin="reverse1999"] .stats > div { border-radius: 3px; background: #17120d; border: 1px solid var(--r9-brass-d); }
+html[data-skin="reverse1999"] .stats b { color: var(--r9-paper2); }
+html[data-skin="reverse1999"] .gsec-head .stats b { color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] :is(.ev-loc, .gcard-head p) { color: var(--r9-brass-t); }
+
+/* ===== Línea de tiempo: marco de cuero; barras con el canto de su tipo (banner latón, evento papel, desafío lacre) ===== */
+html[data-skin="reverse1999"] [style*="--c:"] { --c: #c9a45c !important; --c2: #1d1610 !important; }
+html[data-skin="reverse1999"] .tl.tl { background: rgba(18, 14, 10, .74); backdrop-filter: blur(2px); }
+html[data-skin="reverse1999"] :is(.tl-corner, .tl-label, .tl-axis) { background: #17120d; }
+html[data-skin="reverse1999"] .tl-axis { box-shadow: inset 0 -1px 0 var(--r9-brass); }
+html[data-skin="reverse1999"] .tl-lane { border-color: rgba(201, 164, 92, .08); }
+html[data-skin="reverse1999"] .grid-line { background: rgba(235, 224, 199, .05); }
+html[data-skin="reverse1999"] .grid-line.month-line { background: linear-gradient(180deg, var(--r9-brass), rgba(201, 164, 92, .12) 60px); }
+html[data-skin="reverse1999"] .tick { color: var(--muted); font-family: var(--r9-type); letter-spacing: .02em; }
+html[data-skin="reverse1999"] .month b { color: var(--r9-paper2); font-style: italic; }
+html[data-skin="reverse1999"] .month { border-left: 1px solid var(--r9-brass); }
+/* Esquina: "1999" en Playfair cursiva con el filete del logo. */
+html[data-skin="reverse1999"] .tl-corner { overflow: hidden; }
+html[data-skin="reverse1999"] .tl-corner::before { content: "1999"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  font: italic 700 1.35rem/1 var(--r9-head); letter-spacing: .04em; color: var(--r9-brass); padding: 0 6px 3px;
+  background: linear-gradient(90deg, transparent, var(--r9-brass), transparent) 0 100% / 100% 1px no-repeat; }
+html[data-skin="reverse1999"] .tl-label { box-shadow: inset 3px 0 0 var(--r9-brass), inset -1px 0 0 var(--r9-brass-d); }
+html[data-skin="reverse1999"] .tl-label-in strong { font-family: var(--r9-head); font-weight: 700; color: var(--r9-paper2); }
+html[data-skin="reverse1999"] .tl-label-in small { color: var(--muted); }
+html[data-skin="reverse1999"] .tl-label .avatar { border-radius: 4px; box-shadow: 0 0 0 1px var(--r9-brass), 0 0 0 3px #17120d, 0 0 0 4px var(--r9-brass-d); }
+html[data-skin="reverse1999"] .tl-label .fold { border-radius: 2px; background: #120e0a; border: 1px solid var(--r9-brass-d); }
+html[data-skin="reverse1999"] .tl-label .fold:hover { background: var(--r9-paper); color: var(--r9-ink); }
+html[data-skin="reverse1999"] .bar { border-radius: 2px; border: 1px solid rgba(201, 164, 92, .38); background: #1d1610 !important; }
+html[data-skin="reverse1999"] .bar-clip { border-radius: 2px; }
+html[data-skin="reverse1999"] .bar.banner { border-left: 4px solid var(--r9-brass); }
+html[data-skin="reverse1999"] .bar.event { border-left: 4px solid var(--r9-paper); }
+html[data-skin="reverse1999"] .bar.challenge { border-left: 4px solid #b5392e; }
+html[data-skin="reverse1999"] .bar:hover { border-color: var(--r9-brass); background: #2a2017 !important; }
+html[data-skin="reverse1999"] .bar.live { box-shadow: inset 0 0 0 1px rgba(224, 191, 120, .5), 0 0 10px rgba(201, 164, 92, .18); }
+/* Lo transcurrido: la película que corre (franjas de latón con las perforaciones). */
+html[data-skin="reverse1999"] .bar-prog { background: radial-gradient(circle, rgba(18, 14, 10, .7) 1.2px, transparent 1.6px) 0 1px / 8px 5px repeat-x,
+  radial-gradient(circle, rgba(18, 14, 10, .7) 1.2px, transparent 1.6px) 0 calc(100% - 1px) / 8px 5px repeat-x,
+  linear-gradient(90deg, rgba(138, 106, 48, .85), rgba(201, 164, 92, .85)); opacity: .9; }
+html[data-skin="reverse1999"] .bar.past { opacity: 1; filter: sepia(.6) grayscale(.5) brightness(.6); }
+html[data-skin="reverse1999"] .bar .bar-txt .when.upcoming { color: #ddd0b6 !important; }
+html[data-skin="reverse1999"] .bar.live .bar-txt { position: relative; z-index: 2; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+html[data-skin="reverse1999"] .now-line { background: #d0473b !important; box-shadow: 0 0 0 1px rgba(245, 236, 217, .6), 0 0 10px rgba(208, 71, 59, .8); }
+html[data-skin="reverse1999"] .sec-band { border-top: 0; background: linear-gradient(90deg, var(--r9-brass), transparent 70%) 0 0 / 100% 1px no-repeat !important; }
+/* Rótulos de sección: etiqueta de papel mecanografiada. */
+html[data-skin="reverse1999"] .sec-band .sec-title { display: inline-block; padding: 2px 12px; color: var(--r9-ink) !important; font-family: var(--r9-type); font-size: .86rem;
+  letter-spacing: .04em; text-transform: uppercase; background: var(--r9-paper); border-radius: 1px; box-shadow: 2px 2px 0 rgba(0, 0, 0, .45); transform: rotate(-1deg); }
+html[data-skin="reverse1999"] .sec-band.banner .sec-title { background: linear-gradient(180deg, #f0d59a, #d7b470); }
+html[data-skin="reverse1999"] .sec-band.challenge .sec-title { background: var(--r9-seal); color: #f5ecd9 !important; }
+html[data-skin="reverse1999"] .patch-mark { opacity: 1; color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] .month-band { background: rgba(235, 224, 199, .025); }
+html[data-skin="reverse1999"] .lane-empty { color: var(--muted); font-style: italic; }
+
+/* ===== Destacados (ventana del evento): fotos antiguas con el paspartú crema, un trozo de cinta adhesiva arriba y el nombre
+   mecanografiado en el margen de abajo, como las fichas del expediente de Vertin. Cada foto se inclina a un lado. ===== */
+html[data-skin="reverse1999"] .featured { gap: 14px 12px; padding: 8px 2px 6px; }
+html[data-skin="reverse1999"] .portrait { position: relative; width: 92px; gap: 0; padding: 5px 5px 6px; background: var(--r9-paper2); border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(42, 31, 20, .25), 3px 5px 10px rgba(0, 0, 0, .55); transform: rotate(-2.5deg); transition: transform .2s ease; }
+html[data-skin="reverse1999"] .portrait:nth-child(even) { transform: rotate(2deg); }
+html[data-skin="reverse1999"] .portrait:hover { transform: rotate(0) scale(1.07); z-index: 1; }
+html[data-skin="reverse1999"] .portrait img { width: 82px; height: 88px; border: 0; border-radius: 0; object-position: 50% 12%;
+  background: radial-gradient(ellipse at 50% 35%, #6b5638, #2a1f14); box-shadow: inset 0 0 0 1px rgba(42, 31, 20, .4); }
+html[data-skin="reverse1999"] .portrait:hover img { transform: none; }
+/* La cinta: papel translúcido torcido, pegado arriba. */
+html[data-skin="reverse1999"] .portrait::before { content: ""; position: absolute; left: 50%; top: -7px; width: 38px; height: 13px; z-index: 2; transform: translateX(-50%) rotate(-6deg);
+  background: rgba(236, 224, 190, .72); box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 4% 96%, 0 50%); }
+html[data-skin="reverse1999"] .portrait span { margin-top: 5px; padding: 0 2px; color: var(--r9-ink); font-family: var(--r9-type); font-weight: 400; font-size: .74rem; line-height: 1.15; }
+html[data-skin="reverse1999"] .portrait small { margin-top: 2px; color: var(--r9-ink2); font-size: .66rem; }
+/* Retratos de banner de "Mis gachas": foto con paspartú. */
+html[data-skin="reverse1999"] .bport { border-radius: 2px; border: 3px solid var(--r9-paper2); box-shadow: 2px 3px 8px rgba(0, 0, 0, .55); }
+html[data-skin="reverse1999"] .bport:hover { transform: rotate(-1.5deg) scale(1.04); }
+html[data-skin="reverse1999"] .bport .p-time { border-radius: 1px; background: rgba(18, 14, 10, .9); color: var(--r9-paper); border: 0; font-family: var(--r9-type); backdrop-filter: none; }
+html[data-skin="reverse1999"] .bport .p-time.hot { background: var(--r9-seal); color: #f5ecd9; }
+
+/* ===== Ventana del evento: cabeceras de sección como etiqueta de papel con el ojal; cerrar = botón de latón redondo ===== */
+html[data-skin="reverse1999"] .modal { background: #17120d; box-shadow: var(--r9-frame), 0 24px 60px rgba(0, 0, 0, .7); }
+html[data-skin="reverse1999"] .modal-hero { position: relative; background: linear-gradient(160deg, #3a2b1c, #17120d 70%); }
+html[data-skin="reverse1999"] .modal-title h2 { text-shadow: 0 2px 4px #000, 0 0 14px rgba(0, 0, 0, .85); }
+html[data-skin="reverse1999"] .modal-title small { color: var(--r9-ink); background: var(--r9-paper); padding: 1px 6px; display: inline-block; font-family: var(--r9-type); transform: rotate(-1.5deg); }
+html[data-skin="reverse1999"] .modal-body h3 { width: fit-content; max-width: 100%; box-sizing: border-box; margin-left: -4px; padding: 4px 22px 4px 26px; color: var(--r9-ink);
+  font-size: 1rem; background: linear-gradient(180deg, var(--r9-paper2), var(--r9-paper)); border-radius: 1px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .45)); }
+/* El ojal de la etiqueta (en lugar del rombo). */
+html[data-skin="reverse1999"] .modal-body h3::before { position: absolute; left: 9px; top: 50%; width: 8px; height: 8px; margin: 0; transform: translateY(-50%); border-radius: 50%;
+  background: #17120d; box-shadow: 0 0 0 2px var(--r9-brass); }
+html[data-skin="reverse1999"] .modal-body h3 { position: relative; }
+html[data-skin="reverse1999"] .modal-body h3::after { display: none; }
+html[data-skin="reverse1999"] .modal-body h3 small { color: var(--r9-ink2); }
+html[data-skin="reverse1999"] .modal-body h3 > .sec-ico { color: var(--r9-seal); }
+html[data-skin="reverse1999"] .modal .close { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f0d59a, #a88445 60%, #6b4f22); color: var(--r9-ink);
+  box-shadow: 0 0 0 1px #3d2810, 0 2px 6px rgba(0, 0, 0, .6); }
+html[data-skin="reverse1999"] .modal .close:hover { background: radial-gradient(circle at 35% 30%, #fff0c4, #c39a52 60%, #7a5a26); }
+
+/* Ventana de apoyo y pie: el pie lleva encima la película perforada de un cine de los años 20. */
+html[data-skin="reverse1999"] .support-dialog { background: radial-gradient(ellipse at 100% 0, rgba(201, 164, 92, .14), transparent 55%), #17120d; }
+html[data-skin="reverse1999"] .support-dialog h2 { font-family: var(--r9-head); color: var(--r9-paper2); box-shadow: inset 0 -1px 0 var(--r9-brass); padding-bottom: 6px; }
+html[data-skin="reverse1999"] .site-foot { position: relative; border-top: 0; margin-top: 18px; }
+html[data-skin="reverse1999"] .site-foot::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; pointer-events: none;
+  background: radial-gradient(ellipse 3.5px 2.6px at 50% 50%, rgba(235, 224, 199, .5) 90%, transparent) 0 0 / 14px 100% repeat-x, linear-gradient(#0d0a07, #0d0a07);
+  box-shadow: inset 0 1px 0 var(--r9-brass-d), inset 0 -1px 0 var(--r9-brass-d); }
+
+/* ===== Textos con color fijo de la hoja base ===== */
+html[data-skin="reverse1999"] :is(.code-until, .prec) { color: var(--r9-brass-t); font-family: var(--r9-type); }
+html[data-skin="reverse1999"] .link-btn { color: #f0d59a; }
+html[data-skin="reverse1999"] .stars { color: #f0d59a; text-shadow: none; }
+html[data-skin="reverse1999"] .cc-new { background: var(--r9-seal); color: #f5ecd9; }
+html[data-skin="reverse1999"] .plan .plan-total b { color: var(--r9-paper2); }
+html[data-skin="reverse1999"] .plan :is(.plan-step, .plan-sum-n b) { color: var(--r9-brass-t); border-color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] .plan :is(.pull-list li em, .plan-ev .plan-val b, .plan-evhead b) { color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] .plan :is(.plan-sum-k .plan-ico, .plan-sum-ev .plan-ico) { color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] .plan h3:has(> .plan-ico)::before { display: none; }
+html[data-skin="reverse1999"] .gcard-head :is(h2, span) { text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, .9); }
+html[data-skin="reverse1999"] .gcard-hero { background-image: linear-gradient(135deg, #3a2b1c, #17120d 70%); }
+html[data-skin="reverse1999"] .gcard-head h2 { font-family: var(--r9-head); }
+html[data-skin="reverse1999"] .up-ver { color: var(--r9-brass-t); font-family: var(--r9-type); }
+html[data-skin="reverse1999"] .up-chip b { color: var(--r9-brass-t) !important; }
+html[data-skin="reverse1999"] .bcard.bcard { background-image: linear-gradient(160deg, #3a2b1c, #17120d 55%); }
+html[data-skin="reverse1999"] .ecard-body small { color: var(--r9-brass-t); }
+html[data-skin="reverse1999"] .kind-head { color: var(--r9-paper2); border-color: var(--r9-brass-d); }
+html[data-skin="reverse1999"] .kind-head small { color: var(--muted); }
+html[data-skin="reverse1999"] .goto-btn { background: var(--r9-paper) !important; border: 0; }
+html[data-skin="reverse1999"] .goto-btn, html[data-skin="reverse1999"] .goto-btn :is(.goto-t, span, svg) { color: var(--r9-ink) !important; }
+html[data-skin="reverse1999"] .fbtn .badge { background: var(--r9-seal); color: #f5ecd9; }
+html[data-skin="reverse1999"] .soon-img { border-radius: 3px; box-shadow: 0 0 0 1px var(--r9-brass-d); }
+
+/* ===== Movimiento: al cambiar de pestaña, el destello del proyector (luz cálida que parpadea y se apaga) y el contenido entra ===== */
+html[data-skin="reverse1999"] main { animation: r9-in .5s ease-out backwards; }
+html[data-skin="reverse1999"] main::before { content: ""; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 950; pointer-events: none;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 236, 190, .5), rgba(201, 164, 92, .18) 55%, transparent 80%), var(--r9-grain) 0 0 / 160px 160px;
+  animation: r9-flash .55s steps(1, end) both, r9-fade .55s ease-out both; }
+@keyframes r9-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes r9-flash { 0% { opacity: .9; } 18% { opacity: .35; } 30% { opacity: .75; } 45% { opacity: .2; } 60% { opacity: .45; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes r9-fade { to { visibility: hidden; } }
+html[data-skin="reverse1999"].has-vt main { animation: none; }
+html[data-skin="reverse1999"].has-vt main::before { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="reverse1999"] main { animation: none; }
+  html[data-skin="reverse1999"] main::before { display: none; }
+  html[data-skin="reverse1999"] :is(.aurora, .skin-live-fx)::before { animation: none; }
+  html[data-skin="reverse1999"] :is(.btn, header nav button, .portrait, .gcard, .ecard, .bcard, .up-card, .soon-card) { transition: none; } }
+
+/* Catálogo de "Mis gachas": fichas de cuero; la elegida, con el filete de latón encendido y la ✓ en un sello de lacre. */
+html[data-skin="reverse1999"] .pick { border-radius: 4px; border: 1px solid var(--r9-brass-d); background-color: rgba(24, 19, 14, .9); }
+html[data-skin="reverse1999"] .pick:not(:disabled):hover { border-color: var(--r9-brass); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
+html[data-skin="reverse1999"] .pick.on { border-color: var(--r9-brass); box-shadow: var(--r9-frame), 0 0 14px rgba(201, 164, 92, .16); }
+html[data-skin="reverse1999"] .pick .check { border-radius: 50%; background: #120e0a; box-shadow: inset 0 0 0 1px var(--r9-brass-d); color: var(--r9-paper); }
+html[data-skin="reverse1999"] .pick.on .check { background: radial-gradient(circle at 35% 35%, #b23e33, var(--r9-seal) 70%); color: #f5ecd9; box-shadow: 0 0 0 1px rgba(60, 10, 6, .6), 0 1px 3px rgba(0, 0, 0, .5); }
+html[data-skin="reverse1999"] .pick .avatar { box-shadow: 0 0 0 1px var(--r9-brass); }
+html[data-skin="reverse1999"] .pick.wip .pick-txt { opacity: 1; color: var(--muted); }
+@media (max-width: 700px) { html[data-skin="reverse1999"] .tl-corner::before { font-size: .9rem; padding: 0 2px 2px; } }
+
+/* ===== Nombre de la web e insignia Premium =====
+   "WhenGacha" en Playfair cursiva, del crema al latón, con el filete y el rombo del logo del juego debajo; la insignia es una entrada de cine
+   de papel crema con los bordes troquelados (semicírculos a los lados) y el texto mecanografiado. Solo color, adornos absolutos y máscara:
+   en móvil no se tocan tamaños ni rellenos. */
+html[data-skin="reverse1999"] .brand h1 { position: relative; font-family: var(--r9-head); font-style: italic; font-weight: 700; letter-spacing: .01em;
+  background: linear-gradient(180deg, #fff6df 20%, #e0bf78 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-skin="reverse1999"] .brand h1::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -3px; height: 7px; pointer-events: none;
+  background: linear-gradient(45deg, transparent 35%, var(--r9-brass) 35% 65%, transparent 65%) 50% 50% / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--r9-brass) 30%, transparent 46%, transparent 54%, var(--r9-brass) 70%, transparent) 0 50% / 100% 1px no-repeat; }
+html[data-skin="reverse1999"] .brand .logo { box-shadow: 0 0 0 1px var(--r9-brass), 0 0 0 3px #15100b, 0 0 0 4px var(--r9-brass-d); }
+html[data-skin="reverse1999"] .premium-badge { border-radius: 1px; border: 0; background: var(--r9-paper); color: var(--r9-ink); font-family: var(--r9-type); font-weight: 400;
+  text-shadow: none; box-shadow: none;
+  -webkit-mask: radial-gradient(circle 3px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 3px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 3px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 3px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+html[data-skin="reverse1999"] .premium-badge::after { background: linear-gradient(90deg, transparent, rgba(201, 164, 92, .4), transparent); }

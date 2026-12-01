@@ -936,7 +936,12 @@ html[data-skin="pgr"] .music-modes button.on { box-shadow: inset 0 -2px 0 #e0303
 .tv-endfield .tv-slot::after { content: ''; position: absolute; right: 6px; top: 3px; bottom: 4px; width: 48px; pointer-events: none;
   background: linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6); background-repeat: no-repeat; background-position: 0px 100%, 5px 100%, 10px 100%, 15px 100%, 20px 100%, 25px 100%, 30px 100%, 35px 100%, 40px 100%, 45px 100%;
   background-size: 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px; filter: drop-shadow(0 0 3px rgba(111, 77, 255, .55));
-  animation: ef-eq 1.1s ease-in-out infinite; }
+  /* En reposo (pausa, terminado, cargando, en silencio o sin haber empezado): sin animación, las diez barras iguales y aplastadas en una línea
+     tenue. Solo con data-playing (SkinMusic.tsx: YouTube dice que suena y no está en silencio) se mueven, y su altura sigue el volumen
+     (--tv-level). No es un espectro real: el audio va dentro de la ventana de YouTube y no se puede analizar. */
+  transform-origin: 50% 100%; transform: scaleY(.25); opacity: .5; transition: transform .45s ease, opacity .45s ease; }
+.music-dock.tv-endfield[data-playing] .tv-slot::after { animation: ef-eq 1.1s ease-in-out infinite; opacity: 1;
+  transform: scaleY(calc(.35 + .65 * var(--tv-level, 1))); }
 @keyframes ef-eq {
   0% { background-size: 3px 13px, 3px 7px, 3px 15px, 3px 4px, 3px 5px, 3px 6px, 3px 14px, 3px 4px, 3px 9px, 3px 4px; }
   20% { background-size: 3px 5px, 3px 16px, 3px 16px, 3px 5px, 3px 10px, 3px 5px, 3px 16px, 3px 4px, 3px 6px, 3px 10px; }
@@ -947,3 +952,110 @@ html[data-skin="pgr"] .music-modes button.on { box-shadow: inset 0 -2px 0 #e0303
 }
 @media (prefers-reduced-motion: reduce) { .tv-endfield .tv-slot::after { animation: none; } }
 
+
+/* --- Reverse: 1999 (1 dic 2026): una radio de capilla de los años 20 (mueble de nogal con el arco y el abanico art déco de latón en la tela del
+   altavoz), el vídeo en su marco de latón, debajo el CASETE del menú de música del juego (bgmtoggle: el juego guarda cada canción en una cinta)
+   metido en la pletina, con la miniatura de la canción en su carátula, los carretes que giran y el título a máquina en una etiqueta; los modos
+   como teclas de marfil (la elegida, hundida y de lacre) y tres mandos de baquelita (otra canción, cambiar de lado, apagar). Por detrás asoma la
+   bocina del aparato de música del juego (horn.webp), que late con la música y suelta notas que SUBEN, como la lluvia de "La Tormenta".
+   2.ª versión el mismo día (dueño): la bocina era un SVG propio y "se veía como flash", y el casete era CSS. El vídeo va recto y sin nada encima.
+   Capas: .tv-deco = el mueble (su ::before es el abanico); ::after del aparato = la bocina (detrás del mueble); .tv-grille = las notas. --- */
+.music-dock.tv-reverse1999 { --tv-on: #f0d59a; --tv-icon: #f0d59a; --tv-r: 0; --tv-body: transparent; --tv-body-sh: none;
+  --tv-bezel: #0d0a07; --tv-bezel-sh: 0 0 0 2px #a88445, 0 0 0 4px #2b1d10, 0 0 0 5px rgba(240, 213, 154, .45); --tv-bezel-r: 3px; --tv-screen-r: 1px; --tv-screen-bg: #000;
+  --tv-power: #f5ecd9; --tv-power-glow: transparent; --tv-slot-ico: ''; --tv-slot-glow: none; --tv-font: 'Lora', 'Georgia', serif;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px 24px 24px;
+  grid-template-areas: "scr scr scr scr scr" "lcd lcd lcd lcd lcd" "k1 k2 nx ej pwr";
+  row-gap: 9px; column-gap: 5px; padding: 42px 14px 14px; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .6)); }
+.music-dock.tv-reverse1999.right { margin-right: 60px; }
+.tv-reverse1999 .tv-bezel { padding: 0; margin: 0 auto; }
+/* El mueble: nogal con veta, arco arriba y el doble filete de latón por dentro. */
+.tv-reverse1999 .tv-deco { inset: 0; border-radius: 112px 112px 12px 12px / 46px 46px 12px 12px;
+  background: repeating-linear-gradient(91deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 6px, rgba(255, 220, 170, .04) 6px 7px, transparent 7px 11px),
+    linear-gradient(90deg, #321e10, #5e3a1f 16%, #74492a 50%, #5e3a1f 84%, #321e10);
+  box-shadow: inset 0 0 0 1px rgba(240, 213, 154, .55), inset 0 0 0 5px #3a2314, inset 0 0 0 6px rgba(201, 164, 92, .55), inset 0 10px 18px rgba(255, 220, 170, .08), 0 0 0 1px #160d06; }
+/* El altavoz del arco: la tela tejida (dos tramas finas de latón sobre fondo oscuro) detrás de los listones verticales de nogal, como en las
+   radios de capilla. Antes era un abanico de rayos de latón; parecía un sol (dueño, 1 dic 2026). */
+.tv-reverse1999 .tv-deco::before { content: ''; position: absolute; left: 50%; top: 7px; width: 150px; height: 27px; transform: translateX(-50%);
+  border-radius: 75px 75px 0 0 / 27px 27px 0 0;
+  background: repeating-linear-gradient(90deg, transparent 0 11px, #2a170b 11px 12px, #6b4425 12px 14px, #4a2c16 14px 16px, #2a170b 16px 17px) 50% 0 / auto,
+    repeating-linear-gradient(45deg, rgba(201, 164, 92, .22) 0 1px, transparent 1px 3px), repeating-linear-gradient(-45deg, rgba(201, 164, 92, .16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 70% 120% at 50% 100%, #3d2c18, #160e07 80%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .85), 0 0 0 2px #a88445, 0 0 0 3px #2b1a0e; }
+/* Placa de latón con "1999" al pie del altavoz. */
+.tv-reverse1999 .tv-deco::after { content: '1999'; position: absolute; left: 50%; top: 25px; transform: translateX(-50%); padding: 0 6px; border-radius: 2px;
+  font: italic 700 8px/10px 'Playfair Display', 'Georgia', serif; letter-spacing: .08em; color: #2a1f14;
+  background: linear-gradient(180deg, #f0d59a, #b8914a); box-shadow: 0 0 0 1px #2b1a0e, 0 1px 2px rgba(0, 0, 0, .6); }
+/* La bocina: renderizada en 3D (horn.webp, scripts/skin-r1999-horn3d.py: superficie de revolución con labio enrollado, luz cálida, contraluz y
+   metal cepillado). La del aparato de música del juego venía cortada por arriba en el original. Detrás del mueble a la derecha: el tubo se
+   esconde tras el canto y el pabellón mira arriba. Solo se balancea muy poco y despacio, desde el tubo escondido tras el mueble (dueño: un
+   latido con destello "se veía muy IA"; antes, un vaivén con escala más rápido). */
+.music-dock.tv-reverse1999::after { content: ''; position: absolute; z-index: -1; right: -68px; top: 8px; width: 90px; height: 116px; pointer-events: none;
+  background: url(/skins/reverse1999/horn.webp) center / contain no-repeat; transform-origin: 10% 96%;
+  filter: drop-shadow(0 0 1px rgba(240, 213, 154, .45)) drop-shadow(2px 4px 5px rgba(0, 0, 0, .6));
+  animation: r9-horn 4s ease-in-out infinite alternate; }
+@keyframes r9-horn { from { transform: rotate(.4deg); } to { transform: rotate(-.8deg); } }
+/* Las notas que salen de la boca de la bocina y suben con una curva (dos, a ritmos distintos para que no vayan a la par). */
+.music-dock.tv-reverse1999 .tv-grille { display: block; position: absolute; z-index: 2; right: -62px; top: -20px; width: 34px; height: 50px; min-height: 0; overflow: visible;
+  border-radius: 0; background: none; box-shadow: none; pointer-events: none; }
+.tv-reverse1999 .tv-grille::before, .tv-reverse1999 .tv-grille::after { position: absolute; bottom: 0; font: 700 15px/1 'Georgia', serif; color: #f0d59a;
+  text-shadow: 0 0 6px rgba(240, 213, 154, .6), 0 1px 2px #000; opacity: 0; animation: r9-note 3.2s cubic-bezier(.3, .2, .4, 1) infinite; }
+.tv-reverse1999 .tv-grille::before { content: '♪'; left: 6px; }
+.tv-reverse1999 .tv-grille::after { content: '♫'; left: 14px; font-size: 13px; animation-duration: 4.1s; animation-delay: 1.5s; }
+@keyframes r9-note {
+  0% { opacity: 0; transform: translate(0, 10px) rotate(-12deg) scale(.6); }
+  14% { opacity: 1; transform: translate(3px, 0) rotate(-4deg) scale(1); }
+  45% { transform: translate(11px, -16px) rotate(9deg) scale(1); }
+  75% { opacity: .75; transform: translate(4px, -30px) rotate(-5deg) scale(.95); }
+  100% { opacity: 0; transform: translate(9px, -44px) rotate(6deg) scale(.85); } }
+/* El casete: el del menú de música del juego (bgmtoggle 1011001_2, 796×506), metido en la pletina de la radio (se ve hasta la franja de color; la
+   parte de abajo queda dentro). Su carátula está vaciada (cassette.webp): por ahí asoma la MINIATURA de la canción que suena (--tv-thumb, la pone
+   SkinMusic.tsx), con un velo sepia, como cada cinta del juego lleva su arte; mientras no hay miniatura, la carátula original (cassette-art.webp).
+   Los carretes giran en los agujeros (transparentes en el original) y el título va en una etiqueta de papel pegada arriba, a máquina.
+   2.ª versión (dueño: "se ve como superpuesto y la parte de abajo se ve rara"): la cinta va DENTRO de una ventana de pletina hundida en el mueble.
+   La ventana (192×96) es más estrecha que la cinta (200) y la tapa por los lados y arriba con su marco de latón; sombra interior arriba y a los
+   lados (la cinta queda al fondo) y el reflejo del cristal de la tapa. Abajo se corta justo tras la franja de color de la etiqueta (antes el corte
+   atravesaba la pieza de abajo de la cinta, con una raya de latón encima).
+   Medidas: la cinta, a 200 px de ancho (escala 0,2513), va en (-4, 3): carátula en 6,13 de 181×75; carretes centrados en (53, 60) y (139, 60). */
+.tv-reverse1999 .tv-slot { position: relative; justify-self: center; display: block; width: 192px; height: 96px; padding: 0; contain: inline-size; overflow: hidden;
+  text-transform: none; letter-spacing: 0; border-radius: 5px; color: #2a1f14; font: 400 .66rem/1 'Special Elite', 'Courier New', monospace;
+  background: linear-gradient(162deg, rgba(255, 244, 218, .16) 0 20%, rgba(255, 244, 218, .04) 34%, transparent 46%, transparent 78%, rgba(255, 244, 218, .07) 92%),
+    url(/skins/reverse1999/cassette.webp) -4px 3px / 200px auto no-repeat,
+    linear-gradient(rgba(70, 42, 16, .3), rgba(70, 42, 16, .3)) 6px 13px / 181px 75px no-repeat,
+    var(--tv-thumb, none) 6px -17px / 181px auto no-repeat,
+    url(/skins/reverse1999/cassette-art.webp) 6px 13px / 181px 75px no-repeat, #0d0906;
+  /* Marco de latón de la ventana, sombra interior (la cinta al fondo) y, por fuera, el canto biselado de la madera. */
+  box-shadow: inset 0 0 0 2px #b8914a, inset 0 0 0 3px #2b1a0e, inset 0 7px 8px -3px rgba(0, 0, 0, .85), inset 0 -6px 7px -3px rgba(0, 0, 0, .8),
+    inset 7px 0 7px -4px rgba(0, 0, 0, .6), inset -7px 0 7px -4px rgba(0, 0, 0, .6),
+    0 0 0 1px #1a0f07, 0 1px 0 1px rgba(255, 220, 170, .16), 0 -1px 0 1px rgba(0, 0, 0, .45); }
+.tv-reverse1999 .tv-slot span { position: absolute; z-index: 1; left: 22px; right: 22px; top: 15px; display: flex; align-items: center; height: 18px; padding: 0 6px;
+  border-radius: 1px; background: linear-gradient(180deg, #f6eedc, #e6d9bb); transform: rotate(-1deg);
+  box-shadow: inset 0 0 0 1px rgba(42, 31, 20, .25), 0 1px 2px rgba(0, 0, 0, .55); }
+/* Carretes: la rueda blanca dentada de las cintas, girando (cada una a su ritmo). */
+.tv-reverse1999 .tv-slot::before, .tv-reverse1999 .tv-slot::after { content: ''; position: absolute; top: 51px; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle, #1d1813 0 3px, transparent 3.5px), repeating-conic-gradient(#efe9dd 0 46deg, #8d8473 46deg 60deg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 2px 3px rgba(0, 0, 0, .35); animation: r9-reel 2.4s linear infinite paused; }
+/* Los carretes y las notas solo se mueven mientras suena de verdad (data-playing, ver SkinMusic.tsx); en pausa, la cinta se queda quieta. */
+.music-dock.tv-reverse1999[data-playing] .tv-slot::before, .music-dock.tv-reverse1999[data-playing] .tv-slot::after { animation-play-state: running; }
+.music-dock.tv-reverse1999:not([data-playing]) .tv-grille { display: none; }
+.tv-reverse1999 .tv-slot::before { left: 44px; } .tv-reverse1999 .tv-slot::after { left: 130px; animation-duration: 3.1s; }
+@keyframes r9-reel { to { rotate: 360deg; } }
+/* Los modos: teclas de marfil con su canto de latón; la elegida, hundida y de lacre. */
+.tv-reverse1999 .tv-knob { justify-self: stretch; align-self: center; display: flex; align-items: center; justify-content: center; height: 24px; min-width: 0; padding: 0 3px;
+  border-radius: 3px; background: linear-gradient(180deg, #f3ead6, #dccfae); color: #2a1f14; font-size: .64rem; font-weight: 700;
+  box-shadow: inset 0 1px 0 #fff8e6, 0 2px 0 #8a6a30, 0 3px 4px rgba(0, 0, 0, .5); transition: transform .12s, box-shadow .12s, background-color .12s; }
+.tv-reverse1999 .tv-knob::before { display: none; }
+.tv-reverse1999 .tv-knob svg { display: none; }
+.tv-reverse1999 .tv-knob span { position: static; width: auto; height: auto; clip-path: none; overflow: hidden; text-overflow: ellipsis; max-width: none; color: #2a1f14; }
+.tv-reverse1999 .tv-knob:hover:not(.on) { background: linear-gradient(180deg, #fff6e2, #e8dcbd); }
+.tv-reverse1999 .tv-knob:hover:not(.on) span { filter: none; }
+.tv-reverse1999 .tv-knob.on { transform: translateY(2px); background: linear-gradient(180deg, #9c3128, #8c2a22); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45), 0 0 0 1px #f0d59a; }
+.tv-reverse1999 .tv-knob.on span { color: #f5ecd9; }
+.tv-reverse1999 .tv-knob:focus-visible { outline: 2px solid #f0d59a; outline-offset: 2px; }
+/* Mandos de baquelita redondos con el anillo de latón; apagar, de lacre. */
+.tv-reverse1999 :is(.tv-power, .tv-eject) { justify-self: center; width: 22px; height: 22px; border-radius: 50%; font-size: .72rem;
+  background: radial-gradient(circle at 35% 30%, #5a4a3a, #1d1611 70%); color: #f0d59a; box-shadow: 0 0 0 1.5px #a88445, 0 2px 3px rgba(0, 0, 0, .6); }
+.tv-reverse1999 .tv-power { background: radial-gradient(circle at 35% 30%, #b84438, #6e1f18 70%); }
+.tv-reverse1999 :is(.tv-power, .tv-eject):hover { color: #2a1f14; background: radial-gradient(circle at 35% 30%, #fff0c4, #c39a52 70%); }
+.tv-reverse1999 .tv-power:hover svg { filter: none; }
+@media (max-width: 700px) { .music-dock.tv-reverse1999 { padding: 40px 12px 12px; row-gap: 8px; } .music-dock.tv-reverse1999.right { margin-right: 62px; } } /* 8 + 62 + 68 de bocina por fuera: la caja de la bocina acaba justo en el borde (375 px) */
+@media (prefers-reduced-motion: reduce) { .music-dock.tv-reverse1999::after { animation: none; } }

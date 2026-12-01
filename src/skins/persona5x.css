@@ -132,7 +132,8 @@ html[data-skin="persona5x"] .tag.bad { color: var(--p5-red-t); }
 html[data-skin="persona5x"] .pill.hot { border-radius: 0; background: var(--p5-red-b); color: #fff; transform: rotate(-4deg); box-shadow: 2px 2px 0 #000; }
 html[data-skin="persona5x"] .pill.new { border-radius: 0; background: #fff; color: #0b0b0b; transform: rotate(3deg); }
 html[data-skin="persona5x"] .today-flag { border-radius: 0; background: var(--p5-red-b); color: #fff; font-family: var(--p5-head); font-weight: 400; letter-spacing: .05em;
-  transform: rotate(-4deg); box-shadow: 2px 2px 0 #000; }
+  transform: translateX(-50%) rotate(-4deg); transform-origin: 50% 100%; box-shadow: 2px 2px 0 #000; } /* translateX(-50%) de la base: sin él, el letrero quedaba corrido medio ancho a la derecha de la línea de hoy */
+html[data-skin="persona5x"] .today-flag::after { border-top-color: var(--p5-red-b); }
 html[data-skin="persona5x"] .soon-card em { border-radius: 0; background: #000; color: #ffd23f; }
 html[data-skin="persona5x"] .soon-card.urgent em { background: var(--p5-red-b); color: #fff; transform: rotate(-3deg); display: inline-block; }
 
