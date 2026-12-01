@@ -80,6 +80,10 @@ const ART: Record<string, string> = {
   lads: 'https://assets.papegames.com/resources/cdn/20260707/d692d73d8b755244.jpg',
   // Azur Promilia (30 nov 2026): las capturas de la App Store japonesa (id6787982572) son verticales; el arte clave de su web oficial
   // (azurpromilia.jp, la imagen para compartir "poster", 1920×1080, sin texto), en el CDN de Yostar.
+  // Seven Knights Re:BIRTH (1 dic 2026): las capturas de la App Store son verticales; la imagen del aviso oficial del 1,5 aniversario (foro de Netmarble).
+  sk7rebirth: 'https://hedwig-cf.netmarble.com/forum-common/tskgb/sk_rebirth_gl/thumbnail/b57d70c004024923a21dedc5de203dc2_1795587148928_d.jpg',
+  // BanG Dream! Girls Band Party! (1 dic 2026): primera captura de la App Store (el arte clave, 2208×1242).
+  bandori: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/66/2f/90/662f9016-f4c4-84c7-ebb4-5cf40720bda0/fd3957e0-0231-4566-a821-85b303a9f757_new_kv_2208x1242.png/1280x1280bb.jpg',
   // Project Sekai / HATSUNE MIKU: COLORFUL STAGE! (1 dic 2026): primera captura de la App Store de EE. UU. (apaisada, 2796×1290).
   pjsk: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/99/64/18/996418dd-d05e-74c6-acfd-a17730d30a21/SEKAI_Screenshot_May26-3_2796x1290_1_v3.jpg/1280x1280bb.jpg',
   // The Seven Deadly Sins: Origin (1 dic 2026): la primera captura de la App Store (apaisada, 2796×1290).
@@ -226,6 +230,14 @@ export const CATALOG: Game[] = [
   // también los ya cargados que aún no empiezan) + imágenes del espejo asset3.pjsekai.moe (src/sources/pjsk.ts). Un solo servidor (horas UTC).
   def('pjsk', 'HATSUNE MIKU: COLORFUL STAGE!', 'PJSK', 'SEGA / Colorful Palette', '#33ccbb', '#123a3a', 0, '', 'Project Sekai', 'pjsk',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/89/2a/bf/892abfe4-c31b-f7ac-5750-34494e386282/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
+  // BanG Dream! Girls Band Party! (servidor EN, 1 dic 2026): Bestdori (eventos, gachas y cartas con horas exactas por servidor e imágenes del cliente)
+  // (src/sources/bandori.ts). Un solo servidor EN (horas exactas).
+  def('bandori', 'BanG Dream! Girls Band Party!', 'GBP', 'Bushiroad', '#ff3377', '#3a1024', 0, '', 'BanG Dream! Girls Band Party!', 'bandori',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/19/66/63/19666357-eacf-072d-d86f-a46bb2355559/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
+  // Seven Knights Re:BIRTH (1 dic 2026): avisos oficiales del foro de Netmarble (un aviso por evento y por banner, con imagen y recompensas; horas
+  // reales de los mantenimientos) + retratos de GameWith (src/sources/sk7rebirth.ts). Un solo servidor (UTC).
+  def('sk7rebirth', 'Seven Knights Re:BIRTH', '7KR', 'Netmarble', '#f5b942', '#2b1d0e', 14, '', 'Seven Knights Re:BIRTH', 'sk7rebirth',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c4/c4/49/c4c449d0-46f2-b630-2814-70b687d1365c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
   // `wip`: mientras su copia no tenga eventos vigentes, sale como "En construcción" y no se puede seguir.
   // Resident Evil Survival Unit y Sword Master Story: sin web de avisos con fechas (src/sources/mobilegames.ts). Parche de la App Store, códigos y,
   // si el dueño sigue sus anuncios, eventos por Discord (canales "resu" y "swordmaster"). Sword Master Story: también Steam en cuanto publique avisos.

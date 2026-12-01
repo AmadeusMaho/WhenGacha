@@ -1869,3 +1869,21 @@ y de regreso no se listan; los gratis, de selección, garantizados y COLORFUL+, 
 - **Heaven Burns Red (global)**: ni Steam ni sección de noticias en su web (heavenburnsred.yo-star.com: solo un carrusel); los avisos salen en X.
 - **Ash Echoes (global)**: cerró el 18 jun 2026.
 - **Cookie Run: Kingdom**: la wiki (cookierun.wiki) da el día del parche sin horas y su robots.txt cierra el sitio a varios robots; sin otra fuente.
+
+## BanG Dream! Girls Band Party! y Seven Knights Re:BIRTH (añadidos el 1 dic 2026)
+
+**BanG Dream! (servidor EN, `bandori`, `src/sources/bandori.ts`)**. Regla nueva `bestdori`: la API de Bestdori (bestdori.com, base de datos de la
+comunidad; su robots.txt es la propia aplicación, sin reglas), cuatro archivos por ciclo (6 h): events/all.5, gacha/all.5, cards/all.5 (~1,5 MB) y
+characters/main.3. Cada evento y gacha trae sus horas EXACTAS por servidor (`[jp, en, tw, cn, kr]`, ms): se usa EN. Imágenes del cliente EN en Bestdori
+(banner del evento, banner del gacha, icono de carta `card000NN_rip/<recurso>_normal.png`). Los gachas permanentes (fin en 2100) no se listan; los
+gratis, de billetes y de milagro, menores. Sin códigos (EN no los usa) ni recompensas por evento (pendiente: Bestdori las da en otra API por evento).
+
+**Seven Knights Re:BIRTH (`sk7rebirth`, `src/sources/sk7rebirth.ts`)**. Regla nueva `netmarble-sk7`: el foro de Netmarble `sk_rebirth_gl` (juego
+`tskgb`; la API pide un User-Agent de navegador, el del proxy vale). Tablón "Ongoing Events" (15): un aviso por evento y por banner, con imagen y bloques
+«◆ Bael Rate Up Summon» con «📍 … Schedule: 11/26 (Thu) After Maintenance - 12/10 (Thu) Before Maintenance (UTC +0)». Tablón "Notices" (10): los
+mantenimientos («11/25 (Wed) 21:00 - 11/26 (Thu) 03:00 (UTC +0)») dan la hora real de «After/Before Maintenance» (sin aviso: 03:00 / 21:00 del día
+anterior, "≈"). Recompensas de las tablas → tiradas (cada «… Summon Voucher/Ticket» = 1). Retratos: lista de personajes de GameWith (regla
+`gamewith-net`, página 70396). **Sin códigos**: PocketGamer no tiene página y el foro solo enlaza al canje. Versiones: cada actualización de los
+miércoles, por fecha (no publican número). Algunos héroes de los «Seven Knights of Old» (Gelidus, Melia, Juri…) no tienen icono con ese nombre en GameWith.
+
+**Evaluados y descartados el 1 dic 2026**: Mecharashi (Steam sin avisos desde el 9 sep), MementoMori (Steam sin avisos), Echocalypse (Steam abandonado).

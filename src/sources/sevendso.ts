@@ -157,7 +157,7 @@ export function articleEvents(gameId: string, a: Article, ctx: Ctx): GameEvent[]
     const kind: Kind = pick || /exclusive skin/i.test(b.title) ? 'banner' : CHALLENGE.test(b.title) ? 'challenge' : 'event'
     const featured: Featured[] = pick ? pick.split(/\s*(?:&|,| and )\s*/).map(n => ({ name: n, rarity: 5, icon: ctx.faces.get(key(n)) ?? b.image })) : []
     const items = rewardsOf(b.lines)
-    const lead = b.lines.find(l => !/^[✦*\-]|period|requirement/i.test(l) && l.length > 25)
+    const lead = b.lines.find(l => !/^[✦*-]|period|requirement/i.test(l) && l.length > 25)
     events.push({
       id: `${gameId}:${kind}:7o:${key(b.title)}:${dayKey(p.start)}`, gameId, kind, title: b.title, image: b.image ?? a.thumbnailUrl ?? undefined,
       description: lead ? lead.slice(0, 320) : undefined, start: iso(p.start), end: iso(p.end), featured, items, official: true, source: 'api',

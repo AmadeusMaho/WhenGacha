@@ -125,6 +125,8 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   lads: [{ item: /^diamonds?$/i, per: 150 }, { item: /^deepspace wish(?:: limited)?$|^time wish: limited$/i, per: 1 }],
   // Azur Promilia (Game8 Japón, "花ノ舞ガチャ": 80 tiradas = 12 800): 160 秘虹晶 (o 星虹, la de pago) por observación.
   // Etheria: Restart (Sportskeeda, Prydwen "Gacha System"): los banners Apex/limitados cuestan 300 Hydra Crystals por tirada.
+  // Seven Knights Re:BIRTH: cada vale de invocación («Rate Up Hero Summon Voucher», «… Summon Voucher», «… Summon Ticket») = 1 tirada.
+  sk7rebirth: [{ item: /summon (?:voucher|ticket)s?$/i, per: 1 }],
   // HATSUNE MIKU: COLORFUL STAGE!: 300 Crystals por tirada; Gacha Ticket = 1.
   pjsk: [{ item: /^crystals?$/i, per: 300 }, { item: /^gacha tickets?$/i, per: 1 }],
   // The Seven Deadly Sins: Origin (aviso oficial de cada Pick Up; guías de topuplist): 300 Star Fragments por tirada; Hero Pick Up Draw Ticket = 1.

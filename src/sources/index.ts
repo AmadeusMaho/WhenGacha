@@ -41,6 +41,8 @@ import { syncAzurPromilia } from './azurpromilia'
 import { syncEtheria } from './etheria'
 import { sync7dso } from './sevendso'
 import { syncPjsk } from './pjsk'
+import { syncBandori } from './bandori'
+import { syncSk7 } from './sk7rebirth'
 import { syncPocket } from './ptcgp'
 import { syncResu, syncSwordMaster } from './mobilegames'
 import { azurPolish, syncAzurLane } from './azurlane'
@@ -639,6 +641,10 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'sevendso': return sync7dso(id)
     // HATSUNE MIKU: COLORFUL STAGE! (1 dic 2026): base de datos maestra del cliente EN (horas exactas) + imágenes del espejo asset3.pjsekai.moe.
     case 'pjsk': return syncPjsk(id)
+    // BanG Dream! Girls Band Party! (1 dic 2026): Bestdori, servidor EN (eventos, gachas y cartas con hora exacta e imágenes).
+    case 'bandori': return syncBandori(id)
+    // Seven Knights Re:BIRTH (1 dic 2026): foro oficial de Netmarble (eventos y banners con imagen, hora real de los mantenimientos) + retratos de GameWith.
+    case 'sk7rebirth': return syncSk7(id)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)
