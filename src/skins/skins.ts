@@ -114,6 +114,10 @@ export const FONDOS: Record<string, string[]> = {
     'zhuang-fangyi-rainy-night', 'rossi-redhood', 'zhuang-fangyi-between-mountains-and-rivers', 'sakura-falls', 'perlica-in-talos-ii',
     'wuling-blossoms', 'lady-si', 'zhuang-fangyi', 'female-endministrator', 'rossi'
   ],
+  reverse1999: [
+    'living-room', 'vertin-timekeeper', 'reverse-1999-desktop-wallpapers-moving', 'reverse-1999-journey', 'reverse-1999-game',
+    'sotheby-train-journey', 'reverse-1999', 'vertin', 'recoleta'
+  ],
   navidad: [
     'christmas-trees', 'anime-christmas', 'genshin-christmas', 'niko-holiday', 'hu-tao-winter'
   ],
