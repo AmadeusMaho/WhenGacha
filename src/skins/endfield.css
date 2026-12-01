@@ -1,0 +1,360 @@
+/* ===== Skin "Arknights: Endfield" (1 dic 2026, 2.ª versión con capturas del juego que aportó el dueño) =====
+   La interfaz de la AIC tal como se ve en el juego (Ajustes, Manual operativo, Simulación, Operador):
+   - Filas y paneles GRIS TRANSLÚCIDOS con un filo claro de 1 px y las curvas de nivel (topografía) muy tenues; texto blanco.
+   - Cabeceras de sección: barra amarilla + texto amarillo + línea fina que corre hasta el borde y remata en la tira "//-—-▭" del juego.
+   - Títulos de pantalla con "// " delante ("// SETTINGS", "// OPERATIONAL MANUAL").
+   - Desplegables y botones: píldoras BLANCAS con letra oscura; el interruptor ON/OFF, pista oscura con la píldora blanca en lo elegido.
+   - Pestañas: la elegida es un BLOQUE AMARILLO a toda la altura de la barra (las teclas Q/E del juego se probaron y se quitaron).
+   - Avisos: el rombo naranja; cerrar: el aspa en un círculo blanco; misiones: tarjeta grafito con el tramo amarillo a la derecha.
+   - Retratos: cabeza redonda en un aro gris, con la barra amarilla debajo al elegirla (la fila de operadores de la ficha).
+   - La banda amarilla diagonal con "ENDFIELD INDUSTRIES" en vertical (ficha de operador) en la ventana del evento.
+   - De propina: la CINTA TRANSPORTADORA de la fábrica en el pie de página, con su carga.
+   Colores: amarillo #ffe600 (fondo con letra oscura 15:1; texto sobre gris 12:1); gris de fila rgba(62,64,67,.78) sobre el fondo oscurecido
+   (≈ #3a3c3f): blanco 11:1, #c9cbc6 7:1; naranja de aviso #ff7a1a.
+   public/skins/endfield/ (cliente CN 1.7 de Android, repo público github.com/555me/EndfieldAssets, © Hypergryph / Gryphline; el dueño lo aportó):
+   - still-*.webp = pantallas de carga (sprites/loading: factory_map01_1 y 02_1, map01_lv001_1, dijiang_1, default_1 = Endfield Industries), sin la
+     viñeta y a 1600 px: fondos de las pestañas mientras FONDOS.endfield esté vacío.
+   - contour.webp = curvas de nivel (activityweekly/bg_weekly_task_contour).
+   - band.webp = la banda amarilla con ENDFIELD en vertical (mainnew/deco_endfield_02);
+     logo-tri.webp = el triángulo de Endfield Industries (level/deco_logo); wordmark.webp = el logo ENDFIELD INDUSTRIES (watch/ui_main_menu_logo_icon).
+   - close.webp = aspa (state/icon_common_close_54). El rombo de aviso (common/red_dot_deco) va en CSS, en naranja. line-tail.webp = la tira con que acaban
+     las líneas de sección (common/deco_commonbg_bg).
+   - belt-items.webp = la carga de la cinta (ocho itemicon a 48 px cada 144 px).
+   Fuentes (Google Fonts, OFL): Noto Sans (texto, la más parecida a la del juego), Saira (cifras y títulos) y JetBrains Mono (rótulos pequeños).
+   Solo aplica con <html data-skin="endfield">. */
+
+html[data-skin="endfield"] {
+  --ef-yel: #ffe600;
+  --ef-yel2: #f2c700;
+  --ef-ora: #ff7a1a;
+  --ef-row: rgba(62, 64, 67, .78);
+  --ef-row2: rgba(78, 80, 84, .86);
+  --ef-edge: rgba(255, 255, 255, .22);
+  --ef-ink: #1b1c1e;
+  --ef-gra: #232427;
+  --ef-text2: #c9cbc6;
+  --ef-head: 'Saira', 'Noto Sans', 'Segoe UI', sans-serif;
+  --ef-mono: 'JetBrains Mono', 'Consolas', monospace;
+  --ef-topo: url(/skins/endfield/contour.webp);
+  --bg: #2b2c2e;
+  --panel: var(--ef-row);
+  --panel2: var(--ef-row2);
+  --line: rgba(255, 255, 255, .16);
+  --text: #f4f5f2;
+  --muted: var(--ef-text2);
+  --acc: var(--ef-yel);
+  --acc2: #fff27a;
+  color-scheme: dark;
+}
+html[data-skin="endfield"] body { background: var(--bg); font-family: 'Noto Sans', 'Segoe UI', system-ui, sans-serif; font-weight: 400; }
+html[data-skin="endfield"] :is(h1, h2, h3, h4, b, strong) { font-weight: 600; }
+html[data-skin="endfield"] ::selection { background: var(--ef-yel); color: var(--ef-ink); }
+html[data-skin="endfield"] * { scrollbar-color: rgba(255, 255, 255, .45) transparent; }
+
+/* ===== Fondo: gris de taller con las líneas de construcción en diagonal (las del fondo de la ficha de operador) y curvas de nivel ===== */
+html[data-skin="endfield"] .aurora { background: linear-gradient(180deg, #343538, #242527); }
+html[data-skin="endfield"] .aurora::after { display: block; content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(118deg, transparent 49.9%, rgba(255, 255, 255, .06) 50%, transparent 50.1%) 0 0 / 900px 900px,
+    linear-gradient(62deg, transparent 49.9%, rgba(255, 255, 255, .05) 50%, transparent 50.1%) 0 0 / 1300px 1300px,
+    var(--ef-topo) 100% 100% / 700px auto no-repeat; opacity: .9; }
+html[data-skin="endfield"] .skin-live { filter: brightness(.48) saturate(.85) contrast(1.02); }
+html[data-skin="endfield"] body:has(> .skin-live)::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(30, 31, 33, .25), rgba(30, 31, 33, .62)); }
+
+/* ===== Cabecera: barra grafito con el filo fino; la pestaña elegida es un bloque amarillo a toda la altura.
+   En móvil (≤ 700 px) no se tocan tamaños ni rellenos de la marca, la insignia ni los botones. ===== */
+html[data-skin="endfield"] .app > header { background: rgba(30, 31, 33, .94); border-bottom: 0; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .2), 0 6px 18px rgba(0, 0, 0, .35); backdrop-filter: none; }
+html[data-skin="endfield"] .brand h1 { position: relative; font-family: var(--ef-head); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #fff; }
+html[data-skin="endfield"] .brand .logo { border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .7); }
+
+html[data-skin="endfield"] header nav { position: relative; gap: 2px; align-self: stretch; margin: -14px 0; padding: 0; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
+html[data-skin="endfield"] header nav .nav-ind { display: none; }
+html[data-skin="endfield"] header nav button { position: relative; align-self: stretch; border: 0 !important; border-radius: 0 !important; background: transparent !important; color: #e9eae6 !important;
+  box-shadow: none !important; padding: 0 18px !important; font-weight: 500; letter-spacing: .02em; transition: background-color .12s, color .12s; }
+html[data-skin="endfield"] header nav button + button::before { content: ""; position: absolute; left: -1px; top: 50%; height: 16px; margin-top: -8px; border-left: 1px solid rgba(255, 255, 255, .25); }
+html[data-skin="endfield"] header nav button:not(.on):hover { background: rgba(255, 255, 255, .08) !important; color: #fff !important; }
+html[data-skin="endfield"] header nav button.on { background: var(--ef-yel) !important; color: var(--ef-ink) !important; font-weight: 600; }
+html[data-skin="endfield"] header nav button.on::before, html[data-skin="endfield"] header nav button.on + button::before { display: none; }
+html[data-skin="endfield"] header nav button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+@media (max-width: 700px) {
+  html[data-skin="endfield"] header nav { align-self: auto; margin: 0; padding: 0; }
+  html[data-skin="endfield"] header nav button { padding: 7px 10px !important; } }
+
+/* ===== Botones: PÍLDORAS BLANCAS con letra oscura (los desplegables y "Start SIM" del juego); el principal, amarillo ===== */
+html[data-skin="endfield"] .btn { border-radius: 999px; border: 0; background: #f1f2ee; color: var(--ef-ink); text-shadow: none; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); font-weight: 500; }
+html[data-skin="endfield"] .btn::after { display: none; }
+html[data-skin="endfield"] .btn:hover:not(:disabled) { background: #fff !important; color: #000; box-shadow: 0 0 0 2px rgba(255, 255, 255, .35), 0 2px 6px rgba(0, 0, 0, .35); transform: none; }
+html[data-skin="endfield"] :is(.btn.primary, .site-foot a.btn.donate), html[data-skin="endfield"] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) {
+  background: var(--ef-yel) !important; color: var(--ef-ink); font-weight: 600; filter: none; }
+html[data-skin="endfield"] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) { background: #fff27a !important; }
+html[data-skin="endfield"] :is(.btn.primary, .site-foot a.btn.donate) .spark { color: var(--ef-ink); }
+html[data-skin="endfield"] .btn:disabled { opacity: 1; background: rgba(255, 255, 255, .14); color: #b9bbb6; box-shadow: none; }
+html[data-skin="endfield"] .btn.mark .spark { color: #8a6a00; }
+html[data-skin="endfield"] header .btn { background: rgba(255, 255, 255, .1); color: #f4f5f2; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+html[data-skin="endfield"] header .btn:hover:not(:disabled) { background: rgba(255, 255, 255, .2) !important; color: #fff; }
+html[data-skin="endfield"] header .btn.on { background: #f1f2ee !important; color: var(--ef-ink); }
+html[data-skin="endfield"] :is(.btn, .chip, .ichip, .seg button, .bar, .pick):focus-visible { outline: 2px solid var(--ef-yel); outline-offset: 2px; }
+html[data-skin="endfield"] :is(select, input:not([type="checkbox"]):not([type="range"])) { border-radius: 999px; border: 0; background: #f1f2ee; color: var(--ef-ink); }
+html[data-skin="endfield"] :is(input, select):focus { box-shadow: 0 0 0 2px var(--ef-yel); outline: none; }
+html[data-skin="endfield"] :is(input, textarea)::placeholder { color: #55585c; opacity: 1; }
+html[data-skin="endfield"] :is(input[type="checkbox"], input[type="range"]) { accent-color: var(--ef-yel2); }
+
+/* ===== Chips y selectores: el interruptor ON/OFF del juego (pista oscura, píldora blanca en lo elegido) ===== */
+html[data-skin="endfield"] :is(.chip, .ichip, .soon-toggle, .fopt) { border-radius: 999px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(30, 31, 33, .55); color: #eceee9; box-shadow: none; }
+html[data-skin="endfield"] :is(.chip, .ichip, .soon-toggle, .fopt):hover { border-color: rgba(255, 255, 255, .6); background: rgba(60, 62, 65, .8) !important; }
+html[data-skin="endfield"] .seg { padding: 3px; gap: 0; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(22, 23, 25, .7); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5); }
+html[data-skin="endfield"] .seg button { border-radius: 999px; color: #c9cbc6; }
+html[data-skin="endfield"] :is(.chip.on, .seg button.on, .ichip.on:not(.banner):not(.event):not(.challenge), .fopt.on),
+html[data-skin="endfield"] :is(.chip.on, .seg button.on, .fopt.on):hover { background: #f1f2ee !important; color: var(--ef-ink); border-color: #f1f2ee; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+
+/* ===== Cabeceras de sección: la de "Performance & Graphics". Barra amarilla, texto amarillo, línea fina hasta el borde y la tira del juego ===== */
+html[data-skin="endfield"] h3 { position: relative; color: var(--ef-yel); font-weight: 500; letter-spacing: .01em; text-transform: none; font-size: 1.02rem; }
+html[data-skin="endfield"] h3::before { content: ""; flex: none; width: 4px; height: 1.15em; background: var(--ef-yel); }
+html[data-skin="endfield"] h3:not(:has(> button, > .btn, > a))::after { content: ""; flex: 1 1 0; min-width: 0; height: 12px; margin-left: 10px; align-self: flex-end; margin-bottom: 1px;
+  background: url(/skins/endfield/line-tail.webp) 100% 0 / 94px 6px no-repeat, linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, .5)) 0 100% / calc(100% - 100px) 1px no-repeat; opacity: .85; }
+html[data-skin="endfield"] h3 small { color: var(--ef-text2); text-transform: none; letter-spacing: .01em; }
+html[data-skin="endfield"] h3:has(> .sec-ico)::before { display: none; }
+html[data-skin="endfield"] h3 > .sec-ico { color: var(--ef-yel); }
+html[data-skin="endfield"] :is(.bcard, .ecard, .soon-card, .up-card) h3 { color: inherit; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: inherit; }
+html[data-skin="endfield"] :is(.bcard, .ecard, .soon-card, .up-card) h3::before, html[data-skin="endfield"] :is(.bcard, .ecard, .soon-card, .up-card) h3::after { display: none; }
+/* Títulos de pantalla: "// " delante, en blanco (como "// SETTINGS"). */
+html[data-skin="endfield"] :is(.gsec-head h2, .modal-title h2, .support-dialog h2) { font-family: var(--ef-head); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+html[data-skin="endfield"] :is(.gsec-head h2, .support-dialog h2)::before { content: "// "; color: inherit; }
+
+/* ===== Paneles: gris translúcido con el filo claro de 1 px y las curvas de nivel ===== */
+html[data-skin="endfield"] :is(.gcard, .psec, .gsec, .up-card, .current, .next-patch, .plist li, .support-dialog, .skin-panel, .lang-menu, .consent, .ecard) {
+  border-radius: 0; border: 1px solid var(--ef-edge); box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
+  background: var(--ef-topo) 100% 0 / 520px auto no-repeat, var(--ef-row); background-blend-mode: soft-light, normal; backdrop-filter: blur(6px); }
+html[data-skin="endfield"] :is(.lang-menu, .skin-panel) { background-color: #3a3c3f; backdrop-filter: none; }
+/* Hoja de Filtros (móvil y escritorio): la ventana de Ajustes. */
+html[data-skin="endfield"] .sheet { border-radius: 0; border: 1px solid rgba(255, 255, 255, .28); box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+  background: var(--ef-topo) 100% 100% / 480px auto no-repeat, #3a3c3f; background-blend-mode: soft-light, normal; }
+html[data-skin="endfield"] :is(.psec, .gsec, .current, .next-patch, .gcard, .up-card) { position: relative; }
+html[data-skin="endfield"] :is(.gcard-body, .modal-body, .grid.even .codes[open] > ul, .ecard-body) { background: transparent; }
+html[data-skin="endfield"] :is(.gcard-hero, .ecard-img) { background-color: var(--ef-gra); }
+html[data-skin="endfield"] :is(.gcard-hero .fade, .ecard-img .fade) { background: linear-gradient(transparent 30%, rgba(40, 41, 44, .95)); }
+html[data-skin="endfield"] :is(.gcard, .up-card, .plist li, .ecard):hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, .6); box-shadow: 0 10px 24px rgba(0, 0, 0, .4); }
+html[data-skin="endfield"] .ecard-body small { color: var(--ef-yel); }
+
+/* Cabecera de cada juego en "Parches" y en la cuadrícula: banda grafito con el filo amarillo y el título "// JUEGO". */
+html[data-skin="endfield"] .gsec-head { border-radius: 0; background: rgba(30, 31, 33, .92); box-shadow: inset 4px 0 0 var(--ef-yel), inset 0 -1px 0 rgba(255, 255, 255, .18); backdrop-filter: none; }
+html[data-skin="endfield"] .gsec-head h2 { color: #fff; text-shadow: none; }
+html[data-skin="endfield"] .gsec-head .fold { border-radius: 999px; color: #f4f5f2; border-color: rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .08); }
+html[data-skin="endfield"] .gsec-head .fold:hover { background: #f1f2ee; color: var(--ef-ink); }
+html[data-skin="endfield"] .stats > div { border-radius: 0; background: rgba(30, 31, 33, .55); border: 1px solid rgba(255, 255, 255, .16); }
+html[data-skin="endfield"] .stats b { color: #fff; font-family: var(--ef-head); font-weight: 600; }
+html[data-skin="endfield"] .gsec-head .stats b { color: var(--ef-yel); }
+
+/* Menús (idioma y skins) y ventana de apoyo. */
+html[data-skin="endfield"] :is(.lang-menu, .skin-panel) button { border-radius: 0; color: #f4f5f2; }
+html[data-skin="endfield"] :is(.lang-menu, .skin-panel) button:hover { background: rgba(255, 255, 255, .1); }
+html[data-skin="endfield"] :is(.lang-menu, .skin-panel) button.on { background: rgba(255, 255, 255, .16); color: #fff; box-shadow: inset 3px 0 0 var(--ef-yel); }
+html[data-skin="endfield"] :is(.lang-menu, .skin-panel) button.on :is(i, span, small) { color: #fff; }
+html[data-skin="endfield"] .skin-panel :is(.skin-try, .skin-lock) { color: var(--ef-yel); border-color: rgba(255, 230, 0, .5); opacity: 1; }
+html[data-skin="endfield"] :is(.skin-panel, .lang-menu) i { color: var(--ef-yel); }
+html[data-skin="endfield"] .skin-panel .skin-title { color: #fff !important; font-family: var(--ef-head); text-transform: uppercase; letter-spacing: .05em; }
+html[data-skin="endfield"] .skin-panel .skin-title::before { content: "// "; }
+html[data-skin="endfield"] .support-dialog h2 { padding-bottom: 6px; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .3); }
+html[data-skin="endfield"] :is(.support-dialog, .skin-panel, .consent, .modal-body, .psec, .gsec, .current, .next-patch, .gcard-body) :is(a:not(.btn), .linkbtn, .link-btn) { color: #fff27a !important; }
+
+/* Filas de las listas: las filas de Ajustes (gris translúcido, filo claro, curvas de nivel); al pasar, más claras. */
+html[data-skin="endfield"] :is(.list li, .hist li) { margin: 0 0 5px; padding: 8px 12px; border-radius: 0; border: 1px solid rgba(255, 255, 255, .16);
+  background: var(--ef-topo) 100% 50% / 420px auto no-repeat, rgba(70, 72, 76, .6); background-blend-mode: soft-light, normal; }
+html[data-skin="endfield"] :is(.list li, .hist li):hover { background-color: rgba(92, 94, 98, .75); border-color: rgba(255, 255, 255, .4); }
+html[data-skin="endfield"] .ev-title { color: #fff; font-weight: 500; }
+/* Barras de progreso: la de las misiones (amarilla y fina sobre la pista gris). */
+html[data-skin="endfield"] .progress { height: 5px; border-radius: 0; background: rgba(255, 255, 255, .18); }
+html[data-skin="endfield"] .progress i { border-radius: 0; background: var(--ef-yel) !important; box-shadow: none !important; }
+
+/* Etiquetas: rótulos pequeños grises; lo bueno, amarillo; lo urgente, naranja de aviso. */
+html[data-skin="endfield"] .tag { border-radius: 3px; background: rgba(255, 255, 255, .14); color: #f4f5f2; border: 0; font-weight: 500; }
+html[data-skin="endfield"] .tag.great { background: var(--ef-yel); color: var(--ef-ink); }
+html[data-skin="endfield"] .tag.good { background: rgba(255, 230, 0, .16); color: #fff27a; }
+html[data-skin="endfield"] .tag.mid { background: rgba(255, 255, 255, .14); color: #e3e5e0; }
+html[data-skin="endfield"] .tag.bad { background: rgba(255, 122, 26, .2); color: #ffc79c; }
+html[data-skin="endfield"] .tag.off { color: #dcded9; }
+html[data-skin="endfield"] :is(.up-chip, .codes-chip, .jump-chip) { border-radius: 999px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(30, 31, 33, .6); color: #f4f5f2; }
+html[data-skin="endfield"] :is(.up-chip, .codes-chip, .jump-chip):hover { background: rgba(60, 62, 65, .85) !important; border-color: rgba(255, 255, 255, .6); }
+html[data-skin="endfield"] :is(.up-chip b, .up-ver) { color: var(--ef-yel) !important; }
+/* "Nuevo"/urgente: el rombo naranja de aviso del juego. */
+html[data-skin="endfield"] :is(.pill.hot, .pill.new) { position: relative; border-radius: 3px; padding-left: 16px; }
+html[data-skin="endfield"] :is(.pill.hot, .pill.new)::before { content: ""; position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--ef-ora); transform: rotate(45deg); }
+html[data-skin="endfield"] .pill.hot { background: rgba(255, 122, 26, .2); color: #ffb27a; }
+html[data-skin="endfield"] .pill.new { background: var(--ef-yel); color: var(--ef-ink); }
+html[data-skin="endfield"] .today-flag, html[data-skin="endfield"] .today-flag * { color: var(--ef-ink) !important; }
+html[data-skin="endfield"] .today-flag { border-radius: 0; background: var(--ef-yel); box-shadow: none; font-weight: 600; }
+html[data-skin="endfield"] .today-flag::after { border-top-color: var(--ef-yel); }
+html[data-skin="endfield"] .cc-new { background: var(--ef-yel); color: var(--ef-ink); }
+html[data-skin="endfield"] .goto-btn, html[data-skin="endfield"] .goto-btn :is(.goto-t, span, svg) { color: var(--ef-ink) !important; }
+html[data-skin="endfield"] .goto-btn { background: #f1f2ee !important; border: 0; }
+html[data-skin="endfield"] .fbtn .badge { background: var(--ef-yel); color: var(--ef-ink); }
+
+/* ===== "Terminan pronto": la tarjeta de misión del Manual operativo. Cuerpo grafito con el rótulo ENDFIELD arriba a la izquierda y,
+   a la derecha, el tramo AMARILLO con la cuenta atrás (como "×20 Claim"); urgente, con el rombo naranja en la esquina. ===== */
+html[data-skin="endfield"] .soon-card { position: relative; overflow: hidden; border-radius: 0; border: 0; padding: 10px 0 8px 10px; gap: 10px;
+  background: var(--ef-topo) 30% 50% / 360px auto no-repeat, #2f3033; background-blend-mode: soft-light, normal; box-shadow: 0 6px 16px rgba(0, 0, 0, .35), inset 0 -2px 0 rgba(0, 0, 0, .4); }
+html[data-skin="endfield"] .soon-card::before { content: "ENDFIELD"; position: absolute; left: 8px; top: 2px; padding: 0 4px; pointer-events: none; font-family: var(--ef-mono); font-size: .42rem;
+  letter-spacing: .06em; color: var(--ef-ink); background: var(--ef-yel); line-height: 1.4; }
+html[data-skin="endfield"] .soon-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .6), 0 10px 22px rgba(0, 0, 0, .45); }
+html[data-skin="endfield"] .soon-img { border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+html[data-skin="endfield"] .soon-card :is(.soon-txt b, .soon-txt strong) { color: #fff; font-weight: 500; }
+html[data-skin="endfield"] .soon-card .soon-txt small { color: var(--ef-text2); }
+html[data-skin="endfield"] .soon-card em { align-self: stretch; display: flex; align-items: center; margin: -10px 0 -8px auto; padding: 0 12px 0 16px; border-radius: 0;
+  background: var(--ef-yel); color: var(--ef-ink); font-family: var(--ef-head); font-weight: 600; font-size: .86rem; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%); }
+html[data-skin="endfield"] .soon-card.urgent::after { content: ""; position: absolute; right: 4px; top: 4px; width: 9px; height: 9px; background: var(--ef-ora); transform: rotate(45deg); box-shadow: 0 0 0 1.5px var(--ef-ink); }
+html[data-skin="endfield"] .soon-card.urgent em { background: var(--ef-yel); color: var(--ef-ink); }
+
+/* ===== Retratos de banner de "Mis gachas" y tarjetas de banner de la cuadrícula (arte a sangre con texto claro encima) ===== */
+html[data-skin="endfield"] .bport { border-radius: 0; border: 1px solid rgba(255, 255, 255, .3); box-shadow: none; }
+html[data-skin="endfield"] .bport:hover { transform: translateY(-2px); border-color: #fff; }
+html[data-skin="endfield"] .bport .p-time { border-radius: 0; background: rgba(30, 31, 33, .9); color: #fff; border: 0; box-shadow: inset 3px 0 0 var(--ef-yel); backdrop-filter: none; }
+html[data-skin="endfield"] .bport .p-time.hot { box-shadow: inset 3px 0 0 var(--ef-ora); }
+html[data-skin="endfield"] .bcard { border-radius: 0; border: 1px solid rgba(255, 255, 255, .25); box-shadow: inset 0 -3px 0 var(--ef-yel), 0 6px 16px rgba(0, 0, 0, .4); }
+html[data-skin="endfield"] .bcard:hover { border-color: #fff; }
+html[data-skin="endfield"] .bcard-info small { color: var(--ef-yel); }
+html[data-skin="endfield"] .bcard .stars { color: var(--ef-yel); }
+
+/* ===== Línea de tiempo: marco grafito translúcido; las barras, filas grises con el canto del tipo (banner amarillo, evento blanco, desafío cian) ===== */
+html[data-skin="endfield"] [style*="--c:"] { --c: #ffe600 !important; --c2: #2a2b2e !important; }
+html[data-skin="endfield"] .tl.tl { border-radius: 0; background: rgba(36, 37, 40, .72); border: 1px solid var(--ef-edge); backdrop-filter: blur(3px); }
+html[data-skin="endfield"] :is(.tl-corner, .tl-label, .tl-axis) { background: #2c2d30; }
+html[data-skin="endfield"] .tl-axis { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .25); }
+html[data-skin="endfield"] .tl-corner { overflow: hidden; }
+html[data-skin="endfield"] .tl-corner::before { content: ""; position: absolute; inset: 8px; pointer-events: none; opacity: .55; background: url(/skins/endfield/logo-tri.webp) center / contain no-repeat; }
+html[data-skin="endfield"] .tl-lane { border-color: rgba(255, 255, 255, .07); }
+html[data-skin="endfield"] .grid-line { background: rgba(255, 255, 255, .05); }
+html[data-skin="endfield"] .grid-line.month-line { background: linear-gradient(180deg, var(--ef-yel), rgba(255, 255, 255, .1) 40px); }
+html[data-skin="endfield"] .tick { color: var(--ef-text2); }
+html[data-skin="endfield"] .month { border-left: 2px solid var(--ef-yel); }
+html[data-skin="endfield"] .month b { color: #fff; font-family: var(--ef-head); }
+html[data-skin="endfield"] .tl-label { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .16); }
+html[data-skin="endfield"] .tl-label-in strong { color: #fff; font-family: var(--ef-head); font-weight: 600; }
+html[data-skin="endfield"] .tl-label-in small { color: var(--ef-text2); }
+html[data-skin="endfield"] .tl-label .avatar { border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .5); }
+html[data-skin="endfield"] .tl-label .fold { border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .3); color: #fff; }
+html[data-skin="endfield"] .tl-label .fold:hover { background: #f1f2ee; color: var(--ef-ink); }
+html[data-skin="endfield"] .bar { border-radius: 0; border: 1px solid rgba(255, 255, 255, .2); background: rgba(70, 72, 76, .72) !important; }
+html[data-skin="endfield"] .bar-clip { border-radius: 0; }
+html[data-skin="endfield"] .bar.banner { border-left: 4px solid var(--ef-yel); }
+html[data-skin="endfield"] .bar.event { border-left: 4px solid #f1f2ee; }
+html[data-skin="endfield"] .bar.challenge { border-left: 4px solid #5ec8d8; }
+html[data-skin="endfield"] .bar:hover { border-color: rgba(255, 255, 255, .7); background: rgba(92, 94, 98, .85) !important; }
+html[data-skin="endfield"] .bar.live { box-shadow: inset 0 -2px 0 rgba(255, 230, 0, .55); }
+/* Progreso de la barra: un tramo de cinta transportadora (tacos amarillos que corren hacia el fin). */
+html[data-skin="endfield"] .bar-prog { opacity: .9; background: repeating-linear-gradient(90deg, rgba(255, 230, 0, .8) 0 3px, rgba(40, 41, 44, .85) 3px 9px); animation: ef-tread 1.4s linear infinite; }
+@keyframes ef-tread { to { background-position: 9px 0; } }
+html[data-skin="endfield"] .bar.past { opacity: 1; filter: grayscale(1) brightness(.62); }
+html[data-skin="endfield"] .bar .bar-txt .when.upcoming { color: #e3e5e0 !important; }
+html[data-skin="endfield"] .bar.live .bar-txt { position: relative; z-index: 2; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+html[data-skin="endfield"] .now-line { background: var(--ef-yel) !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 10px rgba(255, 230, 0, .6); }
+html[data-skin="endfield"] .sec-band { border-top: 0; background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)) 0 0 / 100% 1px no-repeat !important; }
+html[data-skin="endfield"] .sec-band .sec-title { z-index: 3; display: inline-flex; padding: 2px 12px 2px 8px; color: var(--ef-yel) !important; font-size: .82rem; font-weight: 500; letter-spacing: .04em;
+  background: rgba(36, 37, 40, .92); box-shadow: inset 3px 0 0 var(--ef-yel); }
+html[data-skin="endfield"] .sec-band.event .sec-title { color: #fff !important; box-shadow: inset 3px 0 0 #f1f2ee; }
+html[data-skin="endfield"] .sec-band.challenge .sec-title { color: #8fe0ec !important; box-shadow: inset 3px 0 0 #5ec8d8; }
+html[data-skin="endfield"] .sec-ico { color: inherit; }
+html[data-skin="endfield"] .patch-mark { opacity: 1; color: var(--ef-yel); }
+html[data-skin="endfield"] .month-band { background: rgba(255, 255, 255, .025); }
+html[data-skin="endfield"] .lane-empty { color: var(--ef-text2); }
+html[data-skin="endfield"] .kind-head { color: #fff; border-color: rgba(255, 255, 255, .2); }
+html[data-skin="endfield"] .kind-head small { color: var(--ef-text2); }
+
+/* ===== Destacados (ventana del evento): la fila de operadores de la ficha. Cabeza redonda en un aro gris claro; el nombre debajo;
+   al pasar, el aro y la barra amarilla bajo la cabeza (la del operador elegido). ===== */
+html[data-skin="endfield"] .featured { gap: 12px 8px; }
+html[data-skin="endfield"] .portrait { position: relative; width: 86px; gap: 4px; padding-bottom: 6px; transition: transform .14s; }
+html[data-skin="endfield"] .portrait img { width: 70px; height: 70px; margin: 0 auto; border: 0; border-radius: 50%; object-position: 50% 10%;
+  background: radial-gradient(circle at 50% 35%, #e8e9e5, #a9aba7 75%); box-shadow: 0 0 0 3px rgba(255, 255, 255, .35), 0 3px 8px rgba(0, 0, 0, .45); transition: box-shadow .14s; }
+html[data-skin="endfield"] .portrait::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 0; height: 3px; background: var(--ef-yel); transform: translateX(-50%); transition: width .16s; }
+html[data-skin="endfield"] .portrait:hover::after { width: 56px; }
+html[data-skin="endfield"] .portrait:hover img { transform: none; box-shadow: 0 0 0 3px var(--ef-yel), 0 3px 8px rgba(0, 0, 0, .45); }
+html[data-skin="endfield"] .portrait span { color: #fff; font-weight: 500; font-size: .76rem; line-height: 1.2; }
+html[data-skin="endfield"] .portrait small { color: var(--ef-text2); font-size: .66rem; }
+
+/* ===== Ventana del evento: gris con el filo claro y las curvas de nivel; el aspa de cerrar en su círculo blanco; la banda amarilla de
+   ENDFIELD INDUSTRIES a la derecha del arte (como en la ficha de operador) ===== */
+html[data-skin="endfield"] .modal { border-radius: 0; border: 1px solid rgba(255, 255, 255, .28); box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+  background: var(--ef-topo) 100% 100% / 560px auto no-repeat, #3a3c3f; background-blend-mode: soft-light, normal; }
+html[data-skin="endfield"] .modal-hero { background: linear-gradient(160deg, #4a4c50, #2c2d30 70%); }
+html[data-skin="endfield"] .modal-hero::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 124px; z-index: 1; pointer-events: none;
+  background: url(/skins/endfield/band.webp) 0 100% / contain no-repeat; }
+html[data-skin="endfield"] :is(.modal-hero-fade, .modal-hero.bnr .modal-hero-fade, .modal-hero.wide-art .modal-hero-fade) { background: linear-gradient(transparent 35%, rgba(58, 60, 63, .98)); }
+html[data-skin="endfield"] .modal-title { z-index: 2; right: 120px; }
+html[data-skin="endfield"] .modal-title h2 { color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .75); }
+html[data-skin="endfield"] .modal-title h2::before { content: "// "; color: var(--ef-yel); }
+html[data-skin="endfield"] .modal-title :is(p, small, span) { color: #eceee9; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+html[data-skin="endfield"] .modal .close { z-index: 4; width: 34px; height: 34px; border-radius: 50%; background: #f4f5f2; color: transparent; font-size: 0; box-shadow: 0 0 0 3px rgba(0, 0, 0, .35); }
+html[data-skin="endfield"] .modal .close::before { content: ""; position: absolute; inset: 9px; background: var(--ef-ink);
+  -webkit-mask: url(/skins/endfield/close.webp) center / contain no-repeat; mask: url(/skins/endfield/close.webp) center / contain no-repeat; }
+html[data-skin="endfield"] .modal .close:hover { background: var(--ef-yel); transform: rotate(90deg); }
+@media (max-width: 700px) { html[data-skin="endfield"] .modal-hero::after { width: 80px; } html[data-skin="endfield"] .modal-title { right: 80px; } }
+
+/* ===== Textos con color fijo de la hoja base ===== */
+html[data-skin="endfield"] :is(.code-until, .prec) { color: #fff27a; }
+html[data-skin="endfield"] .stars { color: var(--ef-yel); text-shadow: none; }
+html[data-skin="endfield"] .prog.urgent span { color: #ffb27a; }
+html[data-skin="endfield"] :is(.ev-loc, .gcard-head p) { color: var(--ef-yel); }
+html[data-skin="endfield"] .gcard-head :is(h2, span) { text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, .85); }
+html[data-skin="endfield"] .site-foot { position: relative; color: var(--muted); border-top: 0; box-shadow: none; padding-top: 42px; }
+/* La CINTA TRANSPORTADORA (1 dic 2026; bajo la cabecera distraía, y la 1.ª se movía mal, dueño): como las de la fábrica de la AIC vista
+   desde arriba. Raíles grises arriba y abajo, la banda oscura con sus listones, las flechas de dirección del juego en amarillo tenue
+   (logisticdevice/deco_machine_arrow, belt-arrows.webp) y la carga centrada encima con su sombra (belt-items.webp). TODO avanza a la misma
+   velocidad (24 px/s): cada capa se desplaza un múltiplo de su propio ancho (576 px carga y flechas, 12 px listones) en 24 s. */
+html[data-skin="endfield"] .site-foot::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30px; pointer-events: none;
+  background:
+    url(/skins/endfield/belt-items.webp) 0 2px / 576px 26px repeat-x,
+    url(/skins/endfield/belt-arrows.webp) 0 10px / 96px 10px repeat-x,
+    linear-gradient(90deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px) 0 3px / 12px 24px repeat-x,
+    linear-gradient(#2a2c30, #222427) 0 3px / 100% 24px no-repeat,
+    linear-gradient(#9a9da2, #5d6065) 0 0 / 100% 3px no-repeat,
+    linear-gradient(#5d6065, #3d4045) 0 27px / 100% 3px no-repeat;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+  animation: ef-belt 24s linear infinite; }
+@keyframes ef-belt { to { background-position: 576px 2px, 576px 10px, 576px 3px, 0 3px, 0 0, 0 27px; } }
+@media (prefers-reduced-motion: reduce) { html[data-skin="endfield"] .site-foot::after { animation: none; } }
+html[data-skin="endfield"] .site-foot::before { content: ""; position: absolute; right: 0; top: 48px; width: 150px; height: 33px; pointer-events: none; opacity: .5;
+  background: url(/skins/endfield/wordmark.webp) right center / contain no-repeat; }
+@media (max-width: 700px) { html[data-skin="endfield"] .site-foot::before { display: none; } }
+
+/* Pestaña "Tiradas" (Planner.tsx): cifras grandes en Saira, en amarillo. */
+html[data-skin="endfield"] .plan :is(.plan-total b, .pull-list li em, .plan-sum-n b, .plan-ev .plan-val b, .plan-evhead b) { color: var(--ef-yel); font-family: var(--ef-head); }
+html[data-skin="endfield"] .plan :is(.plan-sum-k .plan-ico, .plan-ev.soon .plan-ev-t > small, .plan-sum-ev .plan-ico) { color: var(--ef-yel); }
+html[data-skin="endfield"] .plan .plan-step { color: var(--ef-yel); border-color: currentColor; }
+html[data-skin="endfield"] .plan h3:has(> .plan-ico)::before { display: none; }
+html[data-skin="endfield"] .ecard .pull-left { color: var(--ef-yel); }
+
+/* Catálogo de "Mis gachas": como la lista de Simulación (filas grises; la elegida, con el filo blanco y la marca amarilla). */
+html[data-skin="endfield"] .pick { border-radius: 0; border: 1px solid rgba(255, 255, 255, .2); background-color: rgba(58, 60, 63, .85); }
+html[data-skin="endfield"] .pick:not(:disabled):hover { border-color: rgba(255, 255, 255, .6); background-color: rgba(78, 80, 84, .9); transform: none; }
+html[data-skin="endfield"] .pick.on { border-color: #fff; box-shadow: inset 3px 0 0 var(--ef-yel); }
+html[data-skin="endfield"] .pick .check { border-radius: 50%; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); color: #fff; }
+html[data-skin="endfield"] .pick.on .check { background: var(--ef-yel); color: var(--ef-ink); box-shadow: none; }
+html[data-skin="endfield"] .pick .avatar { border-radius: 50%; }
+html[data-skin="endfield"] .pick.wip .pick-txt { opacity: 1; color: var(--ef-text2); }
+
+/* ===== Nombre de la web e insignia Premium (bloque común a todas las skins) =====
+   Nombre: en Saira con "// ENDFIELD INDUSTRIES" pequeño encima (solo escritorio) y el filete amarillo debajo que acaba en una franja de peligro.
+   Insignia: la etiqueta amarilla con el rombo naranja de aviso. Solo colores, bordes y pseudoelementos absolutos: en móvil no se tocan tamaños. */
+html[data-skin="endfield"] .brand h1::after { content: ""; position: absolute; left: 0; right: -4px; bottom: -4px; height: 3px; pointer-events: none;
+  background: linear-gradient(var(--ef-yel), var(--ef-yel)) 0 0 / calc(100% - 22px) 100% no-repeat, repeating-linear-gradient(-45deg, var(--ef-yel) 0 3px, transparent 3px 6px) 100% 0 / 20px 100% no-repeat; }
+@media (min-width: 701px) { html[data-skin="endfield"] .brand h1::before { content: "// ENDFIELD INDUSTRIES"; position: absolute; left: 1px; top: -9px; pointer-events: none;
+  font-family: var(--ef-mono); font-size: .42rem; font-weight: 500; letter-spacing: .16em; color: #c9cbc6; white-space: nowrap; } }
+html[data-skin="endfield"] .premium-badge { border-radius: 3px; border: 0; color: var(--ef-ink); background: var(--ef-yel); text-shadow: none; font-weight: 700; box-shadow: none; }
+html[data-skin="endfield"] .premium-badge::before { content: ""; position: absolute; right: -3px; top: -3px; width: 6px; height: 6px; background: var(--ef-ora); transform: rotate(45deg); box-shadow: 0 0 0 1px var(--ef-ink); }
+html[data-skin="endfield"] .premium-badge::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); }
+
+/* Cursor: el repo del cliente no trae el de Endfield (solo exporta sprites; el del juego será una textura). La flecha con esquirlas de
+   guide/sprite_pointer es la del Arknights original (dueño, 1 dic 2026): no se usa. Sin cursor propio. */
+
+/* ===== Movimiento: al cambiar de pestaña, el contenido entra con el barrido del escáner (la línea amarilla baja) ===== */
+html[data-skin="endfield"] main { animation: ef-in .35s ease-out backwards; }
+html[data-skin="endfield"] main::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 950; pointer-events: none;
+  background: var(--ef-yel); box-shadow: 0 0 12px 2px rgba(255, 230, 0, .55); animation: ef-scan .55s cubic-bezier(.5, 0, .3, 1) both; }
+@keyframes ef-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes ef-scan { from { transform: translateY(0); } to { transform: translateY(100vh); visibility: hidden; } }
+html[data-skin="endfield"].has-vt main { animation: none; }
+html[data-skin="endfield"].has-vt main::before { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="endfield"] main { animation: none; }
+  html[data-skin="endfield"] main::before { display: none; }
+  html[data-skin="endfield"] :is(.portrait, .portrait img, .portrait::after, .gcard, .up-card, .plist li, .bar-prog) { transition: none; animation: none; } }

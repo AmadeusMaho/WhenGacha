@@ -119,6 +119,10 @@ html .skin-panel .skin-unlock :is(p, input, .btn) { font-size: 12.5px !important
 html .skin-panel .skin-unlock input { border-width: 1px !important; }
 html .skin-panel .skin-unlock .btn { border-width: 1px !important; border-image: none !important; clip-path: none !important; padding: 6px 14px !important; min-height: 0 !important; }
 @media (max-width: 600px) { html .skin-panel { width: auto; } }
+/* Con 12 skins el menú ya no cabe en pantallas bajas (1 dic 2026, dueño): se desplaza por dentro y no pasa del borde de abajo.
+   En escritorio va bajo el pincel (cabecera ≈ 70 px); en móvil, fijo a 62 px del borde. overscroll-behavior: no arrastra la página. */
+html .skin-panel { max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+@media (max-width: 700px) { html .skin-panel { max-height: calc(100dvh - 78px); } }
 
 /* Fondo de la línea de tiempo (LiveWallpaper.tsx), para todas las skins: encima del fondo fijo y debajo del contenido. Cada skin le
    pone su filtro (oscurecer, aclarar).
@@ -870,3 +874,76 @@ html[data-skin="pgr"] .music-modes button.on { box-shadow: inset 0 -2px 0 #e0303
 .mq.on .mq-in { animation: mq-slide var(--mq-t, 8s) ease-in-out infinite alternate; }
 @keyframes mq-slide { 0%, 18% { transform: none; } 82%, 100% { transform: translateX(var(--mq)); } }
 @media (prefers-reduced-motion: reduce) { .mq-in { display: inline; } .mq.on .mq-in { animation: none; } }
+
+/* --- Arknights: Endfield (1 dic 2026, 5.ª versión, dueño: "me gustaba la primera versión pero redonda y con la pantalla curva, no imitar
+   el mapa"; "encaja todo dentro del círculo, sin botones laterales"): la ventana gris plomo con píldoras blancas convertida en una
+   CÁPSULA REDONDA con cristal curvo, con TODO dentro del círculo.
+   - El círculo (--d = 330 px) gris plomo con el filo claro, las curvas de nivel y el reflejo de un cristal abombado (brillo en arco
+     arriba, sombra abajo, junta fina con un tramo amarillo). El vídeo (200×200) va en el centro ENTERO, PLANO y sin nada encima,
+     hundido en su marco con las esquinas algo redondeadas, como un CRT (igual que la tele de ZZZ): la curva está en todo lo que lo
+     rodea, no en el vídeo (normas de YouTube: no taparlo ni deformarlo).
+   - Casquete de arriba: "// DIJIANG RADIO" y la píldora del título con el ecualizador. Casquete de abajo: el interruptor ON/OFF de
+     Ajustes con los dos modos y, debajo, tres botones redondos pequeños (otra canción, cambiar de lado, cerrar). Cada fila cabe en la
+     cuerda del círculo a su altura y deja ≥ 5 px libres alrededor del vídeo (medido). --- */
+.music-dock.tv-endfield { --d: 330px; --tv-on: #ffe600; --tv-r: 0; --tv-font: 'Noto Sans', sans-serif;
+  --tv-body: none; --tv-body-sh: none; --tv-bezel: transparent; --tv-bezel-sh: none; --tv-bezel-r: 50%; --tv-screen-r: 10px / 8px; --tv-screen-bg: #0e0f11;
+  --tv-screen-sh: 0 0 0 3px #1c1d1f, 0 0 0 4px rgba(255, 255, 255, .32), 0 0 0 11px rgba(0, 0, 0, .22), 0 0 26px 4px rgba(0, 0, 0, .55);
+  --tv-btn: #f1f2ee; --tv-btn-ink: #1b1c1e; --tv-btn-sh: 0 1px 3px rgba(0, 0, 0, .45); --tv-btn-r: 50%;
+  --tv-slot: transparent; --tv-slot-ink: #fff; --tv-slot-sh: none; --tv-slot-r: 0; --tv-slot-ico: '♪ ';
+  width: var(--d); height: var(--d); padding: 0; gap: 0; background: none; box-shadow: none; border-radius: 50%;
+  grid-template-columns: var(--d); grid-template-rows: var(--d); grid-template-areas: "scr"; }
+/* La cápsula: gris plomo con las curvas de nivel y el filo claro; el cristal abombado en los pseudoelementos (por detrás del vídeo). */
+.tv-endfield .tv-bezel { grid-area: scr; z-index: 1; position: relative; width: var(--d); height: var(--d); padding: 0; display: grid; place-items: center; border-radius: 50%; isolation: isolate;
+  background: url(/skins/endfield/contour.webp) 70% 40% / 460px auto no-repeat, radial-gradient(circle at 50% 38%, #4a4d52, #34363a 55%, #26272a);
+  background-blend-mode: soft-light, normal;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34), inset 0 2px 0 1px rgba(255, 255, 255, .1), inset 0 -14px 30px rgba(0, 0, 0, .45), 0 18px 40px rgba(0, 0, 0, .55); }
+.tv-endfield .tv-bezel::before { content: ''; position: absolute; left: 14%; right: 14%; top: 7px; height: 34%; z-index: -1; border-radius: 50% 50% 0 0 / 100% 100% 0 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, 0) 70%); }
+.tv-endfield .tv-bezel::after { content: ''; position: absolute; inset: 7px; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 200deg, #ffe600 0 34deg, rgba(255, 255, 255, .22) 34deg 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px)); mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px)); }
+.tv-endfield .tv-screen { position: relative; z-index: 1; }
+/* Arriba: el rótulo (y 18–30) y la píldora del título (y 33–57). */
+.tv-endfield .tv-deco { grid-area: scr; z-index: 3; position: relative; inset: auto; align-self: start; justify-self: center; margin-top: 17px; height: 13px; display: flex; align-items: center; }
+.tv-endfield .tv-deco::before { content: '// DIJIANG RADIO'; font-family: 'Saira', 'Noto Sans', sans-serif; font-size: .6rem; font-weight: 600; letter-spacing: .1em; color: #d7d9d4; }
+.tv-endfield .tv-slot { grid-area: scr; z-index: 3; align-self: start; justify-self: center; width: 176px; height: 24px; margin-top: 33px; padding: 0 56px 0 11px; border-radius: 999px;
+  background: rgba(20, 21, 23, .82); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); font-size: .66rem; font-weight: 500; letter-spacing: .01em; text-transform: none; contain: inline-size; }
+.tv-endfield .tv-slot span::before { color: #ffe600; }
+/* Abajo: el interruptor ON/OFF (y 271–295): pista oscura, píldora blanca en lo elegido; las dos mitades se tocan en el centro. */
+.tv-endfield .tv-knob { grid-area: scr; z-index: 3; align-self: end; justify-self: center; width: 88px; height: 24px; margin-bottom: 35px; display: flex; align-items: center; justify-content: center; min-width: 0;
+  padding: 0 6px; background: rgba(20, 21, 23, .82); color: #c9cbc6; font-size: .64rem; font-weight: 500; letter-spacing: .01em; }
+.tv-endfield .tv-knob:nth-child(1) { grid-area: scr; transform: translateX(-44px); border-radius: 999px 0 0 999px; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(255, 255, 255, .16); }
+.tv-endfield .tv-knob:nth-child(2) { grid-area: scr; transform: translateX(44px); border-radius: 0 999px 999px 0; box-shadow: inset -1px 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(255, 255, 255, .16); }
+.tv-endfield .tv-knob::before, .tv-endfield .tv-knob svg, .tv-endfield .tv-knob i { display: none; }
+.tv-endfield .tv-knob span { position: static; width: auto; height: auto; clip-path: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: none; }
+.tv-endfield .tv-knob.on { border-radius: 999px; background: #f1f2ee; color: #1b1c1e; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); z-index: 4; }
+.tv-endfield .tv-knob.on span { color: #1b1c1e; }
+.tv-endfield .tv-knob:hover:not(.on) { color: #fff; }
+.tv-endfield .tv-knob:focus-visible { border-radius: 999px; }
+/* Debajo (y 299–319): tres botones redondos pequeños en fila: otra canción, cambiar de lado y cerrar (el aspa del juego). */
+.tv-endfield :is(.tv-eject, .tv-power) { grid-area: scr; z-index: 3; align-self: end; justify-self: center; width: 22px; height: 22px; margin-bottom: 10px; border-radius: 50%; font-size: .7rem; }
+.tv-endfield .tv-next { transform: translateX(-30px); }
+.tv-endfield .tv-next svg { width: 9px; height: 9px; }
+.tv-endfield .tv-power { transform: translateX(30px); background: #f1f2ee; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+.tv-endfield .tv-power svg { display: none; }
+.tv-endfield .tv-power::before { content: ''; width: 9px; height: 9px; background: #1b1c1e; -webkit-mask: url(/skins/endfield/close.webp) center / contain no-repeat; mask: url(/skins/endfield/close.webp) center / contain no-repeat; }
+.tv-endfield :is(.tv-eject, .tv-power):hover { background: #ffe600; color: #1b1c1e; }
+.tv-endfield .tv-grille { display: none; }
+/* Móvil: el mismo tamaño (330 px caben en 375 con el margen de 16 px del reproductor). */
+/* Ecualizador (1 dic 2026, dueño: "animalo, solo se contrae y expande"): diez barras con el degradado morado y cian de la onda del
+   tocadiscos, cada una con su propia altura en cada paso. Una sola capa (::after) con diez fondos. */
+.tv-endfield .tv-slot { position: relative; }
+.tv-endfield .tv-slot::after { content: ''; position: absolute; right: 6px; top: 3px; bottom: 4px; width: 48px; pointer-events: none;
+  background: linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6), linear-gradient(0deg, #6f4dff, #4fc3ff 60%, #6ff0e6); background-repeat: no-repeat; background-position: 0px 100%, 5px 100%, 10px 100%, 15px 100%, 20px 100%, 25px 100%, 30px 100%, 35px 100%, 40px 100%, 45px 100%;
+  background-size: 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px, 3px 8px; filter: drop-shadow(0 0 3px rgba(111, 77, 255, .55));
+  animation: ef-eq 1.1s ease-in-out infinite; }
+@keyframes ef-eq {
+  0% { background-size: 3px 13px, 3px 7px, 3px 15px, 3px 4px, 3px 5px, 3px 6px, 3px 14px, 3px 4px, 3px 9px, 3px 4px; }
+  20% { background-size: 3px 5px, 3px 16px, 3px 16px, 3px 5px, 3px 10px, 3px 5px, 3px 16px, 3px 4px, 3px 6px, 3px 10px; }
+  40% { background-size: 3px 4px, 3px 15px, 3px 4px, 3px 10px, 3px 4px, 3px 7px, 3px 12px, 3px 16px, 3px 7px, 3px 6px; }
+  60% { background-size: 3px 12px, 3px 8px, 3px 6px, 3px 9px, 3px 14px, 3px 6px, 3px 5px, 3px 4px, 3px 9px, 3px 18px; }
+  80% { background-size: 3px 16px, 3px 13px, 3px 17px, 3px 17px, 3px 14px, 3px 12px, 3px 10px, 3px 8px, 3px 10px, 3px 5px; }
+  100% { background-size: 3px 12px, 3px 18px, 3px 13px, 3px 17px, 3px 12px, 3px 5px, 3px 6px, 3px 16px, 3px 8px, 3px 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .tv-endfield .tv-slot::after { animation: none; } }
+

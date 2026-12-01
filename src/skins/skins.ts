@@ -110,6 +110,10 @@ export const FONDOS: Record<string, string[]> = {
     'persona-5-tokyo-rainy-night', 'akira-kurusu-arsene', 'pc-ann-takamaki', 'persona-let-us-start-the-game-video', 'persona-5',
     'persona-5-2', 'persona-5-the-phantom-x'
   ],
+  endfield: [
+    'endministrator', 'zhuang-fangyi-rainy-night', 'rossi-redhood', 'zhuang-fangyi-between-mountains-and-rivers', 'sakura-falls',
+    'perlica-in-talos-ii', 'wuling-blossoms', 'lady-si', 'zhuang-fangyi', 'female-endministrator', 'rossi'
+  ],
   navidad: [
     'christmas-trees', 'anime-christmas', 'genshin-christmas', 'niko-holiday', 'hu-tao-winter'
   ],
@@ -165,6 +169,12 @@ export const SKINS: SkinDef[] = [
   // (ver la cabecera del CSS). Los fondos animados los elige el dueño con Wallpaureka (FONDOS.persona5x); mientras esté vacío, seis fondos del Fan Kit.
   { id: 'persona5x', game: 'persona5x', name: 'Persona 5: The Phantom X', short: 'Persona 5', fonts: 'family=Anton&family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,800',
     live: FONDOS.persona5x?.length ? cdn('persona5x') : stills('persona5x', ['01', '02', '04', '06', '07', '09']) },
+  // endfield.css (1 dic 2026): skin "Arknights: Endfield", la interfaz de la AIC (filas grises, píldoras blancas, bloque amarillo). Piezas del cliente (repo EndfieldAssets, CN 1.7)
+  // en public/skins/endfield/ (ver la cabecera del CSS). Fondos animados con Wallpaureka (FONDOS.endfield); mientras esté vacío, las pantallas de carga
+  // del juego (dos fábricas, el valle y el Dijiang) y, en "Mis gachas", la de Endfield Industries, quieta.
+  { id: 'endfield', game: 'endfield', name: 'Arknights: Endfield', short: 'Endfield', fonts: 'family=Saira:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700',
+    live: FONDOS.endfield?.length ? cdn('endfield') : stills('endfield', ['factory1', 'valley', 'factory2', 'dijiang']),
+    tabLive: { mine: { poster: '/skins/endfield/still-logo.webp', fixed: true } } },
 ]
 
 const KEY = 'whengacha:skin'

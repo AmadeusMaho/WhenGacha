@@ -17,9 +17,12 @@
       if ((s.backgroundClip === 'text' || s.webkitBackgroundClip === 'text') && n === el) { const c = parse(s.backgroundColor); if (c && c.a > 0) layers.push(c); continue }
       const bi = s.backgroundImage
       // Degradado: se toma su primer color (donde suele ir el texto, a la izquierda/arriba). Imagen: se marca para revisarla a ojo.
-      const grad = /^(linear|radial)-gradient/.test(bi) && !/url\(/.test(bi) ? parse(bi) : null
+      // Si la primera capa es un adorno pequeño (tamaño fijo en px: marcas de esquina, franjas) y el elemento tiene color de fondo, manda el color
+      // (Endfield, 1 dic 2026: sus paneles llevan las marcas de esquina en tinta encima del papel y salían como fondo negro).
+      const deco = /^\s*[\d.]+px/.test(s.backgroundSize.split(',')[0]) && (parse(s.backgroundColor)?.a ?? 0) > 0
+      const grad = !deco && /^(linear|radial)-gradient/.test(bi) && !/url\(/.test(bi) ? parse(bi) : null
       if (grad && grad.a > 0) { layers.push(grad); if (grad.a >= 1) break; continue }
-      if (bi !== 'none' && !/url\([^)]*(star|cursor)/.test(bi)) img = img || n
+      if (bi !== 'none' && !deco && !/url\([^)]*(star|cursor)/.test(bi)) img = img || n
       if (s.borderImageSource && s.borderImageSource !== 'none') img = img || n // botones dibujados con piezas del juego (WuWa)
       // Pestañas de la cabecera: la activa va encima de `.nav-ind` (un hermano), que el script no ve; se revisan a ojo.
       if (n.matches('header nav button') && n.parentElement?.querySelector('.nav-ind')) img = img || n

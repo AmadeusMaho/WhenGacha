@@ -521,3 +521,34 @@ tocan tamaños ni rellenos (la cabecera sigue en una fila; comprobado en las 11 
 - Persona 5X: Anton con la primera letra recortada (nota de rescate); insignia como recorte blanco girado.
 `skin-contrast.js` entiende ahora el texto con degradado (`background-clip: text`): mide el tono del degradado con menos contraste contra el
 fondo real (antes tomaba el degradado como fondo y daba 1:1).
+
+## Skin Arknights: Endfield (1 dic 2026)
+
+- **`endfield.css`**: la interfaz de la AIC tal como se ve en el juego, a partir de capturas que aportó el dueño (Ajustes, Manual operativo,
+  Simulación, ficha de operador, el reloj del menú). Una primera versión con paneles claros "de papel" se descartó el mismo día.
+  - **Filas y paneles:** gris translúcido con filo claro de 1 px y curvas de nivel. La hoja de Filtros es la ventana de Ajustes.
+  - **Cabeceras de sección:** barra amarilla + texto amarillo + línea fina que remata en la tira del juego; títulos con "// ".
+  - **Botones y desplegables:** píldoras blancas. Chips y segmentos como el interruptor ON/OFF de Ajustes.
+  - **Pestañas:** la elegida es un bloque amarillo a toda la altura. Las teclas Q/E se probaron y se quitaron (dueño).
+  - **Avisos:** el rombo naranja; "Terminan pronto" como la tarjeta de misión (grafito + tramo amarillo con la cuenta atrás + rótulo ENDFIELD).
+  - **Retratos:** cabezas redondas con la barra amarilla debajo.
+  - **Ventana del evento:** banda amarilla con ENDFIELD en vertical y el aspa de cerrar en un círculo blanco.
+  - **Cinta transportadora:** en el borde de arriba del pie de página. Bajo la cabecera distraía (dueño).
+    - Vista desde arriba como las de la fábrica: raíles, listones, las flechas de dirección del juego (`logisticdevice/deco_machine_arrow`) y la carga con su sombra.
+    - Todas las capas a 24 px/s: la primera versión movía la carga y los tacos a velocidades distintas.
+  - **Cursor:** no hay cursor propio. El repo no trae el de Endfield, y la flecha de `guide/sprite_pointer` es la del Arknights original.
+- **Recursos** (`public/skins/endfield/`): del repo público github.com/555me/EndfieldAssets (cliente CN 1.7, © Hypergryph); lista completa en
+  la cabecera del CSS y en el bloque del reproductor de `skins.css`. Fuentes: Saira, Noto Sans y JetBrains Mono (OFL).
+- **Reproductor** (`.tv-endfield`, 5.ª versión): una cápsula redonda (330 px) gris plomo con píldoras blancas, cristal abombado y TODO dentro
+  del círculo.
+  - Arriba, "// DIJIANG RADIO" y la píldora del título con el ecualizador (diez barras moradas y cian).
+  - En el centro, el vídeo entero, plano y sin nada encima, hundido en su marco como un CRT. La curva va alrededor, no en el vídeo: deformarlo o recortarlo choca con las normas de YouTube.
+  - Abajo, el interruptor ON/OFF (Todas / Populares) y tres botones pequeños: otra canción, cambiar de lado y cerrar.
+  - Medido: cada fila cabe en la cuerda del círculo a su altura y deja ≥ 5 px libres alrededor del vídeo.
+  - Versiones descartadas el mismo día por el dueño: tocadiscos con carátulas, ventana rectangular, el reloj del mapa completo (con sus aros, baldosas y botones curvos de `sprites/watch`) y una cápsula con botones laterales.
+  - **Música:** "Metal Scar Radio - Topic" (el sello de Endfield), los EP del canal oficial y el MV de OneRepublic; listas de NightBunny8.
+- **Menú de skins con desplazamiento** (`skins.css`): con 12 skins no cabía en pantallas bajas. Ahora se desplaza por dentro hasta el borde de la pantalla (todas las skins).
+- **Revisión:** `skin-contrast.js` en Línea, Cuadrícula, ventana del evento, Mis gachas, Parches, Tiradas y Filtros, escritorio y 375 px. Sin avisos
+  salvo los marcados `IMG` (texto sobre arte) y la "×" del botón de cerrar (transparente a propósito: el aspa va en una máscara).
+  - **Cambio en `skin-contrast.js`:** si la primera capa de fondo es un adorno de tamaño fijo en px y el elemento tiene color de fondo, mide contra ese color.
+- **Pendiente del dueño:** fondos animados con Wallpaureka (id `endfield` ya en `SKIN_NAMES`); mientras, cuatro pantallas de carga del juego.

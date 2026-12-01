@@ -447,13 +447,31 @@ const MUSIC: Record<string, Music> = {
       ['PLKnNtzNfg7je4gaCGnTA-mD4vq7jHoP6W', 23], // Persona 5 Dancing in Starlight, PSC
     ] },
   },
+  endfield: {
+    // Populares (1 dic 2026, vistas de YouTube con yt-dlp; todas con oEmbed 200): el MV de OneRepublic para el juego, los EP de operador del canal
+    // oficial "Arknights: Endfield" y las pistas más vistas de "Metal Scar Radio - Topic" (el sello de Endfield, audio de la distribuidora). De más a menos:
+    // Give Me Something (7.8 M), EP Laevatain - Blurring (5.3 M), EP Yvonne - Lollipop Neo-nista (3.2 M), EP Gilberta - Snap Shot (2.9 M), EP Rossi - My World
+    // (2.5 M), EP Zhuang Fangyi - Yi (2.1 M), EP Kay - JUST THE START (1.5 M), EP Typhoeus - Fragmented Dreams (1.4 M), EP Arcane - Guided by Echoes (1.4 M),
+    // Rekindled (1.1 M), EP Si (1.1 M), EP Liino - Mirairo Rider (1.0 M), EP Camille - Under My Breath (1.0 M), EP Mi Fu - Forevermore (828 k), New Frontier
+    // (825 k), REAPER (521 k), Blurring (344 k), EP Tangtang (300 k), Protocol Flow (295 k), Sign of the Coming Flame (294 k)
+    top: ['YvZ47rREvms', 'vJ3aAMdGE9A', '1mTQW3rAMXc', '8hZVxeiSmQ4', '0xecf5km_gY', 'dDLUMmQqxsI', '4Zan-usIXK0', 'srE667xlfqI', 'Y4vHLIBS600', 'sqS0fMeoMJQ',
+      'R8bczpG4hNQ', 'B8bFWp5TkUw', '8OUmzfn1dmA', 'mTc8iFuF1VI', 'CPjt7v9aZs8', 'uBWmKmImw-Q', 'RLw1pMGD69o', 'E6rOiIQ4a6A', 'OG-kdPECvi4', 'us_89_YiAug'],
+    // Toda la banda sonora (1 dic 2026): las recopilaciones de NightBunny8 (casi todo "Metal Scar Radio - Topic": 274 de 284 en la completa, 60 de 60 en
+    // Zeroth Directive; el resto, Starset, el grupo oficial del tema) y la lista "EP" del canal oficial. Todas con oEmbed 200.
+    all: { lists: [
+      ['PLBO2h-GzDvIasUWLdQq27BkI1b2nYn5_Z', 284], // Arknights - Endfield FULL OST (NightBunny8)
+      ['PLBO2h-GzDvIb7V4XZApB7LiJelX6vYP-U', 60], // Zeroth Directive (Original Game Soundtrack) Vol. 1-2
+      ['PL3ZV9DVJDWH4ADIYaom_LOR59cYUud9-8', 12], // EP (canal oficial)
+    ] },
+  },
 }
 
 /** Skins con reproductor temático compacto (además de ZZZ, que tiene la tele): HSR funda de vinilo, Genshin pergamino, NIKKE el teléfono del
  *  comandante, WuWa el sintonizador de Frecuencia, Arknights ficha de PRTS, Uma entrada del Winning Live, Blue Archive una conversación de MomoTalk,
  *  PGR el reproductor de CD del juego (caja, disco girando y brazo), FGO CHALDEAS (el globo en la esfera armilar, sobre su
- *  plataforma holográfica), Persona 5X el móvil del Ladrón Fantasma (chat de bocadillos recortados). Las que no estén aquí usan la ventanita sencilla. */
-const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x'])
+ *  plataforma holográfica), Persona 5X el móvil del Ladrón Fantasma (chat de bocadillos recortados), Endfield una ventana del juego
+ *  ("// DIJIANG RADIO", cerrar redondo, corchetes amarillos y el interruptor ON/OFF de Ajustes como modos). Las que no estén aquí usan la ventanita sencilla. */
+const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield'])
 
 /** Capas de cada aro de CHALDEAS (FGO): más capas = más grosor de canto. */
 const FGO_LAYERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
