@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { evTitle, isTranslated, t, tx } from './i18n'
+import { evTitle, featName, isTranslated, t, tx } from './i18n'
 import { bannerArt, eventImage, faceOf, splashOf } from './images'
 import { KIND_LABEL, countdown, eventStatus, partialPulls, pullsBefore, verdict } from './logic'
-import { GameAvatar, Img, Tag, fmtDateTime, fmtEnd, ratioOf, useArtShape, type Ctx } from './ui'
+import { GameAvatar, Img, Tag, TrMark, fmtDateTime, fmtEnd, ratioOf, useArtShape, type Ctx } from './ui'
 import type { GameEvent } from './types'
 
 /** Juegos cuyas imágenes de banner traen un margen vacío o transparente arriba (Uma: franja vacía; Blue Archive: el personaje sale del marco):
@@ -105,7 +105,7 @@ export default function EventModal({ event: e, onClose, closing, ...ctx }: Ctx &
                 {e.featured.map(f => (
                   <div key={f.name} className="portrait">
                     <Img src={splashOf(e.gameId, f) ?? faceOf(e.gameId, f)} />
-                    <span>{f.name}</span>
+                    <span title={featName(f) !== f.name ? t('tr.hint', { orig: f.name }) : undefined}><TrMark e={{ title: f.name, tr: f.tr }} />{featName(f)}</span>
                     {f.tag && <small>{f.tag}</small>}
                   </div>
                 ))}

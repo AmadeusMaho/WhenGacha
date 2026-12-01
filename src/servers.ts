@@ -67,6 +67,13 @@ const REGIONS: Record<string, Regions> = {
   // Love and Deepspace (30 nov 2026): tres servidores con su "Server Time"; la portada de su wiki da el fin de cada evento en UTC por región
   // (05:00 de cada servidor = 21:00 UTC Asia, 03:00 UTC Europa, 12:00 UTC América). lads.ts guarda las tres horas (`servers`).
   lads: { base: 'na', localLaunch: true, list: [{ id: 'na', label: 'America (UTC-7)', offset: -7 }, { id: 'eu', label: 'Europe (UTC+2)', offset: 2 }, { id: 'asia', label: 'Asia (UTC+8)', offset: 8 }] },
+  // Etheria: Restart (30 nov 2026): Global (UTC-5, la hora de sus avisos), Asia (UTC+8) y Europa (UTC+1), deducidas de las aperturas de servidores
+  // nuevos (10:00 locales). etheria.ts guarda las tres horas de cada evento (`servers`): lo de "(UTC-5)" es el mismo instante; lo de "(SVT)", las 04:00 de cada uno.
+  etheria: { base: 'global', list: [{ id: 'global', label: 'Global (UTC-5)', offset: -5 }, { id: 'asia', label: 'Asia (UTC+8)', offset: 8 }, { id: 'eu', label: 'Europe (UTC+1)', offset: 1 }] },
+  // Azur Promilia (30 nov 2026): las fuentes (wiki japonesa y Game8 Japón) dan la hora de Japón (UTC+9, reinicio a las 05:00); China y Taiwán
+  // usan UTC+8 (FAQ de PlayPark, r/AzurPromilia, aportado por el dueño). Se supone que allí todo cambia a la misma hora LOCAL (05:00 UTC+8 =
+  // 1 h después que Japón), sin aviso oficial que lo confirme. Corea va con Japón (UTC+9).
+  azurpromilia: { base: 'jp', localLaunch: true, list: [{ id: 'jp', label: 'Japan/Korea (UTC+9)', offset: 9 }, { id: 'cn', label: 'China/Taiwan (UTC+8)', offset: 8 }] },
   ptn: { base: 'na', localLaunch: true, list: [{ id: 'na', label: 'America (UTC-7)', offset: -7 }, { id: 'eu', label: 'Europe (UTC+2)', offset: 2 }, { id: 'asia', label: 'Asia (UTC+7)', offset: 7 }] },
 }
 

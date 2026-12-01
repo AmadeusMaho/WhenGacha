@@ -63,6 +63,9 @@ export const evTitle = (e: { title: string; tr?: Partial<Record<Lang, string>> }
 /** ¿Lo que se muestra es una traducción? (para la marca "trad." y el original). */
 export const isTranslated = (e: { title: string; tr?: Partial<Record<Lang, string>> }): boolean => !!e.tr?.[current] && e.tr[current] !== e.title
 
+/** Nombre de un destacado en el idioma actual (romanización o traducción no oficial), o el original. */
+export const featName = (f: { name: string; tr?: Partial<Record<Lang, string>> }): string => f.tr?.[current] ?? f.name
+
 /** Para atributos `title` y notificaciones: la traducción con el original y el aviso. */
 export const evTitleFull = (e: { title: string; tr?: Partial<Record<Lang, string>> }): string =>
   isTranslated(e) ? `${evTitle(e)} — ${t('tr.hint', { orig: e.title })}` : e.title

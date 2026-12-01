@@ -1781,8 +1781,9 @@ Global (inglés): beta abierta prevista para el verano de 2027, así que **no ha
 nombre japonés (lo usan el deduplicado y los cruces); la app muestra una **traducción no oficial** por idioma (`GameEvent.tr`, mapa `TITLES` de
 `azurpromilia.ts`, a mano) con la marca "trad." / "transl." / "译" delante y el original en el aviso y en la ventana del evento (`evTitle`, `TrMark`).
 Un nombre nuevo que no esté en `TITLES` sale en japonés sin marca: añadirlo al salir cada banner o evento. Las descripciones, con `⟦d.ap*⟧`.
-Portada: el arte clave de azurpromilia.jp ("poster", 1920×1080 sin texto; las capturas de la App Store japonesa son verticales). Se quitó de `upcoming.ts`. Horas en **JST**, sin selector de
-servidor (ninguna fuente da otra región; si TW/CN cambian a su hora local, sería 1 h antes de lo mostrado). 4 páginas por ciclo, dos reglas
+Portada: el arte clave de azurpromilia.jp ("poster", 1920×1080 sin texto; las capturas de la App Store japonesa son verticales). Se quitó de `upcoming.ts`. Horas en **JST**. Selector de servidor
+(`servers.ts`): Japón/Corea (UTC+9, base) y China/Taiwán (UTC+8; FAQ de PlayPark y r/AzurPromilia, aportado por el dueño): se supone que allí todo
+cambia a la misma hora LOCAL (1 h más tarde), sin aviso oficial que lo confirme. 4 páginas por ciclo, dos reglas
 nuevas en el proxy:
 - **`azurpromilia-wiki`** (azurpromilia.wikiru.jp, solo `/`, 3 h; robots.txt con "Disallow:" vacío): la portada trae el calendario de eventos como
   JSON (`var d=[{"s","e","st","et","n","c"}]`), con la **hora exacta** de inicio y fin de cada banner (`gacha`), evento (`event`), evento web
@@ -1802,3 +1803,38 @@ nuevas en el proxy:
 - **Tiradas**: 160 秘虹晶 (o 星虹, la de pago) por observación (Game8: 80 tiradas = 12 800). Pity 90 (personaje) y 80 (Anima), sin 50/50, se
   hereda al siguiente limitado. Calculadora sin ingresos diarios (ninguna guía los da en cifras).
 - Descartadas: AppMedia (solo días), gameplayerzx (copia de AppMedia). La web oficial (azurpromilia.com/jp) no se ha revisado aún como fuente.
+
+- **Añadido el 30 nov 2026 (segunda parte)**: nombres de personajes romanizados (`NAMES`: 塗山小玉 → Tushan Xiaoyu, 源千代 → Minamoto Chiyo, 花ノ舞 →
+  Hana no Mai; `Featured.tr`, `featName`, con la marca "trad." en la ventana del evento) y el rotatorio semanal **危機討伐** (Crisis Subjugation):
+  las 5 晶鍵石 de los cofres de los jefes se recargan cada lunes a las 05:00 (Game8 "デイリー作業"). Diarias: Game8 no da cifra de 秘虹晶 por día
+  (solo la recarga de estamina con 秘虹晶): la calculadora sigue sin ingresos fijos.
+
+## Etheria: Restart (añadido el 30 nov 2026) y candidatos descartados
+
+`src/sources/etheria.ts`. XD, global. Sin fuentes nuevas en el proxy: la API de noticias de Steam (`steam`, app 2084970), una página más de
+`prydwen` (`/etheria-restart/characters`) y `pocketgamer` (`etheria-restart`). 1 + 1 + 1 peticiones por ciclo.
+- **Notas de parche de Steam** («Patch Note | SS6.4», cada 3 semanas, miércoles 03:00 UTC-5, ~2 h de mantenimiento): cada «◆ \[Nombre] …» trae su
+  periodo exacto: «Available Period: 2026/11/04 03:00 - 2026/12/02 02:59 (UTC-5)» (a la vez en todo el mundo) o «Event Period: 11/12 04:00 - 11/19 03:59
+  (SVT)» (hora de cada servidor). Banners: «◆ New Animuses» con una línea por personaje («New Apex SSR Thalos (Constant)», «New Anima SSR: Danvery (Odd)»),
+  reposiciones («\[Ashen Dirge - Kethos & Luvia] Rerun Banner») y «Apex Targeted Summon»; imagen, la cabecera de la nota. Temporadas y modos
+  (Summit Arena, Union Championship, The Heuristic Pit, Hyper Colosseum, Cage Rumble) → desafíos. Compras, recargas y el pase → menores.
+  Los títulos llevan espacios de no separación («Patch Note | SS6.4») y negritas en mitad de la frase del mantenimiento: se limpian antes de leer.
+- **Servidores**: Global (UTC-5), Asia (UTC+8), Europa (UTC+1), deducidos de las aperturas de servidores nuevos (10:00 locales) porque ningún aviso
+  ni guía los publica. Cada evento guarda las tres horas (`servers`).
+- **Retratos**: cartas de Prydwen (`<slug>_card.webp`); las variantes («Danvery (Odd)») se buscan como «Danvery [Odd]» y, si no, el personaje base.
+- **Versiones**: SSx.y del título; la siguiente, estimada al cerrar el banner del personaje nuevo (SS6.5, 2 dic 2026).
+- **Códigos**: PocketGamer, cortando en el primer código de temporada caducado (su lista "Active" tenía 61, con los de Navidad de 2025). Puede quedar
+  alguno antiguo: no hay otra fuente con fechas.
+- **Recompensas**: las notas no dan cifras («rewards such as …»): sin tiradas por evento. Tiradas: 300 Hydra Crystals (banners Apex), pity 80, pase 100/día.
+
+**Descartados el 30 nov 2026** (pedido del dueño: solo juegos con horas exactas, imágenes de banners, rotatorios… como los demás):
+- **The Seven Deadly Sins: Origin** (Steam 3679080): avisos excelentes (horas UTC, banners, temporadas de ranking, sectores semanales, códigos en las
+  notas de versión), pero **sin imágenes ni retratos**: Prydwen no lo cubre, GameWith (gamewith.net/7ds-origin) se quedó antes de Melascula y Game8
+  no tiene lista al día. Volver a mirar si aparece una wiki o Prydwen lo añade.
+- **Project Sekai (EN)**: la base de datos maestra (Sekai-World/sekai-master-db-en-diff) da horas exactas de eventos y gachas, también los próximos.
+  `gachas.json` pesa 44 MB, pero GitHub Pages admite `Range: bytes=-400000` (los últimos ~400 KB, los gachas nuevos) y el proxy podría aceptar el 206.
+  Lo que falla son las **imágenes**: storage.sekai.best (el único que publica los recursos) no respondió ni desde el servidor ni desde el navegador
+  (30 nov 2026). Sin imágenes fiables, no se añade.
+- **Snowbreak: Containment Zone**: sus avisos de Steam se pararon en enero de 2026 y no hay otra fuente con fechas.
+- **Tower of Fantasy**: Steam dejó de publicar los avisos de eventos (con horas) en marzo de 2026; ahora solo el resumen de cada versión.
+- **Heaven Burns Red (global)**, **Ash Echoes (global)**, **Cookie Run: Kingdom**: sin fuente con calendario y horas (ni Steam, ni wiki al día, ni guía).

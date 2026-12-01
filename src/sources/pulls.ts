@@ -124,6 +124,8 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   // Empyrean Wish no: solo sirve en el banner permanente y los especiales.
   lads: [{ item: /^diamonds?$/i, per: 150 }, { item: /^deepspace wish(?:: limited)?$|^time wish: limited$/i, per: 1 }],
   // Azur Promilia (Game8 Japón, "花ノ舞ガチャ": 80 tiradas = 12 800): 160 秘虹晶 (o 星虹, la de pago) por observación.
+  // Etheria: Restart (Sportskeeda, Prydwen "Gacha System"): los banners Apex/limitados cuestan 300 Hydra Crystals por tirada.
+  etheria: [{ item: /^hydra crystals?$/i, per: 300 }],
   azurpromilia: [{ item: /^(秘虹晶|星虹)$/, per: 160 }],
   granblue: [{ item: /^crystals?$/i, per: 300 }, { item: /^premium 10-part draw tickets?$/i, per: 0.1 }, { item: /^premium draw tickets?$/i, per: 1 }],
   // Pokémon TCG Pocket: 12 Pack Hourglass = 1 sobre (la "tirada" del juego); Pack Stamina recarga 1 sobre cada 12 h.

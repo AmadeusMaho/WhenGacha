@@ -327,6 +327,9 @@ const ECON: Record<string, Econ> = {
   // mucho a los 140 (50/50). Ninguna fuente publica las diarias en cifras: sin `sources`, cada jugador pone las suyas.
   // Azur Promilia (30 nov 2026, Game8 Japón "ガチャのおすすめ" y "秘虹晶の集め方"): 160 秘虹晶 por observación; 5★ de personaje seguro a las 90
   // (sin 50/50, el contador pasa al siguiente banner limitado) y de Anima a las 80. Ninguna guía da aún las diarias en cifras: sin `sources`.
+  // Etheria: Restart (30 nov 2026, guías de Prydwen "Gacha System" y Sportskeeda): 300 Hydra Crystals por tirada en los banners Apex limitados;
+  // SSR seguro a las 80 (antes 100; aviso de los desarrolladores). Pase mensual: 100 al día. Sin cifra fiable de las diarias.
+  etheria: { currency: 'Hydra Crystal', per: 300, pass: 100, pity: 80, sources: [] },
   azurpromilia: { currency: '秘虹晶', iconUrl: 'https://img.game8.jp/13271299/0d13025ba184b893985c08f6845d7c2e.webp/show', per: 160, pass: 0, pity: 90, sources: [] },
   lads: { currency: 'Diamond', iconUrl: 'https://loveanddeepspace.wiki.gg/images/Diamond_icon.png', ticket: 'Deepspace Wish', per: 150, pass: 0, pity: 70, sources: [] },
   // Granblue Fantasy (30 nov 2026, gbf.wiki): 300 Crystals por tirada; "spark" a las 300 tiradas (se elige el destacado). Ingresos fijos:

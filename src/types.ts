@@ -1,4 +1,4 @@
-export type ApiKey = 'genshin' | 'starrail' | 'zenless' | 'arknights' | 'endfield' | 'uma' | 'czn' | 'wuwa' | 'nikke' | 'nte' | 'fgo' | 'bluearchive' | 'limbus' | 'reverse1999' | 'epic7' | 'stellasora' | 'pgr' | 'honkai3' | 'azurlane' | 'bd2' | 'afkjourney' | 'infinitynikki' | 'dna' | 'trickcal' | 'gfl2' | 'mho' | 'bleach' | 'onmyoji' | 'ptn' | 'soc' | 'mongil' | 'suikoden' | 'daphne' | 'aniimo' | 'starsavior' | 'horizonwalker' | 'makedrama' | 'feh' | 'resu' | 'swordmaster' | 'persona5x' | 'sla' | 'pmex' | 'masterduel' | 'dblegends' | 'ptcgp' | 'granblue' | 'lads' | 'azurpromilia'
+export type ApiKey = 'genshin' | 'starrail' | 'zenless' | 'arknights' | 'endfield' | 'uma' | 'czn' | 'wuwa' | 'nikke' | 'nte' | 'fgo' | 'bluearchive' | 'limbus' | 'reverse1999' | 'epic7' | 'stellasora' | 'pgr' | 'honkai3' | 'azurlane' | 'bd2' | 'afkjourney' | 'infinitynikki' | 'dna' | 'trickcal' | 'gfl2' | 'mho' | 'bleach' | 'onmyoji' | 'ptn' | 'soc' | 'mongil' | 'suikoden' | 'daphne' | 'aniimo' | 'starsavior' | 'horizonwalker' | 'makedrama' | 'feh' | 'resu' | 'swordmaster' | 'persona5x' | 'sla' | 'pmex' | 'masterduel' | 'dblegends' | 'ptcgp' | 'granblue' | 'lads' | 'azurpromilia' | 'etheria'
 export type Kind = 'event' | 'banner' | 'challenge'
 
 export interface Game {
@@ -39,6 +39,8 @@ export interface Featured {
   tag?: string
   /** Nombre completo (para buscar su arte en la wiki). */
   full?: string
+  /** Nombre por idioma cuando el original está en otro alfabeto (Azur Promilia: 塗山小玉 → Tushan Xiaoyu). No oficial: `featName`. */
+  tr?: Partial<Record<'es' | 'en' | 'zh', string>>
 }
 
 /** Elemento de la línea de tiempo: evento, banner (gacha) o desafío. */

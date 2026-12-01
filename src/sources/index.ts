@@ -38,6 +38,7 @@ import { syncDbLegends } from './dblegends'
 import { syncGranblue } from './granblue'
 import { syncLads } from './lads'
 import { syncAzurPromilia } from './azurpromilia'
+import { syncEtheria } from './etheria'
 import { syncPocket } from './ptcgp'
 import { syncResu, syncSwordMaster } from './mobilegames'
 import { azurPolish, syncAzurLane } from './azurlane'
@@ -630,6 +631,8 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'lads': return syncLads(id)
     // Azur Promilia (30 nov 2026): calendario de la wiki japonesa (horas exactas en JST) + banners, retratos y códigos de Game8 Japón.
     case 'azurpromilia': return syncAzurPromilia(id)
+    // Etheria: Restart (30 nov 2026): notas de parche de Steam (horas exactas por servidor) + retratos de Prydwen + códigos de PocketGamer.
+    case 'etheria': return syncEtheria(id)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)

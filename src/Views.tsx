@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { evTitle, evTitleFull, getLang, locale, t } from './i18n'
+import { evTitle, evTitleFull, featName, getLang, locale, t } from './i18n'
 import { bannerArt, eventImage, faceOf, officialArt, splashOf, wallpaperOf } from './images'
 import { countdown, eventStatus, trackedGames, verdict } from './logic'
 import { fetchSnapshot, fetchUpcomingLive, type LiveUpcoming } from './net'
@@ -270,7 +270,7 @@ function Portrait({ b, now, onClick, solo }: { b: GameEvent; now: number; onClic
   const art = splash || b.image || bannerArt(b)
   const shape = useArtShape(splash ? undefined : art)
   const left = +new Date(b.end) - now
-  const name = f ? f.name : evTitle(b)
+  const name = f ? featName(f) : evTitle(b)
   const extra = b.featured.length > 1 ? `+${b.featured.length - 1}` : ''
   return (
     <button className={`bport ${splash ? 'splash' : 'wide'} ${shape ? `art-${shape}` : ''} ${solo ? 'solo' : ''}`} onClick={onClick} title={evTitleFull(b)}>
@@ -732,7 +732,7 @@ function VersionContent({ g, p, ctx }: { g: Game; p: Patch; ctx: Ctx }) {
                   {featured.slice(0, 6).map(f => (
                     <button key={`${f.b.id}:${f.name}`} className="unit" onClick={() => open(f.b)} title={f.name}>
                       {f.icon ? <span className="face-sm"><Img src={f.icon} /></span> : bannerArt(f.b) ? <span className="bart"><Img src={bannerArt(f.b)!} /></span> : null}
-                      <span>{f.name}</span>
+                      <span>{featName(f)}</span>
                     </button>
                   ))}
                 </div>

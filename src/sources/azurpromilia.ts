@@ -51,6 +51,16 @@ export const TITLES: Record<string, { es: string; en: string; zh: string }> = {
   '集まれ！キボの巣穴探索': { es: '¡Todos juntos! Exploración de madrigueras Kibo', en: 'Gather Round! Kibo Burrow Expedition', zh: '集合！Kibo巢穴探索' },
 }
 
+/**
+ * Nombres de personajes y Anima (romanización; no oficiales hasta el global). 塗山小玉 y 源千代: los que usa la prensa en inglés del lanzamiento
+ * ("Tushan Xiaoyu", "Minamoto Chiyo", Inven Global y Enduins, nov 2026). En chino, los mismos caracteres en simplificado.
+ */
+export const NAMES: Record<string, { es: string; en: string; zh: string }> = {
+  '塗山小玉': { es: 'Tushan Xiaoyu', en: 'Tushan Xiaoyu', zh: '涂山小玉' },
+  '源千代': { es: 'Minamoto Chiyo', en: 'Minamoto Chiyo', zh: '源千代' },
+  '花ノ舞': { es: 'Hana no Mai', en: 'Hana no Mai', zh: '花之舞' },
+}
+
 const clean = (s: string) => s.replace(/[\s　 ]+/g, ' ').trim()
 const iso = (t: number) => new Date(t).toISOString()
 const text = (el: Element | null | undefined) => clean(el?.textContent ?? '')
@@ -300,6 +310,26 @@ export function mergeAzurPromilia(gameId: string, wiki: GameEvent[], current: G8
   return events.filter(e => +new Date(e.end) > now - 3 * DAY)
 }
 
+/**
+ * 危機討伐 (jefes de crisis): las 5 晶鍵石 que abren sus cofres se recargan cada lunes a las 05:00 JST, el reinicio semanal (Game8 "デイリー作業":
+ * «毎週月曜に5個自動回復», «ウィークリー … 月曜日の午前5時更新»). La semana en curso y la siguiente (esta, estimada).
+ */
+export function weeklyCrisis(gameId: string, now = Date.now()): GameEvent[] {
+  const local = new Date(now + TZ * HOUR)
+  const back = (local.getUTCDay() + 6) % 7
+  let start = jst(local.getUTCFullYear(), local.getUTCMonth() + 1, local.getUTCDate() - back, '05:00')
+  if (start > now) start -= 7 * DAY
+  return [0, 1].map(k => {
+    const s = start + k * 7 * DAY
+    return {
+      id: `${gameId}:challenge:cycle:crisis:${iso(s).slice(0, 10)}`, gameId, kind: 'challenge' as const, title: '危機討伐',
+      tr: { es: 'Subyugación de crisis', en: 'Crisis Subjugation', zh: '危机讨伐' },
+      description: '⟦d.apCrisis⟧', start: iso(s), end: iso(s + 7 * DAY - 1000), items: [], featured: [], pulls: 0, source: 'api' as const,
+      ...(k ? { precision: 'estimated' as const } : {}),
+    }
+  })
+}
+
 async function get(url: string): Promise<string> {
   const res = await fetch(viaProxy(url))
   if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`)
@@ -321,6 +351,7 @@ export async function syncAzurPromilia(gameId: string, now = Date.now()): Promis
   const events = mergeAzurPromilia(gameId, wiki, current, scheduled, next, anima, now)
     .map(e => (e.image || !art.has(e.title) ? e : { ...e, image: art.get(e.title) }))
     .map(e => (TITLES[e.title] ? { ...e, tr: TITLES[e.title] } : e))
+    .map(e => ({ ...e, featured: e.featured.map(f => (NAMES[f.name] ? { ...f, tr: NAMES[f.name] } : f)) }))
   const codes = cod.status === 'fulfilled' ? g8Codes(cod.value) : []
-  return { events, patches, codes }
+  return { events: [...events, ...weeklyCrisis(gameId, now)], patches, codes }
 }
