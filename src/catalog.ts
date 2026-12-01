@@ -73,6 +73,11 @@ const ART: Record<string, string> = {
   masterduel: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/81/67/fe/8167fed4-5512-778c-ca59-62b85daae1fd/iPhone_SS_6.9inch_2868x1320_01.png/1280x1280bb.jpg',
   pmex: 'https://cdn.pokemonmasters-game.com/stylesheets/images/4ff2a1ce05ad1da061ea12b388ae70da987fbcc010d952029a2c9b1b9c36a7a4.jpg',
   ptcgp: 'https://tcgpocket.pokemon.com/images/meta/en/share-fb.jpg',
+  // 30 nov 2026. Granblue Fantasy: no está en la App Store de EE. UU.; imagen para compartir de su web oficial (granbluefantasy.jp, ogp.png, 1200×630,
+  // lleva el logo). Love and Deepspace: sus capturas de la App Store son verticales y la wiki bloquea el enlace directo; imagen para compartir de su web
+  // oficial (loveanddeepspace.infoldgames.com, 1670×1000, la de la versión 6.0 con los cinco protagonistas).
+  granblue: 'https://granbluefantasy.com/og/img/path/ogp.png',
+  lads: 'https://assets.papegames.com/resources/cdn/20260707/d692d73d8b755244.jpg',
 }
 
 const def = (id: string, name: string, short: string, publisher: string, color: string, color2: string, patchCycleDays: number,
