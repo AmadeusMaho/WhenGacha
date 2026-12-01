@@ -53,7 +53,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-rem 5) Tarea programada (cada 3 h, oculta) y primera ejecucion
+rem 5) Tarea programada (cada 3 h, minimizada) y primera ejecucion
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\install-task.ps1" -RunNow
 if errorlevel 1 ( echo  No se pudo registrar la tarea. & pause & exit /b 1 )
 

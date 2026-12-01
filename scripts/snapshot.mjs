@@ -55,8 +55,14 @@ async function previous(id) {
   } catch { return null }
 }
 
+// Avance para la ventana de la tarea programada (run-snapshot.ps1 lo convierte en barra de progreso; no va al log). Solo con SNAPSHOT_PROGRESS=1.
+const progress = (step, total, label) => { if (process.env.SNAPSHOT_PROGRESS === '1') console.log(`@@progress ${step} ${total} ${label}`) }
+const GAMES = mod.games()
+const TOTAL = GAMES.length + (PUBLISH ? 2 : 1) // + próximos gachas (+ publicación)
+
 const summary = {}
-for (const g of mod.games()) {
+for (const [i, g] of GAMES.entries()) {
+  progress(i, TOTAL, `${g.id}: recolectando`)
   try {
     const old = await previous(g.id)
     if (old?.pcOnly && !officialOn && Date.now() - old.updated < PC_ONLY_KEEP) {
@@ -96,6 +102,7 @@ for (const g of mod.games()) {
   }
 }
 // Próximos gachas (server/upcoming-live.mjs): se publica la lista acumulada para que un deploy del servidor (que borra .cache/) no la pierda.
+progress(GAMES.length, TOTAL, 'próximos gachas')
 try {
   const up = await import('../server/upcoming-live.mjs')
   const old = await previous('upcoming')
@@ -107,7 +114,8 @@ await writeFile(path.join(dir, 'index.json'), JSON.stringify({ generatedAt: Date
 // La caché del proxy solo se guardaba cada 5 min y este proceso acaba antes: la de disco seguía siendo la del 15 nov.
 await proxy.flushCache?.().catch(() => {})
 
-if (!PUBLISH) { log(`copias en ${dir}`); process.exit(0) }
+if (!PUBLISH) { progress(TOTAL, TOTAL, 'listo'); log(`copias en ${dir}`); process.exit(0) }
+progress(GAMES.length + 1, TOTAL, `publicando en la rama ${BRANCH}`)
 
 // Publicación: un repositorio temporal con un único commit, empujado (forzado) a la rama `data`: sin historial acumulado.
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim()
@@ -123,6 +131,7 @@ try {
   git(tmp, 'add', '-A')
   git(tmp, 'commit', '-q', '-m', `Copias ${new Date().toISOString().slice(0, 16)}Z`)
   git(tmp, 'push', '-q', '--force', remote, `${BRANCH}:${BRANCH}`)
+  progress(TOTAL, TOTAL, 'listo')
   log(`publicadas en la rama ${BRANCH}`)
 } finally {
   await rm(tmp, { recursive: true, force: true })

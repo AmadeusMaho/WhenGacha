@@ -20,7 +20,7 @@ Todos los comandos son para **PowerShell** y se ejecutan en el PC.
 1. Instala Node.js y Git: `winget install OpenJS.NodeJS.LTS` y `winget install Git.Git`.
 2. Clona el repositorio (`git clone https://github.com/AmadeusMaho/WhenGacha app`) y copia tu `.env.local` dentro de `app\`.
 3. Doble clic en **`Instalar recolector.bat`** (raíz del repositorio). Comprueba Node, Git, `.env.local` y el acceso a GitHub (si hace falta,
-   abre el inicio de sesión), instala las dependencias y registra la tarea con `scripts\install-task.ps1`: cada 3 h, oculta, y recupera las
+   abre el inicio de sesión), instala las dependencias y registra la tarea con `scripts\install-task.ps1`: cada 3 h, en una ventana minimizada con barra de progreso, y recupera las
    ejecuciones perdidas con el PC apagado. Lanza la primera en el momento. Se puede volver a ejecutar sin problema (sustituye la tarea).
 
 Lo de abajo es lo mismo paso a paso, a mano.
@@ -31,13 +31,19 @@ Lo de abajo es lo mismo paso a paso, a mano.
 schtasks /Create /TN "WhenGacha snapshots" /SC HOURLY /MO 3 /TR "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\PC\Documents\Whengacha\app\scripts\run-snapshot.ps1"
 ```
 
-## Que se ejecute oculta (sin abrir una ventana de PowerShell)
+## Ventana minimizada con barra de progreso (1 dic 2026)
+
+La tarea abre PowerShell **minimizado** (en la barra de tareas, sin quitar el foco): al abrirlo se ve cada paso (juego a juego, en verde lo
+actualizado, en amarillo lo que conserva la copia anterior, en rojo los errores), una barra de progreso con el juego en curso y el tiempo
+restante estimado, y un resumen al final. Se cierra sola 20 s después (2 min si falló). El log `.cache\snapshot.log` guarda lo mismo sin la barra.
+La barra la emite `scripts/snapshot.mjs` solo con `SNAPSHOT_PROGRESS=1` (lo pone `run-snapshot.ps1`; en GitHub Actions no sale).
+Para probar sin publicar: `powershell -ExecutionPolicy Bypass -File app\scripts\run-snapshot.ps1 -NoPublish`.
 
 ```powershell
-$a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\Users\PC\Documents\Whengacha\app\scripts\run-snapshot.ps1"'; Set-ScheduledTask -TaskName 'WhenGacha snapshots' -Action $a
+$a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -WindowStyle Minimized -ExecutionPolicy Bypass -File "C:\Users\PC\Documents\Whengacha\app\scripts\run-snapshot.ps1"'; Set-ScheduledTask -TaskName 'WhenGacha snapshots' -Action $a
 ```
 
-Puede aparecer un destello de una fracción de segundo al arrancar (limitación de PowerShell).
+Para volver a ocultarla del todo, lo mismo con `-WindowStyle Hidden` (puede verse un destello de una fracción de segundo al arrancar).
 
 ## Que recupere las ejecuciones perdidas al encender el PC
 
