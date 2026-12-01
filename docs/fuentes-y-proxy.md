@@ -1929,3 +1929,10 @@ Revisado con las copias recién publicadas (`.cache/snapshot-out/snapshots`, cic
   calendario). MHO y los demás "una fuente no respondió" del log eran avisos de Discord que salieron de la ventana del canal, no fallos de red.
 - **Sin cifras fiables de ingresos diarios** (la calculadora se queda con los campos propios): DNA, Onmyoji, StarSavior, Horizon Walker, FEH,
   DB Legends, Azur Promilia, Etheria, 7DS Origin, BanG Dream!, Seven Knights Re:BIRTH, Sword Master Story. RE SU no tiene gacha: usa la economía genérica.
+
+**Calculadora, segunda vuelta (1 dic 2026).** Pase mensual por defecto en NIKKE (100), R:1999 (90), PGR (100), NTE (90), CZN (90), Persona 5X (100),
+Infinity Nikki (90) y SoC (80), cada uno con dos fuentes que coinciden (detalle en `ECON`). BD2: semanales 200 Dia. Campos propios para lo que paga
+según el puesto: NIKKE (Solo Raid, Union Raid, Arena; sus desafíos llegan con 0 tiradas, así que no se cuentan dos veces) y HI3 (Superstring Abyss).
+MHO no lleva campo: sus Monster Challenge ya llegan como desafíos con sus tiradas. Sin dos fuentes, y por eso sin pase por
+defecto: Blue Archive, GFL2, HI3, Stella Sora, BD2 y MONGIL. Siguen sin semanales conocidas NTE, Infinity Nikki, PtN y MONGIL (las guías confirman
+que existen, pero no dan la cifra).

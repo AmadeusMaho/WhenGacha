@@ -104,6 +104,10 @@ const version = (maint: number, live: number): Source[] => [{ key: 'maint', amou
 
 // Pase mensual (`pass`, moneda al día; 1 dic 2026): Arknights, Monthly Card 200 Orundum (arknights.wiki.gg, "Packs Store"); Endfield, Monthly Pass
 // 200 Oroberyl (GameWith, Game8, PocketGamer); Uma, Daily Carat Pack 50 (Game8, Twinfinite).
+// Más pases (1 dic 2026, dos fuentes que coinciden en cada uno): NIKKE 100 Gems (BitTopUp, IGM), R:1999 90 Clear Drops (dotgg, dos guías), PGR 100
+// Black Cards (topuplist, appgamer), NTE 90 Annulith (GameWith, LDShop), CZN 90 Crystals (GameWith, ItemLevel), Persona 5X 100 Meta Jewels (Game8,
+// thegameslayer), Infinity Nikki 90 Diamonds (Game8, r/InfinityNikki), SoC 80 Hope Luxite (lootandwaifus, GameWith). Sin dos fuentes: Blue Archive,
+// GFL2, HI3, Stella Sora, BD2, MONGIL (se pone a mano en «Pase mensual»).
 const ECON: Record<string, Econ> = {
   genshin: { currency: 'Primogems', icon: 'Primogem', ticket: 'Intertwined Fate', per: 160, pass: 90, pity: 90, sources: [
     daily(60),
@@ -142,7 +146,7 @@ const ECON: Record<string, Econ> = {
     // + 4 Headhunting Permits al mes en la misma tienda de certificados (26 nov 2026: calendario de la calculadora de imivi, fuente "store",
     // 44 permisos en 11 meses; imivi.ts). Los eventos de imivi traen lo demás (Originite Prime, permisos de sus tiendas, 2000 Orundum por rerun…).
     { name: 'Certificate Store · Headhunting Permits', amount: 4, per: 'month', day: 1, tickets: true }] },
-  reverse1999: { currency: 'Clear Drop', icon: 'Clear Drop', ticket: 'Unilog', per: 180, pass: 0, pity: 70, sources: [
+  reverse1999: { currency: 'Clear Drop', icon: 'Clear Drop', ticket: 'Unilog', per: 180, pass: 90, pity: 70, sources: [
     daily(90), weekly(100),
     // Limbo se reinicia los días 1 y 16 de cada mes (dotgg y las notas de la 2.4: 1 y 16 mar 2025), hasta 600 por reinicio.
     { name: 'Limbo', amount: 600, per: 'month', days: [1, 16], endgame: true }] },
@@ -150,7 +154,9 @@ const ECON: Record<string, Econ> = {
   // pública fiable (13 nov 2026: las guías dan de 70 a 300 al mes y de 400 a 2400): cada jugador pone lo suyo.
   bluearchive: { currency: 'Pyroxene', icon: 'Pyroxene', per: 120, pass: 0, pity: 200, sources: [daily(20), weekly(120)],
     inputs: [{ id: 'tc', name: 'Tactical Challenge', per: 'day' }, { id: 'raid', name: 'Total / Grand Assault', per: 'month', day: 1 }] },
-  nikke: { currency: 'Gems', icon: 'Gem', ticket: 'Advanced Recruit Voucher', per: 300, pass: 0, pity: 200, sources: [daily(100), weekly(100)] },
+  nikke: { currency: 'Gems', icon: 'Gem', ticket: 'Advanced Recruit Voucher', per: 300, pass: 100, pity: 200, sources: [daily(100), weekly(100)],
+    // Pagan según el puesto (esports.gg: Solo Raid de 100 a 6000): campos propios.
+    inputs: [{ id: 'solo', name: 'Solo Raid', per: 'month', day: 1 }, { id: 'union', name: 'Union Raid', per: 'month', day: 1 }, { id: 'arena', name: 'Arena', per: 'week' }] },
   // Endfield (13 nov 2026; TopUpLive "1.6 Pull Count" y el recuento por fuente de Neptune Impact para la 1.6): semanales 500 (3000 en las 6
   // semanas de la versión), compensación de la actualización 1800, regalo del directo 1000, la pista gratuita del Originium Supply Pass 1200
   // y Echoes of War (Phantasia + Fervor) 300 + 300 por versión.
@@ -174,14 +180,14 @@ const ECON: Record<string, Econ> = {
         { label: 'Group B 3rd', amount: 1000, tickets: 1 }, { label: 'Group B 2nd', amount: 1250, tickets: 2 }, { label: 'Group B 1st', amount: 1800, tickets: 3 },
         { label: 'Group A 3rd', amount: 1600, tickets: 3 }, { label: 'Group A 2nd', amount: 2400, tickets: 4 }, { label: 'Champion', amount: 3300, tickets: 5 }] },
     ] },
-  czn: { currency: 'Crystals', icon: 'Crystal', per: 160, pass: 0, pity: 0, sources: [daily(60),
+  czn: { currency: 'Crystals', icon: 'Crystal', per: 160, pass: 90, pity: 0, sources: [daily(60),
     // Cada 28 días: la temporada 5 acabó el 4 feb 2026 (GameWith) y la del 10 nov 2026 acaba hacia las 00:00 UTC del 11 (el dueño):
     // 280 días = 10 ciclos de 28. "Full-Scale Offensive" (30 sep → 10 nov 2026 en los datos) es OTRO modo, de las seasons de CZN
     // (confirmado por el dueño): no se junta con este aunque terminen el mismo día.
     { name: 'Basin of Hyperspace', amount: 1000, per: 'every', every: 28, anchor: '2026-11-11T00:00:00Z', endgame: true, aliases: ['basin of hyperspace', 'dimensional twilight'] }] },
   // NTE (13 nov 2026, Kaiden.gg "Version 1.3 Income"): Beyond the Rails da 2400 por versión en sus tres fases (antes 700, de Icy Veins y
   // GameWith, que contaban una sola ruta); Hunter Exchange 500 y compensación de mantenimiento 900 por versión. Sin directo con códigos fijos.
-  nte: { currency: 'Annulith', icon: 'Annulith', per: 160, pass: 0, pity: 0, sources: [daily(60),
+  nte: { currency: 'Annulith', icon: 'Annulith', per: 160, pass: 90, pity: 0, sources: [daily(60),
     { name: 'Beyond the Rails', amount: 2400, per: 'patch', endgame: true },
     { name: 'Hunter Exchange', amount: 500, per: 'patch' },
     { key: 'maint', amount: 900, per: 'patch' }] },
@@ -196,13 +202,16 @@ const ECON: Record<string, Econ> = {
   // PGR (13 nov 2026, FandomSpot "How To Farm Black Cards"): tareas semanales hasta 1000 (jugar Phantom Pain Cage y War Zone y llegar a sus
   // puntos; por eso no van aparte) y al menos 500 de compensación tras cada versión grande.
   // PGR: iconUrl = la Black Card del juego (iconconsumegem del cliente, explorador de assets.huaxu.app; public/icons/pgr-black-card.webp).
-  pgr: { currency: 'Black Cards', icon: 'Black Card', iconUrl: '/icons/pgr-black-card.webp', per: 250, pass: 0, pity: 0, sources: [daily(30), weekly(1000), { key: 'maint', amount: 500, per: 'patch' }] },
+  pgr: { currency: 'Black Cards', icon: 'Black Card', iconUrl: '/icons/pgr-black-card.webp', per: 250, pass: 100, pity: 0, sources: [daily(30), weekly(1000), { key: 'maint', amount: 500, per: 'patch' }] },
   honkai3: { currency: 'Crystals', icon: 'Crystal', per: 280, pass: 0, pity: 0, sources: [daily(40),
     { name: 'Elysian Realm', amount: 500, per: 'week', endgame: true },
-    { name: 'Memorial Arena', amount: 140, per: 'week', endgame: true }] },
+    { name: 'Memorial Arena', amount: 140, per: 'week', endgame: true }],
+    // Superstring Abyss paga según el puesto: campo propio.
+    inputs: [{ id: 'abyss', name: 'Superstring Abyss', per: 'week' }] },
   // Azur Lane (13 nov 2026, wiki de koumakan, "Missions"): misiones semanales 12 cubos; el calendario de inicio de sesión, 30 al mes.
   azurlane: { currency: 'Wisdom Cubes', icon: 'Wisdom Cube', per: 2, pass: 0, pity: 0, sources: [daily(4), weekly(12), { key: 'monthly', amount: 30, per: 'month', day: 1 }] },
-  bd2: { currency: 'Dia', icon: 'Dia', per: 200, pass: 0, pity: 0, inputs: [{ id: 'mirror', name: 'Mirror Wars', per: 'week' }], sources: [daily(60)] },
+  // BD2: misiones semanales completas = 200 Dia (PocketGamer, guía del juego; 1 dic 2026).
+  bd2: { currency: 'Dia', icon: 'Dia', per: 200, pass: 0, pity: 0, inputs: [{ id: 'mirror', name: 'Mirror Wars', per: 'week' }], sources: [daily(60), weekly(200)] },
   afkjourney: { currency: 'Diamonds', icon: 'Diamonds', ticket: 'Invite Letter', per: 300, pass: 0, pity: 0, inputs: [{ id: 'arena', name: 'Arena', per: 'week' }, { id: 'honor', name: 'Honor Duel', per: 'week' }], sources: [daily(100), tickets('dailyTicket', 1, 'day')] },
   // Duet Night Abyss: 160 Phoxene / Phoxene Plumule = 1 Prismatic Hourglass (banner limitado); pity de 90 (Game8). El pase mensual da
   // 90 Plumule al día (allthings.how). Sin ingresos diarios fijos de Phoxene: llega de eventos, códigos y el Trial Rank (sin tabla fiable).
@@ -215,7 +224,7 @@ const ECON: Record<string, Econ> = {
   trickcal: { currency: 'Crystal Leaf', icon: 'Crystal Leaf', ticket: 'Recruitment Ticket', per: 100, pass: 0, pity: 200, sources: [{ name: 'Free shop', amount: 10, per: 'day' }] },
   // Infinity Nikki (13 nov 2026; Game Rant, recuento de la 1.3, y games.gg): Mira Crown, dos Pinnacle Contest por versión con 900 cada uno
   // (todas las rondas perfectas) y 500 de mantenimiento. "Monthly Reset" y "Mira Store" del recuento no dicen qué son: no se cuentan.
-  infinitynikki: { currency: 'Diamonds', icon: 'Diamond', ticket: 'Revelation Crystal', per: 120, pass: 0, pity: 0, sources: [daily(90),
+  infinitynikki: { currency: 'Diamonds', icon: 'Diamond', ticket: 'Revelation Crystal', per: 120, pass: 90, pity: 0, sources: [daily(90),
     { name: 'Mira Crown', amount: 1800, per: 'patch', endgame: true },
     { key: 'maint', amount: 500, per: 'patch' }] },
   // Girls' Frontline 2 (IOP Wiki, "Monthly currency income" y "Recruitment", 12 nov 2026): 150 Collapse Piece por tirada; pity de 80 (el limitado
@@ -248,7 +257,7 @@ const ECON: Record<string, Econ> = {
   // Ingresos (13 nov 2026, GameWith "How to Farm Hope Luxite", act. 17 oct 2025): diarias 60 + 5 de la actividad diaria de Clash; Tower of
   // Conquest 380/semana (5 pisos); check-in 100 por cada 7 inicios seguidos (400 al mes) y 250 de la pista gratuita del Cornucopia al mes;
   // Clash al final de la temporada según la división (GameWith la cuenta al mes).
-  soc: { currency: 'Hope Luxite', icon: 'Hope Luxite', ticket: 'Secret Fate', per: 150, pass: 0, pity: 180, sources: [daily(65),
+  soc: { currency: 'Hope Luxite', icon: 'Hope Luxite', ticket: 'Secret Fate', per: 150, pass: 80, pity: 180, sources: [daily(65),
     { name: 'Tower of Conquest', amount: 380, per: 'week', endgame: true },
     { key: 'monthly', amount: 400, per: 'month', day: 1 },
     { name: 'Cornucopia (free)', amount: 250, per: 'month', day: 1 }],
@@ -297,7 +306,7 @@ const ECON: Record<string, Econ> = {
   // Platinum Tickets. Pity: 110 en el modo "Targeted" (el destacado garantizado; 80 en "Chance", con 50/50). Diarias: 4 metas de 20 = 80 al día.
   // Gates of the Nightmare Catcher (hasta 400 por ciclo en sus 5 tramos de participación) y Trials from the Sea of Souls no publican su calendario
   // en ninguna fuente permitida: campos propios que cada jugador rellena.
-  persona5x: { currency: 'Meta Jewel', ticket: 'Platinum Ticket', per: 150, pass: 0, pity: 110, sources: [daily(80)],
+  persona5x: { currency: 'Meta Jewel', ticket: 'Platinum Ticket', per: 150, pass: 100, pity: 110, sources: [daily(80)],
     inputs: [{ id: 'gates', name: 'Gates of the Nightmare Catcher', per: 'patch' }, { id: 'sea', name: 'Trials from the Sea of Souls', per: 'patch' }] },
   horizonwalker: { currency: 'Extercium', ticket: 'FairyNet Special Search Ticket', per: 100, pass: 0, pity: 50, sources: [] },
   // MAke Drama: MAD (19 nov 2026): 120 Seeds por invocación, 1200 la de 10 (datos del juego en MAD Viewer y gacha.gg); 2% el destacado y sin pity,
