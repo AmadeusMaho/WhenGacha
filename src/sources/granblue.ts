@@ -48,9 +48,12 @@ function linkOf(chunk: string): { title: string; path: string; image?: string } 
   return { title: decode(a[2]), path: a[1], image: img?.[1] }
 }
 
-export interface GbfRow { title: string; path: string; image?: string; start: number; end: number }
+export interface GbfRow { title: string; path: string; image?: string; start: number; end: number; redeemEnd?: number }
 
-/** "Current Events": cada grupo de banner (`event-banner__image`) seguido de su `localtime` con inicio y fin. */
+/**
+ * "Current Events": cada grupo de banner (`event-banner__image`) seguido de su `localtime` con inicio y fin. Algunos traen además
+ * «Redemption period: …» (1 dic 2026: Unite and Fight acabó el 28 nov y su tienda de canje sigue hasta el 4 dic): `redeemEnd`.
+ */
 export function gbfCurrent(html: string): GbfRow[] {
   const card = gbfCard(html, 'card-current-events')
   const out: GbfRow[] = []
@@ -58,9 +61,17 @@ export function gbfCurrent(html: string): GbfRow[] {
     const l = linkOf(part)
     const t = /data-start="(\d{9,11})" data-end="(\d{9,11})"/.exec(part)
     if (!l || !t) continue
-    out.push({ ...l, start: +t[1] * 1000, end: +t[2] * 1000 })
+    const red = /Redemption period:[\s\S]{0,300}?data-end="(\d{9,11})"/.exec(part)
+    out.push({ ...l, start: +t[1] * 1000, end: +t[2] * 1000, ...(red ? { redeemEnd: +red[1] * 1000 } : {}) })
   }
   return out
+}
+
+/** Personajes de temporada en la gacha: «<a …>Holiday Characters</a> … available until <span class="localtime" data-time="…">». */
+export function gbfSeasonal(html: string): { name: string; end: number } | null {
+  const card = gbfCard(html, 'card-draw-promotions')
+  const m = />([A-Z][A-Za-z ]{2,30}) Characters<\/a>[\s\S]{0,600}?available until[\s\S]{0,200}?data-time="(\d{9,11})"/.exec(card)
+  return m ? { name: m[1].trim(), end: +m[2] * 1000 } : null
 }
 
 /** "Upcoming Events": cada `mainpageevent-event` con su enlace y dos `data-time` (inicio y fin). */
@@ -227,7 +238,25 @@ export async function syncGranblue(gameId: string): Promise<GameSync> {
       start: iso(a.start), end: iso(a.start + 14 * DAY - 1000), items: [], featured: [], pulls: 0, source: 'api', precision: 'estimated', open: true,
     })
   }
+  // Canje de fichas del evento que ya terminó («Redemption period»): el mismo evento, del fin al cierre de la tienda.
+  for (const r of gbfCurrent(html)) {
+    if (!r.redeemEnd || r.redeemEnd < now - DAY || r.redeemEnd <= r.end) continue
+    events.push({
+      id: `${gameId}:event:gbf:redeem:${r.title}:${iso(r.end).slice(0, 10)}`, gameId, kind: 'event', title: `${r.title}: Treasure Exchange`, image: r.image,
+      description: '⟦d.gbfRedeem⟧', start: iso(r.end), end: iso(r.redeemEnd), items: [], featured: [], pulls: 0, source: 'api', minor: true,
+    })
+  }
   const draw = gbfDraw(html)
+  // Personajes de temporada (Holiday, Summer, Valentine…) en la gacha premium hasta la fecha que da la portada; el inicio no lo da: hoy, "≈".
+  const season = gbfSeasonal(html)
+  if (season && season.end > now) {
+    events.push({
+      id: `${gameId}:banner:gbf:seasonal:${season.name}:${iso(season.end).slice(0, 10)}`, gameId, kind: 'banner', title: `${season.name} Characters (seasonal)`,
+      // Inicio: el último día con personajes nuevos ("What's New?"), cuando se suelen añadir; si no hay, el día anterior.
+      description: '⟦d.gbfSeasonal⟧', start: iso(gbfNewCharacterDays(html).find(d => d < now) ?? now - DAY), end: iso(season.end), items: [], featured: [], pulls: 0,
+      source: 'api', precision: 'approx',
+    })
+  }
   if (draw && draw.end > now - DAY) {
     // Inicio: el último día con personajes nuevos anterior al fin, a las 19:00 JST (aprox.); si no hay, 7 días antes del fin.
     const start = gbfNewCharacterDays(html).find(d => d < draw.end && draw.end - d <= 21 * DAY) ?? draw.end + 1000 - 7 * DAY

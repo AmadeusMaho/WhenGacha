@@ -1898,3 +1898,16 @@ miércoles, por fecha (no publican número). Algunos héroes de los «Seven Knig
 - **7DS Origin sin iconos de objetos**: ni los avisos oficiales ni GameWith (solo imágenes de artículos) ni Game8 los publican. Queda así.
 - **Descartados**: Dragon Ball Z Dokkan Battle (dokkan.fyi y dokkaninfo.com publican reglas de uso restrictivas para herramientas automáticas y uno va tras
   Cloudflare), MementoMori (la web de noticias da 404 y Steam no publica avisos).
+
+## Revisión de los juegos con pocos elementos (1 dic 2026)
+
+Comparado lo que trae cada fuente con lo que hay en curso (copias publicadas del 30 nov frente a la consulta del 1 dic):
+- **Love and Deepspace (11), MONGIL (8), Stella Sora (9), Master Duel (8), TCG Pocket (8), Horizon Walker (6)**: la copia publicada tenía menos porque
+  varios eventos acababan de terminar; lo que traen ahora cuadra con lo anunciado. «Pika Pika! Pikachu Event» (TCG Pocket) dura de oct 2026 a oct 2027
+  a propósito (evento de fondo, menor). MONGIL: los eventos y banners acaban el 1 dic; los nuevos llegan con el aviso del foro (Rue, estimado).
+- **Granblue Fantasy (4 → 6)**: la portada de gbf.wiki traía dos cosas que no se leían:
+  - «Redemption period» de un evento ya terminado (Unite and Fight: tienda de canje hasta el 4 dic) → `… : Treasure Exchange` (menor, `gbfCurrent.redeemEnd`).
+  - «Holiday Characters … available until December 25» en "Draw Promotions" → banner «Holiday Characters (seasonal)» (`gbfSeasonal`); la wiki no da el
+    inicio: el último día con personajes nuevos de "What's New?" ("≈").
+- **BLEACH, RE Survival Unit, Sword Master Story**: buscadas otra vez fuentes con calendario (1 dic 2026); siguen sin aparecer (BLEACH: solo guías de
+  tiendas de recargas y prensa de la versión japonesa).

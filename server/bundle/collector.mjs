@@ -31478,7 +31478,10 @@ function linkOf(chunk) {
 		image: img?.[1]
 	};
 }
-/** "Current Events": cada grupo de banner (`event-banner__image`) seguido de su `localtime` con inicio y fin. */
+/**
+* "Current Events": cada grupo de banner (`event-banner__image`) seguido de su `localtime` con inicio y fin. Algunos traen además
+* «Redemption period: …» (1 dic 2026: Unite and Fight acabó el 28 nov y su tienda de canje sigue hasta el 4 dic): `redeemEnd`.
+*/
 function gbfCurrent(html) {
 	const card = gbfCard(html, "card-current-events");
 	const out = [];
@@ -31486,13 +31489,24 @@ function gbfCurrent(html) {
 		const l = linkOf(part);
 		const t = /data-start="(\d{9,11})" data-end="(\d{9,11})"/.exec(part);
 		if (!l || !t) continue;
+		const red = /Redemption period:[\s\S]{0,300}?data-end="(\d{9,11})"/.exec(part);
 		out.push({
 			...l,
 			start: +t[1] * 1e3,
-			end: +t[2] * 1e3
+			end: +t[2] * 1e3,
+			...red ? { redeemEnd: +red[1] * 1e3 } : {}
 		});
 	}
 	return out;
+}
+/** Personajes de temporada en la gacha: «<a …>Holiday Characters</a> … available until <span class="localtime" data-time="…">». */
+function gbfSeasonal(html) {
+	const card = gbfCard(html, "card-draw-promotions");
+	const m = />([A-Z][A-Za-z ]{2,30}) Characters<\/a>[\s\S]{0,600}?available until[\s\S]{0,200}?data-time="(\d{9,11})"/.exec(card);
+	return m ? {
+		name: m[1].trim(),
+		end: +m[2] * 1e3
+	} : null;
 }
 /** "Upcoming Events": cada `mainpageevent-event` con su enlace y dos `data-time` (inicio y fin). */
 function gbfUpcoming(html) {
@@ -31717,7 +31731,40 @@ async function syncGranblue(gameId) {
 			open: true
 		});
 	}
+	for (const r of gbfCurrent(html)) {
+		if (!r.redeemEnd || r.redeemEnd < now - DAY$28 || r.redeemEnd <= r.end) continue;
+		events.push({
+			id: `${gameId}:event:gbf:redeem:${r.title}:${iso$9(r.end).slice(0, 10)}`,
+			gameId,
+			kind: "event",
+			title: `${r.title}: Treasure Exchange`,
+			image: r.image,
+			description: "⟦d.gbfRedeem⟧",
+			start: iso$9(r.end),
+			end: iso$9(r.redeemEnd),
+			items: [],
+			featured: [],
+			pulls: 0,
+			source: "api",
+			minor: true
+		});
+	}
 	const draw = gbfDraw(html);
+	const season = gbfSeasonal(html);
+	if (season && season.end > now) events.push({
+		id: `${gameId}:banner:gbf:seasonal:${season.name}:${iso$9(season.end).slice(0, 10)}`,
+		gameId,
+		kind: "banner",
+		title: `${season.name} Characters (seasonal)`,
+		description: "⟦d.gbfSeasonal⟧",
+		start: iso$9(gbfNewCharacterDays(html).find((d) => d < now) ?? now - DAY$28),
+		end: iso$9(season.end),
+		items: [],
+		featured: [],
+		pulls: 0,
+		source: "api",
+		precision: "approx"
+	});
 	if (draw && draw.end > now - DAY$28) {
 		const start = gbfNewCharacterDays(html).find((d) => d < draw.end && draw.end - d <= 21 * DAY$28) ?? draw.end + 1e3 - 7 * DAY$28;
 		const lead = draw.featured[0]?.name;
