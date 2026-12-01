@@ -19,6 +19,7 @@ import { pullsIn } from './pulls'
  *  - "After maintenance on 11/19": la hora real del fin del mantenimiento sale de su aviso en "Notices" (menú 32): "11/18 (Wed) 23:50 - 11/19 (Thu)
  *    08:30 (UTC+0)". Si no lo hay, las 08:00 UTC de ese día, marcado "≈".
  *  - Códigos: PocketGamer (`syncPocketGamerCodes`). El canje oficial (coupon.netmarble.com/sololv) no lista los códigos.
+ *    Su lista "Active" arrastraba 66 (1 dic 2026, con «APR1LF00L5», «2601_DEVN0TE»…): se corta en el primero que delata ser viejo (`staleCode`).
  *  - Retratos: su wiki de Fandom (solo-leveling-arise.fandom.com, imagen principal de la página del cazador) en el recolector (`withFeaturedIcons`).
  *  - Imágenes: el arte del aviso (cazador nuevo), el arte oficial de cada cazador y los artes principales de su web (`withSlaArt`).
  * Game8 (dejó de cubrir el juego en oct 2025) y DotGG (repite los mismos avisos) no se usan.
@@ -245,7 +246,7 @@ export function withSlaArt(events: GameEvent[], art: { hunters: Map<string, stri
 }
 
 export async function syncSla(gameId: string): Promise<GameSync> {
-  const [n, c, art] = await Promise.allSettled([syncSlaNews(gameId), syncPocketGamerCodes('solo-leveling-arise'), officialArt()])
+  const [n, c, art] = await Promise.allSettled([syncSlaNews(gameId), syncPocketGamerCodes('solo-leveling-arise', 'codes', true), officialArt()])
   if (n.status === 'rejected' && c.status === 'rejected') throw n.reason
   if (n.status === 'rejected') console.warn('[sla] foro:', (n.reason as Error)?.message)
   if (c.status === 'rejected') console.warn('[sla] códigos:', (c.reason as Error)?.message)

@@ -1887,3 +1887,14 @@ anterior, "≈"). Recompensas de las tablas → tiradas (cada «… Summon Vouch
 miércoles, por fecha (no publican número). Algunos héroes de los «Seven Knights of Old» (Gelidus, Melia, Juri…) no tienen icono con ese nombre en GameWith.
 
 **Evaluados y descartados el 1 dic 2026**: Mecharashi (Steam sin avisos desde el 9 sep), MementoMori (Steam sin avisos), Echocalypse (Steam abandonado).
+
+## Códigos viejos de PocketGamer y otras mejoras (1 dic 2026)
+
+- **`staleCode` (codes.ts)** reconoce más códigos caducados que las listas "Active" de PocketGamer mantienen: fechas dentro del código de hace más
+  de 60 días (MMDD «NIGHTISCOMING0702», «ETHERIA0408»; o AAMM si el mes no vale: «2601_DEVN0TE», «DeVN0Te2606»), temporadas escritas con números
+  («APR1LF00L5», «WH1TEDAY», «Hoppychuseok») y meses escritos enteros a 2–9 meses de distancia (SoC «SUPERJULY7»). Solo Leveling pasa a cortar la
+  lista en el primero viejo (de 66 a 8 códigos); Etheria, de 21 a 4.
+- **Etheria**: los eventos sin imagen propia llevan la portada de la nota de su versión (de 3 a 24 con imagen).
+- **7DS Origin sin iconos de objetos**: ni los avisos oficiales ni GameWith (solo imágenes de artículos) ni Game8 los publican. Queda así.
+- **Descartados**: Dragon Ball Z Dokkan Battle (dokkan.fyi y dokkaninfo.com publican reglas de uso restrictivas para herramientas automáticas y uno va tras
+  Cloudflare), MementoMori (la web de noticias da 404 y Steam no publica avisos).

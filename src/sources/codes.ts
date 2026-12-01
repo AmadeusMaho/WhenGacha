@@ -94,8 +94,23 @@ export function staleCode(c: PromoCode, now = new Date()): boolean {
   const year = now.getUTCFullYear(), month = now.getUTCMonth()
   // Solo en el código: en las recompensas "2000 Gold" no es un año.
   if ([...c.code.matchAll(/(?<!\d)20(1[5-9]|2\d)(?!\d)/g)].some(m => 2000 + +m[1] < year)) return true
-  const season: [RegExp, number[]][] = [[/santa|xmas|christmas/i, [11, 0]], [/pumpkin|halloween|jackolantern/i, [9, 10]], [/aprilfool/i, [3]], [/mooncake/i, [8, 9]]]
-  return season.some(([re, months]) => re.test(c.code) && !months.includes(month))
+  // 1 dic 2026: una fecha dentro del código de hace más de 60 días. PocketGamer daba por activos en Solo Leveling «NIGHTISCOMING0702», «GWARISE0508»,
+  // «2601_DEVN0TE» y «DeVN0Te2606», y en Etheria «ETHERIA0408». Cuatro cifras sueltas: MMDD (07/02) o, si el mes no vale, AAMM (26/01).
+  const old = now.getTime() - 60 * 86_400_000
+  for (const m of c.code.matchAll(/(?<!\d)(\d{2})(\d{2})(?!\d)/g)) {
+    const a = +m[1], b = +m[2]
+    const at = a >= 1 && a <= 12 && b >= 1 && b <= 31 ? Date.UTC(year, a - 1, b) : a >= 15 && a <= year - 2000 && b >= 1 && b <= 12 ? Date.UTC(2000 + a, b - 1, 28) : NaN
+    if (!isNaN(at) && at < old) return true
+  }
+  // Temporadas, también en "leet" (APR1LF00L5, WH1TEDAY, CHR1STMAS).
+  const plain = c.code.toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/[^a-z]/g, '')
+  const season: [RegExp, number[]][] = [[/santa|xmas|christmas/, [11, 0]], [/pumpkin|halloween|jackolantern/, [9, 10]], [/aprilfool/, [3]], [/mooncake|chuseok/, [8, 9]],
+    [/whiteday/, [2]], [/valentine/, [1]]]
+  if (season.some(([re, months]) => re.test(plain) && !months.includes(month))) return true
+  // Un mes escrito entero (SoC «SUPERJULY7»): viejo si cae dos meses o más atrás (con el cambio de año: julio en enero son 6 meses).
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+  const named = MONTHS.findIndex(n => n !== 'may' && plain.includes(n))
+  return named >= 0 && (month - named + 12) % 12 >= 2 && (month - named + 12) % 12 <= 9
 }
 
 /**

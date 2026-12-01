@@ -20528,12 +20528,36 @@ async function syncPocketGamerCodes(slug, page = "codes", cut = false) {
 function staleCode(c, now = /* @__PURE__ */ new Date()) {
 	const year = now.getUTCFullYear(), month = now.getUTCMonth();
 	if ([...c.code.matchAll(/(?<!\d)20(1[5-9]|2\d)(?!\d)/g)].some((m) => 2e3 + +m[1] < year)) return true;
-	return [
-		[/santa|xmas|christmas/i, [11, 0]],
-		[/pumpkin|halloween|jackolantern/i, [9, 10]],
-		[/aprilfool/i, [3]],
-		[/mooncake/i, [8, 9]]
-	].some(([re, months]) => re.test(c.code) && !months.includes(month));
+	const old = now.getTime() - 5184e6;
+	for (const m of c.code.matchAll(/(?<!\d)(\d{2})(\d{2})(?!\d)/g)) {
+		const a = +m[1], b = +m[2];
+		const at = a >= 1 && a <= 12 && b >= 1 && b <= 31 ? Date.UTC(year, a - 1, b) : a >= 15 && a <= year - 2e3 && b >= 1 && b <= 12 ? Date.UTC(2e3 + a, b - 1, 28) : NaN;
+		if (!isNaN(at) && at < old) return true;
+	}
+	const plain = c.code.toLowerCase().replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t").replace(/[^a-z]/g, "");
+	if ([
+		[/santa|xmas|christmas/, [11, 0]],
+		[/pumpkin|halloween|jackolantern/, [9, 10]],
+		[/aprilfool/, [3]],
+		[/mooncake|chuseok/, [8, 9]],
+		[/whiteday/, [2]],
+		[/valentine/, [1]]
+	].some(([re, months]) => re.test(plain) && !months.includes(month))) return true;
+	const named = [
+		"january",
+		"february",
+		"march",
+		"april",
+		"may",
+		"june",
+		"july",
+		"august",
+		"september",
+		"october",
+		"november",
+		"december"
+	].findIndex((n) => n !== "may" && plain.includes(n));
+	return named >= 0 && (month - named + 12) % 12 >= 2 && (month - named + 12) % 12 <= 9;
 }
 /**
 * Códigos que PocketGamer da por caducados (lista bajo "Expired"/"Inactive", hasta el siguiente h2). Sirve para quitar los que otra fuente
@@ -30590,6 +30614,7 @@ async function syncFeh(gameId, now = Date.now()) {
 *  - "After maintenance on 11/19": la hora real del fin del mantenimiento sale de su aviso en "Notices" (menú 32): "11/18 (Wed) 23:50 - 11/19 (Thu)
 *    08:30 (UTC+0)". Si no lo hay, las 08:00 UTC de ese día, marcado "≈".
 *  - Códigos: PocketGamer (`syncPocketGamerCodes`). El canje oficial (coupon.netmarble.com/sololv) no lista los códigos.
+*    Su lista "Active" arrastraba 66 (1 dic 2026, con «APR1LF00L5», «2601_DEVN0TE»…): se corta en el primero que delata ser viejo (`staleCode`).
 *  - Retratos: su wiki de Fandom (solo-leveling-arise.fandom.com, imagen principal de la página del cazador) en el recolector (`withFeaturedIcons`).
 *  - Imágenes: el arte del aviso (cazador nuevo), el arte oficial de cada cazador y los artes principales de su web (`withSlaArt`).
 * Game8 (dejó de cubrir el juego en oct 2025) y DotGG (repite los mismos avisos) no se usan.
@@ -30844,7 +30869,7 @@ function withSlaArt(events, art) {
 async function syncSla(gameId) {
 	const [n, c, art] = await Promise.allSettled([
 		syncSlaNews(gameId),
-		syncPocketGamerCodes("solo-leveling-arise"),
+		syncPocketGamerCodes("solo-leveling-arise", "codes", true),
 		officialArt()
 	]);
 	if (n.status === "rejected" && c.status === "rejected") throw n.reason;
@@ -32662,7 +32687,7 @@ function etheriaPost(gameId, post, faces) {
 			official: true,
 			servers: serversOf(p),
 			featured: rerun ? animusOf(title).map((n) => face(n)) : [],
-			...rerun ? { image } : {},
+			image,
 			...MINOR$7.test(title) && kind === "event" ? { minor: true } : {}
 		});
 	}

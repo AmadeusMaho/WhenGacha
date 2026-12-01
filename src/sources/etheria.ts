@@ -179,7 +179,8 @@ export function etheriaPost(gameId: string, post: Post, faces: Map<string, strin
     events.push({
       id: `${gameId}:${kind}:steam:${key(title)}:${iso(p.start).slice(0, 10)}`, gameId, kind, title,
       description, start: iso(p.start), end: iso(p.end), items: [], pulls: 0, source: 'api', official: true, servers: serversOf(p),
-      featured: rerun ? animusOf(title).map(n => face(n)) : [], ...(rerun ? { image } : {}),
+      // Imagen: la portada de la nota (los apartados no traen una propia); la misma para todo lo de esa versión.
+      featured: rerun ? animusOf(title).map(n => face(n)) : [], image,
       ...(MINOR.test(title) && kind === 'event' ? { minor: true } : {}),
     })
   }
