@@ -1936,3 +1936,11 @@ según el puesto: NIKKE (Solo Raid, Union Raid, Arena; sus desafíos llegan con 
 MHO no lleva campo: sus Monster Challenge ya llegan como desafíos con sus tiradas. Sin dos fuentes, y por eso sin pase por
 defecto: Blue Archive, GFL2, HI3, Stella Sora, BD2 y MONGIL. Siguen sin semanales conocidas NTE, Infinity Nikki, PtN y MONGIL (las guías confirman
 que existen, pero no dan la cifra).
+
+**Tercera búsqueda (1 dic 2026), sin cambios en la calculadora.** Revisadas también fuentes en japonés y chino (Game8 JP, appmedia, GameWith,
+taptap, 18183). Ninguna da dos cifras que coincidan:
+- Stella Sora, 星巡り定期券: appmedia y una página de Game8 dicen 90 星ノ欠片 al día; otra de Game8, 150. Sin decidir.
+- HI3, tarjeta mensual: solo gameranbu (servidor japonés: 280 al comprar + 60 al día). Falta una segunda fuente.
+- BD2: el Standard Monthly Package (60 al día) dejó de venderse; los "Monthly Dia PACKAGE 1/2" actuales no publican cifras.
+- Blue Archive y GFL2: ninguna fuente da el diario del pase. NTE semanales: 105–200 o 500 según la guía. MONGIL: sin semanales aparte
+  (las Adventurer Quests se acumulan 7 días). PtN e Infinity Nikki: sin cifra total semanal.
