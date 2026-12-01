@@ -102,6 +102,8 @@ const tickets = (key: SourceKey, amount: number, per: Source['per'], day?: numbe
 const weekly = (amount: number): Source => ({ key: 'weekly', amount, per: 'week' })
 const version = (maint: number, live: number): Source[] => [{ key: 'maint', amount: maint, per: 'patch' }, { key: 'live', amount: live, per: 'patch' }]
 
+// Pase mensual (`pass`, moneda al día; 1 dic 2026): Arknights, Monthly Card 200 Orundum (arknights.wiki.gg, "Packs Store"); Endfield, Monthly Pass
+// 200 Oroberyl (GameWith, Game8, PocketGamer); Uma, Daily Carat Pack 50 (Game8, Twinfinite).
 const ECON: Record<string, Econ> = {
   genshin: { currency: 'Primogems', icon: 'Primogem', ticket: 'Intertwined Fate', per: 160, pass: 90, pity: 90, sources: [
     daily(60),
@@ -133,7 +135,7 @@ const ECON: Record<string, Econ> = {
     { name: 'Endstate Matrix', amount: 150, per: 'every', every: 42, endgame: true },
     tickets('ticketShopPatch', 7, 'patch'),
     ...version(600, 300)] },
-  arknights: { currency: 'Orundum', icon: 'Orundum', ticket: 'Headhunting Permit', per: 600, pass: 0, pity: 0, sources: [
+  arknights: { currency: 'Orundum', icon: 'Orundum', ticket: 'Headhunting Permit', per: 600, pass: 200, pity: 0, sources: [
     daily(100), weekly(500),
     { name: 'Annihilation', amount: 1800, per: 'week', endgame: true },
     { key: 'shop', amount: 600, per: 'month', day: 1 },
@@ -152,12 +154,12 @@ const ECON: Record<string, Econ> = {
   // Endfield (13 nov 2026; TopUpLive "1.6 Pull Count" y el recuento por fuente de Neptune Impact para la 1.6): semanales 500 (3000 en las 6
   // semanas de la versión), compensación de la actualización 1800, regalo del directo 1000, la pista gratuita del Originium Supply Pass 1200
   // y Echoes of War (Phantasia + Fervor) 300 + 300 por versión.
-  endfield: { currency: 'Oroberyl', icon: 'Oroberyl', per: 500, pass: 0, pity: 0, sources: [daily(200), weekly(500),
+  endfield: { currency: 'Oroberyl', icon: 'Oroberyl', per: 500, pass: 200, pity: 0, sources: [daily(200), weekly(500),
     { name: 'Umbral Monument', amount: 1200, per: 'patch', endgame: true },
     { name: 'Echoes of War', amount: 600, per: 'patch', endgame: true },
     { name: 'Originium Supply Pass (free)', amount: 1200, per: 'patch' },
     ...version(1800, 1000)] },
-  uma: { currency: 'Carats', more: { name: 'Uma Carat Calculator', url: 'https://umacaratcalculator.com/app' }, icon: 'Carat', iconUrl: '/icons/uma-carat.webp', per: 150, pass: 0, pity: 200, sources: [
+  uma: { currency: 'Carats', more: { name: 'Uma Carat Calculator', url: 'https://umacaratcalculator.com/app' }, icon: 'Carat', iconUrl: '/icons/uma-carat.webp', per: 150, pass: 50, pity: 200, sources: [
     daily(75), weekly(150),
     { key: 'monthly', amount: 500, per: 'month', day: 1 },
     { key: 'login50', amount: 150, per: 'every', every: 50 },
@@ -314,15 +316,20 @@ const ECON: Record<string, Econ> = {
   mongil: { currency: 'Starlight Crystal', icon: 'Starlight Crystal', ticket: 'Compass of Destiny', per: 160, pass: 0, pity: 90, sources: [daily(75)] },
   // Juegos añadidos el 27 nov 2026. Ninguna fuente permitida publica cifras fiables de las diarias de estos juegos: sin `sources`, cada jugador pone las suyas.
   // Solo Leveling: ARISE: 250 Essence Stones por tirada; garantía del destacado a las 80 (Draw Support: +5,8 % desde la 64; aviso oficial del 19 nov 2026).
-  sla: { currency: 'Essence Stone', icon: 'Essence Stone', ticket: 'Rate Up Draw Ticket', per: 250, pass: 0, pity: 80, sources: [] },
+  // Ingresos (1 dic 2026; progameguides y sportskeeda, mismas cifras): misiones diarias 100 + 10 del regalo gratis diario de la tienda; semanales 250.
+  sla: { currency: 'Essence Stone', icon: 'Essence Stone', ticket: 'Rate Up Draw Ticket', per: 250, pass: 0, pity: 80, sources: [daily(110), weekly(250)] },
   // Pokémon Masters EX: 300 Gems por scout; cada scout da 3 Scout Points y con 400 se elige el par (Serebii): 134 scouts.
-  pmex: { currency: 'Gem', ticket: 'Scout Ticket', per: 300, pass: 0, pity: 134, sources: [] },
+  // Ingresos (1 dic 2026; Bulbapedia, "Gem (Masters)"): todas las misiones diarias = 80 Gems. Los inicios de sesión cambian cada mes: no se cuentan.
+  pmex: { currency: 'Gem', ticket: 'Scout Ticket', per: 300, pass: 0, pity: 134, sources: [daily(80)] },
   // Yu-Gi-Oh! Master Duel: 100 Gems por pack; sin garantía por número de packs.
-  masterduel: { currency: 'Gem', per: 100, pass: 0, pity: 0, sources: [] },
+  // Ingresos (1 dic 2026; Yugipedia "Gem (Master Duel)" y Game8): inicio de sesión 20 al día (50 los días 10 y 20 del mes: +30) y 3 misiones diarias
+  // de 40 (120). No se cuentan el Duel Pass ni los resultados de duelo (dependen de cuánto juegues).
+  masterduel: { currency: 'Gem', per: 100, pass: 0, pity: 0, sources: [daily(140), { name: 'Login bonus (10th & 20th)', amount: 30, per: 'month', days: [10, 20] }] },
   // Dragon Ball Legends: 100 Chrono Crystals por invocación; sin garantía fija (la de cada banner va en su paso de Step-Up).
   dblegends: { currency: 'Chrono Crystal', per: 100, pass: 0, pity: 0, sources: [] },
   // Pokémon TCG Pocket: un sobre = 12 Pack Hourglass (o la stamina, que da 2 al día).
-  ptcgp: { currency: 'Pack Hourglass', per: 12, pass: 0, pity: 0, sources: [] },
+  // La stamina de sobres se llena cada 12 h (Bulbapedia y Game8): 2 sobres gratis al día, contados como billetes (1 = 1 sobre). El pase de pago da un 3.º.
+  ptcgp: { currency: 'Pack Hourglass', ticket: 'Pack Stamina', per: 12, pass: 0, pity: 0, sources: [{ name: 'Pack Stamina', amount: 2, per: 'day', tickets: true }] },
   // Love and Deepspace (30 nov 2026, página "Wish" de loveanddeepspace.wiki.gg): 150 Diamonds por deseo; 5★ seguro a los 70 y el del evento, como
   // mucho a los 140 (50/50). Ninguna fuente publica las diarias en cifras: sin `sources`, cada jugador pone las suyas.
   // Azur Promilia (30 nov 2026, Game8 Japón "ガチャのおすすめ" y "秘虹晶の集め方"): 160 秘虹晶 por observación; 5★ de personaje seguro a las 90
@@ -332,7 +339,9 @@ const ECON: Record<string, Econ> = {
   // BanG Dream! Girls Band Party! (1 dic 2026): 250 Star Gems por tirada (2500 la de 10). Sin canje fijo en todos los gachas: sin meta.
   bandori: { currency: 'Star Gem', per: 250, pass: 0, pity: 0, sources: [] },
   // HATSUNE MIKU: COLORFUL STAGE! (1 dic 2026): 300 Crystals por tirada (3000 la de 10); en los gachas con canje, la carta elegida a las 300 tiradas.
-  pjsk: { currency: 'Crystal', per: 300, pass: 0, pity: 300, sources: [] },
+  // Ingresos (1 dic 2026; hoja de recuento de la comunidad EN y r/ProjectSekai): misiones diarias 100 Crystals. El resto (inicios de sesión,
+  // tienda del evento, puesto en el evento, canciones nuevas) varía: no se cuenta.
+  pjsk: { currency: 'Crystal', per: 300, pass: 0, pity: 300, sources: [daily(100)] },
   // The Seven Deadly Sins: Origin (1 dic 2026, aviso oficial de cada Pick Up): 300 Star Fragments (o 1 Hero Pick Up Draw Ticket) por tirada; SSR
   // seguro a las 80 (50 % de que sea el destacado) y el destacado, como mucho a las 120 ("120th Draw Bonus"). Sin cifra oficial de las diarias.
   sevendso: { currency: 'Star Fragment', ticket: 'Hero Pick Up Draw Ticket', per: 300, pass: 0, pity: 120, sources: [] },
@@ -340,7 +349,8 @@ const ECON: Record<string, Econ> = {
   // SSR seguro a las 80 (antes 100; aviso de los desarrolladores). Pase mensual: 100 al día. Sin cifra fiable de las diarias.
   etheria: { currency: 'Hydra Crystal', per: 300, pass: 100, pity: 80, sources: [] },
   azurpromilia: { currency: '秘虹晶', iconUrl: 'https://img.game8.jp/13271299/0d13025ba184b893985c08f6845d7c2e.webp/show', per: 160, pass: 0, pity: 90, sources: [] },
-  lads: { currency: 'Diamond', iconUrl: 'https://loveanddeepspace.wiki.gg/images/Diamond_icon.png', ticket: 'Deepspace Wish', per: 150, pass: 0, pity: 70, sources: [] },
+  // Ingresos (1 dic 2026; otome.com y joytify, mismas cifras): 100 puntos de tareas diarias = 50 Diamonds; tareas semanales 150.
+  lads: { currency: 'Diamond', iconUrl: 'https://loveanddeepspace.wiki.gg/images/Diamond_icon.png', ticket: 'Deepspace Wish', per: 150, pass: 0, pity: 70, sources: [daily(50), weekly(150)] },
   // Granblue Fantasy (30 nov 2026, gbf.wiki): 300 Crystals por tirada; "spark" a las 300 tiradas (se elige el destacado). Ingresos fijos:
   //  - Daily Bonus (página "Daily Bonus", calendario de nov 2026; desde ago 2025 cambia cada mes, pero todos rondan lo mismo: 800–1000 Crystals y
   //    5–8 Premium Draw Tickets): Crystal ×100/150/200/200/250 los días 2, 9, 17, 20 y 27 (900 al mes: 180 cada uno) y un Premium Draw Ticket los días

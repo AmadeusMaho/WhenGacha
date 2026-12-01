@@ -1911,3 +1911,21 @@ Comparado lo que trae cada fuente con lo que hay en curso (copias publicadas del
     inicio: el último día con personajes nuevos de "What's New?" ("≈").
 - **BLEACH, RE Survival Unit, Sword Master Story**: buscadas otra vez fuentes con calendario (1 dic 2026); siguen sin aparecer (BLEACH: solo guías de
   tiendas de recargas y prensa de la versión japonesa).
+
+### Auditoría de todos los juegos (1 dic 2026)
+
+Revisado con las copias recién publicadas (`.cache/snapshot-out/snapshots`, ciclo de las 12:27) y una recolección completa con el código nuevo.
+- **Pokémon TCG Pocket**: la portada de Game8 pasó a "Dual Fusion (C1) Available for Trading" (sin fecha) y a "Legend of the Silver Ocean (C2)
+  Releases December 15th" con la fecha en ordinal ("December 15th, 2026 at 5 PM PST"): no salía ninguna expansión y el banner de C1 solo seguía por
+  la copia anterior. `game8Expansions` admite el ordinal y el nuevo rótulo, y C1 toma su salida conocida (`KNOWN`, 28 oct 2026 6 PM PDT).
+- **Descripciones por tipo** (`typeDescriptions` en `src/sources/index.ts`, claves `d.t*`): lo que llega sin texto recibe una frase breve según el
+  título (tirada gratis, garantizada, Secret/Selection Pack de Master Duel, inicio de sesión, incursión, historia, tienda, aspecto, PvP, colaboración,
+  cumpleaños, vuelta) o "Banner de personaje" si tiene destacados. Solo rellena lo vacío; lo que no se reconoce se queda sin descripción.
+- **Calculadora**: ingresos fijos nuevos en `ECON` (`src/pullPlan.ts`): Solo Leveling 110/día + 250/semana, Love and Deepspace 50/día + 150/semana,
+  Master Duel 140/día + 30 los días 10 y 20, PMEX 80/día, PJSK 100/día, PTCGP 2 sobres al día (stamina, como billetes). BanG Dream! tiene regla
+  en `RULES` (250 Stars por tirada; Gacha Ticket = 1). Pase mensual por defecto: Arknights 200 Orundum, Endfield 200 Oroberyl y Uma 50 Carats al día.
+- **Sin cambios, y por qué**: Sword Master Story (Steam sigue sin avisos; las notas del CDN no tienen índice y la versión de la App Store, 20.0.7, no
+  corresponde a su nombre de archivo), RE Survival Unit (sin gacha de pago, sin web de avisos), BLEACH (solo Discord; ninguna guía publica el
+  calendario). MHO y los demás "una fuente no respondió" del log eran avisos de Discord que salieron de la ventana del canal, no fallos de red.
+- **Sin cifras fiables de ingresos diarios** (la calculadora se queda con los campos propios): DNA, Onmyoji, StarSavior, Horizon Walker, FEH,
+  DB Legends, Azur Promilia, Etheria, 7DS Origin, BanG Dream!, Seven Knights Re:BIRTH, Sword Master Story. RE SU no tiene gacha: usa la economía genérica.

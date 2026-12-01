@@ -127,6 +127,8 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   // Etheria: Restart (Sportskeeda, Prydwen "Gacha System"): los banners Apex/limitados cuestan 300 Hydra Crystals por tirada.
   // Seven Knights Re:BIRTH: cada vale de invocación («Rate Up Hero Summon Voucher», «… Summon Voucher», «… Summon Ticket») = 1 tirada.
   sk7rebirth: [{ item: /summon (?:voucher|ticket)s?$/i, per: 1 }],
+  // BanG Dream! Girls Band Party! (EN): 250 Stars (Star Gems) por tirada; Gacha Ticket = 1 (1 dic 2026: faltaba la regla y sus eventos salían sin tiradas).
+  bandori: [{ item: /^stars?$|^star gems?$/i, per: 250 }, { item: /^(?:\d+★ )?gacha tickets?$/i, per: 1 }],
   // HATSUNE MIKU: COLORFUL STAGE!: 300 Crystals por tirada; Gacha Ticket = 1.
   pjsk: [{ item: /^crystals?$/i, per: 300 }, { item: /^gacha tickets?$/i, per: 1 }],
   // The Seven Deadly Sins: Origin (aviso oficial de cada Pick Up; guías de topuplist): 300 Star Fragments por tirada; Hero Pick Up Draw Ticket = 1.

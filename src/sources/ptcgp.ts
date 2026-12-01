@@ -77,6 +77,10 @@ function g8Time(s: string): { at: number; exact: boolean } | null {
   return { at: base + (h - off) * 3_600_000 + (t[2] ? +t[2] : 0) * 60_000, exact: true }
 }
 
+/** Salidas ya pasadas que la portada de Game8 deja de fechar cuando sale la siguiente noticia (1 dic 2026: C1 pasó a "Available for Trading"
+ *  sin fecha y desaparecía de la app). Dual Fusion (C1): 28 oct 2026, 6 PM PDT (la propia Game8, días antes; = 01:00 UTC del 29). */
+const KNOWN: Record<string, number> = { C1: Date.UTC(2026, 9, 29, 1) }
+
 /**
  * Expansiones de la portada del juego en Game8 ("Latest Updates"): "Dual Fusion (C1) Available Now!" + "has been released on October 28, 2026 at
  * 6 PM PDT"; las anunciadas, "… (C2) Release Date …" + "will be released on …". Su logo es la imagen del apartado.
@@ -87,11 +91,13 @@ export function game8Expansions(html: string): Expansion[] {
   const out: Expansion[] = []
   for (const m of html.slice(a, b > a ? b : undefined).matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3|$)/g)) {
     const h = strip(m[1])
-    const x = /^(.+?)\s*\(([A-Z]\d+[a-z]?)\)\s*(?:Available Now|Release Date|Coming Soon|Announced|Releases?|Out Now)/i.exec(h)
+    const x = /^(.+?)\s*\(([A-Z]\d+[a-z]?)\)\s*(?:Available Now|Available for Trading|Release Date|Coming Soon|Announced|Releases?|Out Now)/i.exec(h)
     if (!x) continue
     const text = strip(m[2])
-    const r = /(?:released|releases?|release date is|launch(?:es|ed)?)\s+(?:on\s+)?([A-Z][a-z]+\.?\s+\d{1,2},?\s*\d{4}(?:\s+at\s+\d{1,2}(?::\d{2})?\s*[AP]M\s*(?:PDT|PST|UTC|JST)?)?)/i.exec(text)
-    const t = r && g8Time(r[1])
+    // "will release on December 15th, 2026 at 5 PM PST" (1 dic 2026: Game8 pasó a escribir el día con ordinal y la cifra ya no se leía).
+    const r = /(?:released|releases?|release date is|launch(?:es|ed)?)\s+(?:on\s+)?([A-Z][a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}(?:\s+at\s+\d{1,2}(?::\d{2})?\s*[AP]M\s*(?:PDT|PST|UTC|JST)?)?)/i.exec(text)
+    // Una expansión ya salida cuyo apartado ya no da la fecha ("Dual Fusion (C1) Available for Trading"): su salida conocida (KNOWN).
+    const t = (r && g8Time(r[1])) || (KNOWN[x[2]] ? { at: KNOWN[x[2]], exact: true } : null)
     if (!t || out.some(e => e.code === x[2])) continue
     out.push({ code: x[2], name: x[1].trim(), logo: /data-src="(https:\/\/img\.game8\.co\/[^"]+)"/.exec(m[2])?.[1], release: t.at, exact: t.exact })
   }

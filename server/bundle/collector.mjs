@@ -21129,6 +21129,13 @@ var RULES = {
 		item: /summon (?:voucher|ticket)s?$/i,
 		per: 1
 	}],
+	bandori: [{
+		item: /^stars?$|^star gems?$/i,
+		per: 250
+	}, {
+		item: /^(?:\d+★ )?gacha tickets?$/i,
+		per: 1
+	}],
 	pjsk: [{
 		item: /^crystals?$/i,
 		per: 300
@@ -33749,6 +33756,9 @@ function g8Time(s) {
 		exact: true
 	};
 }
+/** Salidas ya pasadas que la portada de Game8 deja de fechar cuando sale la siguiente noticia (1 dic 2026: C1 pasó a "Available for Trading"
+*  sin fecha y desaparecía de la app). Dual Fusion (C1): 28 oct 2026, 6 PM PDT (la propia Game8, días antes; = 01:00 UTC del 29). */
+var KNOWN = { C1: Date.UTC(2026, 9, 29, 1) };
 /**
 * Expansiones de la portada del juego en Game8 ("Latest Updates"): "Dual Fusion (C1) Available Now!" + "has been released on October 28, 2026 at
 * 6 PM PDT"; las anunciadas, "… (C2) Release Date …" + "will be released on …". Su logo es la imagen del apartado.
@@ -33759,11 +33769,14 @@ function game8Expansions(html) {
 	const out = [];
 	for (const m of html.slice(a, b > a ? b : void 0).matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3|$)/g)) {
 		const h = strip(m[1]);
-		const x = /^(.+?)\s*\(([A-Z]\d+[a-z]?)\)\s*(?:Available Now|Release Date|Coming Soon|Announced|Releases?|Out Now)/i.exec(h);
+		const x = /^(.+?)\s*\(([A-Z]\d+[a-z]?)\)\s*(?:Available Now|Available for Trading|Release Date|Coming Soon|Announced|Releases?|Out Now)/i.exec(h);
 		if (!x) continue;
 		const text = strip(m[2]);
-		const r = /(?:released|releases?|release date is|launch(?:es|ed)?)\s+(?:on\s+)?([A-Z][a-z]+\.?\s+\d{1,2},?\s*\d{4}(?:\s+at\s+\d{1,2}(?::\d{2})?\s*[AP]M\s*(?:PDT|PST|UTC|JST)?)?)/i.exec(text);
-		const t = r && g8Time(r[1]);
+		const r = /(?:released|releases?|release date is|launch(?:es|ed)?)\s+(?:on\s+)?([A-Z][a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}(?:\s+at\s+\d{1,2}(?::\d{2})?\s*[AP]M\s*(?:PDT|PST|UTC|JST)?)?)/i.exec(text);
+		const t = r && g8Time(r[1]) || (KNOWN[x[2]] ? {
+			at: KNOWN[x[2]],
+			exact: true
+		} : null);
 		if (!t || out.some((e) => e.code === x[2])) continue;
 		out.push({
 			code: x[2],
@@ -39415,6 +39428,40 @@ function modeDescriptions(events) {
 		} : e;
 	});
 }
+/**
+* Descripción breve por tipo para lo que la fuente trae sin texto (1 dic 2026: DB Legends, Master Duel, PMEX, Onmyoji, SLA, BanG Dream y PJSK
+* llegaban casi sin ninguna). Solo rellena lo vacío y solo con frases que valen para cualquier juego; si el título no dice qué es, se queda sin.
+*/
+function typeDescriptions(gameId, events) {
+	const by = (e) => {
+		const t = e.title;
+		if (e.kind === "banner") {
+			if (gameId === "masterduel" && /^Secret Pack\b/i.test(t)) return "d.tMdSecret";
+			if (gameId === "masterduel" && /^Selection Pack\b/i.test(t)) return "d.tMdSelection";
+			if (/\bfree\b/i.test(t) && /gacha|summon|scout|draw|play|pull|wish/i.test(t)) return "d.tFree";
+			if (/guaranteed/i.test(t)) return "d.tGuaranteed";
+			return e.featured.length ? "d.charBanner" : void 0;
+		}
+		if (/\b(log-?in|check-in)\b/i.test(t)) return "d.tLogin";
+		if (/birthday/i.test(t)) return "d.tBirthday";
+		if (/\braid\b/i.test(t)) return "d.tRaid";
+		if (/story event/i.test(t)) return "d.tStory";
+		if (/\b(returning|comeback)\b/i.test(t)) return "d.tReturn";
+		if (/double|\b2x\b|\bx2\b|boost up/i.test(t)) return "d.tBoost";
+		if (/\b(skin|outfit|costume|makeover)\b/i.test(t)) return "d.tCosmetic";
+		if (/crossover|collab/i.test(t)) return "d.tCollab";
+		if (/\b(sale|special pack|bundle|value pack|shop|gift)\b/i.test(t)) return "d.tShop";
+		if (/\b(tournament|tryout duel|pvp|arena|royal battle)\b/i.test(t)) return "d.tPvp";
+	};
+	return events.map((e) => {
+		if (e.description) return e;
+		const k = by(e);
+		return k ? {
+			...e,
+			description: `⟦${k}⟧`
+		} : e;
+	});
+}
 async function syncSource(game) {
 	const raw = () => STEAM_APPS[game.id] ? officialFirst(syncSteamNews(game.id), syncSourceRaw(game)) : syncSourceRaw(game);
 	const webFirst = game.id === "azurlane" || game.id === "nikke" || game.id === "infinitynikki" || game.id === "persona5x";
@@ -39435,10 +39482,10 @@ async function syncSource(game) {
 	const s1 = await withItemIcons$1(game.id, game.id === "azurlane" ? azurPolish(s0) : game.id === "stellasora" ? ssPolish(s0) : s0);
 	const s = {
 		...s1,
-		events: modeDescriptions(dedupeEvents(s1.events.map((e) => e.description ? {
+		events: typeDescriptions(game.id, modeDescriptions(dedupeEvents(s1.events.map((e) => e.description ? {
 			...e,
 			description: shortDescription(e.description)
-		} : e)))
+		} : e))))
 	};
 	const aligned = s.patches.length ? {
 		...s,

@@ -495,6 +495,39 @@ function modeDescriptions(events: GameEvent[]): GameEvent[] {
   })
 }
 
+/**
+ * Descripción breve por tipo para lo que la fuente trae sin texto (1 dic 2026: DB Legends, Master Duel, PMEX, Onmyoji, SLA, BanG Dream y PJSK
+ * llegaban casi sin ninguna). Solo rellena lo vacío y solo con frases que valen para cualquier juego; si el título no dice qué es, se queda sin.
+ */
+export function typeDescriptions(gameId: string, events: GameEvent[]): GameEvent[] {
+  const by = (e: GameEvent): string | undefined => {
+    const t = e.title
+    if (e.kind === 'banner') {
+      if (gameId === 'masterduel' && /^Secret Pack\b/i.test(t)) return 'd.tMdSecret'
+      if (gameId === 'masterduel' && /^Selection Pack\b/i.test(t)) return 'd.tMdSelection'
+      if (/\bfree\b/i.test(t) && /gacha|summon|scout|draw|play|pull|wish/i.test(t)) return 'd.tFree'
+      if (/guaranteed/i.test(t)) return 'd.tGuaranteed'
+      return e.featured.length ? 'd.charBanner' : undefined
+    }
+    if (/\b(log-?in|check-in)\b/i.test(t)) return 'd.tLogin'
+    if (/birthday/i.test(t)) return 'd.tBirthday'
+    if (/\braid\b/i.test(t)) return 'd.tRaid'
+    if (/story event/i.test(t)) return 'd.tStory'
+    if (/\b(returning|comeback)\b/i.test(t)) return 'd.tReturn'
+    if (/double|\b2x\b|\bx2\b|boost up/i.test(t)) return 'd.tBoost'
+    if (/\b(skin|outfit|costume|makeover)\b/i.test(t)) return 'd.tCosmetic'
+    if (/crossover|collab/i.test(t)) return 'd.tCollab'
+    if (/\b(sale|special pack|bundle|value pack|shop|gift)\b/i.test(t)) return 'd.tShop'
+    if (/\b(tournament|tryout duel|pvp|arena|royal battle)\b/i.test(t)) return 'd.tPvp'
+    return undefined
+  }
+  return events.map(e => {
+    if (e.description) return e
+    const k = by(e)
+    return k ? { ...e, description: `⟦${k}⟧` } : e
+  })
+}
+
 export async function syncSource(game: Game): Promise<GameSync> {
   // Cualquier juego con canal en DISCORD_CHANNELS (solo en el servidor): sus anuncios oficiales mandan y sus fuentes de siempre completan. docs/discord-bot.md
   // Avisos oficiales publicados en Steam (steam.ts): mandan sobre las fuentes de siempre, como los de Discord.
@@ -530,7 +563,7 @@ export async function syncSource(game: Game): Promise<GameSync> {
   if (game.id === 'trickcal' && discordChannel(game.id)) s0.events = tweetImages(s0.events, await discordMessages(game.id).catch(() => []))
   const s1 = await withItemIcons(game.id, game.id === 'azurlane' ? azurPolish(s0) : game.id === 'stellasora' ? ssPolish(s0) : s0)
   // Descripciones sin HTML y breves (resúmenes al estilo de Endfield; summary.ts).
-  const s = { ...s1, events: modeDescriptions(dedupeEvents(s1.events.map(e => (e.description ? { ...e, description: shortDescription(e.description) } : e)))) }
+  const s = { ...s1, events: typeDescriptions(game.id, modeDescriptions(dedupeEvents(s1.events.map(e => (e.description ? { ...e, description: shortDescription(e.description) } : e))))) }
   const aligned = s.patches.length ? { ...s, patches: alignPatches(s.patches, s.events, LAUNCH_UTC_HOUR[game.api ?? ''], game.patchCycleDays) } : s
   // Códigos de canje: HoYoverse ya los trae (ennead); HI3 también sale de ennead y WuWa, R:1999 y NTE de la página de códigos de su wiki.
   // HI3 (26 nov 2026): el de cumpleaños que llega por Discord tapaba los 6 de ennead (FLAVOR1–4, QPAS261QC8, SPECIALTREATS): se juntan.
