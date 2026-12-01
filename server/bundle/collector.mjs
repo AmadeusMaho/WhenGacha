@@ -26596,6 +26596,52 @@ async function gifts(gameId, now) {
 	for (const p of posts) out.push(...parseGifts(gameId, await page$4(p).catch(() => null) ?? new DOMParser().parseFromString("", "text/html"), now));
 	return out;
 }
+/** GameWith (gamewith.jp, guía japonesa; robots.txt sin restricciones): solo la página "イベント一覧と開催情報" (571628). Kaiden no lista los bonus de
+*  inicio de sesión largos (30 nov 2026: «アニメコラボに伴うログインボーナス», hasta el 1 abr 2027 11:59:59 JST, 300 Fantasy Stones + SSR Nanami).
+*  Bloque: «<nombre>ログインボーナス開催中 開催期間 開催中 〜 2027/04/01(木) 11:59:59まで 主な報酬 ・SSRナナミ(7日目報酬)・幻想石×300・スタミナ回復薬×30».
+*  El inicio no lo da ("開催中"): se toma el del evento en curso de la misma página («開催期間2026/11/30 18:00~»), marcado "≈". */
+var JA_ITEMS = [
+	[/^幻想石$/, "Fantasy Stones"],
+	[/^スタミナ回復薬$/, "Stamina Recovery Medicine"],
+	[/^英傑のピース$/, "Hero Piece"]
+];
+function gwLogins(gameId, body, now = Date.now()) {
+	const t = body.replace(/&times;/g, "×").replace(/[\s　]+/g, " ");
+	const cur = /開催中のイベント\s*\S+?\s*開催期間\s*(\d{4})\/(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2})/.exec(t);
+	const curStart = cur ? Date.UTC(+cur[1], +cur[2] - 1, +cur[3], +cur[4] - TZ$2, +cur[5]) : null;
+	const out = [];
+	for (const m of t.matchAll(/([^\s。！]{0,30}?)(?:に伴う)?ログインボーナス(?:が)?開催中 ?開催期間 ?(?:開催中|(\d{4})\/(\d{1,2})\/(\d{1,2})[^〜~]*?) ?[〜~] ?(\d{4})\/(\d{1,2})\/(\d{1,2})\([^)]\) ?(\d{1,2}):(\d{2})(?::(\d{2}))?まで ?主な報酬 ?((?:・[^・]+?)+?) ?(?=現在|。|$)/g)) {
+		const end = Date.UTC(+m[5], +m[6] - 1, +m[7], +m[8] - TZ$2, +m[9], m[10] ? +m[10] : 59);
+		const start = m[2] ? Date.UTC(+m[2], +m[3] - 1, +m[4], 9) : curStart;
+		if (!start || end <= now || end <= start) continue;
+		const items = [];
+		for (const r of m[11].split("・").map((x) => x.trim()).filter(Boolean)) {
+			const x = /^(.+?)[×x](\d[\d,]*)/.exec(r);
+			const en = x && JA_ITEMS.find(([re]) => re.test(x[1].trim()))?.[1];
+			if (en) items.push({
+				name: en,
+				amount: Number(x[2].replace(/,/g, "")),
+				icon: iconOf$1(en)
+			});
+		}
+		const collab = /アニメコラボ/.test(m[1]);
+		out.push({
+			id: `${gameId}:event:gamewith:login:${collab ? "anime-collab" : "login"}:${iso$13(end).slice(0, 10)}`,
+			gameId,
+			kind: "event",
+			title: collab ? "Anime Collab Login Bonus" : "Login Bonus",
+			description: "⟦d.suikodenLogin⟧",
+			start: iso$13(start),
+			end: iso$13(end),
+			items,
+			featured: [],
+			pulls: pullsIn("suikoden", items.map((i) => `${i.name} x${i.amount}`)).pulls,
+			source: "api",
+			...m[2] ? {} : { precision: "approx" }
+		});
+	}
+	return out;
+}
 async function syncSuikoden(gameId) {
 	const now = Date.now();
 	const [g, e, t] = await Promise.allSettled([
@@ -26682,6 +26728,10 @@ async function syncSuikoden(gameId) {
 		console.warn("[suikoden] regalos:", err?.message);
 		return [];
 	}));
+	const gw = await fetch(viaProxy("https://gamewith.jp/suikoden-star-leap/571628")).then((r) => r.ok ? r.text() : "").catch(() => "");
+	if (gw) events.push(...gwLogins(gameId, new DOMParser().parseFromString(gw, "text/html").body?.textContent ?? "", now));
+	const known = new Map(events.flatMap((e) => e.items).filter((i) => i.icon).map((i) => [i.name, i.icon]));
+	for (const e of events) for (const i of e.items) i.icon ??= known.get(i.name);
 	return {
 		events: [...banners, ...events],
 		patches: [],
@@ -28233,6 +28283,7 @@ function hwShops(doc) {
 	};
 	const shops = /* @__PURE__ */ new Map();
 	const icons = /* @__PURE__ */ new Map();
+	const until = /* @__PURE__ */ new Map();
 	for (const sec of doc.querySelectorAll("section")) {
 		const spans = sec.querySelector("div > span")?.children;
 		const name = text(spans?.[0]);
@@ -28255,11 +28306,17 @@ function hwShops(doc) {
 				icon
 			});
 		}
-		if (items.length && !shops.has(hwKey(name))) shops.set(hwKey(name), items);
+		if (items.length && !shops.has(hwKey(name))) {
+			shops.set(hwKey(name), items);
+			const u = /until (\d{1,2}) ([A-Za-z]+) (\d{4})/i.exec(text(spans?.[1]));
+			const d = u && /* @__PURE__ */ new Date(`${u[2]} ${u[1]}, ${u[3]} 12:00 UTC`);
+			if (d && !isNaN(+d)) until.set(hwKey(name), d.toISOString().slice(0, 10));
+		}
 	}
 	return {
 		shops,
-		icons
+		icons,
+		until
 	};
 }
 /** gacha.gg: retratos de carta (`/characters`, «Yui» → yui-card.webp) y armas (`/weapons`, el `<li>` con el nombre en color). */
@@ -28333,9 +28390,10 @@ async function syncHorizonWalker(gameId, now = Date.now()) {
 		["códigos", cd]
 	]) if (r.status === "rejected") console.warn(`[horizonwalker] ${k}:`, r.reason?.message);
 	const posts = (JSON.parse(st.value)?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && now - n.date * 1e3 < 75 * DAY$32).sort((a, b) => b.date - a.date);
-	const { shops, icons } = ev.status === "fulfilled" ? hwShops(dom(ev.value)) : {
+	const { shops, icons, until } = ev.status === "fulfilled" ? hwShops(dom(ev.value)) : {
 		shops: /* @__PURE__ */ new Map(),
-		icons: /* @__PURE__ */ new Map()
+		icons: /* @__PURE__ */ new Map(),
+		until: /* @__PURE__ */ new Map()
 	};
 	const pics = hwPortraits(ch.status === "fulfilled" ? dom(ch.value) : null, wp.status === "fulfilled" ? dom(wp.value) : null);
 	const parsed = posts.map((p) => ({
@@ -28433,7 +28491,9 @@ async function syncHorizonWalker(gameId, now = Date.now()) {
 				});
 				continue;
 			}
-			const shop = shops.get(hwKey(x.title)) ?? [...shops].find(([n]) => n.length > 6 && (hwKey(x.title).includes(n) || n.includes(hwKey(x.title))))?.[1];
+			const endDay = iso$9(x.end + 324e5).slice(0, 10);
+			const first = hwKey(x.title).split(" ")[0];
+			const shop = shops.get(hwKey(x.title)) ?? [...shops].find(([n]) => n.length > 6 && (hwKey(x.title).includes(n) || n.includes(hwKey(x.title))))?.[1] ?? (/login|growth support|bingo/i.test(x.title) ? void 0 : [...shops].find(([n]) => until.get(n) === endDay && first.length > 2 && n.split(" ")[0] === first)?.[1]);
 			const items = (shop ?? []).map((i) => ({
 				...i,
 				icon: i.icon ?? iconOf(i.name)

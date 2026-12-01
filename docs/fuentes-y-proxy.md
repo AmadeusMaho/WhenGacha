@@ -1748,3 +1748,28 @@ Re:BIRTH y Counter:Side, wikis paradas.
   que salían como evento: "Update Notice (2026/11/27)" (MHO; sus eventos ya salen uno a uno), "Lingering Crystal Item Adjustment and Related Pack
   Release Delay" (Infinity Nikki) y "Costume Introduction" (NIKKE). Vuelto a pasar: MHO, Infinity Nikki y NIKKE pierden solo ese; Stella Sora y SoC igual.
   Siguen sin avisos los canales de Blue Archive, HI3, RE SU y Sword Master (0 elementos de Discord ese día).
+
+### Juegos flojos, otra pasada con fuentes internacionales (30 nov 2026, quinta parte)
+
+Medido con las copias publicadas (rama `data`), no con las locales (que estaban viejas: Suikoden parecía tener 3 elementos y tenía 6 con recompensas).
+Buscado en inglés, japonés, coreano y chino.
+
+- **Horizon Walker (arreglo)**: gacha.gg nombra ahora la tienda por su moneda («Larina's Thumbs-Up Token shop») y no por el evento («Larina's Dopamine
+  Channel!»), así que el evento salía sin recompensas. Si el nombre no casa, vale la tienda que cierra el mismo día (KST) que el evento y empieza por
+  la misma palabra (`until` de `hwShops`); nunca para logins, bingos ni "Growth Support". Resultado: 10 recompensas con icono.
+- **Suikoden (fuente nueva, `gamewith-jp`)**: la lista de eventos de **GameWith Japón** (gamewith.jp/suikoden-star-leap/571628, robots.txt sin
+  restricciones, 1 página, 6 h) solo por los bonus de inicio de sesión largos que Kaiden no lista (`gwLogins`): «Anime Collab Login Bonus» hasta el
+  1 abr 2027 11:59:59 JST, 300 Fantasy Stones (2 tiradas) + SSR Nanami. El inicio no lo da ("開催中"): el del evento en curso de la misma página, "≈".
+  - **Discrepancia sin resolver**: GameWith da el fin de «志は光輝に満ちて1» (Radiant Aspiration) el **15 dic 11:59 JST** con las fases 2–4 en
+    "12月上旬/中旬/下旬"; Kaiden, el 29 dic 11:59 (su "Boost period"). No hay aviso oficial en web (solo X @GensoSuikodenSP): se deja Kaiden.
+  - Kaiden pone a veces el nombre japonés en una pieza («リリュウ想いの元気少女 Piece», la de Nanami).
+- **RE Survival Unit, sin arreglo posible por fechas**: Game8 Japón (game8.jp/biohazard-survivalunit/735260) confirma que es un 4X con calendario
+  **por mundo** («ワールドによって開催日程は異なる»): Alligator Hunt cada 2 días, Vaccine Lab, Barry Burton, Alliance Unity y SAINT VALE cada 2 semanas,
+  T.A.C y Umbrella Security Center cada semana. No hay fecha común que publicar. Los eventos globales (aniversario, colaboraciones) salen en prensa
+  japonesa (Famitsu, Dengeki; índice en gamepedia.jp) sin fin exacto. Sigue con semillas + Discord.
+- **Sword Master Story, nada nuevo**: el Naver Lounge `Sword_Master_Story` tiene 3 publicaciones de usuarios; swordmasterstory.com no es del juego;
+  la wiki japonesa de Gamerch (gamerch.com/sms) es de la versión de 2020, cerrada. Sigue solo con Steam/Discord, que no publican.
+- **BLEACH, nada nuevo**: playbleachsr.com sigue sin noticias; la guía de LDShop es de agosto; no hay guía japonesa ni china de esta versión
+  (las que salen son de Brave Souls, Soul Rising o 境·界 刀鳴, otros juegos). Sigue pendiente reenviar al canal `bleach` los tuits de @BleachSRgame.
+- **Horizon Walker, Naver Lounge coreano** (`horizonwalker`, API `comm-api.game.naver.com`, robots.txt lo permite): 587 avisos, pero es el servicio
+  coreano, que va por delante del global (2.º aniversario frente al 1.º): sus fechas no valen para el global. No se usa.

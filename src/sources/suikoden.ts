@@ -219,6 +219,36 @@ async function gifts(gameId: string, now: number): Promise<GameEvent[]> {
   return out
 }
 
+/** GameWith (gamewith.jp, guía japonesa; robots.txt sin restricciones): solo la página "イベント一覧と開催情報" (571628). Kaiden no lista los bonus de
+ *  inicio de sesión largos (30 nov 2026: «アニメコラボに伴うログインボーナス», hasta el 1 abr 2027 11:59:59 JST, 300 Fantasy Stones + SSR Nanami).
+ *  Bloque: «<nombre>ログインボーナス開催中 開催期間 開催中 〜 2027/04/01(木) 11:59:59まで 主な報酬 ・SSRナナミ(7日目報酬)・幻想石×300・スタミナ回復薬×30».
+ *  El inicio no lo da ("開催中"): se toma el del evento en curso de la misma página («開催期間2026/11/30 18:00~»), marcado "≈". */
+const JA_ITEMS: [RegExp, string][] = [[/^幻想石$/, 'Fantasy Stones'], [/^スタミナ回復薬$/, 'Stamina Recovery Medicine'], [/^英傑のピース$/, 'Hero Piece']]
+export function gwLogins(gameId: string, body: string, now = Date.now()): GameEvent[] {
+  const t = body.replace(/&times;/g, '×').replace(/[\s　]+/g, ' ')
+  const cur = /開催中のイベント\s*\S+?\s*開催期間\s*(\d{4})\/(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2})/.exec(t)
+  const curStart = cur ? Date.UTC(+cur[1], +cur[2] - 1, +cur[3], +cur[4] - TZ, +cur[5]) : null
+  const out: GameEvent[] = []
+  for (const m of t.matchAll(/([^\s。！]{0,30}?)(?:に伴う)?ログインボーナス(?:が)?開催中 ?開催期間 ?(?:開催中|(\d{4})\/(\d{1,2})\/(\d{1,2})[^〜~]*?) ?[〜~] ?(\d{4})\/(\d{1,2})\/(\d{1,2})\([^)]\) ?(\d{1,2}):(\d{2})(?::(\d{2}))?まで ?主な報酬 ?((?:・[^・]+?)+?) ?(?=現在|。|$)/g)) {
+    const end = Date.UTC(+m[5], +m[6] - 1, +m[7], +m[8] - TZ, +m[9], m[10] ? +m[10] : 59)
+    const start = m[2] ? Date.UTC(+m[2], +m[3] - 1, +m[4], 18 - TZ) : curStart
+    if (!start || end <= now || end <= start) continue
+    const items: RewardItem[] = []
+    for (const r of m[11].split('・').map(x => x.trim()).filter(Boolean)) {
+      const x = /^(.+?)[×x](\d[\d,]*)/.exec(r)
+      const en = x && JA_ITEMS.find(([re]) => re.test(x[1].trim()))?.[1]
+      if (en) items.push({ name: en, amount: Number(x![2].replace(/,/g, '')), icon: iconOf(en) })
+    }
+    const collab = /アニメコラボ/.test(m[1])
+    out.push({
+      id: `${gameId}:event:gamewith:login:${collab ? 'anime-collab' : 'login'}:${iso(end).slice(0, 10)}`, gameId, kind: 'event',
+      title: collab ? 'Anime Collab Login Bonus' : 'Login Bonus', description: '⟦d.suikodenLogin⟧',
+      start: iso(start), end: iso(end), items, featured: [], pulls: pullsIn('suikoden', items.map(i => `${i.name} x${i.amount}`)).pulls, source: 'api', ...(m[2] ? {} : { precision: 'approx' as const }),
+    })
+  }
+  return out
+}
+
 export async function syncSuikoden(gameId: string): Promise<GameSync> {
   const now = Date.now()
   const [g, e, t] = await Promise.allSettled([page('/suikoden-star-leap/gacha/'), page('/suikoden-star-leap/events/'), page('/suikoden-star-leap/tower/')])
@@ -265,5 +295,11 @@ export async function syncSuikoden(gameId: string): Promise<GameSync> {
     })
   }
   events.push(...await gifts(gameId, now).catch(err => { console.warn('[suikoden] regalos:', (err as Error)?.message); return [] as GameEvent[] }))
+  // Bonus de inicio de sesión largos que Kaiden no lista (GameWith; una página, 6 h de caché). Si falla, sin ellos.
+  const gw = await fetch(viaProxy('https://gamewith.jp/suikoden-star-leap/571628')).then(r => (r.ok ? r.text() : '')).catch(() => '')
+  if (gw) events.push(...gwLogins(gameId, new DOMParser().parseFromString(gw, 'text/html').body?.textContent ?? '', now))
+  // Iconos que Kaiden solo pone junto a las recompensas del evento (p. ej. Stamina Recovery Medicine).
+  const known = new Map(events.flatMap(e => e.items).filter(i => i.icon).map(i => [i.name, i.icon!]))
+  for (const e of events) for (const i of e.items) i.icon ??= known.get(i.name)
   return { events: [...banners, ...events], patches: [], codes: [] }
 }

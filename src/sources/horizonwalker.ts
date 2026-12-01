@@ -185,11 +185,12 @@ export function hwPost(post: SteamPost): { raws: HwRaw[]; art: Map<string, strin
 }
 
 /** gacha.gg: tienda de canje de cada evento («Night of Lies : Trick or Twin», «EX Rank Contract Ticket … 1 per event»), con icono. */
-export function hwShops(doc: Document): { shops: Map<string, RewardItem[]>; icons: Map<string, string> } {
+export function hwShops(doc: Document): { shops: Map<string, RewardItem[]>; icons: Map<string, string>; until: Map<string, string> } {
   const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
   const src = (img: Element | null) => { const s = img?.getAttribute('src') ?? ''; const u = /url=([^&]+)/.exec(s)?.[1]; return u ? `${GG}${decodeURIComponent(u)}` : undefined }
   const shops = new Map<string, RewardItem[]>()
   const icons = new Map<string, string>()
+  const until = new Map<string, string>()
   for (const sec of doc.querySelectorAll('section')) {
     const spans = sec.querySelector('div > span')?.children
     const name = text(spans?.[0])
@@ -209,9 +210,15 @@ export function hwShops(doc: Document): { shops: Map<string, RewardItem[]>; icon
       if (prev) prev.amount += amount
       else items.push({ name: n, amount, icon })
     }
-    if (items.length && !shops.has(hwKey(name))) shops.set(hwKey(name), items)
+    if (items.length && !shops.has(hwKey(name))) {
+      shops.set(hwKey(name), items)
+      // «Shop open until 3 December 2026»: día de cierre, para unir la tienda con su evento cuando gacha.gg la nombra por la moneda.
+      const u = /until (\d{1,2}) ([A-Za-z]+) (\d{4})/i.exec(text(spans?.[1]))
+      const d = u && new Date(`${u[2]} ${u[1]}, ${u[3]} 12:00 UTC`)
+      if (d && !isNaN(+d)) until.set(hwKey(name), d.toISOString().slice(0, 10))
+    }
   }
-  return { shops, icons }
+  return { shops, icons, until }
 }
 
 /** gacha.gg: retratos de carta (`/characters`, «Yui» → yui-card.webp) y armas (`/weapons`, el `<li>` con el nombre en color). */
@@ -276,7 +283,7 @@ export async function syncHorizonWalker(gameId: string, now = Date.now()): Promi
   const posts = ((JSON.parse(st.value)?.appnews?.newsitems ?? []) as (SteamPost & { feedname: string })[])
     .filter(n => n.feedname === 'steam_community_announcements' && now - n.date * 1000 < 75 * DAY)
     .sort((a, b) => b.date - a.date)
-  const { shops, icons } = ev.status === 'fulfilled' ? hwShops(dom(ev.value)) : { shops: new Map<string, RewardItem[]>(), icons: new Map<string, string>() }
+  const { shops, icons, until } = ev.status === 'fulfilled' ? hwShops(dom(ev.value)) : { shops: new Map<string, RewardItem[]>(), icons: new Map<string, string>(), until: new Map<string, string>() }
   const pics = hwPortraits(ch.status === 'fulfilled' ? dom(ch.value) : null, wp.status === 'fulfilled' ? dom(wp.value) : null)
 
   const parsed = posts.map(p => ({ p, r: hwPost(p) }))
@@ -321,7 +328,12 @@ export async function syncHorizonWalker(gameId: string, now = Date.now()): Promi
           description: `${weapon ? '⟦d.hwWeapon⟧' : '⟦d.hwSpecial⟧'}${x.rerun ? ' · Rerun' : ''}` })
         continue
       }
+      // 30 nov 2026: gacha.gg nombra ahora la tienda por su moneda («Larina's Thumbs-Up Token shop») y no por el evento («Larina's Dopamine
+      // Channel!»). Si el nombre no casa, vale la tienda que cierra el mismo día (KST) que el evento y empieza por la misma palabra.
+      const endDay = iso(x.end + 9 * 3_600_000).slice(0, 10)
+      const first = hwKey(x.title).split(' ')[0]
       const shop = shops.get(hwKey(x.title)) ?? [...shops].find(([n]) => n.length > 6 && (hwKey(x.title).includes(n) || n.includes(hwKey(x.title))))?.[1]
+        ?? (/login|growth support|bingo/i.test(x.title) ? undefined : [...shops].find(([n]) => until.get(n) === endDay && first.length > 2 && n.split(' ')[0] === first)?.[1])
       const items = (shop ?? []).map(i => ({ ...i, icon: i.icon ?? iconOf(i.name) })).slice(0, 10)
       byKey.set(k, { id: `${gameId}:event:steam:${hwKey(x.title)}:${iso(x.start).slice(0, 10)}`, gameId, kind: 'event', title: x.title, start: iso(x.start), end: iso(x.end),
         image: x.image, description: shop ? [x.description, '⟦d.hwShop⟧'].filter(Boolean).join(' · ') : x.description,
