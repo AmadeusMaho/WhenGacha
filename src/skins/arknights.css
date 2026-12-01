@@ -93,7 +93,10 @@ html[data-skin="arknights"] body:has(> .skin-live)::after { content: ""; positio
 html[data-skin="arknights"] main { position: relative; }
 
 /* ===== Cabecera ===== */
-html[data-skin="arknights"] .app > header { position: relative; background: linear-gradient(180deg, rgba(11, 12, 14, .97), rgba(16, 17, 19, .92)); border-bottom: 1px solid rgba(255, 255, 255, .07);
+/* sticky, como la base (antes relative, 1 dic 2026): con la página desplazada, la cabecera se iba hacia arriba y, como lleva backdrop-filter
+   (que la hace la referencia de los position: fixed de dentro), el menú de skins se iba con ella fuera de la pantalla al pasar por la vista
+   previa de Arknights y no se podía elegir la siguiente. sticky también sirve de referencia a sus adornos con position: absolute. */
+html[data-skin="arknights"] .app > header { position: sticky; background: linear-gradient(180deg, rgba(11, 12, 14, .97), rgba(16, 17, 19, .92)); border-bottom: 1px solid rgba(255, 255, 255, .07);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .5); backdrop-filter: blur(10px); }
 /* Logo dentro del anillo de nivel amarillo. */
 html[data-skin="arknights"] .brand { position: relative; padding-left: 4px; }

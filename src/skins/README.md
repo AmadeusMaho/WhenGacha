@@ -607,3 +607,11 @@ en `infoDelivery`: 1 sonando, 2 pausa, 0 terminado, 3 cargando) y el volumen (`v
 - Comprobado con órdenes a la ventana (`pauseVideo`, `playVideo`, `setVolume 40`, `mute`, `unMute`): cada cambio se refleja en ~1 s.
 - Una skin nueva con algo animado "de música" debería engancharse igual (`.music-dock.tv-<id>[data-playing]`). Pendiente: el disco de PGR y el
   globo de FGO siguen girando en pausa.
+
+## Regla: la cabecera no se quita de `sticky` (1 dic 2026)
+
+Arknights le ponía `position: relative` a `.app > header`. Con la página desplazada hacia abajo, al pasar por su vista previa la cabecera se
+iba hacia arriba y, como lleva `backdrop-filter` (que la convierte en la referencia de los `position: fixed` de dentro), el menú de skins se iba
+con ella fuera de la pantalla: no se podía elegir la siguiente skin (Arknights → Blue Archive). Con un F5 la página vuelve arriba y no pasaba,
+por eso parecía aleatorio. Ahora es `sticky` como la base, que también sirve de referencia a los adornos con `position: absolute`.
+Una skin puede cambiar el fondo, los bordes o los filtros de la cabecera, pero no su `position` ni su `top`.
