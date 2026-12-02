@@ -495,6 +495,30 @@ const MUSIC: Record<string, Music> = {
       ['PLMiE0lLmpd0ZsrcqwqSzhEm7e7ApeqsxP', 66], // EP (canal oficial)
     ] },
   },
+  pjsk: {
+    // Populares (1 dic 2026, vistas de YouTube con yt-dlp; todas con oEmbed 200): lo más visto de las listas 2DMV, 3DMV y "書き下ろし楽曲" (canciones
+    // escritas para el juego) del canal oficial "プロジェクトセカイ カラフルステージ！ feat. 初音ミク"; algunas son el MV del propio compositor, que la lista
+    // oficial enlaza. De más a menos: ロウワー (ぬゆり, 65 M), バグ (N25 × レン, 57 M), ロウワー (N25 × MEIKO, 32 M), トンデモワンダーズ (sasakure.UK, 32 M),
+    // バグ (かいりきベア, 31 M), 群青讃歌 (Eve, 31 M), シネマ (VBS × KAITO, 26 M), アイデンティティ (奏 × ミク, 24 M), にっこり^^調査隊のテーマ (WxS 3DMV, 22 M),
+    // ザムザ (てにをは, 21 M), Ready Steady (Giga, 21 M), D/N/A (N25 × リン, 20 M), 化けの花 (N25 × KAITO, 20 M), 限りなく灰色へ (すりぃ, 19 M),
+    // potatoになっていく (Neru, 19 M), キティ (N25 × レン, 18 M), シネマ (ミク, 18 M), トンデモワンダーズ (WxS 3DMV, 17 M), NEO (3.er aniversario, 17 M),
+    // ジャックポットサッドガール (N25 × ミク, 17 M)
+    top: ['3sEptl-psU0', '2Ii7UBMxWVw', '16M9oC-a5bY', 'dBQg24mx45Y', 'FkO8ub83wss', 'sgZjbk9eH6g', '8m1cUgLepmY', 'YsSShYaKOvk', 'v7SYWS2jarw', 'q90SFMi8aUg',
+      'XAg1jDDG49Y', 'RyRfLSOewbU', 'UFRIsspP9UE', 'cwLlHFMlBNQ', 'Dun11cIEo9s', 'l-OtSO4dsLM', 'EEbWRjavSVw', 'vI5xihka9hw', 'zw0JHV7nrUg', 'J9kD9rYR088'],
+    // Toda la música (1 dic 2026): las listas de MV del canal oficial (todas con oEmbed 200). La de 2DMV tiene 284 (cuenta como 200); las de cada unidad
+    // ("MVまとめ") traen también los 2DMV antiguos que quedan fuera de esas 200. Algunas canciones se repiten entre listas.
+    all: { lists: [
+      ['PLiFNg5fXiX32G3fNBC7U02t19zVkHAmdD', 284], // 2DMV
+      ['PLiFNg5fXiX33oJoBNfuq2yO7exoc_9qJW', 194], // 3DMV
+      ['PLiFNg5fXiX32p4RMMDCUpjVEwXOnqyTj_', 177], // 「プロジェクトセカイ」書き下ろし楽曲
+      ['PLiFNg5fXiX323HPUjxdAqouXfR4Y3T3TH', 59], // プロセカNEXT採用楽曲
+      ['PLiFNg5fXiX33yKGAuexDR90i4SjsRmkHK', 13], // コネクトライブ Ensemble in SEKAI
+      ['PLWiiQp5GgE4A', 83], // Leo/need MVまとめ
+      ['PLXmkc0LI-4gM', 83], // MORE MORE JUMP！ MVまとめ
+      ['PLav1bn6tcBsg', 83], // Vivid BAD SQUAD MVまとめ
+      ['PLXTpSYv5gNcI', 79], // ワンダーランズ×ショウタイム MVまとめ
+    ] },
+  },
 }
 
 /** Skins con reproductor temático compacto (además de ZZZ, que tiene la tele): HSR funda de vinilo, Genshin pergamino, NIKKE el teléfono del
@@ -502,9 +526,10 @@ const MUSIC: Record<string, Music> = {
  *  PGR el reproductor de CD del juego (caja, disco girando y brazo), FGO CHALDEAS (el globo en la esfera armilar, sobre su
  *  plataforma holográfica), Persona 5X el móvil del Ladrón Fantasma (chat de bocadillos recortados), Endfield una ventana del juego
  *  ("// DIJIANG RADIO", cerrar redondo, corchetes amarillos y el interruptor ON/OFF de Ajustes como modos), Reverse: 1999 una radio de capilla de los
- *  años 20 con la bocina de gramófono de latón y el casete del juego (carretes que giran, título mecanografiado en la etiqueta).
+ *  años 20 con la bocina de gramófono de latón y el casete del juego (carretes que giran, título mecanografiado en la etiqueta), Project SEKAI la
+ *  pantalla de un LIVE (el MV arriba, la pista de notas en perspectiva con las notas del juego cayendo y el COMBO que sube mientras suena).
  *  Las que no estén aquí usan la ventanita sencilla. */
-const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield', 'reverse1999'])
+const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield', 'reverse1999', 'pjsk'])
 
 /** Capas de cada aro de CHALDEAS (FGO): más capas = más grosor de canto. */
 const FGO_LAYERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]

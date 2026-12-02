@@ -1,0 +1,492 @@
+/* ===== Skin "Project SEKAI" (HATSUNE MIKU: COLORFUL STAGE!, 1 dic 2026) =====
+   La interfaz clara del juego: blanco y lavanda muy claro, el cian de Miku y el rosa del logo, las estelas diagonales cian y rosa de la
+   pantalla de título, los destellos de cuatro puntas del logo y, sobre todo, las NOTAS del juego de ritmo: la línea de tiempo es una partitura
+   (cada barra es una nota: banner = nota de deslizar rosa, evento = nota normal azul, desafío = nota crítica dorada; lo transcurrido, la cinta
+   verde de las notas largas) y la línea de "hoy" es la línea de juicio. Cada pestaña elegida lleva el color de una unidad.
+   Colores (contraste medido sobre blanco): tinta #2f3156 (12:1), tinta suave #55577a (7:1); cian de adorno #33ccbb (el de Miku), cian como
+   texto #00786f (5.5:1), cian con texto blanco #087c8b (5:1); rosa de adorno #ff77aa, rosa como texto #c0185a (6:1), rosa con texto blanco
+   #c62a68 (5.2:1); azul de la nota normal #6f86f0, como texto #3848c0 (7:1); oro de la nota crítica #ffc43d, como texto #845400 (6.3:1).
+   Unidades: Virtual Singer #33ccbb, Leo/need #4455dd, MORE MORE JUMP! #88dd44, Vivid BAD SQUAD #ee1166, Wonderlands×Showtime #ff9900,
+   25-ji, Nightcord de. #884499.
+   public/skins/pjsk/ (cliente JP, desde el explorador público de sekai.best: storage.sekai.best/sekai-jp-assets; © SEGA / Colorful Palette /
+   Crypton Future Media; el dueño decidió usarlos, 1 dic 2026):
+   - still-{vs,ln,mmj,vbs,ws,n25}.webp = unit_background/bg_* (las SEKAI de cada unidad), a 1600 px: fondos de las pestañas mientras FONDOS.pjsk esté vacío.
+   - still-stage.webp = live/result/bg/bg_result_1 (el escenario de la pantalla de resultados): "Mis gachas", quieto.
+   - title-bg.webp / title-bg-m.webp = title_screen/default_bg/title_background (las estelas cian y rosa de la pantalla de título).
+   - logo.webp = title_screen/default_logo/textures/tex_title_logo_all_01 (ventana de apoyo y pie).
+   - n-{tap,long,flick,crit}.webp = las notas de live/note/custom01/textures/notes (recortadas del atlas): títulos y reproductor.
+   - flick.webp / flick-crt.webp = noteskin/notes_flick_arrow_03 (normal y crítica), diamond.webp / diamond-crt.webp = noteskin/notes_long_among.
+   - ic-*.webp = iconos blancos de la interfaz (custom_profile/user_interface_icon/profile_icon_0005, 0013, 0015, 0006, 0033, 0021, 0002, 0042),
+     usados como máscara (toman el color del texto).
+   - sd-miku.webp = character/character_sd_l/chr_sp_21 (Miku chibi, en la esquina de la línea de tiempo); vs-miku.webp = tutorial/virtual_singer_icon.
+   - u-*.webp = logos de las seis unidades (custom_profile/other/logo), en el pie.
+   - pat-mint.webp / pat-pink.webp = custom_profile/bg/profile_bg_pattern_0008 y 0006 (la trama de semicírculos y triángulos de los perfiles).
+   - stamp-hi.webp = stamp/stamp0001 (el sticker de Miku "よろしく"), en la ventana de apoyo.
+   Fuentes: Fredoka (rótulos y cifras, redonda y geométrica como "COLORFUL STAGE!") y Zen Kaku Gothic New (texto; la del juego, FOT-Rodin, es de
+   pago), de Google Fonts (OFL). Sin cursor propio (el juego es táctil).
+   Solo aplica con <html data-skin="pjsk">. */
+
+html[data-skin="pjsk"] {
+  --pj-ink: #2f3156;
+  --pj-ink2: #55577a;
+  --pj-teal: #33ccbb;      /* adornos (el cian de Miku) */
+  --pj-teal-t: #00786f;    /* texto cian sobre blanco */
+  --pj-teal-b: #087c8b;    /* fondo cian con texto blanco */
+  --pj-teal-grad: linear-gradient(180deg, #0a8191 0%, #087c8b 55%, #066b78 100%);
+  --pj-pink: #ff77aa;
+  --pj-pink-t: #c0185a;
+  --pj-pink-b: #c62a68;
+  --pj-pink-grad: linear-gradient(180deg, #c62a68 0%, #bd2462 55%, #a81c55 100%);
+  --pj-blue: #6f86f0;
+  --pj-blue-t: #3848c0;
+  --pj-gold: #ffc43d;
+  --pj-gold-t: #845400;
+  --pj-line: #d6dbef;      /* bordes */
+  --pj-paper: rgba(255, 255, 255, .94);
+  --pj-paper2: #f3f5fc;    /* filas */
+  --pj-rainbow: linear-gradient(90deg, #33ccbb 0 16.6%, #4455dd 16.6% 33.3%, #88dd44 33.3% 50%, #ee1166 50% 66.6%, #ff9900 66.6% 83.3%, #884499 83.3%);
+  --pj-head: 'Fredoka', 'Zen Kaku Gothic New', 'Segoe UI', sans-serif;
+  --bg: #eef1fa;
+  --panel: var(--pj-paper);
+  --panel2: var(--pj-paper2);
+  --line: rgba(47, 49, 86, .12);
+  --text: var(--pj-ink);
+  --muted: var(--pj-ink2);
+  --acc: var(--pj-teal);
+  --acc2: var(--pj-teal-t);
+  --warn: #845400;
+  --good: #1f6e2c;
+  --bad: #b3261e;
+  --live-fx: rgba(51, 204, 187, .9);
+  color-scheme: light;
+}
+html[data-skin="pjsk"] body { background: var(--bg); color: var(--pj-ink); font-family: 'Zen Kaku Gothic New', 'Segoe UI', system-ui, sans-serif; font-weight: 500; }
+html[data-skin="pjsk"] :is(h1, h2, h3, h4, b, strong) { font-weight: 700; }
+html[data-skin="pjsk"] :is(h2, .sec-title, .stats b, .plan-total b, .modal-title h2, .month b, .tick) { font-family: var(--pj-head); font-weight: 600; letter-spacing: .01em; }
+html[data-skin="pjsk"] ::selection { background: rgba(51, 204, 187, .35); color: var(--pj-ink); }
+html[data-skin="pjsk"] * { scrollbar-color: rgba(51, 204, 187, .75) transparent; }
+
+/* ===== Fondo: las estelas cian y rosa de la pantalla de título sobre blanco, con fragmentos de cristal de colores (los triángulos de la
+   SEKAI) que flotan y giran despacio. Sobre los fondos de las pestañas, un velo blanco que se abre en el centro. ===== */
+html[data-skin="pjsk"] .aurora { background: url(/skins/pjsk/title-bg.webp) center / cover no-repeat, #f6f8fd; }
+html[data-skin="pjsk"] .aurora::after { display: block; content: ""; position: absolute; inset: 0; pointer-events: none; background: none; }
+html[data-skin="pjsk"] .aurora::before { content: ""; position: absolute; inset: -10%; pointer-events: none;
+  background:
+    conic-gradient(from 210deg at 50% 0, transparent 0 60deg, rgba(51, 204, 187, .55) 60deg 120deg, transparent 120deg) 12% 22% / 34px 30px no-repeat,
+    conic-gradient(from 30deg at 50% 100%, transparent 0 60deg, rgba(255, 119, 170, .5) 60deg 120deg, transparent 120deg) 78% 16% / 28px 24px no-repeat,
+    conic-gradient(from 210deg at 50% 0, transparent 0 60deg, rgba(68, 85, 221, .38) 60deg 120deg, transparent 120deg) 64% 70% / 40px 34px no-repeat,
+    conic-gradient(from 30deg at 50% 100%, transparent 0 60deg, rgba(255, 196, 61, .55) 60deg 120deg, transparent 120deg) 22% 76% / 24px 20px no-repeat,
+    conic-gradient(from 210deg at 50% 0, transparent 0 60deg, rgba(136, 221, 68, .45) 60deg 120deg, transparent 120deg) 90% 52% / 22px 19px no-repeat,
+    conic-gradient(from 30deg at 50% 100%, transparent 0 60deg, rgba(136, 68, 153, .35) 60deg 120deg, transparent 120deg) 40% 40% / 18px 16px no-repeat;
+  animation: pj-shards 38s ease-in-out infinite alternate; }
+@keyframes pj-shards { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(-2%, -3%, 0) rotate(4deg); } }
+@media (max-width: 700px) { html[data-skin="pjsk"] .aurora { background-image: url(/skins/pjsk/title-bg-m.webp); } }
+html[data-skin="pjsk"] .skin-live { filter: saturate(1.05) brightness(1.04); }
+html[data-skin="pjsk"] body:has(> .skin-live)::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, rgba(246, 248, 253, .18), rgba(246, 248, 253, .62) 80%),
+    linear-gradient(100deg, rgba(51, 204, 187, .14) 0 6%, transparent 6% 9%, rgba(255, 119, 170, .12) 9% 11%, transparent 11%) 0 100% / 100% 40% no-repeat; }
+html[data-skin="pjsk"] main { position: relative; }
+
+/* ===== Cabecera: barra blanca translúcida con la franja de los colores de las seis unidades debajo ===== */
+html[data-skin="pjsk"] .app > header { background: rgba(255, 255, 255, .9); border-bottom: 0; box-shadow: 0 4px 18px rgba(60, 70, 140, .12); backdrop-filter: blur(8px); }
+html[data-skin="pjsk"] .app > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; pointer-events: none; background: var(--pj-rainbow); }
+
+/* Pestañas: cápsulas blancas con el icono de la interfaz del juego; la elegida, del color de una unidad con el texto blanco, un brillo
+   arriba y la flecha de la nota de deslizar asomando por encima (como el aviso "¡arriba!" de las notas). */
+html[data-skin="pjsk"] header nav { gap: 6px; padding: 0 4px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
+html[data-skin="pjsk"] header nav .nav-ind { display: none; }
+html[data-skin="pjsk"] header nav button { position: relative; border: 1.5px solid var(--pj-line) !important; border-radius: 999px !important; background: #fff !important;
+  color: var(--pj-ink) !important; box-shadow: inset 0 -2px 0 #e4e8f6, 0 2px 6px rgba(60, 70, 140, .1) !important; padding: 6px 16px 6px 36px !important;
+  font-family: var(--pj-head); font-weight: 600; transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), background-color .15s; }
+html[data-skin="pjsk"] header nav button::before { content: ""; position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%);
+  background: currentColor; -webkit-mask: var(--pj-ic) center / contain no-repeat; mask: var(--pj-ic) center / contain no-repeat; }
+html[data-skin="pjsk"] header nav button:nth-of-type(1) { --pj-ic: url(/skins/pjsk/ic-timeline.webp); --pj-u: #087c8b; --pj-u2: #33ccbb; }
+html[data-skin="pjsk"] header nav button:nth-of-type(2) { --pj-ic: url(/skins/pjsk/ic-mine.webp); --pj-u: #c62a68; --pj-u2: #ff77aa; }
+html[data-skin="pjsk"] header nav button:nth-of-type(3) { --pj-ic: url(/skins/pjsk/ic-patches.webp); --pj-u: #3d4fc9; --pj-u2: #7d8cf5; }
+html[data-skin="pjsk"] header nav button:nth-of-type(4) { --pj-ic: url(/skins/pjsk/ic-pulls.webp); --pj-u: #7a3d92; --pj-u2: #b27ac8; }
+html[data-skin="pjsk"] header nav button:not(.on):hover { border-color: var(--pj-u2) !important; color: var(--pj-u) !important; transform: translateY(-2px); }
+html[data-skin="pjsk"] header nav button.on { z-index: 1; border-color: transparent !important; color: #fff !important;
+  background: var(--pj-u) !important;
+  box-shadow: inset 0 10px 8px -6px rgba(255, 255, 255, .3), 0 0 0 2px #fff, 0 0 0 3.5px var(--pj-u2), 0 4px 12px color-mix(in srgb, var(--pj-u2) 55%, transparent) !important; transform: translateY(-1px); }
+html[data-skin="pjsk"] header nav button.on::after { content: ""; position: absolute; left: 50%; top: -15px; width: 22px; height: 17px; transform: translateX(-50%);
+  background: url(/skins/pjsk/flick.webp) center / contain no-repeat; filter: hue-rotate(var(--pj-hue, 0deg)) drop-shadow(0 1px 1px rgba(0, 0, 0, .15));
+  animation: pj-flick 1.6s ease-in-out infinite; pointer-events: none; }
+html[data-skin="pjsk"] header nav button:nth-of-type(1).on::after { --pj-hue: -150deg; }
+html[data-skin="pjsk"] header nav button:nth-of-type(3).on::after { --pj-hue: -100deg; }
+html[data-skin="pjsk"] header nav button:nth-of-type(4).on::after { --pj-hue: -50deg; }
+@keyframes pj-flick { 0%, 100% { transform: translate(-50%, 0); opacity: 1; } 50% { transform: translate(-50%, -4px); opacity: .75; } }
+html[data-skin="pjsk"] header nav button:focus-visible { outline: 2px solid var(--pj-teal-t); outline-offset: 3px; }
+@media (max-width: 700px) {
+  html[data-skin="pjsk"] header nav { gap: 4px; padding: 2px 2px; }
+  html[data-skin="pjsk"] header nav button { padding: 5px 7px 5px 22px !important; font-size: .78rem; }
+  html[data-skin="pjsk"] header nav button::before { left: 6px; width: 13px; height: 13px; }
+  html[data-skin="pjsk"] header nav button.on::after { top: -12px; width: 16px; height: 12px; } }
+/* Sincronizar: las flechas con destellos del juego en lugar de ⟳. */
+html[data-skin="pjsk"] header .btn .spin { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.18em; font-size: inherit; color: transparent;
+  background: var(--pj-teal-t); -webkit-mask: url(/skins/pjsk/ic-sync.webp) center / contain no-repeat; mask: url(/skins/pjsk/ic-sync.webp) center / contain no-repeat; }
+
+/* ===== Botones: cápsulas blancas con el labio lavanda; el principal, cian con texto blanco y una estela diagonal; apoyar, rosa ===== */
+html[data-skin="pjsk"] .btn { border: 1.5px solid var(--pj-line); border-radius: 999px; background: #fff; color: var(--pj-ink); text-shadow: none; font-weight: 700;
+  box-shadow: inset 0 -2px 0 #e4e8f6, 0 2px 5px rgba(60, 70, 140, .1); transition: transform .16s cubic-bezier(.3, 1.6, .5, 1), border-color .12s, box-shadow .12s; }
+html[data-skin="pjsk"] .btn::after { display: none; }
+html[data-skin="pjsk"] .btn:hover:not(:disabled) { background: #fff !important; color: var(--pj-ink); border-color: var(--pj-teal); transform: translateY(-1px);
+  box-shadow: inset 0 -2px 0 #e4e8f6, 0 0 0 3px rgba(51, 204, 187, .22), 0 4px 10px rgba(60, 70, 140, .14); }
+html[data-skin="pjsk"] .btn:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+html[data-skin="pjsk"] :is(.btn.primary, .site-foot a.btn.donate), html[data-skin="pjsk"] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) {
+  position: relative; overflow: hidden; border-color: transparent; color: #fff;
+  background: linear-gradient(115deg, transparent 0 62%, rgba(255, 255, 255, .22) 62% 66%, transparent 66% 70%, rgba(255, 255, 255, .14) 70% 72%, transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 50%), var(--pj-teal-grad) #087c8b !important;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--pj-teal), 0 3px 10px rgba(8, 124, 139, .35); }
+html[data-skin="pjsk"] .site-foot a.btn.donate, html[data-skin="pjsk"] .site-foot a.btn.donate:hover:not(:disabled) {
+  background: linear-gradient(115deg, transparent 0 62%, rgba(255, 255, 255, .22) 62% 66%, transparent 66% 70%, rgba(255, 255, 255, .14) 70% 72%, transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 50%), var(--pj-pink-grad) #bd2462 !important;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--pj-pink), 0 3px 10px rgba(198, 42, 104, .35); }
+html[data-skin="pjsk"] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) { transform: translateY(-2px); }
+html[data-skin="pjsk"] :is(.btn.primary, .site-foot a.btn.donate) .spark { color: #fff; }
+html[data-skin="pjsk"] .btn:disabled { opacity: 1; background: #eef0f6; border-color: #d6d9e6; color: #626480; box-shadow: none; }
+html[data-skin="pjsk"] .btn.mark .spark { color: var(--pj-gold-t); }
+html[data-skin="pjsk"] header .btn.on { border-color: var(--pj-teal); color: var(--pj-teal-t); box-shadow: inset 0 0 0 1px var(--pj-teal); }
+html[data-skin="pjsk"] :is(.btn, .chip, .ichip, .seg button, .bar, .pick):focus-visible { outline: 2px solid var(--pj-teal-t); outline-offset: 2px; }
+html[data-skin="pjsk"] :is(select, input:not([type="checkbox"]):not([type="range"])) { border-radius: 12px; border: 1.5px solid var(--pj-line); background: #fff; color: var(--pj-ink); }
+html[data-skin="pjsk"] :is(input, select):focus { border-color: var(--pj-teal); box-shadow: 0 0 0 3px rgba(51, 204, 187, .25); outline: none; }
+html[data-skin="pjsk"] :is(input, textarea)::placeholder { color: #6a6c88; opacity: 1; }
+html[data-skin="pjsk"] :is(input[type="checkbox"], input[type="range"]) { accent-color: var(--pj-teal-b); }
+
+/* ===== Chips y filtros: cápsulas blancas; la elegida, cian con texto blanco ===== */
+html[data-skin="pjsk"] :is(.chip, .ichip, .seg, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip, .pick-search) {
+  border-radius: 999px; border: 1.5px solid var(--pj-line); background: #fff; color: var(--pj-ink); box-shadow: inset 0 -2px 0 #eceffa; }
+html[data-skin="pjsk"] :is(.chip, .ichip, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip):hover { border-color: var(--pj-teal); background: #f2fdfb !important; }
+html[data-skin="pjsk"] .seg { padding: 3px; gap: 3px; background: #eef1f9; box-shadow: inset 0 1px 2px rgba(60, 70, 140, .12); }
+html[data-skin="pjsk"] .seg button { border-radius: 999px; color: var(--pj-ink2); }
+html[data-skin="pjsk"] :is(.chip.on, .seg button.on, .ichip.on:not(.banner):not(.event):not(.challenge), .fopt.on),
+html[data-skin="pjsk"] :is(.chip.on, .seg button.on):hover { background: var(--pj-teal-grad) !important; color: #fff; border-color: transparent; box-shadow: 0 2px 6px rgba(8, 124, 139, .3); }
+html[data-skin="pjsk"] :is(.up-chip .up-chip-t, .up-chip.more, .codes-chip *) { color: var(--pj-ink) !important; text-shadow: none; }
+html[data-skin="pjsk"] .up-chip b { color: var(--pj-pink-t) !important; }
+html[data-skin="pjsk"] .pick-search { border-radius: 12px; }
+html[data-skin="pjsk"] .goto-t { color: var(--pj-teal-t); }
+
+/* ===== Etiquetas: cápsulas pastel; lo urgente, rosa con texto blanco ===== */
+html[data-skin="pjsk"] .tag { border-radius: 999px; border: 0; background: #eceffa; color: var(--pj-ink); font-weight: 700; }
+html[data-skin="pjsk"] .tag.great { background: #fff1c9; color: var(--pj-gold-t); }
+html[data-skin="pjsk"] .tag.good { background: #dcf6e8; color: #1f6e2c; }
+html[data-skin="pjsk"] .tag.mid { background: #fff1c9; color: var(--pj-gold-t); }
+html[data-skin="pjsk"] .tag.bad { background: var(--pj-pink-b); color: #fff; }
+html[data-skin="pjsk"] .pill.hot { border-radius: 999px; background: var(--pj-pink-grad); color: #fff; box-shadow: 0 0 0 1.5px #fff, 0 2px 6px rgba(198, 42, 104, .35); }
+html[data-skin="pjsk"] .pill.new { border-radius: 999px; background: #dff7f3; color: var(--pj-teal-t); }
+/* "Hoy": el rótulo PERFECT del juego (degradado rosa a violeta con filo blanco). Conserva el translateX(-50%) de la base. */
+html[data-skin="pjsk"] .today-flag { border-radius: 999px; background: linear-gradient(90deg, #c62a68, #8a3fb0); color: #fff; font-family: var(--pj-head); font-weight: 700;
+  letter-spacing: .06em; box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(255, 119, 170, .7); }
+html[data-skin="pjsk"] .today-flag::after { border-top-color: #a8358b; }
+html[data-skin="pjsk"] .soon-card em { border-radius: 999px; background: #eceffa; color: var(--pj-ink); }
+html[data-skin="pjsk"] .soon-card.urgent em { background: var(--pj-pink-b); color: #fff; }
+
+/* ===== Títulos: Fredoka con una nota normal del juego delante y una estela cian y rosa que se apaga ===== */
+html[data-skin="pjsk"] h3 { color: var(--pj-ink); font-family: var(--pj-head); font-weight: 600; letter-spacing: .01em; }
+html[data-skin="pjsk"] h3::before { content: ""; flex: none; width: 26px; height: 11px; background: url(/skins/pjsk/n-tap.webp) center / contain no-repeat; filter: drop-shadow(0 1px 1px rgba(60, 70, 140, .2)); }
+html[data-skin="pjsk"] h3:not(:has(> button, > .btn, > a))::after { content: ""; flex: 1 1 0; min-width: 0; height: 3px; margin-left: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--pj-teal), var(--pj-pink) 45%, rgba(255, 119, 170, 0)); }
+html[data-skin="pjsk"] h3 small { color: var(--pj-ink2); font-family: 'Zen Kaku Gothic New', sans-serif; }
+html[data-skin="pjsk"] h3:has(> .sec-ico)::before { display: none; }
+html[data-skin="pjsk"] h3 > .sec-ico { color: var(--pj-teal-t); }
+html[data-skin="pjsk"] :is(.bcard, .ecard, .soon-card, .up-card) h3 { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1.3; }
+html[data-skin="pjsk"] :is(.bcard, .ecard, .soon-card, .up-card) h3::before, html[data-skin="pjsk"] :is(.bcard, .ecard, .soon-card, .up-card) h3::after { display: none; }
+html[data-skin="pjsk"] .kind-head { color: var(--pj-ink); border-color: var(--pj-line); font-family: var(--pj-head); }
+html[data-skin="pjsk"] .kind-head small { color: var(--pj-ink2); }
+
+/* ===== Paneles: blancos y redondeados con borde lavanda y la franja de colores de las unidades arriba ===== */
+html[data-skin="pjsk"] :is(.tl, .gcard, .psec, .gsec, .up-card, .soon-card, .current, .next-patch, .plist li, .modal, .support-dialog, .skin-panel, .lang-menu, .sheet, .consent, .ecard, .bcard) {
+  border-radius: 16px; border: 1.5px solid var(--pj-line); background-color: var(--pj-paper); box-shadow: 0 6px 20px rgba(60, 70, 140, .14); }
+html[data-skin="pjsk"] :is(.psec, .current, .next-patch, .sheet) { position: relative; }
+html[data-skin="pjsk"] :is(.psec, .sheet, .support-dialog)::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 3px;
+  border-radius: 0 0 3px 3px; background: var(--pj-rainbow); pointer-events: none; }
+html[data-skin="pjsk"] :is(.psec, .gsec, .current, .next-patch, .gcard, .up-card) { position: relative; }
+html[data-skin="pjsk"] :is(.gcard-body, .ecard-body, .modal-body, .grid.even .codes[open] > ul) { background: #fff; }
+html[data-skin="pjsk"] :is(.gcard-hero, .ecard-img) { background-color: #cfe9f2; }
+html[data-skin="pjsk"] .gcard-hero .fade { background: linear-gradient(transparent 30%, rgba(30, 32, 70, .8)); }
+html[data-skin="pjsk"] .gcard-head { --text: #fff; --muted: #eef1fa; color: #fff; }
+html[data-skin="pjsk"] .gcard-head :is(h2, h3, b, strong) { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+html[data-skin="pjsk"] .gcard-head h2 { font-family: var(--pj-head); font-weight: 700; }
+html[data-skin="pjsk"] .gcard-head p { color: #8ff2e5; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+html[data-skin="pjsk"] .gcard-hero { --acc2: #8ff2e5; --acc: #8ff2e5; --text: #fff; --muted: #eef1fa; }
+html[data-skin="pjsk"] .gcard-hero .head-meta, html[data-skin="pjsk"] .gcard-hero .head-meta * { color: #8ff2e5; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); }
+html[data-skin="pjsk"] .gcard-hero .pill.hot { color: #fff; }
+html[data-skin="pjsk"] :is(.gcard, .ecard, .bcard, .up-card, .soon-card, .plist li) { transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), box-shadow .18s, border-color .15s; }
+html[data-skin="pjsk"] :is(.gcard, .ecard, .bcard, .up-card, .soon-card, .plist li):hover { border-color: var(--pj-teal); transform: translateY(-3px);
+  box-shadow: 0 0 0 2px rgba(51, 204, 187, .35), 0 10px 24px rgba(60, 70, 140, .2); }
+html[data-skin="pjsk"] .soon-card.urgent { box-shadow: inset 4px 0 0 var(--pj-pink), 0 6px 20px rgba(60, 70, 140, .14); }
+/* Cabecera de cada juego (Parches, cuadrícula): la barra cian de las ventanas del juego, con la trama de semicírculos de los perfiles a la derecha. */
+html[data-skin="pjsk"] .gsec-head { --text: #fff; --muted: #fff; color: #fff; border-radius: 14px 14px 0 0;
+  background: var(--pj-teal-grad) #087c8b; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .08); }
+/* La trama, en un ::after que se funde hacia la izquierda y se aclara sobre el cian (screen), detrás del texto. */
+html[data-skin="pjsk"] .gsec-head::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 46%; pointer-events: none; z-index: 0; border-radius: 0 14px 0 0;
+  background: url(/skins/pjsk/pat-mint.webp) right center / auto 170% no-repeat; mix-blend-mode: screen; opacity: .45;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%); }
+html[data-skin="pjsk"] .gsec-head > * { position: relative; z-index: 1; }
+html[data-skin="pjsk"] .gsec-head h2 { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+html[data-skin="pjsk"] .gsec-head .fold { color: #fff; border: 1.5px solid rgba(255, 255, 255, .75); background: rgba(0, 0, 0, .12); border-radius: 999px; }
+html[data-skin="pjsk"] .gsec-head .stats > div { border-radius: 12px; background: #fff; border: 0; --text: var(--pj-ink); --muted: var(--pj-ink2); color: var(--pj-ink); }
+html[data-skin="pjsk"] .gsec-head .stats b { color: var(--pj-teal-t); }
+html[data-skin="pjsk"] .stats > div { border-radius: 12px; background: var(--pj-paper2); border: 1px solid var(--pj-line); }
+html[data-skin="pjsk"] .stats b { color: var(--pj-teal-t); }
+/* Menús de idioma y de skins: la fila elegida con la nota normal y el cian. */
+html[data-skin="pjsk"] :is(.lang-menu, .skin-panel) { background-color: #fff; }
+html[data-skin="pjsk"] :is(.lang-menu, .skin-panel) button { color: var(--pj-ink); border-radius: 999px; }
+html[data-skin="pjsk"] :is(.lang-menu, .skin-panel) button:not(.on):hover { background: #eefbf9; }
+html[data-skin="pjsk"] :is(.lang-menu, .skin-panel) button.on { background: #dff7f3; color: #0c4a44; box-shadow: inset 0 0 0 2px var(--pj-teal); }
+html[data-skin="pjsk"] :is(.lang-menu, .skin-panel) button.on i, html[data-skin="pjsk"] .lang-menu i { color: var(--pj-teal-t); }
+html[data-skin="pjsk"] .skin-panel :is(.skin-try, .skin-lock) { color: #006a62; border-color: rgba(0, 106, 98, .45); opacity: 1; }
+html[data-skin="pjsk"] .skin-panel button:not(.on):hover :is(.skin-try, .skin-lock) { color: #005a53; }
+html[data-skin="pjsk"] .skin-panel .skin-title { color: #fff !important; background: var(--pj-teal-grad); border-radius: 12px; font-family: var(--pj-head); }
+html[data-skin="pjsk"] .skin-panel .skin-unlock .linkbtn { color: var(--pj-ink2); }
+html[data-skin="pjsk"] :is(a:not(.btn), .linkbtn, .link-btn) { color: var(--pj-pink-t); }
+html[data-skin="pjsk"] :is(.skin-account p, .skin-msg.good) { color: #1f6e2c; }
+html[data-skin="pjsk"] :is(.skin-msg.bad, .support-error) { color: #b3261e; }
+
+/* Filas de listas: placas blancas con la nota de su lado izquierdo (un filo de color) y la trama al pasar el ratón. */
+html[data-skin="pjsk"] :is(.list li, .hist li) { margin: 0 0 6px; padding: 7px 12px; border-radius: 12px; border: 1px solid var(--pj-line); background: #fff;
+  box-shadow: inset 4px 0 0 var(--pj-teal); }
+html[data-skin="pjsk"] :is(.list li, .hist li):hover { border-color: var(--pj-teal); box-shadow: inset 4px 0 0 var(--pj-pink), 0 2px 8px rgba(60, 70, 140, .12); }
+html[data-skin="pjsk"] .ev-title { color: var(--pj-ink); }
+html[data-skin="pjsk"] .progress { border-radius: 999px; background: #e4e8f4; }
+html[data-skin="pjsk"] .progress i { border-radius: 999px; background: linear-gradient(90deg, #5de8c8, #33ccbb 60%, #8ff2e5) !important; box-shadow: 0 0 6px rgba(51, 204, 187, .6) !important; }
+html[data-skin="pjsk"] :is(.ev-loc, .gcard-body .ev-loc) { color: var(--pj-teal-t); }
+html[data-skin="pjsk"] .up-lbl { color: var(--pj-ink2); }
+
+/* ===== Línea de tiempo: la partitura. Cristal blanco, eje y columna de juegos lavanda, Miku chibi asomando en la esquina; cada barra es una
+   nota del juego (cápsula clara con el filo de color, brillo y los dos cuadraditos de los extremos), la cinta verde de las notas largas marca lo
+   transcurrido y la línea de "hoy" es la línea de juicio blanca con el halo cian. ===== */
+html[data-skin="pjsk"] [style*="--c:"] { --c: #33ccbb !important; --c2: #2f3156 !important; }
+html[data-skin="pjsk"] .tl.tl { background: rgba(246, 248, 253, .84); backdrop-filter: blur(3px); border-color: var(--pj-line); }
+html[data-skin="pjsk"] :is(.tl-corner, .tl-label, .tl-axis) { background: #e9edf9; color: var(--pj-ink); }
+html[data-skin="pjsk"] .tl-axis { box-shadow: inset 0 -3px 0 var(--pj-teal); }
+html[data-skin="pjsk"] .tl-label { border-right: 1.5px solid var(--pj-line); box-shadow: inset 4px 0 0 var(--pj-teal); }
+html[data-skin="pjsk"] .tl-lane { border-color: rgba(47, 49, 86, .08); }
+html[data-skin="pjsk"] .grid-line { background: rgba(68, 85, 221, .08); }
+html[data-skin="pjsk"] .grid-line.month-line { background: linear-gradient(180deg, var(--pj-teal), rgba(51, 204, 187, .18) 60px); }
+html[data-skin="pjsk"] .tick { color: var(--pj-ink2); }
+html[data-skin="pjsk"] .month b { color: var(--pj-ink); }
+html[data-skin="pjsk"] .month { border-left: 3px solid var(--pj-teal); }
+html[data-skin="pjsk"] .month-band { background: rgba(51, 204, 187, .04); }
+html[data-skin="pjsk"] .lane-empty { color: var(--pj-ink2); }
+html[data-skin="pjsk"] .tl-corner { overflow: hidden; }
+html[data-skin="pjsk"] .tl-corner::before { content: ""; position: absolute; right: 4px; bottom: -4px; width: min(64px, calc(100% - 4px)); height: 52px; pointer-events: none;
+  background: url(/skins/pjsk/sd-miku.webp) center bottom / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(60, 70, 140, .25)); }
+html[data-skin="pjsk"] .tl-label-in strong { font-family: var(--pj-head); font-weight: 600; color: var(--pj-ink); }
+html[data-skin="pjsk"] .tl-label-in small { color: var(--pj-ink2); }
+html[data-skin="pjsk"] .tl-label .avatar { border-radius: 10px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--pj-teal); }
+html[data-skin="pjsk"] .tl-label .fold { border-radius: 999px; background: #fff; border: 1.5px solid var(--pj-line); color: var(--pj-ink); }
+html[data-skin="pjsk"] .tl-label .fold:hover { border-color: var(--pj-teal); color: var(--pj-teal-t); }
+/* Las notas. Colores de cada tipo (--pj-n borde, --pj-n2 borde de abajo, --pj-nb cuerpo, --pj-ng halo), sacados de notes.png. */
+html[data-skin="pjsk"] .bar { --pj-n: #8a7bf2; --pj-n2: #4fd9f2; --pj-nb: #eceaff; --pj-nbt: rgba(236, 234, 255, .97); --pj-ng: rgba(124, 110, 240, .45);
+  border-radius: 9px; border: 2.5px solid var(--pj-n); border-bottom-color: var(--pj-n2); color: var(--pj-ink);
+  background: linear-gradient(var(--pj-n), var(--pj-n)) 3px 50% / 5px 46% no-repeat, linear-gradient(var(--pj-n), var(--pj-n)) right 3px top 50% / 5px 46% no-repeat,
+    linear-gradient(180deg, #fff 0 18%, var(--pj-nb) 60%) var(--pj-nb) !important;
+  box-shadow: 0 0 0 1.5px #fff, 0 0 10px var(--pj-ng), 0 2px 4px rgba(60, 70, 140, .18); }
+html[data-skin="pjsk"] .bar.banner { --pj-n: #ff6fae; --pj-n2: #ff4f95; --pj-nb: #fff0f6; --pj-nbt: rgba(255, 240, 246, .97); --pj-ng: rgba(255, 111, 174, .45); }
+html[data-skin="pjsk"] .bar.challenge { --pj-n: #ffb31f; --pj-n2: #ff9d00; --pj-nb: #fffbe3; --pj-nbt: rgba(255, 251, 227, .97); --pj-ng: rgba(255, 196, 61, .6); }
+html[data-skin="pjsk"] .bar-clip { border-radius: 6px; }
+html[data-skin="pjsk"] .bar-clip::after { display: none; }
+/* El texto sobre el cuerpo claro de la nota; el arte del evento, nítido a la derecha (se funde al empezar). */
+html[data-skin="pjsk"] .bar .bar-txt { width: fit-content; max-width: 100%; padding-right: 26px; margin-right: -12px;
+  background: linear-gradient(90deg, var(--pj-nbt) calc(100% - 26px), transparent); }
+html[data-skin="pjsk"] .bar .bar-bg { --o: .95 !important; inset: 0 auto 0 300px; width: calc(100% - 300px); max-width: none; height: 100%; object-fit: cover; object-position: 50% 28%;
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 70px); mask: linear-gradient(90deg, transparent 0, #000 70px); }
+html[data-skin="pjsk"] .bar:hover { border-color: var(--pj-n); box-shadow: 0 0 0 1.5px #fff, 0 0 16px var(--pj-ng), 0 6px 14px rgba(60, 70, 140, .2); filter: none; }
+html[data-skin="pjsk"] .bar:hover .bar-bg { --o: 1 !important; }
+html[data-skin="pjsk"] .bar.past { opacity: 1; filter: grayscale(.85) brightness(.95); }
+/* Lo transcurrido: la cinta translúcida de las notas largas (verde), con su borde brillante. */
+html[data-skin="pjsk"] .bar-prog { background: linear-gradient(180deg, rgba(93, 232, 200, .18), rgba(93, 232, 200, .42)); border-right: 3px solid #3ed8a8; opacity: 1; }
+html[data-skin="pjsk"] .bar.live { box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--pj-n), 0 0 14px var(--pj-ng); }
+/* En curso: el rombo de la nota larga del juego en el extremo izquierdo. */
+html[data-skin="pjsk"] .bar.live::before { content: ""; position: absolute; left: -12px; top: 50%; z-index: 3; width: 22px; height: 22px; transform: translateY(-50%);
+  background: url(/skins/pjsk/diamond.webp) center / contain no-repeat; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)); animation: pj-pulse 1.4s ease-in-out infinite; }
+html[data-skin="pjsk"] .bar.live.challenge::before { background-image: url(/skins/pjsk/diamond-crt.webp); }
+@keyframes pj-pulse { 50% { transform: translateY(-50%) scale(1.15); } }
+/* Golpe de nota: donde la línea de juicio cruza la barra en curso (--p, de Timeline.tsx) salta el efecto del juego (texturas de
+   effect_asset/live/tap_effect: el rombo de destello, el anillo, el halo y dos chispas) y el carril se ilumina hasta la línea. Cada barra lo
+   repite con su propio desfase (--pn) para que no golpeen todas a la vez; al cargar, la barra se "activa" con un fogonazo. */
+html[data-skin="pjsk"] .bar.live::after { content: ""; position: absolute; left: var(--p, 50%); top: 50%; z-index: 6; width: 84px; height: 84px; margin: -42px 0 0 -42px;
+  pointer-events: none; opacity: 0; filter: drop-shadow(0 0 2px var(--pj-n)) drop-shadow(0 0 6px var(--pj-ng));
+  background: url(/skins/pjsk/fx-spark.webp) no-repeat, url(/skins/pjsk/fx-spark.webp) no-repeat, url(/skins/pjsk/fx-gen.webp) center no-repeat,
+    url(/skins/pjsk/fx-ring.webp) center no-repeat, url(/skins/pjsk/fx-aura.webp) center no-repeat;
+  background-size: 10px, 8px, 18px, 10px, 30px; background-position: 38px 38px, 40px 40px, center, center, center;
+  animation: pj-hit 2.8s cubic-bezier(.2, .7, .3, 1) infinite; animation-delay: calc(var(--pn, 0) * -.073s); }
+html[data-skin="pjsk"] .bar.live.banner::after { background-image: url(/skins/pjsk/fx-spark.webp), url(/skins/pjsk/fx-spark.webp), url(/skins/pjsk/fx-gen-f.webp), url(/skins/pjsk/fx-ring.webp), url(/skins/pjsk/fx-aura-f.webp); }
+html[data-skin="pjsk"] .bar.live.challenge::after { background-image: url(/skins/pjsk/fx-spark.webp), url(/skins/pjsk/fx-spark.webp), url(/skins/pjsk/fx-gen-c.webp), url(/skins/pjsk/fx-ring.webp), url(/skins/pjsk/fx-aura-c.webp); }
+@keyframes pj-hit {
+  0% { opacity: 0; background-size: 10px, 8px, 18px, 10px, 30px; background-position: 38px 38px, 40px 40px, center, center, center; }
+  3% { opacity: 1; background-size: 14px, 12px, 34px, 30px, 50px; }
+  26% { opacity: 0; background-size: 12px, 10px, 46px, 84px, 70px; background-position: 6px 10px, 66px 62px, center, center, center; }
+  100% { opacity: 0; } }
+/* El carril que se enciende: un barrido del color de la nota que acaba en la línea, a la vez que el golpe. */
+html[data-skin="pjsk"] .bar.live .bar-clip::after { display: block; content: ""; position: absolute; inset: 0 auto 0 calc(var(--p, 50%) - 90px); width: 90px; background: linear-gradient(90deg, transparent, var(--pj-ng) 70%, rgba(255, 255, 255, .9));
+  opacity: 0; animation: pj-lane-hit 2.8s ease-out infinite; animation-delay: calc(var(--pn, 0) * -.073s); }
+@keyframes pj-lane-hit { 0% { opacity: 0; } 3% { opacity: .85; } 30%, 100% { opacity: 0; } }
+/* Activación al aparecer: la nota en curso entra con un destello (como al acertarla) y luego queda encendida. */
+html[data-skin="pjsk"] .bar.live { animation: pj-activate .7s cubic-bezier(.2, .7, .3, 1) backwards; animation-delay: calc(var(--pn, 0) * .004s); }
+@keyframes pj-activate { 0% { filter: grayscale(.8) brightness(.9); transform: scale(.97); } 35% { filter: brightness(1.25) saturate(1.3); transform: scale(1.015); } 100% { filter: none; transform: none; } }
+html[data-skin="pjsk"] :is(.bar-in b, .bar .bar-in b, .bar .bar-txt b) { color: var(--pj-ink) !important; text-shadow: none; }
+html[data-skin="pjsk"] .bar-in em { color: var(--pj-ink2); text-shadow: none; opacity: 1; }
+html[data-skin="pjsk"] .bar .bar-txt small { color: var(--pj-ink2) !important; text-shadow: none !important; }
+html[data-skin="pjsk"] .bar .bar-txt :is(.when, .when.upcoming) { color: #006a62 !important; } /* 5:1 sobre el cuerpo lila de la nota normal */
+html[data-skin="pjsk"] .bar .bar-txt .when.soon { color: var(--pj-gold-t) !important; }
+html[data-skin="pjsk"] .bar .bar-txt .when.urgent { color: #b3261e !important; }
+html[data-skin="pjsk"] .when.ended { color: var(--pj-ink2); }
+html[data-skin="pjsk"] .bar .thumb { border-radius: 7px; border: 1.5px solid #fff; box-shadow: 0 0 0 1px var(--pj-n); }
+/* Línea de juicio. */
+html[data-skin="pjsk"] .now-line { width: 3px; margin-left: -1.5px; background: #fff !important; opacity: 1;
+  box-shadow: 0 0 0 1px rgba(51, 204, 187, .9), 0 0 10px 2px rgba(51, 204, 187, .75), 0 0 22px rgba(255, 119, 170, .45); }
+/* Rótulos de sección: una cápsula blanca con la nota de su tipo delante. */
+html[data-skin="pjsk"] .sec-band { border-top: 0; background: linear-gradient(90deg, rgba(51, 204, 187, .5), rgba(255, 119, 170, .3) 40%, transparent 80%) 0 0 / 100% 2px no-repeat !important; box-shadow: none; }
+html[data-skin="pjsk"] .sec-band .sec-title { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 2px 8px; border-radius: 999px; background: #fff;
+  color: var(--pj-blue-t) !important; font-size: .85rem; box-shadow: 0 0 0 1.5px var(--pj-line), 0 2px 6px rgba(60, 70, 140, .12); }
+html[data-skin="pjsk"] .sec-band .sec-title::before { content: ""; width: 22px; height: 9px; flex: none; background: url(/skins/pjsk/n-tap.webp) center / contain no-repeat; }
+html[data-skin="pjsk"] .sec-band.banner .sec-title { color: var(--pj-pink-t) !important; }
+html[data-skin="pjsk"] .sec-band.banner .sec-title::before { background-image: url(/skins/pjsk/n-flick.webp); }
+html[data-skin="pjsk"] .sec-band.challenge .sec-title { color: var(--pj-gold-t) !important; }
+html[data-skin="pjsk"] .sec-band.challenge .sec-title::before { background-image: url(/skins/pjsk/n-crit.webp); }
+html[data-skin="pjsk"] .sec-ico { color: var(--pj-teal-t); }
+html[data-skin="pjsk"] .patch-mark { opacity: 1; color: var(--pj-pink-t); }
+html[data-skin="pjsk"] .sec-title { color: var(--pj-ink) !important; }
+
+/* ===== Destacados (ventana del evento): como las tarjetas de miembro del juego. Marco blanco con el filo en degradado de colores, el
+   fondo con la estela cian/rosa de la pantalla de título, cuatro estrellas de rareza abajo a la izquierda y el nombre en una cápsula
+   cian. ===== */
+html[data-skin="pjsk"] .featured { gap: 12px 10px; padding: 4px 2px 6px; }
+html[data-skin="pjsk"] .portrait { position: relative; isolation: isolate; width: 92px; gap: 0; padding-top: 2px; transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+html[data-skin="pjsk"] .portrait:hover { transform: translateY(-3px) scale(1.04); z-index: 1; }
+html[data-skin="pjsk"] .portrait img { width: 88px; height: 98px; border-radius: 10px; object-position: 50% 10%; border: 3px solid #fff;
+  background: linear-gradient(120deg, transparent 0 55%, rgba(255, 119, 170, .45) 55% 60%, transparent 60% 66%, rgba(51, 204, 187, .45) 66% 70%, transparent 70%),
+    linear-gradient(180deg, #f4fbff, #d9e9fb);
+  box-shadow: 0 3px 8px rgba(60, 70, 140, .2); }
+html[data-skin="pjsk"] .portrait::before { content: ""; position: absolute; left: 0; top: 0; width: 92px; height: 102px; border-radius: 12px; z-index: -1;
+  background: linear-gradient(135deg, #33ccbb, #4455dd 35%, #ff77aa 70%, #ffc43d); }
+html[data-skin="pjsk"] .portrait::after { content: "★★★★"; position: absolute; left: 6px; top: 80px; font-size: 11px; line-height: 1; letter-spacing: -1px; color: #ffd24d;
+  -webkit-text-stroke: .6px #c98a00; text-shadow: 0 0 2px #fff, 0 1px 1px rgba(0, 0, 0, .25); pointer-events: none; }
+html[data-skin="pjsk"] .portrait:hover img { transform: none; }
+html[data-skin="pjsk"] .portrait span { position: relative; z-index: 1; margin: -8px 3px 0; padding: 2px 6px; border-radius: 999px; background: var(--pj-teal-grad); color: #fff;
+  font-weight: 700; font-size: .74rem; line-height: 1.2; box-shadow: 0 0 0 1.5px #fff, 0 2px 4px rgba(8, 124, 139, .3); }
+html[data-skin="pjsk"] .portrait small { margin-top: 3px; color: var(--pj-ink2); font-size: .68rem; }
+/* Retratos de banner de "Mis gachas". */
+html[data-skin="pjsk"] .bport { border-radius: 12px; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--pj-teal), 0 3px 8px rgba(60, 70, 140, .2); }
+html[data-skin="pjsk"] .bport:hover { transform: translateY(-2px); box-shadow: 0 0 0 2.5px var(--pj-pink), 0 6px 14px rgba(60, 70, 140, .25); }
+html[data-skin="pjsk"] .bport .p-time { border-radius: 999px; border: 0; background: var(--pj-teal-b); color: #fff; backdrop-filter: none; }
+html[data-skin="pjsk"] .bport .p-time.hot { background: var(--pj-pink-b); color: #fff; }
+/* "+N": la base lo pone sobre un velo casi transparente pensado para paneles oscuros; aquí, sobre el panel blanco, el arte con fondo
+   transparente (armas) dejaba el "+2" blanco sobre blanco. Fondo azul noche. */
+html[data-skin="pjsk"] .bport.more { background: #2a2c55; color: #fff; }
+html[data-skin="pjsk"] .bport :is(.p-n small, small) { color: #e3e6f5; }
+
+/* ===== Ventana del evento: blanca; el arte funde a azul noche bajo el título; las cabeceras de sección como las del juego (barra
+   lavanda con la pestaña cian a la izquierda y la trama a la derecha); cerrar = el botón redondo rosa ===== */
+html[data-skin="pjsk"] .modal { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .6), 0 24px 60px rgba(40, 45, 100, .35); }
+html[data-skin="pjsk"] .modal-hero { background: linear-gradient(135deg, #8fd8e6, #b6a6ee); }
+html[data-skin="pjsk"] :is(.modal-hero-fade, .modal-hero.bnr .modal-hero-fade, .modal-hero.wide-art .modal-hero-fade) { background: linear-gradient(transparent 35%, rgba(30, 32, 70, .88)); }
+html[data-skin="pjsk"] .modal-title h2 { color: #fff; font-family: var(--pj-head); font-weight: 700; text-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+html[data-skin="pjsk"] .modal-title :is(p, small, span) { color: #fff !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .65); }
+/* Arte en franja (banners anchos, sobre todo en móvil): el título va DEBAJO del arte, sobre el blanco de la ventana, así que en tinta. */
+html[data-skin="pjsk"] .modal-hero.art-strip .modal-title h2 { color: var(--pj-ink); text-shadow: none; }
+html[data-skin="pjsk"] .modal-hero.art-strip .modal-title :is(p, small, span) { color: var(--pj-ink2) !important; text-shadow: none; }
+html[data-skin="pjsk"] .modal-body h3 { position: relative; margin-left: -4px; padding: 5px 10px 5px 0; border-radius: 10px; overflow: hidden; color: var(--pj-ink);
+  background: #eef3fb; box-shadow: inset 6px 0 0 var(--pj-teal); }
+html[data-skin="pjsk"] .modal-body h3::before { margin-left: 12px; }
+/* La trama de los perfiles a la derecha, fundida hacia la izquierda. */
+html[data-skin="pjsk"] .modal-body h3:not(:has(> button, > .btn, > a))::after, html[data-skin="pjsk"] .modal-body h3::after { content: ""; display: block; position: absolute; top: 0; right: 0; bottom: 0;
+  width: 42%; height: auto; margin: 0; flex: none; border-radius: 0; pointer-events: none; z-index: 0;
+  background: url(/skins/pjsk/pat-mint.webp) right center / auto 240% no-repeat; opacity: .8;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 70%); mask: linear-gradient(90deg, transparent, #000 70%); }
+html[data-skin="pjsk"] .modal-body h3 > * { position: relative; z-index: 1; }
+html[data-skin="pjsk"] :is(.modal > .close, .modal .x, .support-x, .modal-close, .gcard-hero .x.corner) { border: 0; border-radius: 50%; color: #fff;
+  background: var(--pj-pink-grad) !important; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(198, 42, 104, .4); }
+
+/* Ventana de apoyo: el logo del juego arriba y el sticker de Miku "よろしく" en la esquina. */
+html[data-skin="pjsk"] .support-dialog { position: relative; background-color: #fff; }
+html[data-skin="pjsk"] .support-dialog h2 { font-family: var(--pj-head); font-weight: 700; color: var(--pj-ink); padding-bottom: 6px;
+  box-shadow: inset 0 -3px 0 var(--pj-teal); }
+html[data-skin="pjsk"] .support-dialog { overflow: visible; }
+html[data-skin="pjsk"] .support-dialog::after { content: ""; position: absolute; right: -26px; bottom: -24px; width: 66px; height: 58px; pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(40, 45, 100, .3));
+  background: url(/skins/pjsk/stamp-hi.webp) center / contain no-repeat; transform: rotate(6deg); }
+
+/* ===== Pie: la franja de colores arriba y los logos de las seis unidades en fila ===== */
+html[data-skin="pjsk"] .site-foot { position: relative; border-top: 0; color: var(--pj-ink2); }
+html[data-skin="pjsk"] .site-foot::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none; background: var(--pj-rainbow); }
+html[data-skin="pjsk"] .site-foot::before { content: ""; display: block; flex: 1 0 100%; order: 10; height: 30px; margin: 2px auto 0; max-width: 520px; pointer-events: none; opacity: .9;
+  background: url(/skins/pjsk/u-vs.webp) 0 50% / auto 70% no-repeat, url(/skins/pjsk/u-ln.webp) 20% 50% / auto 80% no-repeat, url(/skins/pjsk/u-mmj.webp) 40% 50% / auto 90% no-repeat,
+    url(/skins/pjsk/u-vbs.webp) 60% 50% / auto 90% no-repeat, url(/skins/pjsk/u-ws.webp) 80% 50% / auto 90% no-repeat, url(/skins/pjsk/u-n25.webp) 100% 50% / auto 80% no-repeat; }
+html[data-skin="pjsk"] .site-foot .donate-note { color: var(--pj-ink); opacity: 1; }
+
+/* ===== Textos con color claro FIJO en la hoja base (pensada para fondo oscuro) ===== */
+html[data-skin="pjsk"] :is(.hist .pname, .cur-name, .next-top em, .desc) { color: var(--pj-ink); }
+html[data-skin="pjsk"] .up-ver { color: var(--pj-pink-t); }
+html[data-skin="pjsk"] :is(.code-until, .prec) { color: var(--pj-gold-t); }
+html[data-skin="pjsk"] .cc-new { background: var(--pj-pink-b); color: #fff; }
+html[data-skin="pjsk"] .prog span { color: var(--pj-ink); text-shadow: none; }
+html[data-skin="pjsk"] .prog.urgent span { color: #b3261e; }
+html[data-skin="pjsk"] .stars { color: var(--pj-gold-t); text-shadow: none; }
+html[data-skin="pjsk"] :is(.bport, .bcard-top) .stars { color: #ffd24d; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+html[data-skin="pjsk"] .fbtn .badge { color: #fff; background: var(--pj-pink-b); }
+html[data-skin="pjsk"] .soon-card :is(.soon-txt b, .soon-txt strong, .soon-t, b) { color: var(--pj-ink); }
+html[data-skin="pjsk"] .soon-card .soon-txt small { color: var(--pj-ink2); }
+html[data-skin="pjsk"] .ecard-img .fade { background: linear-gradient(transparent 60%, rgba(0, 0, 0, .2)); }
+html[data-skin="pjsk"] .ecard-body small { color: var(--pj-teal-t); }
+/* Tarjetas de banner: el texto va sobre el arte (franja oscura), así que ahí es claro. Clase doble: la regla de paneles pesa más. */
+html[data-skin="pjsk"] .bcard.bcard { --text: #fff; --muted: #e3e6f5; --warn: #ffd36b; --good: #9ff2c4; --bad: #ffa3c6; color: #fff; background-color: #2a2c55;
+  background-image: linear-gradient(160deg, #2a2d63, #1b1c45 55%); }
+html[data-skin="pjsk"] .bcard.bcard :is(.prog span, h3, b, strong) { color: #fff; }
+html[data-skin="pjsk"] .bcard.bcard :is(small, .muted) { color: #e3e6f5; }
+html[data-skin="pjsk"] .bcard.bcard .ev-loc { color: #8ff2e5; }
+
+/* Pestaña "Tiradas" (Planner.tsx). */
+html[data-skin="pjsk"] .plan .plan-total b { color: var(--pj-teal-t); }
+html[data-skin="pjsk"] .plan :is(.plan-step, .plan-sum-n b) { color: var(--pj-teal-t); border-color: var(--pj-teal-t); }
+html[data-skin="pjsk"] .plan :is(.plan-ev .plan-val b, .plan-evhead b, .plan-ev.soon .plan-ev-t > small, .plan-sum-ev .plan-ico) { color: var(--pj-teal-t); }
+
+/* Catálogo de "Mis gachas": fichas blancas con el arte a la derecha; la elegida, con el aro cian. */
+html[data-skin="pjsk"] .pick { border-radius: 14px; border: 1.5px solid var(--pj-line); background: #fff; color: var(--pj-ink); }
+html[data-skin="pjsk"] .pick-art img { opacity: .85; }
+html[data-skin="pjsk"] .pick:hover:not(:disabled) .pick-art img { opacity: 1; }
+html[data-skin="pjsk"] .pick-art::after { background: linear-gradient(90deg, rgba(255, 255, 255, .94) 0, rgba(255, 255, 255, .8) 40%, rgba(255, 255, 255, .3) 72%, rgba(255, 255, 255, 0) 100%); }
+html[data-skin="pjsk"] .pick.on .pick-art::after { background: linear-gradient(90deg, rgba(229, 249, 246, .95) 0, rgba(229, 249, 246, .82) 40%, rgba(229, 249, 246, .3) 72%, rgba(229, 249, 246, 0) 100%); }
+html[data-skin="pjsk"] .pick-txt strong { color: var(--pj-ink); text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px rgba(255, 255, 255, .9); }
+html[data-skin="pjsk"] .pick-txt small { color: var(--pj-ink); font-weight: 700; text-shadow: 0 0 3px #fff, 0 0 6px #fff; }
+html[data-skin="pjsk"] .pick .check { border-radius: 50%; background: #fff; border: 1.5px solid var(--pj-line); color: var(--pj-ink); }
+html[data-skin="pjsk"] .pick.on { border-color: var(--pj-teal); box-shadow: 0 0 0 2px var(--pj-teal), 0 4px 14px rgba(8, 124, 139, .2); }
+html[data-skin="pjsk"] .pick.on .check { background: var(--pj-teal-b); border-color: var(--pj-teal-b); color: #fff; }
+html[data-skin="pjsk"] .pick:hover:not(:disabled) { border-color: var(--pj-teal); box-shadow: 0 4px 14px rgba(60, 70, 140, .2); transform: translateY(-2px); }
+html[data-skin="pjsk"] .pick .avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--pj-line); }
+html[data-skin="pjsk"] .pick.wip .pick-txt { opacity: 1; }
+
+/* ===== Nombre de la web e insignia Premium =====
+   Nombre: como "COLORFUL STAGE!", Fredoka en degradado cian con el filo blanco y una sombra azul noche, y los destellos de cuatro puntas del
+   logo (amarillo, rosa y cian) sobre la última letra. Insignia: la cápsula rosa con el brillo. Solo colores y adornos sin ocupar sitio. */
+html[data-skin="pjsk"] .brand h1 { position: relative; font-family: var(--pj-head); font-weight: 700; letter-spacing: .01em; color: #0b8796;
+  background: linear-gradient(180deg, #0a8191 0%, #087c8b 55%, #3848c0 120%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 2px rgba(47, 49, 86, .25)); }
+html[data-skin="pjsk"] .brand h1::after { content: "✦"; position: absolute; right: -14px; top: -8px; font-size: 13px; line-height: 1; color: #ffc43d; -webkit-text-fill-color: #ffc43d;
+  text-shadow: -9px 7px 0 #ff77aa, 5px 12px 0 #33ccbb; animation: pj-twinkle 2.4s ease-in-out infinite; pointer-events: none; }
+@keyframes pj-twinkle { 50% { opacity: .55; transform: scale(.85) rotate(20deg); } }
+html[data-skin="pjsk"] .brand .logo { border-radius: 12px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--pj-teal); }
+html[data-skin="pjsk"] .premium-badge { border: 0; color: #fff; font-family: var(--pj-head); font-weight: 700; text-shadow: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 50%), var(--pj-pink-grad); box-shadow: 0 0 0 1.5px #fff, 0 2px 6px rgba(198, 42, 104, .35); }
+html[data-skin="pjsk"] .premium-badge::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); }
+
+/* ===== Movimiento: al cambiar de pestaña, una estela cian y rosa cruza en diagonal (como la pantalla de título) y el contenido entra
+   subiendo un poco. ===== */
+html[data-skin="pjsk"] main { animation: pj-in .38s cubic-bezier(.2, .8, .2, 1) backwards; }
+html[data-skin="pjsk"] main::before { content: ""; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 950; pointer-events: none;
+  background: linear-gradient(115deg, transparent 34%, rgba(51, 204, 187, .55) 34% 38%, rgba(255, 255, 255, .9) 38% 39%, rgba(255, 119, 170, .5) 39% 41%, transparent 41% 46%, rgba(143, 242, 229, .45) 46% 47.5%, transparent 47.5%);
+  animation: pj-sweep .55s cubic-bezier(.6, 0, .3, 1) both; }
+@keyframes pj-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pj-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); visibility: hidden; } }
+html[data-skin="pjsk"].has-vt main { animation: none; }
+html[data-skin="pjsk"].has-vt main::before { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="pjsk"] main { animation: none; }
+  html[data-skin="pjsk"] main::before { display: none; }
+  html[data-skin="pjsk"] .aurora::before, html[data-skin="pjsk"] header nav button.on::after, html[data-skin="pjsk"] .bar.live::before,
+  html[data-skin="pjsk"] .brand h1::after, html[data-skin="pjsk"] .bar.live { animation: none; }
+  html[data-skin="pjsk"] .bar.live::after, html[data-skin="pjsk"] .bar.live .bar-clip::after { display: none; }
+  html[data-skin="pjsk"] :is(.btn, header nav button, .portrait, .gcard, .ecard, .bcard, .up-card, .soon-card) { transition: none; } }
+/* Móvil: la columna de juegos mide ~50 px; en la esquina solo la cabeza de Miku. */
+@media (max-width: 700px) { html[data-skin="pjsk"] .tl-corner::before { right: 50%; transform: translateX(50%); width: 44px; height: 36px; } }

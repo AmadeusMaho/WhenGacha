@@ -1059,3 +1059,88 @@ html[data-skin="pgr"] .music-modes button.on { box-shadow: inset 0 -2px 0 #e0303
 .tv-reverse1999 .tv-power:hover svg { filter: none; }
 @media (max-width: 700px) { .music-dock.tv-reverse1999 { padding: 40px 12px 12px; row-gap: 8px; } .music-dock.tv-reverse1999.right { margin-right: 62px; } } /* 8 + 62 + 68 de bocina por fuera: la caja de la bocina acaba justo en el borde (375 px) */
 @media (prefers-reduced-motion: reduce) { .music-dock.tv-reverse1999::after { animation: none; } }
+
+/* --- Project SEKAI (1 dic 2026): la pantalla de un LIVE del juego. Arriba, el título de la canción en la cápsula del HUD con la carátula (la
+   miniatura del vídeo que suena, --tv-thumb); en medio, el MV (el vídeo, recto y sin nada encima) en un marco blanco con el halo cian; debajo,
+   la PISTA de notas en perspectiva (seis carriles, la línea de juicio blanca abajo) con dos notas del juego (normal y de deslizar/crítica) que
+   caen por carriles distintos, y el COMBO a la derecha, que sube mientras suena (contador CSS con @property). Todo se para en pausa o en
+   silencio (data-playing, ver SkinMusic.tsx). Modos como los interruptores blancos del juego (el elegido, cian); otra canción, esquina y
+   cerrar como los botones redondos (cerrar, rosa). Cuerpo azul noche con los focos cian y rosa del escenario y la franja de las unidades.
+   Capas: .tv-deco = focos del escenario (::before = la flecha de deslizar que late; ::after = el COMBO); .tv-grille = la pista. --- */
+@property --pj-combo { syntax: '<integer>'; inherits: false; initial-value: 0; }
+.music-dock.tv-pjsk { --tv-on: #8ff2e5; --tv-icon: #8ff2e5; --tv-r: 16px; --tv-font: 'Fredoka', 'Zen Kaku Gothic New', sans-serif;
+  --tv-body: linear-gradient(180deg, #2a2d63 0%, #1b1c45 55%, #14143a 100%);
+  --tv-body-sh: 0 0 0 2px #fff, 0 0 0 3.5px #33ccbb, 0 18px 40px rgba(20, 22, 70, .5);
+  --tv-bezel: #000; --tv-bezel-sh: 0 0 0 2px #fff, 0 0 0 3.5px rgba(51, 204, 187, .9), 0 0 16px rgba(51, 204, 187, .55); --tv-bezel-r: 6px; --tv-screen-r: 4px;
+  --tv-power: #fff; --tv-power-glow: transparent; --tv-slot-ico: '';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px 24px 24px;
+  grid-template-areas: "lcd lcd lcd lcd lcd" "scr scr scr scr scr" "ln ln ln ln ln" "k1 k2 nx ej pwr";
+  row-gap: 8px; column-gap: 5px; padding: 9px 10px 10px; }
+.tv-pjsk .tv-bezel { padding: 0; margin: 0 auto; }
+/* Focos del escenario y la franja de colores de las seis unidades arriba. */
+.tv-pjsk .tv-deco { inset: 0; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(90deg, #33ccbb 0 16.6%, #4455dd 16.6% 33.3%, #88dd44 33.3% 50%, #ee1166 50% 66.6%, #ff9900 66.6% 83.3%, #884499 83.3%) 0 0 / 100% 3px no-repeat,
+    conic-gradient(from 160deg at 12% 104%, transparent 0 14deg, rgba(51, 204, 187, .22) 14deg 24deg, transparent 24deg) ,
+    conic-gradient(from 176deg at 88% 104%, transparent 0 12deg, rgba(255, 119, 170, .2) 12deg 22deg, transparent 22deg),
+    radial-gradient(ellipse 60% 30% at 50% 100%, rgba(51, 204, 187, .28), transparent 70%); }
+/* La flecha de la nota de deslizar, a la izquierda de la pista, latiendo. */
+.tv-pjsk .tv-deco::before { content: ''; position: absolute; left: 14px; bottom: 66px; width: 26px; height: 20px;
+  background: url(/skins/pjsk/flick.webp) center / contain no-repeat; filter: drop-shadow(0 0 4px rgba(255, 111, 174, .7)); opacity: .9;
+  animation: pj-flick-up 1.2s ease-in-out infinite paused; }
+@keyframes pj-flick-up { 50% { transform: translateY(-4px); opacity: .6; } }
+/* COMBO: la cifra en Fredoka con el degradado del juego y la palabra debajo. */
+.tv-pjsk .tv-deco::after { position: absolute; right: 9px; bottom: 62px; width: 46px; text-align: center; white-space: pre; pointer-events: none;
+  counter-reset: pj var(--pj-combo); content: counter(pj) '\A COMBO';
+  font: 700 15px/.95 'Fredoka', sans-serif; letter-spacing: .02em; color: #fff;
+  text-shadow: 0 0 6px rgba(51, 204, 187, .9), 0 0 2px #33ccbb; animation: pj-combo 2000s linear infinite paused; }
+@keyframes pj-combo { to { --pj-combo: 4444; } }
+.music-dock.tv-pjsk[data-playing] .tv-deco::before, .music-dock.tv-pjsk[data-playing] .tv-deco::after { animation-play-state: running; }
+/* La pista: seis carriles en perspectiva con la línea de juicio blanca abajo; las notas caen por ella (::before y ::after, cada una cambia de
+   carril en cada caída: una animación para caer y otra, a saltos, para el carril). */
+.music-dock.tv-pjsk .tv-grille { grid-area: ln; display: block; position: relative; justify-self: center; width: 150px; height: 96px; min-height: 0; margin-top: -40px; margin-bottom: -4px;
+  overflow: hidden; border-radius: 0; transform: perspective(150px) rotateX(38deg); transform-origin: 50% 100%;
+  background: linear-gradient(0deg, transparent 0 6px, #fff 6px 9px, rgba(143, 242, 229, .9) 9px 10px, transparent 10px) ,
+    linear-gradient(0deg, rgba(51, 204, 187, .35), transparent 30px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .28) 0 1px, transparent 1px 25px),
+    linear-gradient(180deg, rgba(14, 15, 44, .2), rgba(24, 26, 70, .95));
+  box-shadow: inset 2px 0 0 rgba(143, 242, 229, .8), inset -2px 0 0 rgba(143, 242, 229, .8); pointer-events: none; }
+.tv-pjsk .tv-grille::before, .tv-pjsk .tv-grille::after { content: ''; position: absolute; top: 0; left: 0; width: 50px; height: 96px; margin-left: -12.5px;
+  background: url(/skins/pjsk/fx-gen.webp) 50% 73px / 0 0 no-repeat, url(/skins/pjsk/fx-lane.webp) 50% 90px / 25px 0 no-repeat, url(/skins/pjsk/n-tap.webp) 50% -12px / 25px 10px no-repeat;
+  filter: drop-shadow(0 0 3px rgba(124, 110, 240, .8));
+  animation: pj-fall .9s linear infinite, pj-lane 5.4s step-end infinite; animation-play-state: paused; }
+.tv-pjsk .tv-grille::after { background-image: url(/skins/pjsk/fx-gen-f.webp), url(/skins/pjsk/fx-lane.webp), url(/skins/pjsk/n-flick.webp); filter: drop-shadow(0 0 3px rgba(255, 111, 174, .8));
+  animation-name: pj-fall, pj-lane2; animation-duration: .9s, 7.2s; animation-delay: -.45s, -.45s; }
+.music-dock.tv-pjsk[data-playing] .tv-grille::before, .music-dock.tv-pjsk[data-playing] .tv-grille::after { animation-play-state: running; }
+/* Cada caída: la nota baja hasta la línea de juicio (y 78) y ahí "se acierta": desaparece, salta el rombo de destello del juego y el carril se
+   ilumina hacia arriba (texturas de effect_asset/live/tap_effect), y todo se apaga antes de la siguiente nota. */
+@keyframes pj-fall {
+  0% { opacity: 1; background-size: 0 0, 25px 0, 25px 10px; background-position: 50% 77px, 50% 90px, 50% -12px; }
+  80% { opacity: 1; background-size: 0 0, 25px 0, 25px 10px; background-position: 50% 77px, 50% 90px, 50% 78px; }
+  81% { background-size: 30px 30px, 25px 50px, 0 0; background-position: 50% 73px, 50% 40px, 50% 78px; }
+  100% { opacity: 0; background-size: 46px 46px, 25px 86px, 0 0; background-position: 50% 65px, 50% 4px, 50% 78px; } }
+@keyframes pj-lane { 0% { left: 25px; } 16.67% { left: 75px; } 33.33% { left: 0; } 50% { left: 100px; } 66.67% { left: 50px; } 83.33% { left: 125px; } }
+@keyframes pj-lane2 { 0% { left: 100px; } 12.5% { left: 0; } 25% { left: 50px; } 37.5% { left: 125px; } 50% { left: 75px; } 62.5% { left: 25px; } 75% { left: 100px; } 87.5% { left: 50px; } }
+/* El título: la cápsula blanca del HUD con la carátula a la izquierda (la miniatura de la canción; sin ella, Miku). */
+.tv-pjsk .tv-slot { position: relative; display: flex; align-items: center; height: 26px; padding: 0 10px 0 32px; border-radius: 999px; contain: inline-size;
+  background: linear-gradient(180deg, #fff, #eef2fb); color: #2f3156; font: 600 .7rem/1 'Fredoka', 'Zen Kaku Gothic New', sans-serif; text-transform: none; letter-spacing: 0;
+  box-shadow: 0 0 0 1.5px #33ccbb, 0 2px 6px rgba(0, 0, 0, .35); }
+.tv-pjsk .tv-slot::before { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--tv-thumb, url(/skins/pjsk/vs-miku.webp)) center / cover no-repeat, #33ccbb; box-shadow: 0 0 0 1.5px #33ccbb; }
+.tv-pjsk .tv-slot span { min-width: 0; overflow: hidden; color: #2f3156; }
+/* Modos: los interruptores blancos del juego; el elegido, cian con el texto blanco. */
+.tv-pjsk .tv-knob { justify-self: stretch; align-self: center; display: flex; align-items: center; justify-content: center; height: 24px; min-width: 0; padding: 0 4px;
+  border-radius: 999px; background: #fff; color: #2f3156; font: 600 .64rem/1 'Fredoka', sans-serif;
+  box-shadow: inset 0 -2px 0 #dfe3f2, 0 0 0 1px rgba(255, 255, 255, .4); transition: transform .12s, background-color .12s; }
+.tv-pjsk .tv-knob::before { display: none; }
+.tv-pjsk .tv-knob svg { display: none; }
+.tv-pjsk .tv-knob span { position: static; width: auto; height: auto; clip-path: none; overflow: hidden; text-overflow: ellipsis; color: inherit; }
+.tv-pjsk .tv-knob:hover:not(.on) { background: #eafbf8; }
+.tv-pjsk .tv-knob.on { background: linear-gradient(180deg, #0a8191, #087c8b 55%, #066b78); color: #fff; box-shadow: 0 0 0 1.5px #fff, 0 0 8px rgba(51, 204, 187, .7); }
+.tv-pjsk .tv-knob:focus-visible { outline: 2px solid #8ff2e5; outline-offset: 2px; }
+/* Botones redondos: blancos con el icono cian; cerrar, rosa. */
+.tv-pjsk :is(.tv-power, .tv-eject) { justify-self: center; width: 23px; height: 23px; border-radius: 50%; font-size: .72rem; background: #fff; color: #087c8b;
+  box-shadow: inset 0 -2px 0 #dfe3f2, 0 0 0 1px rgba(255, 255, 255, .4); }
+.tv-pjsk .tv-power { background: linear-gradient(180deg, #d33a77, #b2205b); color: #fff; box-shadow: 0 0 0 1.5px #fff; }
+.tv-pjsk :is(.tv-power, .tv-eject):hover { transform: translateY(-1px); box-shadow: 0 0 0 1.5px #fff, 0 0 10px rgba(51, 204, 187, .8); }
+.tv-pjsk .tv-power:hover svg { filter: none; }
+@media (prefers-reduced-motion: reduce) { .tv-pjsk .tv-grille::before, .tv-pjsk .tv-grille::after, .tv-pjsk .tv-deco::before { animation: none; } }

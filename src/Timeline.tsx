@@ -372,7 +372,9 @@ function Bar({ e, top, x, maxX, now, done, open }: { e: GameEvent; top: number; 
   const w = Math.max(14, Math.min(x(en), maxX) - left)
   const faces = e.featured.map(f => ({ f, src: faceOf(e.gameId, f) })).filter(v => v.src).slice(0, 3)
   const img = e.kind === 'banner' ? bannerArt(e) : eventImage(e)
-  const pct = s < now && en > now && !e.open ? ((now - s) / (en - s)) * 100 : 0
+  // Lo transcurrido, medido sobre la barra dibujada (que se recorta al rango visible), para que el relleno acabe justo en la línea de "hoy".
+  const hit = s < now && en > now ? Math.min(w, Math.max(0, x(now) - left)) : 0
+  const pct = hit && !e.open ? (hit / w) * 100 : 0
   const state = s > now ? t('bar.startsIn', { t: countdown(s - now) }) : en > now ? t('bar.endsIn', { t: countdown(en - now) }) : t('bar.ended')
   // Tooltip: fechas completas con zona. Barra: fechas cortas (la zona ya está en el selector de arriba) y el estado coloreado por urgencia.
   const range = e.open ? `${fmtDate(s)} → ${t('time.open')}` : `${fmtDateTime(s)} → ${fmtEnd(e)} · ${state}`
@@ -391,7 +393,9 @@ function Bar({ e, top, x, maxX, now, done, open }: { e: GameEvent; top: number; 
   return (
     <button
       className={`bar ${e.kind} ${done ? 'done' : ''} ${en < now ? 'past' : ''} ${s < now && en > now ? 'live' : ''} ${e.precision ? 'est' : ''} ${e.open ? 'open' : ''} ${urgency === 'urgent' || urgency === 'soon' ? urgency : ''}${chip ? ' has-chip' : ''}`}
-      style={{ left, width: w, top }}
+      // --p: dónde cruza la línea de "hoy" la barra en curso, en px desde su borde (lo usan las skins para dibujar ahí efectos); --pn, un
+      // número sin unidad que cambia de una barra a otra (para desfasar animaciones).
+      style={{ left, width: w, top, ...(hit > 0 && { '--p': `${Math.round(hit)}px`, '--pn': Math.round(s / 3.6e6) % 97 }) } as React.CSSProperties}
       onClick={() => open(e)}
       title={`${evTitleFull(e)}\n${range}${e.pulls ? `\n${t('pulls.about', { n: e.pulls })}` : ''}${e.precision ? `\n≈ ${precHint(e.precision)}` : ''}`}
     >

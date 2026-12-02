@@ -615,3 +615,84 @@ iba hacia arriba y, como lleva `backdrop-filter` (que la convierte en la referen
 con ella fuera de la pantalla: no se podía elegir la siguiente skin (Arknights → Blue Archive). Con un F5 la página vuelve arriba y no pasaba,
 por eso parecía aleatorio. Ahora es `sticky` como la base, que también sirve de referencia a los adornos con `position: absolute`.
 Una skin puede cambiar el fondo, los bordes o los filtros de la cabecera, pero no su `position` ni su `top`.
+
+## Skin Project SEKAI (1 dic 2026)
+
+- **`pjsk.css`**: la interfaz CLARA del juego (HATSUNE MIKU: COLORFUL STAGE!). Blanco y lavanda, el cian de Miku y el rosa del logo, y la franja de
+  los colores de las seis unidades (cabecera, pie, paneles exteriores). Colores medidos sobre blanco en la cabecera del CSS: cian de adorno `#33ccbb`,
+  como texto `#00786f`, con texto blanco `#087c8b`; rosa `#ff77aa` / `#c0185a` / `#c62a68`. Fuentes Fredoka (rótulos, cifras) y Zen Kaku Gothic New (texto), OFL.
+  - **Línea de tiempo = partitura**: cada barra es una nota del juego de ritmo (cápsula clara con el filo de color, brillo y los dos cuadraditos de
+    los extremos): banner = nota de deslizar rosa, evento = nota normal violeta con el canto cian, desafío = nota crítica dorada; lo transcurrido es la
+    cinta verde de las notas largas; lo que está en curso lleva el rombo de la nota larga (`diamond.webp`); "hoy" es la línea de juicio blanca con el
+    halo cian y el letrero, el rótulo PERFECT (rosa a violeta). Rótulos de sección con la nota de su tipo; Miku chibi asoma en la esquina.
+  - **Pestañas**: cápsulas blancas con el icono de la interfaz del juego (máscara); la elegida, del color de una unidad (Línea = Virtual Singer,
+    Mis gachas = rosa, Parches = Leo/need, Tiradas = 25-ji) con la flecha de la nota de deslizar encima, que late.
+  - **Destacados**: tarjetas de miembro (marco blanco sobre un filo en degradado de colores, estela cian/rosa de fondo, ★★★★ y el nombre en cápsula
+    cian). **Cabeceras de la ventana del evento** y de cada juego: barra con la pestaña cian y la trama de semicírculos de los perfiles (`pat-mint.webp`,
+    en un `::after` fundido hacia la izquierda: como capa de fondo quedaba un bloque con el borde duro).
+  - **Fondo**: las estelas cian y rosa de la pantalla de título (`title-bg.webp`) con fragmentos de cristal de colores (triángulos de la SEKAI en CSS) que
+    flotan; sobre los fondos de las pestañas, un velo blanco. **Al cambiar de pestaña**, una estela cian y rosa cruza en diagonal.
+  - **Nombre de la web**: Fredoka en degradado cian con filo blanco y los destellos ✦ del logo (amarillo, rosa, cian); insignia Premium en cápsula rosa.
+  - **Pie**: los logos de las seis unidades en fila. **Ventana de apoyo**: el sticker de Miku "よろしく" asomando por la esquina.
+  - Sin cursor propio (el juego es táctil).
+- **Recursos** (`public/skins/pjsk/`, ~500 KB): del cliente JP a través del explorador público de **sekai.best** (lo sugirió el dueño). El visor lista
+  `https://storage.sekai.best/sekai-jp-assets/?list-type=2&delimiter=/&prefix=<carpeta>/` (S3) y cada archivo está en `…/sekai-jp-assets/<ruta>.png`
+  (los `.webp` de ese almacén no son webp válidos: usar los `.png`). Lista de qué es cada archivo en la cabecera de `pjsk.css`. La interfaz del juego
+  (botones, marcos) no está en ese almacén (solo lo que se descarga bajo demanda): los botones y paneles son CSS con los colores y formas del juego, y
+  las piezas reales son las notas, los iconos de la interfaz (`custom_profile/user_interface_icon`), las tramas y logos de los perfiles, los fondos
+  de las unidades, el fondo de la pantalla de título, Miku chibi y el sticker.
+  Hay más cosas útiles allí si se quiere ampliar: `title_screen/anniversary_6th_bg/movie/6th_anv_title.mp4` (22 MB, la portada animada del 6.º
+  aniversario: candidata a fondo animado vía Wallpaureka/R2), `live/result/bg/` (60 escenarios), `custom_profile/bg/profile_bg_story_*` (ilustraciones),
+  `stamp/` (2.900 stickers), `character/character_sd_l/` (chibis de los 26 personajes).
+- **Reproductor** (`.tv-pjsk` en skins.css): la pantalla de un **LIVE**. Arriba, el título en la cápsula blanca del HUD con la carátula redonda
+  (miniatura de la canción que suena, `--tv-thumb`); el MV (vídeo recto, sin nada encima) en marco blanco con halo cian; debajo, la **pista de notas**
+  en perspectiva (seis carriles, línea de juicio) con dos notas del juego que caen por carriles distintos (una animación cae y otra, a saltos, cambia
+  de carril), la flecha de deslizar latiendo a la izquierda y el **COMBO** a la derecha, que sube mientras suena (contador CSS con `@property --pj-combo`).
+  Notas, flecha y COMBO se paran en pausa o en silencio (`[data-playing]`). Modos como los interruptores blancos del juego; cerrar en rosa. 224 px de ancho.
+  **Música**: "Todas" = las listas de MV del canal oficial (2DMV 284, 3DMV 194, 書き下ろし楽曲 177, NEXT 59, Ensemble 13 y las "MVまとめ" de cuatro
+  unidades); "Populares" = las 20 más vistas de esas listas (ロウワー 65 M, バグ 57 M…). Todas con oEmbed 200 (1 dic 2026).
+- **Revisión**: `skin-contrast.js` en Línea, Cuadrícula, Mis gachas (códigos desplegados), Parches, Tiradas, Filtros, idioma, menú de skins con el
+  reproductor, ventana del evento y ventana de apoyo, a 1440, 1024, 800 y 375 px: sin avisos salvo el icono de sincronizar (máscara, texto transparente
+  a propósito) y los marcados `IMG` (texto sobre el arte, revisado a ojo).
+  - **Trampas de tema claro** (además de las de Uma): el script toma el primer color del primer degradado como fondo del texto, así que adornos como la
+    franja de colores no pueden ir como primera capa de fondo de un panel (van en `::before`/`::after`), y los botones con estela llevan además el color
+    sólido al final de la capa. `.bport.more` ("+2") tiene un velo casi transparente pensado para paneles oscuros: aquí va azul noche.
+    Con arte en franja (`.modal-hero.art-strip`, banners anchos) el título de la ventana del evento cae sobre el blanco: va en tinta.
+  - **No poner `overflow: hidden` en `.modal`**: la base usa `overflow: auto` para desplazar la ventana; con `hidden` no se puede bajar con la rueda.
+    (Uma lo tiene puesto; habría que revisarlo.)
+- **Pendiente del dueño**: fondos animados con Wallpaureka (id `pjsk` ya en `SKIN_NAMES`; `wgSlug`/`wgTitle` quitan "Project SEKAI"/"Colorful Stage"
+  del nombre). Mientras `FONDOS.pjsk` esté vacío, los fondos de las seis SEKAI y, en "Mis gachas", el escenario de resultados, quieto.
+
+### Golpe de nota al cruzar la línea de "hoy" (1 dic 2026)
+
+- **Línea de tiempo:** en cada barra en curso, justo donde la cruza la línea de "hoy", salta el efecto de acierto del juego:
+  - el rombo de destello, el anillo, el halo y dos chispas;
+  - un barrido del color de la nota que acaba en la línea.
+  - Se repite cada 2,8 s, con un desfase distinto en cada barra.
+  - Al cargar, la barra en curso entra con un fogonazo (`pj-activate`).
+  - Detalles:
+    - Va en `.bar.live::after` y `.bar.live .bar-clip::after`.
+    - La animación `pj-activate` usa `backwards`, no `both`: con `both` se quedaba fijado `transform: none` y anulaba el levantamiento al pasar el ratón.
+- **Reproductor:** las notas ya no atraviesan la línea de juicio. Al llegar desaparecen, salta el rombo y el carril se ilumina hacia arriba. Todo va en la misma animación `pj-fall`, que mueve los tamaños y posiciones de tres capas de fondo en una caja de 50×96.
+- **Texturas:** salen de `effect_asset/live/tap_effect/0/textures/tex_note_common_all_v2.png`, una hoja de 1024 px con celdas de 64 px. Recortes:
+
+  | Archivo | Origen (x, y) | Retoque |
+  | --- | --- | --- |
+  | `fx-gen` | 0,512 | |
+  | `fx-gen-f` | 512,512 | |
+  | `fx-gen-c` | 512,768 | |
+  | `fx-ring` | 384,128 | Teñido de cian |
+  | `fx-aura` | 256,512 | |
+  | `fx-aura-c` | 256,768 | |
+  | `fx-aura-f` | — | `fx-aura` con el tono girado a rosa |
+  | `fx-spark` | 128,64 | |
+  | `fx-lane` | 384,640 | |
+
+  - La opacidad está multiplicada por 1,3–2,4. Las texturas se pensaron para fusión aditiva sobre fondo oscuro, y sobre la nota clara se perdían.
+  - El `drop-shadow` del color de la nota les da contorno.
+- **`Timeline.tsx` da a cada barra en curso dos variables:**
+  - `--p`: la distancia en px desde su borde hasta la línea.
+  - `--pn`: un número para desfasar las animaciones.
+  - Las puede usar cualquier skin.
+- **Arreglo de paso en `Timeline.tsx` (afecta a todas las skins):** el relleno de "lo transcurrido" (`.bar-prog`) se calculaba sobre el evento entero. Si la barra empezaba antes del rango visible y se recortaba, el relleno no llegaba a la línea. Ahora se mide sobre la barra dibujada.
+- Con `prefers-reduced-motion` no hay golpes ni fogonazo.

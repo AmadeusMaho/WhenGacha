@@ -118,6 +118,7 @@ export const FONDOS: Record<string, string[]> = {
     'living-room', 'vertin-timekeeper', 'reverse-1999-desktop-wallpapers-moving', 'reverse-1999-journey', 'reverse-1999-game',
     'sotheby-train-journey', 'reverse-1999', 'vertin', 'recoleta'
   ],
+  pjsk: [],
   navidad: [
     'christmas-trees', 'anime-christmas', 'genshin-christmas', 'niko-holiday', 'hu-tao-winter'
   ],
@@ -186,6 +187,13 @@ export const SKINS: SkinDef[] = [
   { id: 'reverse1999', game: 'reverse1999', name: 'Reverse: 1999', fonts: 'family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Lora:wght@400;500;600;700&family=Special+Elite',
     live: FONDOS.reverse1999?.length ? cdn('reverse1999') : stills('reverse1999', ['stage', 'street', 'hub', 'zeppelin', 'dusk', 'forest']),
     tabLive: { mine: { poster: '/skins/reverse1999/still-room.webp', fixed: true } } },
+  // pjsk.css (1 dic 2026): skin "Project SEKAI" (HATSUNE MIKU: COLORFUL STAGE!), la interfaz clara del juego (blanco, el cian de Miku y el rosa del logo,
+  // las notas del juego de ritmo). Piezas del cliente JP desde el explorador público de sekai.best (storage.sekai.best) en public/skins/pjsk/ (ver la
+  // cabecera del CSS). Fondos animados con Wallpaureka (FONDOS.pjsk); mientras esté vacío, los fondos de las seis SEKAI de las unidades y, en
+  // "Mis gachas", el escenario de la pantalla de resultados, quieto.
+  { id: 'pjsk', game: 'pjsk', name: 'Project SEKAI', fonts: 'family=Fredoka:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900',
+    live: FONDOS.pjsk?.length ? cdn('pjsk') : stills('pjsk', ['vs', 'ln', 'mmj', 'vbs', 'ws', 'n25']),
+    tabLive: { mine: { poster: '/skins/pjsk/still-stage.webp', fixed: true } } },
 ]
 
 const KEY = 'whengacha:skin'
