@@ -44,6 +44,24 @@ function withVia(res, via, pathname) {
   return out
 }
 
+// Lee el objeto directamente del bucket (binding SKINS de wrangler.toml), con su ETag para que el navegador pueda revalidar (304).
+async function serveSkin(request, url, env) {
+  if (!env.SKINS) return null
+  const key = decodeURIComponent(url.pathname.slice(1)) // "skins/<skin>/<archivo>"
+  const obj = request.method === 'HEAD' ? await env.SKINS.head(key) : await env.SKINS.get(key, { onlyIf: request.headers })
+  if (!obj) return null
+  const headers = new Headers()
+  obj.writeHttpMetadata(headers)
+  headers.set('etag', obj.httpEtag)
+  headers.set('cache-control', 'public, max-age=86400')
+  headers.set('x-whengacha-via', 'r2')
+  headers.set('strict-transport-security', HSTS)
+  headers.set('x-content-type-options', 'nosniff')
+  if (request.method === 'HEAD') { headers.set('content-length', String(obj.size)); return new Response(null, { headers }) }
+  if (!('body' in obj)) return new Response(null, { status: 304, headers }) // onlyIf no se cumplió: el navegador ya la tiene
+  return new Response(obj.body, { headers })
+}
+
 export default {
   async fetch(request, env) {
     // Visitas por http (escribir "whengacha.site" a secas, enlaces o marcadores antiguos): se mandan a https. Antes se servían tal cual y
@@ -52,6 +70,13 @@ export default {
     if (url.protocol === 'http:') {
       url.protocol = 'https:'
       return Response.redirect(url.toString(), request.method === 'GET' || request.method === 'HEAD' ? 301 : 308)
+    }
+    // Imágenes de las skins (1 dic 2026): ya no van en el repositorio (límite de 20 MB de Botkeep) sino en R2, carpeta skins/ del bucket de
+    // los fondos (`npm run skins:sync`). Se sirven desde ahí con la caché de Cloudflare, sin pasar por Botkeep. Si R2 no la tiene, sigue
+    // el camino de siempre (el servidor la busca en public/ o la trae de R2 él mismo).
+    if (url.pathname.startsWith('/skins/') && (request.method === 'GET' || request.method === 'HEAD')) {
+      const res = await serveSkin(request, url, env).catch(() => null)
+      if (res) return res
     }
     if (!env.PRIMARY || !env.BACKUP) return new Response('Worker sin configurar: faltan PRIMARY o BACKUP', { status: 500 })
     // El cuerpo se lee una vez y se guarda: si el principal falla, el respaldo tiene que recibir el mismo (p. ej. el aviso de Ko-fi).

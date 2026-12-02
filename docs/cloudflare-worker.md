@@ -91,3 +91,16 @@ redirige `http` → `https` (301 en GET/HEAD; 308 en el resto, que conserva el m
 `Strict-Transport-Security: max-age=15552000` (6 meses, sin `includeSubDomains` ni `preload`). Hay que desplegarlo con `npx wrangler deploy`.
 Refuerzo opcional sin código: Cloudflare → SSL/TLS → Edge Certificates → **Always Use HTTPS** (hace lo mismo antes de llegar al Worker).
 Comprobación: `http://whengacha.site/` debe responder 301 con `location: https://whengacha.site/`.
+
+## Imágenes de las skins desde R2 (1 dic 2026)
+
+El Worker responde a `/skins/*` leyendo el bucket R2 `whengacha-fondos`, carpeta `skins/`:
+- El bucket está enlazado como binding `SKINS` en `wrangler.toml`.
+- Las respuestas llevan `x-whengacha-via: r2`.
+- Si un archivo no está en R2, la petición sigue a Botkeep o Render como cualquier otra.
+
+Esas imágenes ya no van en el repositorio por el límite de 20 MB de Botkeep; se suben con `npm run skins:sync`. Detalles en `src/skins/README.md`, sección "Imágenes de las skins en R2".
+
+No cambia el consumo de peticiones del plan gratuito, porque esas imágenes ya pasaban por el Worker antes.
+
+Si se modifica el Worker, se despliega con `npx wrangler deploy` desde `cloudflare/failover/`.

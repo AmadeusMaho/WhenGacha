@@ -16,5 +16,10 @@ BACKUP = "https://whengacha.onrender.com"
 TIMEOUT_MS = "8000"
 REQUIRE_MARKER = "1"   # activo desde 2026-11-11: Botkeep ya pone x-served-by
 
+# Imágenes de las skins (carpeta skins/ del bucket de los fondos; las sube `npm run skins:sync`).
+[[r2_buckets]]
+binding = "SKINS"
+bucket_name = "whengacha-fondos"
+
 [observability]
 enabled = true   # los console.log de los cambios al respaldo se ven en el panel del Worker → Logs

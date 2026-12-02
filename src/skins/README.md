@@ -696,3 +696,31 @@ Una skin puede cambiar el fondo, los bordes o los filtros de la cabecera, pero n
   - Las puede usar cualquier skin.
 - **Arreglo de paso en `Timeline.tsx` (afecta a todas las skins):** el relleno de "lo transcurrido" (`.bar-prog`) se calculaba sobre el evento entero. Si la barra empezaba antes del rango visible y se recortaba, el relleno no llegaba a la línea. Ahora se mide sobre la barra dibujada.
 - Con `prefers-reduced-motion` no hay golpes ni fogonazo.
+
+## Imágenes de las skins en R2 (1 dic 2026)
+
+**Por qué:** Botkeep importa el repositorio de GitHub con un límite de 1000 archivos y 20 MB en total. Con la skin de Project SEKAI el
+repositorio llegó a 20,5 MB. De eso, `public/skins/` eran 14 MB y 484 de los 715 archivos, y cada skin añade entre 0,6 y 1,5 MB.
+
+**Cómo funciona:**
+
+- **Fuera de git:** `public/skins/` está en `.gitignore`. La carpeta sigue en el disco: Vite la sirve igual en desarrollo y Wallpaureka escribe ahí los pósters.
+- **`npm run skins:sync`** (`scripts/skins-sync.mjs`) sube la carpeta al bucket R2 `whengacha-fondos`, bajo `skins/<skin>/<archivo>`:
+  - Es el mismo bucket que los vídeos, que siguen en `<skin>/live-*.mp4`.
+  - Sube solo lo nuevo o cambiado: compara el MD5 de cada archivo con el ETag de R2.
+  - Va en paralelo, con `npx wrangler r2 object put`, y necesita la sesión de `npx wrangler login`.
+  - Opciones: `-- --dry` muestra qué subiría sin subir nada; `-- pjsk` sube una sola skin.
+  - Cada archivo lleva `cache-control: public, max-age=86400`, no `immutable`, porque un mismo nombre puede cambiar de contenido.
+- **El Worker** (`cloudflare/failover/worker.js`, binding `SKINS`) responde `/skins/*` leyendo el bucket directamente:
+  - Devuelve su ETag y responde 304 si el navegador ya la tiene. La respuesta lleva la cabecera `x-whengacha-via: r2`.
+  - Si R2 no tiene el archivo, la petición sigue al servidor como cualquier otra.
+  - Un primer intento con `fetch` al dominio `fondos.whengacha.site` desde el propio Worker no devolvía nada; con el binding sí funciona.
+- **El servidor** (`server/index.mjs`, `proxySkin`): si le llega `/skins/...` y no tiene el archivo, lo trae de R2 con `nativeFetch` y lo sirve desde su propio origen. Las fuentes `.woff2` y los cursores `.cur` necesitan el mismo origen. Esto pasa al entrar por la dirección directa de Botkeep o Render, sin el Worker.
+- **Wallpaureka** («Subir a la web») ejecuta `skins:sync` antes del commit.
+
+**Rutina:**
+
+- Al hacer o cambiar una skin: `npm run skins:sync`, y después el commit y el push de siempre.
+- La copia de las imágenes está en tu disco y en R2. Las que ya existían antes de este cambio siguen también en el historial de git.
+
+**Calidad:** como ya no cuentan para el límite, las imágenes van a buena calidad. Los 219 pósters de fondos animados que se habían recomprimido a calidad 55 (commit `137921a`) volvieron a su versión anterior, la que había en `fondos-skins/r2/` y en git. No recomprimas imágenes para ahorrar espacio.

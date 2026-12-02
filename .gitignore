@@ -9,9 +9,11 @@ lerna-debug.log*
 
 node_modules
 # dist/ se versiona a propósito: hosts como Botkeep ejecutan "npm start" sin compilar.
-# Salvo dist/skins/: es una copia de public/skins/ (~12 MB de vídeos e imágenes) y el servidor ya la sirve desde public/
-# (Botkeep rechaza proyectos de más de 20 MB comprimidos).
+# Salvo las imágenes de las skins (public/skins/ y su copia dist/skins/): Botkeep importa el repositorio con un límite de 20 MB y
+# 1000 archivos, y las skins solas eran ~15 MB y casi 500 archivos. Desde el 1 dic 2026 viven en R2 (npm run skins:sync) y el Worker de
+# Cloudflare las sirve en /skins/. Ver "Imágenes de las skins en R2" en src/skins/README.md.
 dist/skins/
+public/skins/
 dist-ssr
 *.local
 

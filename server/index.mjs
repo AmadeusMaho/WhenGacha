@@ -16,6 +16,7 @@ import { scraperReason } from './antiscrape.mjs'
 import { handleApi, supportProblems } from './supporter.mjs'
 import { getSkinLive, startSkinLive } from './skin-live.mjs'
 import { getUpcomingLive, startUpcomingLive } from './upcoming-live.mjs'
+import { nativeFetch } from './native-fetch.mjs'
 import { countVisit } from './visits.mjs' // contador de visitas en el log (sin guardar IPs)
 
 const gzip = promisify(gzipCb)
@@ -50,6 +51,25 @@ function cacheControl(rel) {
   return 'no-cache'
 }
 
+/** Imágenes de las skins guardadas en R2 (bucket whengacha-fondos, carpeta skins/; ver scripts/skins-sync.mjs). */
+const SKINS_CDN = process.env.SKINS_CDN || 'https://fondos.whengacha.site'
+
+async function proxySkin(req, res, rel) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, {}, 'Método no permitido')
+  try {
+    const up = await nativeFetch(SKINS_CDN + rel, { method: req.method, signal: AbortSignal.timeout(10000),
+      headers: req.headers['if-none-match'] ? { 'if-none-match': String(req.headers['if-none-match']) } : {} })
+    if (up.status === 304) return send(res, 304, { etag: up.headers.get('etag') ?? '' }, '')
+    if (!up.ok) return send(res, up.status === 404 ? 404 : 502, {}, 'No encontrado')
+    const headers = { 'content-type': MIME[path.extname(rel)] ?? up.headers.get('content-type') ?? 'application/octet-stream', 'cache-control': 'public, max-age=86400' }
+    const etag = up.headers.get('etag'); if (etag) headers.etag = etag
+    if (req.method === 'HEAD') return send(res, 200, headers, undefined)
+    return send(res, 200, headers, Buffer.from(await up.arrayBuffer()))
+  } catch {
+    return send(res, 502, {}, 'No se pudo traer la imagen')
+  }
+}
+
 async function handleStatic(req, res, pathname) {
   let rel
   try { rel = path.posix.normalize(decodeURIComponent(pathname)) } catch { return send(res, 400, {}, 'Ruta inválida') }
@@ -63,6 +83,10 @@ async function handleStatic(req, res, pathname) {
   if (!info?.isFile() && rel.startsWith('/skins/')) {
     file = path.join(PUBLIC, rel)
     info = await stat(file).catch(() => null)
+    // Desde el 1 dic 2026 public/skins/ tampoco está en el repositorio (el límite de 20 MB de Botkeep): las imágenes viven en R2
+    // (`npm run skins:sync`) y el Worker de Cloudflare las sirve desde ahí sin llegar aquí. Si alguien entra por la dirección directa de
+    // Botkeep o Render, se traen de R2 y se sirven desde este mismo origen (las fuentes .woff2 y los cursores necesitan mismo origen).
+    if (!info?.isFile()) return proxySkin(req, res, rel)
   }
   if (!info?.isFile()) {
     if (path.extname(rel) && rel !== '/index.html') return send(res, 404, {}, 'No encontrado') // un archivo que no existe no cae al index

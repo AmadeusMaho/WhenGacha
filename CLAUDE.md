@@ -17,7 +17,11 @@ Comprueba que `git status` muestre cambios en `dist/` antes de hacer push. Si no
 Hay un segundo despliegue en **Render** (`render.yaml`, guía en `docs/render.md`) que compila solo en cada push; no sustituye a Botkeep.
 Render es el **respaldo automático**: un Worker de Cloudflare (`cloudflare/failover/`, guía en `docs/cloudflare-worker.md`) manda las visitas
 a Botkeep y, si falla, a Render. Render corre con `COLLECTOR_ENABLED=0` (no recolecta, solo adopta las copias de la rama `data`).
-`dist/skins/` no se versiona (es copia de `public/skins/`); el servidor sirve las skins desde `public/` si faltan en `dist/`.
+**Las imágenes de las skins no van en el repositorio** (desde el 1 dic 2026): Botkeep importa con un límite de 20 MB y 1000 archivos.
+`public/skins/` (y su copia `dist/skins/`) está en `.gitignore`; sus archivos viven en R2 (bucket `whengacha-fondos`, carpeta `skins/`) y el
+Worker los sirve en la misma dirección `/skins/…`. **Tras añadir o cambiar imágenes de una skin, `npm run skins:sync` antes del push**
+(sube solo lo nuevo o cambiado; sin eso salen rotas en la web). Como no cuentan para el límite, se guardan a buena calidad, sin recomprimir
+para ahorrar. Si alguien entra sin el Worker (dirección directa de Botkeep o Render), el servidor las trae de R2. Ver `src/skins/README.md`.
 
 `build:prod` también regenera `server/bundle/collector.mjs` (el recolector del servidor, con las fuentes de `src/sources` y `linkedom` ya dentro).
 Ese archivo **también se versiona**: el host no instala dependencias de desarrollo ni compila. Si cambias algo en `src/sources/` o `src/catalog.ts`, recompila y súbelo.
