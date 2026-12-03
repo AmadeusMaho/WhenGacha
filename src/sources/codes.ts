@@ -139,7 +139,7 @@ export function pocketGamerCodes(doc: Document): PromoCode[] {
   // Aniimo (18 nov 2026): h2 "Aniimo codes" y, debajo, "Active" / "Expired" en negrita (un <strong> suelto), sin cabecera propia.
   // Sword Master Story (20 nov 2026): "Active Sword Master Story coupons".
   // Solo Leveling: ARISE (27 nov 2026): "Working Solo Leveling Arise codes".
-  const head = [...doc.querySelectorAll('h2, h3')].find(h => /active|working/i.test(text(h)) && /codes?|coupons?/i.test(text(h)))
+  const head = [...doc.querySelectorAll('h2, h3')].find(h => /active|working|latest/i.test(text(h)) && /codes?|coupons?/i.test(text(h)))
     ?? [...doc.querySelectorAll('strong, b')].find(h => /^active(?: codes?)?:?$/i.test(text(h)))
   if (!head) throw new Error('pocketgamer: no se encontró la lista de códigos activos')
   const out: PromoCode[] = []

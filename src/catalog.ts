@@ -80,6 +80,12 @@ const ART: Record<string, string> = {
   lads: 'https://assets.papegames.com/resources/cdn/20260707/d692d73d8b755244.jpg',
   // Azur Promilia (30 nov 2026): las capturas de la App Store japonesa (id6787982572) son verticales; el arte clave de su web oficial
   // (azurpromilia.jp, la imagen para compartir "poster", 1920×1080, sin texto), en el CDN de Yostar.
+  // Morimens (3 dic 2026): las capturas de la App Store son verticales; la imagen "library_hero" de su ficha de Steam (app 3052450, apaisada, sin texto).
+  morimens: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3052450/library_hero.jpg',
+  // Magia Exedra (3 dic 2026): primera captura de la App Store de EE. UU. (apaisada, 2208×1242).
+  exedra: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/26/13/85/26138503-58e1-66ae-5b5e-e3abb1110c18/01_2208x1242_en.jpg/1280x1280bb.jpg',
+  // CookieRun: OvenBreak (3 dic 2026): segunda captura de la App Store de EE. UU. (apaisada, 2208×1242; la primera es de interfaz).
+  ovenbreak: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/5e/27/0d/5e270d64-e384-5f65-bc4a-939d7f1134d4/63993cc6-1a5a-4eab-bc61-a41463d02a77_20240913_CRO__U1109_U1173_U1110_U1169_U110b_U1165__U1109_U1173_U110f_U1173_U1105_U1175_U11ab_U1109_U1163_U11ba_2208x1242_02_en.jpg/1280x1280bb.jpg',
   // Seven Knights Re:BIRTH (1 dic 2026): las capturas de la App Store son verticales; la imagen del aviso oficial del 1,5 aniversario (foro de Netmarble).
   sk7rebirth: 'https://hedwig-cf.netmarble.com/forum-common/tskgb/sk_rebirth_gl/thumbnail/b57d70c004024923a21dedc5de203dc2_1795587148928_d.jpg',
   // BanG Dream! Girls Band Party! (1 dic 2026): primera captura de la App Store (el arte clave, 2208×1242).
@@ -238,6 +244,18 @@ export const CATALOG: Game[] = [
   // reales de los mantenimientos) + retratos de GameWith (src/sources/sk7rebirth.ts). Un solo servidor (UTC).
   def('sk7rebirth', 'Seven Knights Re:BIRTH', '7KR', 'Netmarble', '#f5b942', '#2b1d0e', 14, '', 'Seven Knights Re:BIRTH', 'sk7rebirth',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c4/c4/49/c4c449d0-46f2-b630-2814-70b687d1365c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
+  // Morimens (3 dic 2026): Kaiden.gg (eventos y banners con sus destacados y retratos; todo cambia a las 09:00 UTC+8), avisos oficiales de Steam
+  // (versión con su mantenimiento y recompensas de cada evento) y códigos de morimens.rest (src/sources/morimens.ts). Un solo servidor global (UTC+8).
+  def('morimens', 'Morimens', 'MO', 'Qookka / B.I.A.V. Studio', '#9fb4d9', '#1c2233', 28, '', 'Morimens', 'morimens',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fc/2d/99/fc2d99a1-48d9-652b-d023-9f75471fe880/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/256x256bb.jpg'),
+  // Magia Exedra (global, 3 dic 2026): exedra.wiki (listas de Fate Weaves y eventos con horas exactas UTC+9, recompensas de cada evento y
+  // retratos de los Kioku) y las versiones de sus avisos de Steam (src/sources/exedra.ts). Un solo servidor global (UTC+9).
+  def('exedra', 'Madoka Magica Magia Exedra', 'MEX', 'Aniplex / Pokelabo', '#f28cb8', '#3a1430', 14, '', 'Magia Exedra', 'exedra',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2b/99/17/2b991774-3ecb-0b0b-80dd-bf0209eeb93e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
+  // CookieRun: OvenBreak (3 dic 2026): cookierun.wiki (lista de actualizaciones y notas de parche, copia de los avisos oficiales, horas GMT+9) y
+  // los cupones de PocketGamer (src/sources/ovenbreak.ts). Un solo servidor global (GMT+9).
+  def('ovenbreak', 'CookieRun: OvenBreak', 'CROB', 'Devsisters', '#f5a23c', '#3a230c', 32, '', 'CookieRun: OvenBreak', 'ovenbreak',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/37/b9/b8/37b9b81c-28ae-3de2-1d8f-b043b45065ca/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/256x256bb.jpg'),
   // `wip`: mientras su copia no tenga eventos vigentes, sale como "En construcción" y no se puede seguir.
   // Resident Evil Survival Unit y Sword Master Story: sin web de avisos con fechas (src/sources/mobilegames.ts). Parche de la App Store, códigos y,
   // si el dueño sigue sus anuncios, eventos por Discord (canales "resu" y "swordmaster"). Sword Master Story: también Steam en cuanto publique avisos.

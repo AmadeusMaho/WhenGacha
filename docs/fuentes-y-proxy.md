@@ -1944,3 +1944,45 @@ taptap, 18183). Ninguna da dos cifras que coincidan:
 - BD2: el Standard Monthly Package (60 al día) dejó de venderse; los "Monthly Dia PACKAGE 1/2" actuales no publican cifras.
 - Blue Archive y GFL2: ninguna fuente da el diario del pase. NTE semanales: 105–200 o 500 según la guía. MONGIL: sin semanales aparte
   (las Adventurer Quests se acumulan 7 días). PtN e Infinity Nikki: sin cifra total semanal.
+
+## Morimens, Madoka Magica Magia Exedra y CookieRun: OvenBreak (añadidos el 3 dic 2026)
+
+**Morimens (`morimens`, `src/sources/morimens.ts`)**. Global, un servidor; todo abre y cierra a las 09:00 (UTC+8), el reinicio diario (lo dicen el
+aviso de la 2.7.0, las fichas de Kaiden y morimens.rest). Fuentes:
+- Kaiden.gg (regla `kaiden`, ampliada con `/morimens/events/` y `/morimens/banners/`): una ficha por evento y por banner con imagen, «Ran: November
+  30, 2026 — January 4, 2027», tipo y destacados (retrato `/img/morimens/awakeners/<slug>/fullHead.webp`, Ruedas del Destino). Kaiden da el día; la
+  hora (01:00 UTC) es exacta por la regla de las 09:00. Lo permanente («Since…», «Always available») no se lista. Los banners de pago (Faded Legacy,
+  Astral Reign) y los pases (Ex Stellis, Homecoming Stars, Turntable) son menores; End of the Astral Sea, desafío.
+- Steam (app 3052450, regla `steam`): «V2.7.0.0 Maintenance Announcement» da la versión («maintenance on 11/30 from 08:00~12:00 (UTC+8)»: sale al
+  acabar) y las recompensas de cada evento entre comillas; los «Version Outlook» completan. Se quitan las líneas de pago (Premium Archives, Silver
+  Prime, USD). La siguiente versión se estima al cierre del banner de personaje en curso (unos 28–35 días).
+- Códigos: morimens.rest/codes (regla nueva `morimens-rest`, wiki independiente; robots.txt sin restricciones): tabla «Code / Reward / Status»,
+  solo las filas «… active».
+- Calculadora: 200 Silver = 1 Luminous Core = 1 tirada (Ethereal Core también); SSR a las 30 y destacado como mucho a las 90. Por versión: Mythag
+  16 núcleos, mantenimiento 200 Silver + 5, prueba del personaje 40 Silver + 1. **Sin cifra publicada de las diarias** (ni la wiki de Fandom ni
+  morimens.rest ni las guías la dan).
+- Iconos de objetos: la wiki de Fandom (morimens.fandom.com, URL fijas en `MORIMENS_ICONS`). **Sin icono en ninguna fuente**: Ethereal Core,
+  Dreamspark, Dreamshard y Mimetic Crystal (ni Fandom, ni Kaiden, ni morimens.rest los publican).
+
+**Madoka Magica Magia Exedra (`exedra`, `src/sources/exedra.ts`)**. Global, un servidor, UTC+9. Fuentes:
+- Magia Exedra Wiki (regla nueva `exedra-wiki`, solo artículos `/wiki/<página>`; robots.txt prohíbe `/w/`, que no se usa salvo imágenes, y las
+  páginas especiales quedan fuera de la regla): `/wiki/Fate_Weaves` y `/wiki/Events` (350–420 KB) con inicio y fin al minuto en hora del juego
+  (comprobado con Steam: «From 11/30 (Mon) 12:00 (UTC+9)»). «TBA»/«None» = sin fin. Hasta 8 páginas de evento por ciclo para las recompensas
+  (campañas, bonos e historias; los de clasificación pagan por puesto). Las páginas con «/» (Link Raid/…, Tower/…) no pasan por la regla: son
+  clasificatorios y no se leen.
+- Steam (app 2987800): «vX.Y.Z Update» → versión X.Y con la fecha del primer aviso; una cada dos semanas, la siguiente estimada.
+- **Sin códigos**: la versión global no ha publicado ninguno (PocketGamer, Game8 y la propia wiki, 5 nov 2026). No hay fuente que añadir.
+- Calculadora: 300 Magica Stones por tirada; 200 Kioku Medals canjean el destacado (pity 200). Diarias 50, semanales 150. Exedra Crisis (día 1–8)
+  por puesto (Top 150.000 500 … Top 10 4500). Witch Tower y Player Match, campos propios.
+
+**CookieRun: OvenBreak (`ovenbreak`, `src/sources/ovenbreak.ts`)**. Global, un servidor, GMT+9. Fuentes:
+- Cookie Run Wiki (regla nueva `cookierun-wiki`: solo `/w/List_of_Updates_(OvenBreak)/<año>` y `/w/Patch_Notes_(OvenBreak)/<Mes>_<d>,_<año>`):
+  la lista da cada actualización grande (nombre, imagen, fecha, Galletas y Mascotas nuevas, enlaces a las notas); las dos notas más recientes dan
+  cada apartado con su periodo al minuto («Event Period: November 27, 04:00 - December 30, 02:00»). La hora es GMT+9 salvo que la página diga otra
+  zona. La siguiente actualización se estima al cierre del «Title Event» (así ha sido en todas las de 2026). Versiones: el juego no publica número;
+  se usan año.mes (26.11) con el nombre de la actualización.
+- Ya no hay gacha de Galletas (se desbloquean con Cristales: Épica 2900, Legendaria 9900): las Galletas nuevas salen como banner sin fin y los
+  «Draw» de trajes, gominolas y glaseados como banners con los trajes destacados.
+- Códigos: PocketGamer `/cookie-run-ovenbreak/coupon-codes/` (cabecera «The latest … coupon codes»: `pocketGamerCodes` acepta ahora «latest»).
+- Calculadora: Cristales, 2900 = una Galleta Épica. **Sin ingresos fijos publicados** (eventos y modo historia, variables): sin fuentes.
+

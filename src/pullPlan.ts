@@ -357,6 +357,26 @@ const ECON: Record<string, Econ> = {
   // Etheria: Restart (30 nov 2026, guías de Prydwen "Gacha System" y Sportskeeda): 300 Hydra Crystals por tirada en los banners Apex limitados;
   // SSR seguro a las 80 (antes 100; aviso de los desarrolladores). Pase mensual: 100 al día. Sin cifra fiable de las diarias.
   etheria: { currency: 'Hydra Crystal', per: 300, pass: 100, pity: 80, sources: [] },
+  // Morimens (3 dic 2026; wiki de Fandom "Awaken", morimens.rest "Beginner guide", avisos de Steam): 200 Silver = 1 Luminous Core = 1 tirada.
+  // SSR seguro a las 30; el destacado es el 33 % y, tras dos fallos, seguro: como mucho 90 (el contador pasa de un banner al siguiente).
+  // Por versión (unos 28 días): regalos de Mythag 10 Luminous + 6 Ethereal Core (1+2+3), compensación del mantenimiento 200 Silver + 5
+  // Ethereal Core (aviso de la 2.7.0) y la prueba del personaje nuevo, 40 Silver + 1 Luminous Core. Sin cifra publicada de las diarias.
+  morimens: { currency: 'Silver', iconUrl: 'https://static.wikia.nocookie.net/forget-last-night-morimens/images/0/0b/Silver.png/revision/latest', ticket: 'Luminous Core', per: 200, pass: 0, pity: 90, sources: [
+    tickets('login', 16, 'patch'),
+    { key: 'maint', amount: 200, per: 'patch' }, { name: 'Maintenance · Ethereal Core', amount: 5, per: 'patch', tickets: true },
+    { name: 'Character Trial', amount: 40, per: 'patch' }, { name: 'Character Trial · Luminous Core', amount: 1, per: 'patch', tickets: true }] },
+  // Magia Exedra (3 dic 2026; exedra.wiki "Missions", "Exedra Crisis/2026-12-01", "Tower/2026-11-19"): 300 Magica Stones por tirada; 200 Kioku
+  // Medals (1 por tirada) canjean el Kioku destacado: pity 200. Misiones diarias 50 y semanales 150 (reinicio el lunes a las 05:00 UTC+9).
+  // Exedra Crisis, del día 1 al 8 de cada mes, paga según el puesto final. La torre (mensual) y Player Match (dos temporadas al mes) dependen
+  // de hasta dónde llegue cada uno: campos propios.
+  exedra: { currency: 'Magica Stones', iconUrl: 'https://exedra.wiki/w/images/6/6a/Magica_Stones_Item_Icon.png', ticket: 'Fate Weave Ticket', per: 300, pass: 0, pity: 200,
+    sources: [daily(50), weekly(150)],
+    choices: [{ id: 'crisis', name: 'Exedra Crisis', per: 'month', day: 9, options: [['—', 0], ['Top 150,000', 500], ['Top 50,000', 1200], ['Top 30,000', 1800], ['Top 10,000', 2200], ['Top 3,000', 2600], ['Top 1,000', 3000], ['Top 500', 3400], ['Top 100', 3800], ['Top 50', 4200], ['Top 10', 4500]].map(([label, amount]) => ({ label: String(label), amount: Number(amount) })) }],
+    inputs: [{ id: 'tower', name: 'Witch Tower', per: 'month', day: 19 }, { id: 'pm', name: 'Player Match (2 seasons)', per: 'month', day: 21 }] },
+  // CookieRun: OvenBreak (3 dic 2026, cookierun.wiki "Crystals"): ya no hay gacha de Galletas; se desbloquean con Cristales (Épica 2900,
+  // Legendaria 9900; mascota épica 1900). La calculadora cuenta en Galletas Épicas. Los Cristales salen de eventos y del modo historia, sin
+  // cifra fija: sin fuentes.
+  ovenbreak: { currency: 'Crystal', iconUrl: 'https://cdn.wikimg.net/en/cookierunwiki/images/4/41/Crob_item_crystal.png', per: 2900, pass: 0, pity: 0, sources: [] },
   azurpromilia: { currency: '秘虹晶', iconUrl: 'https://img.game8.jp/13271299/0d13025ba184b893985c08f6845d7c2e.webp/show', per: 160, pass: 0, pity: 90, sources: [] },
   // Ingresos (1 dic 2026; otome.com y joytify, mismas cifras): 100 puntos de tareas diarias = 50 Diamonds; tareas semanales 150.
   lads: { currency: 'Diamond', iconUrl: 'https://loveanddeepspace.wiki.gg/images/Diamond_icon.png', ticket: 'Deepspace Wish', per: 150, pass: 0, pity: 70, sources: [daily(50), weekly(150)] },

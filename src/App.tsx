@@ -153,7 +153,7 @@ export default function App() {
       <div className="aurora" aria-hidden />
       {season && <Suspense fallback={null}><Festive season={season} snow={state.snow ?? 'auto'} /></Suspense>}
       <header>
-        <div className="brand"><span className="logo-wrap"><img className="logo" src="/logo.webp" alt="" width="40" height="40" /></span><h1>WhenGacha</h1><SupporterBadge /> {/* skins */}</div>
+        <div className="brand"><span className="logo-wrap"><img className="logo" src="/logo.webp" alt="" width="40" height="40" /></span><h1>WhenGacha<span className="xmas-slot" /></h1><SupporterBadge /> {/* skins */}</div>
         <nav ref={navRef}>
           {/* Indicador que se desliza bajo la pestaña activa (posición medida en useLayoutEffect). */}
           <span className="nav-ind" aria-hidden />

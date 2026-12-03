@@ -43,6 +43,9 @@ import { sync7dso } from './sevendso'
 import { syncPjsk } from './pjsk'
 import { syncBandori } from './bandori'
 import { syncSk7 } from './sk7rebirth'
+import { MORIMENS_ICONS, syncMorimens } from './morimens'
+import { syncExedra } from './exedra'
+import { syncOvenBreak } from './ovenbreak'
 import { syncPocket } from './ptcgp'
 import { syncResu, syncSwordMaster } from './mobilegames'
 import { azurPolish, syncAzurLane } from './azurlane'
@@ -285,6 +288,8 @@ async function cznRecurring(s: GameSync): Promise<GameSync> {
 /** Descarga eventos, banners, desafíos, parches y códigos de un juego. */
 /** Hora (UTC) a la que suelen salir las versiones: tras el mantenimiento, 11:00 UTC+8 (Endfield, 12:00 UTC+8). Para fechas de la wiki sin hora. */
 const LAUNCH_UTC_HOUR: Record<string, number> = { wuwa: 3, genshin: 3, starrail: 3, zenless: 3, endfield: 4 }
+/** Juegos cuyos banners cruzan versiones: su fin no retrasa la versión estimada (`alignPatches`). */
+const SPANNING_BANNERS = new Set(['exedra', 'ovenbreak'])
 
 /**
  * Iconos de recompensas de los juegos sin wiki (el recolector los busca en la wiki del juego, `withItemIcons` de collector.ts): MHO, la lista de objetos
@@ -292,7 +297,9 @@ const LAUNCH_UTC_HOUR: Record<string, number> = { wuwa: 3, genshin: 3, starrail:
  */
 const ITEM_ICONS: Partial<Record<string, () => Promise<Map<string, string>>>> = { mho: mhoIcons, bleach: async () => BLEACH_ICONS, daphne: async () => DAPHNE_ICONS, aniimo: async () => ANIIMO_ICONS, stellasora: async () => SS_ICONS, starsavior: async () => STARSAVIOR_ICONS, horizonwalker: async () => HORIZONWALKER_ICONS,
   // Pokémon Masters EX (27 nov 2026): el icono de las Gems de Serebii (pokemonmasters/items/gems.png).
-  pmex: async () => new Map([['gems', 'https://www.serebii.net/pokemonmasters/items/gems.png']]) }
+  pmex: async () => new Map([['gems', 'https://www.serebii.net/pokemonmasters/items/gems.png']]),
+  // Morimens (3 dic 2026): los iconos de su wiki de Fandom (morimens.ts).
+  morimens: async () => MORIMENS_ICONS }
 async function withItemIcons(id: string, s: GameSync): Promise<GameSync> {
   const load = ITEM_ICONS[id]
   if (!load || !s.events.some(e => e.items.some(i => !i.icon))) return s
@@ -564,7 +571,7 @@ export async function syncSource(game: Game): Promise<GameSync> {
   const s1 = await withItemIcons(game.id, game.id === 'azurlane' ? azurPolish(s0) : game.id === 'stellasora' ? ssPolish(s0) : s0)
   // Descripciones sin HTML y breves (resúmenes al estilo de Endfield; summary.ts).
   const s = { ...s1, events: typeDescriptions(game.id, modeDescriptions(dedupeEvents(s1.events.map(e => (e.description ? { ...e, description: shortDescription(e.description) } : e))))) }
-  const aligned = s.patches.length ? { ...s, patches: alignPatches(s.patches, s.events, LAUNCH_UTC_HOUR[game.api ?? ''], game.patchCycleDays) } : s
+  const aligned = s.patches.length ? { ...s, patches: alignPatches(s.patches, s.events, LAUNCH_UTC_HOUR[game.api ?? ''], game.patchCycleDays, SPANNING_BANNERS.has(game.api ?? '')) } : s
   // Códigos de canje: HoYoverse ya los trae (ennead); HI3 también sale de ennead y WuWa, R:1999 y NTE de la página de códigos de su wiki.
   // HI3 (26 nov 2026): el de cumpleaños que llega por Discord tapaba los 6 de ennead (FLAVOR1–4, QPAS261QC8, SPECIALTREATS): se juntan.
   if (game.api === 'honkai3') {
@@ -678,6 +685,12 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'bandori': return syncBandori(id)
     // Seven Knights Re:BIRTH (1 dic 2026): foro oficial de Netmarble (eventos y banners con imagen, hora real de los mantenimientos) + retratos de GameWith.
     case 'sk7rebirth': return syncSk7(id)
+    // Morimens (3 dic 2026): Kaiden.gg (eventos y banners, 09:00 UTC+8) + avisos de Steam (versión y recompensas) + códigos de morimens.rest.
+    case 'morimens': return syncMorimens(id)
+    // Magia Exedra (3 dic 2026): exedra.wiki (Fate Weaves y eventos con hora exacta UTC+9, recompensas, retratos) + versiones de Steam.
+    case 'exedra': return syncExedra(id)
+    // CookieRun: OvenBreak (3 dic 2026): notas de parche de cookierun.wiki (GMT+9) + cupones de PocketGamer.
+    case 'ovenbreak': return syncOvenBreak(id)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)

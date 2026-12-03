@@ -111,7 +111,7 @@ export function finalize(patches: Patch[], cycleDays: number): Patch[] {
  * Sin banner cercano, un día sin hora (00:00 UTC) se lleva a la hora habitual de lanzamiento del juego (`launchUtcHour`: fin del mantenimiento, 11:00 UTC+8 = 03:00 UTC).
  * Después, cada versión termina cuando empieza la siguiente; la última conserva su duración.
  */
-export function alignPatches(patches: Patch[], events: GameEvent[], launchUtcHour?: number, cycleDays?: number): Patch[] {
+export function alignPatches(patches: Patch[], events: GameEvent[], launchUtcHour?: number, cycleDays?: number, spanning = false): Patch[] {
   if (!patches.length) return patches
   const starts = events.filter(e => e.kind === 'banner' && !e.precision).map(e => +new Date(e.start)).filter(n => !isNaN(n))
   const aligned = patches.map(p => {
@@ -128,7 +128,9 @@ export function alignPatches(patches: Patch[], events: GameEvent[], launchUtcHou
     return { ...p, date: new Date(s).toISOString(), end: p.end ? new Date(+new Date(p.end) + shift).toISOString() : p.end, estimated: undefined }
   })
   // Una versión estimada no empieza antes de que acaben los banners ya empezados de la anterior (Endfield: v1.7 estimada el 24 nov, banners hasta el 26).
-  const banners = events.filter(e => e.kind === 'banner')
+  // Salvo los banners sin fin (su `end` es de relleno) y los juegos cuyos banners cruzan versiones (`spanning`: Magia Exedra saca versión cada dos
+  // semanas con banners de un mes; los «Draw» de OvenBreak duran siete semanas), donde el fin de un banner no dice nada de la versión.
+  const banners = spanning ? [] : events.filter(e => e.kind === 'banner' && !e.open)
   const fixed = aligned.map(p => {
     if (!p.estimated) return p
     const d = +new Date(p.date)

@@ -15,7 +15,7 @@ const BG_LIST: Record<Season, string> = { christmas: 'navidad' }
  */
 export default function Festive({ season, snow }: { season: Season; snow: 'auto' | 'on' | 'off' }) {
   // La cabecera ya está montada: Festive se carga aparte, después del primer dibujo de App.
-  const [title] = useState(() => document.querySelector<HTMLElement>('.app > header .brand h1'))
+  const [title] = useState(() => document.querySelector<HTMLElement>('.app > header .brand h1 .xmas-slot'))
   // Fondos de la temporada (los elige el dueño en Wallpaureka); cada visita, el siguiente de la lista. Sin ninguno, el degradado de siempre.
   const bgs = seasonBackgrounds(BG_LIST[season])
   if (season !== 'christmas') return null

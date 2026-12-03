@@ -135,6 +135,13 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   // Los Regular Hero Draw Tickets son del banner permanente: no cuentan.
   sevendso: [{ item: /^star fragments?$/i, per: 300 }, { item: /^hero pick up draw tickets?$/i, per: 1 }],
   etheria: [{ item: /^hydra crystals?$/i, per: 300 }],
+  // Morimens (3 dic 2026; Kaiden "One Awaken: 200 Silver", wiki de Fandom "Awaken"): 200 Silver = 1 tirada; Luminous Core (limitado) y Ethereal
+  // Core (regalo de Mythag, también vale en el limitado) = 1. Pure Core es del estándar: no cuenta.
+  morimens: [{ item: /^silver$/i, per: 200 }, { item: /^(?:luminous|ethereal) cores?$/i, per: 1 }],
+  // Magia Exedra (3 dic 2026, exedra.wiki "Fate Weaves"): 300 Magica Stones por tirada (3000 la de 10); Fate Weave Ticket = 1.
+  exedra: [{ item: /^magica stones?$/i, per: 300 }, { item: /^(?:limited )?fate weave tickets?$/i, per: 1 }],
+  // CookieRun: OvenBreak (3 dic 2026, cookierun.wiki "Crystals"): sin gacha de Galletas; 2900 Cristales desbloquean una Galleta Épica.
+  ovenbreak: [{ item: /^crystals?$/i, per: 2900 }],
   azurpromilia: [{ item: /^(秘虹晶|星虹)$/, per: 160 }],
   granblue: [{ item: /^crystals?$/i, per: 300 }, { item: /^premium 10-part draw tickets?$/i, per: 0.1 }, { item: /^premium draw tickets?$/i, per: 1 }],
   // Pokémon TCG Pocket: 12 Pack Hourglass = 1 sobre (la "tirada" del juego); Pack Stamina recarga 1 sobre cada 12 h.
