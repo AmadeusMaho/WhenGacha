@@ -22,7 +22,9 @@ import { exMode, subscribeExMode } from './exMode'
  */
 /** `lists`: listas de YouTube con su número de vídeos. La ventana de YouTube solo carga las 200 primeras de cada lista (comprobado: pedirle la
  *  posición 1500 vuelve a la primera), así que la banda sonora se reparte en listas por álbum/versión y las de más de 200 cuentan como 200. */
-type Source = { lists: [string, number][] }
+/** `ids` (opcional, 4 dic 2026): en vez de listas, una bolsa de vídeos sueltos que en "Toda la banda sonora" suenan barajados (Magia Exedra:
+ *  cada modo tiene su música y los álbumes oficiales mezclan temas de chicas mágicas y de brujas, así que se eligen pista a pista). */
+type Source = { lists: [string, number][]; ids?: string[] }
 /** `first` (opcional): la canción con la que empieza la vista previa (sin Premium) si no conviene la más vista; luego sigue `top` en orden. */
 /** `game` (opcional, 18 nov 2026): tercer modo con las más vistas SOLO del juego, cuando `top` mezcla otras obras de la franquicia (FGO: `top`
  *  es toda la saga Fate). Con `game`, `top` se llama "Todo Fate" (`topName`) y el selector muestra tres opciones. */
@@ -521,25 +523,49 @@ const MUSIC: Record<string, Music> = {
       ['PLXTpSYv5gNcI', 79], // ワンダーランズ×ショウタイム MVまとめ
     ] },
   },
+  // Magia Exedra, modo chica mágica (4 dic 2026, dueño: "listas distintas según chica mágica o bruja, OST de todo Madoka"). Toda la saga: la
+  // serie y las películas (pistas de "Puella Magi Madoka Magica Music Collection" en el canal oficial de Yuki Kajiura), las aperturas de ClariS,
+  // Walpurgisnacht Rising ("Kanata"), Magia Record ("Gomakashi"), las canciones de Madoka y Sorana, "lighthouse" (Exedra) y la música luminosa del
+  // juego (subida por jugadores, como ya estaba). Temas de esperanza, de las chicas y de sus combates; lo oscuro va en EXEDRA_WITCH_MUSIC.
+  // Todas con oEmbed 200. Populares, de más a menos vistas: Sis puella magica! (17,6 M), Connect -reformare- (16,5 M), Kanata (3,6 M), Colorful
+  // -reformare- (3,5 M), Luminous -reformare- (2,9 M), Credens justitiam, Decretum, Puella in somnio, Conturbatio, Pugna cum maga, Gomakashi,
+  // Salve terrae magicae, Sagitta luminis, Desiderium, Prelude to Act 1, Mata ashita, Incertus, Scaena felix, Clementia, Postmeridie,
+  // Amicae carae meae, lighthouse.
   exedra: {
-    // Populares (3 dic 2026, vistas de YouTube con yt-dlp; todas con oEmbed 200): el juego no tiene banda sonora en su canal oficial
-    // (@madoka_exedra: solo PV, anuncios y la radio), así que van el tema principal y las canciones de la saga que suenan en él (audio de los
-    // "- Topic" oficiales) y lo más visto de la música del juego que han subido los jugadores. De más a menos: Magia (Kalafina, 3,7 M), Magia
-    // Quattro (1,5 M), Nigredo (564 k), lighthouse (FictionJunction YUUKA, tema principal, 335 k), Kimino Ginno Niwa (89 k), Navy Blue (Sorana,
-    // 49 k), Player Match BGM (47 k), Needle Witch (36 k), Title Screen, Battle Theme (Madoka Magica), Fate Weave (Pull), Critic Witch Battle #3,
-    // Chamber of Light, Fate Weave (Menu), Tower Battle Theme, Silver Witch (Gisela), Chairperson Witch (Patricia), Chairperson Witch Labyrinth
-    // Floor 1, Darkness Witch (Suleika), Needle Witch boss battle.
-    top: ['epgovgrMnxk', 'bhG81O0coYs', 'IhMZ-jcya94', 'G2jIyuReHt4', 'TRXOik0dRFk', '0bYrs2D94Tg', 'OdrEE4_C82c', 'juYccqM1fvk', '5O935rK2oJw', 'URKrMS56bnY',
-      'POZ6RX_-pxg', 'ZDiUUk4fNDY', 'loWO7Ea79pc', 'PCIPMgIE8xw', 'RCZ5fZU35T0', 'AK_EX_oHS1I', 'RRojTfLZaeg', 'Aa4DtQxPsvE', 'dYXwhjyGlh0', 'BtoOgLftFG4'],
-    // Toda la música (3 dic 2026): las listas de los jugadores que graban la música del juego (todas con oEmbed 200; algunas pistas se repiten).
-    all: { lists: [
-      ['PLVHhuaCUDLhZKXqsrtsPhIf_byGCCq86Q', 85], // Magia Exedra OST (RFPetals' Atelier: el juego base, las colaboraciones y las canciones)
-      ['PLkxbeWD34QDRItVP4tLljf9jMOQAoWAG5', 43], // Magia Exedra OST (Mark's Exedra: eventos, Sorana, Kazumi, Navidad)
-      ['PLcpPHPYc3AHg', 30], // Magia Exedra OST (Azurolu: brujas y laberintos)
-      ['PLDBG80y6bEEp_vlEQS2In6ZbRWUN8LzI0', 23], // Magia Exedra OST (•ೀ ame)
-      ['PLYbJ0A2wFWy1MIOiRtlNcwK2roF4UBfZs', 12], // Madoka Magica Magia Exedra OST (Slime Archivist: pantalla de título, Sala de la Luz, Fate Weave)
-    ] },
+    top: ['bzlHPlq8hIs', '7EuTPTVpuNI', 'BDUItFbK_U4', '49-3Jpc5WDI', 'b5-BiwtGTn4', 'A_J3UhPK-Zo', 'XeMVu1OYYps', 'BJ808JR2PNY', 'PPa6ouVRTtc', 'EjMAfsDVBoU',
+      'aJzOm46_MlI', 'KNckHcB75fY', 'jJX3D8Gk1t0', '4-wLRsZRcTQ', 'FXakcMAZpBM', '62YJaw3wXe8', 'a4-Zuv-MakI', 'YhnQ88IrU9s', '3ITXBZfP9ZU', 'xSughv_qeaA',
+      '2LfxVGZYcIs', 'G2jIyuReHt4'],
+    // Toda la banda sonora de chica mágica: lo de arriba y además Serena ira, Confessio, Pergo pugnare, Pugna infinita, Taenia memoriae, La fille
+    // aux cheveux de lin, Vocalise, Akogare saita, Navy Blue, Connect / Luminous / Colorful originales y, del juego: pantalla de título, tema de
+    // combate, Fate Weave (tirada y menú), Sala de la Luz y Player Match.
+    all: { lists: [], ids: ['bzlHPlq8hIs', '7EuTPTVpuNI', 'BDUItFbK_U4', '49-3Jpc5WDI', 'b5-BiwtGTn4', 'A_J3UhPK-Zo', 'XeMVu1OYYps', 'BJ808JR2PNY',
+      'PPa6ouVRTtc', 'EjMAfsDVBoU', 'aJzOm46_MlI', 'KNckHcB75fY', 'jJX3D8Gk1t0', '4-wLRsZRcTQ', 'FXakcMAZpBM', '62YJaw3wXe8', 'a4-Zuv-MakI', 'YhnQ88IrU9s',
+      '3ITXBZfP9ZU', 'xSughv_qeaA', '2LfxVGZYcIs', 'G2jIyuReHt4', 'ry975gou_HQ', 'tUTntmGZHf0', '4F2RLY3Hc5A', 'q36_aaWW92M', 'fpM9bTPmaFE', 'ZsVRrP45-7o',
+      'm6234ccQkh0', 'xlbWL06n4MM', '0bYrs2D94Tg', 'eNvD-D6Gw6c', 'Ijzxxa0clo0', 'gcLZSyimDAg', '5O935rK2oJw', 'URKrMS56bnY', 'POZ6RX_-pxg', 'loWO7Ea79pc',
+      'PCIPMgIE8xw', 'OdrEE4_C82c'] },
   },
+}
+
+/** Magia Exedra, modo bruja (4 dic 2026): brujas, barreras, familiares y la desesperación, de toda la saga. Populares, de más a menos vistas
+ *  (todas con oEmbed 200): Magia (Kalafina, 14,6 M), Venari strigas, Surgam identidem, Symposium magarum, Magia [quattro], She is a Witch,
+ *  Kimino Ginno Niwa (Kalafina, final de Rebellion), Noi!, Nux Walpurgis, Gradus prohibitus, Numquam vincar, Inevitabilis, Nigredo (Magia Record),
+ *  Agmen clientum, Ave Maria (Oktavia), Signum malum, Terror adhaerens, Umbra nigra, Mada dameyo, Anima mala. En "Toda la banda sonora", además
+ *  Quamobrem?, Cor destructum, Cubilulum album, Prelude to Act 2, Numquam vincar (en directo) y las brujas del juego (Aguja, Crítica, Torre, Plata,
+ *  Presidenta y su laberinto, Oscuridad y el jefe de la Aguja, subidas por jugadores). */
+const EXEDRA_WITCH_MUSIC: Music = {
+  top: ['QwquipMpsiQ', 'Z77ZLwZY2Ao', 'r9oJHpeCmHU', 'FtIunmWaTQ8', 'bhG81O0coYs', 'QPFYnrDssSQ', 'XkSjf0ah-O4', '7YwH3yYIkJ4', '1MVCh02g27M', '2dwzTO4EPG0',
+    '0qDVLNKqvpk', 'E-_cHAvCar8', 'IhMZ-jcya94', 'a1wWdOtoKVs', 'KyIxn10Vl6M', 'jkUEy1jctZc', 'oDCLqqGajZ8', 'SvG7Fo3xA7U', 'u_BXFfQhSDk', 'Wo0Du_In1v8'],
+  all: { lists: [], ids: ['QwquipMpsiQ', 'Z77ZLwZY2Ao', 'r9oJHpeCmHU', 'FtIunmWaTQ8', 'bhG81O0coYs', 'QPFYnrDssSQ', 'XkSjf0ah-O4', '7YwH3yYIkJ4', '1MVCh02g27M',
+    '2dwzTO4EPG0', '0qDVLNKqvpk', 'E-_cHAvCar8', 'IhMZ-jcya94', 'a1wWdOtoKVs', 'KyIxn10Vl6M', 'jkUEy1jctZc', 'oDCLqqGajZ8', 'SvG7Fo3xA7U', 'u_BXFfQhSDk',
+    'Wo0Du_In1v8', '19r0J8c4Epg', 'rz64mg8Z6MY', 'Yy3_LKxSAIA', 'oL_KLpwAams', 'T8I99Ht356g', 'juYccqM1fvk', 'ZDiUUk4fNDY', 'RCZ5fZU35T0', 'AK_EX_oHS1I',
+    'RRojTfLZaeg', 'Aa4DtQxPsvE', 'dYXwhjyGlh0', 'BtoOgLftFG4'] },
+}
+
+/** Bolsa barajada (Fisher-Yates) para "Toda la banda sonora" con `ids`. */
+function shuffled<T>(a: T[]): T[] {
+  const r = a.slice()
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]] }
+  return r
 }
 
 /** Skins con reproductor temático compacto (además de ZZZ, que tiene la tele): HSR funda de vinilo, Genshin pergamino, NIKKE el teléfono del
@@ -609,14 +635,14 @@ const API = () => `&${COMMON}&enablejsapi=1&origin=${encodeURIComponent(location
  *  lista (YouTube ignora `index` en la URL). */
 /** Vídeos de "Populares" (o de la lista del juego), con `first` delante en la vista previa. */
 function idsOf(m: Music, mode: Mode, preview: boolean): string[] {
-  const base = mode === 'game' && m.game ? m.game : m.top
+  const base = mode === 'all' && m.all.ids ? m.all.ids : mode === 'game' && m.game ? m.game : m.top
   return preview && m.first ? [m.first, ...base.filter(v => v !== m.first)] : base
 }
 /** La ventana de YouTube solo carga 200 vídeos de `playlist` (comprobado 18 nov 2026: de 416 dice 200). Las listas más largas (FGO, solo el
  *  juego) se reparten en bloques de 200 y, al acabar uno, se carga el siguiente (ver el efecto de "Populares"). */
 const CHUNK = 200
 function srcOf(m: Music, mode: Mode, list: string | undefined, preview = false, chunk = 0): string {
-  if (mode !== 'all') {
+  if (mode !== 'all' || m.all.ids) {
     const ids = idsOf(m, mode, preview).slice(chunk * CHUNK, (chunk + 1) * CHUNK)
     // `firstStart`: segundo en que empieza la primera canción de la vista previa (YouTube lo aplica solo al primer vídeo de la lista).
     const at = preview && m.first && m.firstStart && chunk === 0 ? `&start=${m.firstStart}` : ''
@@ -663,7 +689,16 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
   const [first0] = useState(first), [start0] = useState(start)
   // Magia Exedra: qué gema lleva el aparato (Soul Gem o Grief Seed).
   const exm = useSyncExternalStore(subscribeExMode, exMode)
-  const m = useMemo(() => preview && first0 && MUSIC[skin] ? { ...MUSIC[skin], first: first0, firstStart: start0 } : MUSIC[skin], [skin, preview, first0, start0])
+  // Magia Exedra en modo bruja suena con su propia música (EXEDRA_WITCH_MUSIC; cambiar de modo cambia la lista). En la vista previa no: allí la
+  // canción de cada modo la pone `first` sin recargar la ventana. La bolsa de "Toda la banda sonora" (`ids`) se baraja cada vez.
+  const m = useMemo(() => {
+    const b = skin === 'exedra' && exm === 'witch' && !preview ? EXEDRA_WITCH_MUSIC : MUSIC[skin]
+    if (!b) return b
+    const all = b.all.ids ? { ...b.all, ids: shuffled(b.all.ids) } : b.all
+    return preview && first0 ? { ...b, all, first: first0, firstStart: start0 } : { ...b, all }
+  }, [skin, exm, preview, first0, start0])
+  // "Toda la banda sonora" con listas de YouTube (pista al azar de cada lista) o, con `ids`, como "Populares" pero con la bolsa barajada.
+  const byLists = !m?.all.ids
   // Al quitar el reproductor de muestra se le dice que pare antes (por si el navegador tarda en descargar la ventana).
   useEffect(() => {
     if (!preview) return
@@ -711,13 +746,13 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
   }, [open])
   // Bloque de 200 que tiene cargado la ventana en "Populares" (solo cambia en listas de más de 200; ver CHUNK). Vuelve al primero al cambiar de modo.
   const [chunk, setChunk] = useState(0)
-  useEffect(() => setChunk(0), [mode, skin])
-  const chunks = m && mode !== 'all' ? Math.ceil(idsOf(m, mode, preview).length / CHUNK) : 1
+  useEffect(() => setChunk(0), [mode, m])
+  const chunks = m && (mode !== 'all' || !byLists) ? Math.ceil(idsOf(m, mode, preview).length / CHUNK) : 1
   // "Populares": si una canción no se puede reproducir (bloqueada en el país, retirada…), pasa a la siguiente en vez de quedarse en el error.
   // Con varios bloques: al acabar el último vídeo del bloque, la ventana vuelve sola al primero (loop=1); se nota en que la posición pasa
   // del último al 0, y entonces se carga el bloque siguiente (tras el último, otra vez el primero).
   useEffect(() => {
-    if (!open || mode === 'all') return
+    if (!open || mode === 'all' && byLists) return
     let prev: number | undefined
     const onMsg = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow || typeof e.data !== 'string') return
@@ -733,15 +768,15 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
-  }, [open, mode, chunks])
+  }, [open, mode, chunks, byLists])
   const want = useRef(0)
   const skip = useRef<() => void>(undefined) // "Otra canción" en "Todas" (lo pone el efecto de abajo)
   useEffect(() => {
-    if (!open || mode !== 'all' || !m) { setList(undefined); return }
+    if (!open || mode !== 'all' || !m || !byLists) { setList(undefined); return }
     const t = pickTrack(m.all.lists)
     want.current = t.index
     setList(t.list)
-  }, [open, mode, m])
+  }, [open, mode, m, byLists])
   const src = m && open ? srcOf(m, mode, list, preview, chunk) : ''
   // Si suena de verdad y a qué volumen (1 dic 2026, dueño: el ecualizador de Endfield se movía aunque no sonara nada). El audio va dentro de la
   // ventana de YouTube (otro origen): no se puede analizar, así que no hay espectro real. Lo que sí dice YouTube en sus mensajes es el estado
@@ -783,7 +818,7 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
   // salta a otra pista al azar de entre TODAS las listas de la skin. Si es de la misma lista, `playVideoAt`; si es de otra, se recarga la
   // ventana con esa lista (`loadPlaylist` con otra lista NO cambia de lista: se queda en la primera y solo mueve la posición; comprobado).
   useEffect(() => {
-    if (!open || mode !== 'all' || !m || !list) return
+    if (!open || mode !== 'all' || !m || !list || !byLists) return
     let started = false
     let last = 0
     let cur: number | undefined // posición que suena ahora (la que pedimos)
@@ -814,12 +849,12 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
     skip.current = () => { last = 0; jump() }
     window.addEventListener('message', onMsg)
     return () => { skip.current = undefined; window.removeEventListener('message', onMsg) }
-  }, [open, mode, m, list])
+  }, [open, mode, m, list, byLists])
   if (!m) return null
   // "Otra canción": en "Todas", otra al azar de toda la banda sonora (también desde la última pista cargada, donde el "siguiente" de YouTube
   // no hace nada); en "Populares", la siguiente de la lista.
   const next = () => {
-    if (mode === 'all') skip.current?.()
+    if (mode === 'all' && byLists) skip.current?.()
     else frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'nextVideo', args: [] }), '*')
   }
   const flip = () => { const n = side === 'right' ? 'left' : 'right'; setSide(n); write(SIDE_KEY, n) }
@@ -834,7 +869,7 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
   // Lo que pone el título del aparato: la canción que suena (si YouTube ya la dijo); si no, el nombre del juego.
   const song = (vid && titles[vid]) || name
   const playing = audio.on && audio.level > 0
-  const player = <iframe key={`${skin}:${mode}:${mode === 'all' ? list : chunk}`} ref={frame} className="music-frame" src={src} title={`${s.title} · ${name}`} width="200" height="200" onLoad={listen}
+  const player = <iframe key={`${skin}:${skin === 'exedra' && !preview ? exm : ''}:${mode}:${mode === 'all' && byLists ? list : chunk}`} ref={frame} className="music-frame" src={src} title={`${s.title} · ${name}`} width="200" height="200" onLoad={listen}
     allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
   return (
     <>

@@ -756,10 +756,12 @@ oficial y en volumen, y la vista previa cambia de modo sola.
   - Destacados en la carta dorada de gema (`card-gold.webp`). La tarjeta del banner va en ciruela oscuro con texto claro.
 - **Bruja: negro con los colores ácidos de Gekidan Inu Curry**: magenta `#ff4fa3`, amarillo `#f2e35c`, menta `#7ef0c8`. Títulos en letra gótica
   (UnifrakturMaguntia, nunca en mayúsculas: en gótica no se leen) con una fila de **runas de bruja** detrás (`runes.ttf`; `contain: inline-size` para
-  que no estire el título cuando va en una fila); cinta fina de runas bajo la cabecera; lunares de Charlotte en lo transcurrido y en la barra de
+  que no estire el título cuando va en una fila); cinta fina de runas bajo la cabecera (franja quieta en `header::before` y texto que se desliza con `transform` en `header::after`; la cabecera recorta con `overflow-x: clip`. **No animar `text-indent` en el pseudo-elemento**: Chrome no lo repinta y la cinta se veía congelada, 4 dic 2026); lunares de Charlotte en lo transcurrido y en la barra de
   progreso; pestañas con el retrato redondo de una bruja (gris salvo la elegida); destacados recortados en estrella como pegatinas; Gertrud y
-  Candeloro en los bordes, mariposas de Gertrud cruzando y en la ventana del evento; Charlotte asomando en el pie; "Magia / Exedra" en gótica en la
-  esquina de la línea de tiempo. **Al cambiar de pestaña, un fundido suave** (4 dic 2026): la página vieja se apaga hacia un violeta oscuro y la
+  Candeloro en los bordes, mariposas de Gertrud cruzando y, en la ventana del evento, dentro de un medallón negro con aro magenta abajo a la
+  derecha (sueltas sobre el arte parecían un fallo); Charlotte asomando en el pie; "Magia / Exedra" en gótica en la esquina de la línea de tiempo
+  (en móvil, la Grief Seed). En chica mágica la esquina es blanca con halo rosa, el logo y la puntilla (en móvil, la Soul Gem de Madoka); el
+  rosetón azul que giraba detrás se quitó el 4 dic. **Al cambiar de pestaña, un fundido suave** (4 dic 2026): la página vieja se apaga hacia un violeta oscuro y la
   nueva sale de ese tono (`::view-transition-old/new(root)`). Antes era el ojo rojo del gacha de Magia Record cerrándose en 9 fotogramas como
   máscara; el dueño lo veía brusco y se quitó (`w-eye.webp` queda sin uso).
   - **Barras**: dientes de Charlotte (zigzag en los extremos con `clip-path`), borde del color del tipo (magenta, amarillo, menta) bajo un relleno
@@ -773,7 +775,12 @@ oficial y en volumen, y la vista previa cambia de modo sola.
     la `.tv-grille` base lleva `overflow: hidden`).
   - Bruja, el **ojo**: pantalla en forma de ojo con pestañas (`repeating-conic-gradient` en el borde), dientes de Charlotte arriba y abajo, la
     Doppel de Madoka asomando por la esquina (se mece al sonar), una cinta de runas que corre encima, lunares que bajan, el título en una tira
-    en zigzag (negra al centro, magenta en los dientes) con letra amarilla y la Grief Seed en volumen que se balancea al sonar. Música: los temas oficiales (Magia, Nigredo, lighthouse…) y listas del OST de fans.
+    en zigzag (negra al centro, magenta en los dientes) con letra amarilla y la Grief Seed en volumen que se balancea al sonar. 
+- **Música por modo** (4 dic 2026, `SkinMusic.tsx`): `MUSIC.exedra` (chica mágica) y `EXEDRA_WITCH_MUSIC` (bruja), de toda la saga (serie,
+  películas, Magia Record, Exedra): pistas de "Music Collection" del canal oficial de Yuki Kajiura, aperturas de ClariS, Kalafina, FictionJunction…
+  y la música del juego subida por jugadores. Como los álbumes mezclan ambos bandos, "Toda la banda sonora" usa `all.ids` (pistas sueltas
+  barajadas) en vez de listas. En la vista previa no cambia de lista: suena Decretum / Magia (`EX_TRY`), 15 s cada una (la transformación
+  empieza a los 14 s para que el modo cambie a los 15,5 s).
 - **Gemas oficiales** (4 dic): `soulgem.webp` = la Soul Gem de Madoka ("Mobcast Soul Gem (2)" de wiki.puella-magi.net, la que pasó el dueño);
   `sg-madoka/sayaka/mami/homura.webp` = las de Madoka, Sayaka, Mami y Homura de la misma serie; `griefseed.webp` = la Grief Seed de Gertrud (wiki.puella-magi.net,
   `File:Gertrud_Grief_Seed.png`); `w-doppel.webp` = la Doppel de Madoka (Magia Record, `doppel_w/doppel_100100_l.png`). La wiki de Fandom

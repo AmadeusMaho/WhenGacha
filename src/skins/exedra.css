@@ -262,10 +262,12 @@ html[data-skin="exedra"]:not([data-ex-witch]) .month { border-left: 1.5px solid 
 html[data-skin="exedra"]:not([data-ex-witch]) .month-band { background: rgba(255, 143, 184, .05); }
 html[data-skin="exedra"]:not([data-ex-witch]) .lane-empty { color: var(--g-ink2); font-style: italic; }
 html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner { overflow: hidden; }
-html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; pointer-events: none; opacity: .3;
-  background: url(/skins/exedra/rose-window.webp) center / contain no-repeat; transform: translate(-50%, -50%); animation: g-turn 120s linear infinite; }
-html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::after { content: ""; position: absolute; inset: 8px 10px; pointer-events: none; background: url(/skins/exedra/logo.webp) center / contain no-repeat;
-  filter: drop-shadow(0 1px 2px rgba(90, 30, 60, .45)); }
+/* Esquina (4 dic 2026, rehecha: el rosetón azul girando detrás de un logo diminuto parecía un fallo): blanco nacarado con un halo rosa, el logo
+   grande y nítido, y la puntilla rosa de la cabecera en el borde de abajo. En móvil (48 px de ancho) el logo no cabe: la Soul Gem de Madoka. */
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner.tl-corner { background: radial-gradient(ellipse 70% 85% at 50% 50%, #ffcfe2, rgba(255, 207, 226, 0) 72%), linear-gradient(#fff, #fff7fa); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none; background: var(--g-frill); opacity: .9; }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::after { content: ""; position: absolute; inset: 4px 10px 8px; pointer-events: none; background: url(/skins/exedra/logo.webp) center / contain no-repeat;
+  filter: drop-shadow(0 1px 1.5px rgba(120, 30, 70, .5)); }
 html[data-skin="exedra"]:not([data-ex-witch]) .tl-label { box-shadow: inset -1.5px 0 0 var(--g-line); }
 html[data-skin="exedra"]:not([data-ex-witch]) .tl-label-in strong { font-family: var(--ex-head); font-weight: 700; letter-spacing: .02em; color: var(--g-ink); }
 html[data-skin="exedra"]:not([data-ex-witch]) .tl-label-in small { color: var(--g-ink2); }
@@ -407,7 +409,7 @@ html[data-skin="exedra"]:not([data-ex-witch]) .pick.on .check { border-radius: 5
   box-shadow: 0 0 0 1.5px var(--g-gold), 0 0 10px rgba(255, 143, 184, .7); }
 html[data-skin="exedra"]:not([data-ex-witch]) .pick .avatar { box-shadow: 0 0 0 1.5px var(--g-pink); }
 html[data-skin="exedra"]:not([data-ex-witch]) .pick.wip .pick-txt { opacity: 1; color: var(--g-ink2); }
-@media (max-width: 700px) { html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::after { display: none; } html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::before { opacity: .5; width: 70px; height: 70px; } }
+@media (max-width: 700px) { html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::after { inset: 5px 4px 9px; background-image: url(/skins/exedra/sg-madoka.webp); filter: drop-shadow(0 0 5px rgba(255, 143, 184, .7)); } }
 
 /* Movimiento: al cambiar de pestaña, la luz de Madoka se abre desde arriba (con View Transitions, un círculo de borde suave que crece desde
    el centro de la cabecera; sin ellas, el contenido aparece). */
@@ -462,10 +464,17 @@ html[data-skin="exedra"][data-ex-witch] body:has(> .skin-live)::after { content:
 
 /* Cabecera: negra, con una cinta fina de runas magenta que corre debajo ("Puella Magi · Walpurgisnacht…" en runas de bruja). */
 html[data-skin="exedra"][data-ex-witch] .app > header { background: rgba(10, 7, 9, .95); border-bottom: 0; box-shadow: 0 8px 22px rgba(0, 0, 0, .6); }
-html[data-skin="exedra"][data-ex-witch] .app > header::after { content: var(--w-runes-txt); position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; pointer-events: none; overflow: hidden; white-space: nowrap;
-  font: 9px/14px var(--ex-runes); letter-spacing: .3em; color: var(--w-mag); background: #0a0709; box-shadow: 0 1px 0 rgba(255, 79, 163, .35); opacity: .9;
+/* La franja negra (::before) se queda quieta y el texto (::after) se desliza con transform encima. Antes se animaba text-indent en el propio
+   ::after y Chrome no repintaba el pseudo-elemento: el valor avanzaba pero la cinta se veía congelada (4 dic 2026). El texto mide cuatro
+   vueltas (más ancho que la pantalla incluso desplazado una); la cabecera, que ocupa todo el ancho, recorta lo que sobra con overflow-x: clip
+   (sin eso el móvil ensanchaba la página a 1500 px). clip no crea scroll ni recorta en vertical. */
+html[data-skin="exedra"][data-ex-witch] .app > header { overflow-x: clip; }
+html[data-skin="exedra"][data-ex-witch] .app > header::before { content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; pointer-events: none;
+  background: #0a0709; box-shadow: 0 1px 0 rgba(255, 79, 163, .35); }
+html[data-skin="exedra"][data-ex-witch] .app > header::after { content: var(--w-runes-txt); position: absolute; left: 0; bottom: -14px; width: max-content; height: 14px; pointer-events: none; white-space: nowrap;
+  font: 9px/14px var(--ex-runes); letter-spacing: .3em; color: var(--w-mag); opacity: .9; will-change: transform;
   animation: w-runes 40s linear infinite; }
-@keyframes w-runes { to { text-indent: calc(var(--w-runes-period, 1100px) * -1); } }
+@keyframes w-runes { to { transform: translateX(calc(var(--w-runes-period, 1100px) * -1)); } }
 html[data-skin="exedra"][data-ex-witch] main { padding-top: 22px; }
 html[data-skin="exedra"][data-ex-witch] .brand h1 { position: relative; font-family: var(--ex-goth); font-weight: 400; letter-spacing: .01em;
   background: linear-gradient(180deg, #ffd0e6 0%, var(--w-mag) 55%, #e0307f); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -663,8 +672,15 @@ html[data-skin="exedra"][data-ex-witch] .bport .p-time.hot { background: var(--w
 /* Ventana del evento: las mariposas de Gertrud revolotean en la esquina; las cabeceras de sección, como los títulos (gótica y runas). */
 html[data-skin="exedra"][data-ex-witch] .modal { background-color: #110c10; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 24px 60px rgba(0, 0, 0, .8), 0 0 50px rgba(255, 79, 163, .12); }
 html[data-skin="exedra"][data-ex-witch] .modal-hero { position: relative; background: radial-gradient(ellipse at 50% 0, #3b1230, #110c10 75%); }
-html[data-skin="exedra"][data-ex-witch] .modal-hero::after { content: ""; position: absolute; right: 58px; top: 8px; width: 110px; height: 120px; pointer-events: none; opacity: .9;
-  background: url(/skins/exedra/w-adelbert.webp) center / contain no-repeat; animation: w-sway 4s ease-in-out infinite alternate; }
+/* Las mariposas iban sueltas arriba a la derecha, encima del arte del juego, y se confundían con él (parecía un fallo; 4 dic 2026, dueño).
+   Ahora van en un medallón negro con aro magenta (como los retratos de brujas de las pestañas), abajo a la derecha junto al título, que deja
+   su hueco: se ve como adorno a propósito sobre cualquier arte. */
+html[data-skin="exedra"][data-ex-witch] .modal-hero::after { content: ""; position: absolute; right: 16px; bottom: 12px; z-index: 2; width: 76px; height: 76px; border-radius: 50%; pointer-events: none;
+  background: url(/skins/exedra/w-adelbert.webp) 50% 40% / 80% auto no-repeat, radial-gradient(circle, #2a0f22, #0a0709 72%);
+  box-shadow: 0 0 0 2px var(--w-mag), 0 0 0 4px #0a0709, 0 0 16px rgba(255, 79, 163, .55); animation: w-sway 4s ease-in-out infinite alternate; }
+html[data-skin="exedra"][data-ex-witch] .modal-hero .modal-title { padding-right: 90px; }
+@media (max-width: 600px) { html[data-skin="exedra"][data-ex-witch] .modal-hero::after { width: 52px; height: 52px; right: 10px; bottom: 10px; }
+  html[data-skin="exedra"][data-ex-witch] .modal-hero .modal-title { padding-right: 62px; } }
 html[data-skin="exedra"][data-ex-witch] .modal-body h3 small { color: var(--muted); }
 html[data-skin="exedra"][data-ex-witch] :is(.modal > .close, .modal .x, .support-x, .modal-close, .gcard-hero .x.corner) { border: 0; border-radius: 50%; background: #0a0709 !important; color: var(--w-mag);
   box-shadow: 0 0 0 1.5px var(--w-mag), 0 0 10px rgba(255, 79, 163, .4); }
@@ -684,7 +700,10 @@ html[data-skin="exedra"][data-ex-witch] .pick .check { border-radius: 50%; backg
 html[data-skin="exedra"][data-ex-witch] .pick.on .check { background: var(--w-yel); color: #1a1405; box-shadow: 0 0 10px rgba(242, 227, 92, .6); }
 html[data-skin="exedra"][data-ex-witch] .pick .avatar { box-shadow: 0 0 0 1.5px var(--w-mag); }
 html[data-skin="exedra"][data-ex-witch] .pick.wip .pick-txt { opacity: 1; color: #a89aa4; }
-@media (max-width: 700px) { html[data-skin="exedra"][data-ex-witch] .tl-corner::before { content: "M"; font-size: 1.6rem; margin-top: -.5em; } html[data-skin="exedra"][data-ex-witch] .tl-corner::after { display: none; } }
+/* Móvil: la Grief Seed en vez del título (como la Soul Gem en chica mágica). */
+@media (max-width: 700px) { html[data-skin="exedra"][data-ex-witch] .tl-corner::before { display: none; }
+  html[data-skin="exedra"][data-ex-witch] .tl-corner::after { content: ""; inset: 6px 4px; margin: 0; background: url(/skins/exedra/griefseed.webp) center / contain no-repeat;
+    filter: drop-shadow(0 0 5px rgba(255, 79, 163, .6)); } }
 
 /* Al cambiar de pestaña (4 dic 2026, dueño: el ojo rojo que se cerraba a saltos era brusco): un fundido suave. La página vieja se apaga hacia
    un violeta oscuro y la nueva sale de ese mismo tono, sin máscaras ni fotogramas. Solo con View Transitions (Chrome/Edge); sin ellas, el cambio

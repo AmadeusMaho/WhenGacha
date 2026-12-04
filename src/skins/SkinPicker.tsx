@@ -152,7 +152,10 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
     let next: 'girl' | 'witch' = 'witch'
     let t: ReturnType<typeof setTimeout>
     const step = (ms: number) => { t = setTimeout(() => { previewExMode(next); next = next === 'witch' ? 'girl' : 'witch'; step(15_000) }, ms) }
-    step(15_500)
+    // La música suena de 0,5 s a 30,5 s y la canción cambia cuando cambia el modo, que es 1,5 s DESPUÉS de empezar la transformación
+    // (exTransform.ts). Empezándola a los 14 s, el cambio cae a los 15,5 s: 15 s de Decretum y 15 s de Magia (4 dic 2026, dueño: antes
+    // empezaba a los 15,5 s y Decretum se quedaba 16,5 s y Magia solo 13,5 s).
+    step(14_000)
     return () => { clearTimeout(t); endExPreview() }
   }, [exCycle])
   // Posición del menú en pantalla, medida al abrirlo y fija mientras está abierto: cada skin tiene otra altura de cabecera, y con la
