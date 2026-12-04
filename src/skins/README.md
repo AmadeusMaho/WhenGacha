@@ -756,7 +756,7 @@ oficial y en volumen, y la vista previa cambia de modo sola.
   - Destacados en la carta dorada de gema (`card-gold.webp`). La tarjeta del banner va en ciruela oscuro con texto claro.
 - **Bruja: negro con los colores ácidos de Gekidan Inu Curry**: magenta `#ff4fa3`, amarillo `#f2e35c`, menta `#7ef0c8`. Títulos en letra gótica
   (UnifrakturMaguntia, nunca en mayúsculas: en gótica no se leen) con una fila de **runas de bruja** detrás (`runes.ttf`; `contain: inline-size` para
-  que no estire el título cuando va en una fila); cinta fina de runas bajo la cabecera (franja quieta en `header::before` y texto que se desliza con `transform` en `header::after`; la cabecera recorta con `overflow-x: clip`. **No animar `text-indent` en el pseudo-elemento**: Chrome no lo repinta y la cinta se veía congelada, 4 dic 2026); lunares de Charlotte en lo transcurrido y en la barra de
+  que no estire el título cuando va en una fila); cinta fina de runas bajo la cabecera (franja quieta en `header::before` y texto que se desliza con `transform` en `header::after`; la cabecera recorta con `overflow-x: clip`. **No animar `text-indent` en el pseudo-elemento**: Chrome no lo repinta y la cinta se veía congelada, 4 dic 2026); títulos de sección con los nombres de las brujas en runas amarillas tenues y, dentro de tarjetas, columnas y ventanas, una fila de lunares (para no repetir la cinta magenta de la cabecera); lunares de Charlotte en lo transcurrido y en la barra de
   progreso; pestañas con el retrato redondo de una bruja (gris salvo la elegida); destacados recortados en estrella como pegatinas; Gertrud y
   Candeloro en los bordes, mariposas de Gertrud cruzando y, en la ventana del evento, dentro de un medallón negro con aro magenta abajo a la
   derecha (sueltas sobre el arte parecían un fallo); Charlotte asomando en el pie; "Magia / Exedra" en gótica en la esquina de la línea de tiempo
@@ -780,7 +780,7 @@ oficial y en volumen, y la vista previa cambia de modo sola.
   películas, Magia Record, Exedra): pistas de "Music Collection" del canal oficial de Yuki Kajiura, aperturas de ClariS, Kalafina, FictionJunction…
   y la música del juego subida por jugadores. Como los álbumes mezclan ambos bandos, "Toda la banda sonora" usa `all.ids` (pistas sueltas
   barajadas) en vez de listas. En la vista previa no cambia de lista: suena Decretum / Magia (`EX_TRY`), 15 s cada una (la transformación
-  empieza a los 14 s para que el modo cambie a los 15,5 s).
+  empieza a los 14 s para que el modo cambie a los 15,5 s). Con el reproductor abierto, cambiar de modo carga la lista del otro: si sonaba, sigue sonando; si estaba en pausa, queda cargada sin arrancar (`autoRef`, `autoplay=0`).
 - **Gemas oficiales** (4 dic): `soulgem.webp` = la Soul Gem de Madoka ("Mobcast Soul Gem (2)" de wiki.puella-magi.net, la que pasó el dueño);
   `sg-madoka/sayaka/mami/homura.webp` = las de Madoka, Sayaka, Mami y Homura de la misma serie; `griefseed.webp` = la Grief Seed de Gertrud (wiki.puella-magi.net,
   `File:Gertrud_Grief_Seed.png`); `w-doppel.webp` = la Doppel de Madoka (Magia Record, `doppel_w/doppel_100100_l.png`). La wiki de Fandom

@@ -163,7 +163,7 @@ html[data-skin="exedra"]:not([data-ex-witch]) .seg { padding: 2px; gap: 3px; }
 html[data-skin="exedra"]:not([data-ex-witch]) .seg button { border-radius: 999px; color: var(--g-ink); }
 html[data-skin="exedra"]:not([data-ex-witch]) :is(.chip.on, .seg button.on, .ichip.on:not(.banner):not(.event):not(.challenge), .fopt.on),
 html[data-skin="exedra"]:not([data-ex-witch]) :is(.chip.on, .seg button.on):hover { background: var(--g-pink-b) !important; color: #fff; border-color: #c8336f; box-shadow: 0 2px 8px rgba(169, 31, 85, .3); }
-html[data-skin="exedra"]:not([data-ex-witch]) :is(.up-chip .up-chip-t, .up-chip.more, .codes-chip *) { color: var(--g-ink) !important; text-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.up-chip .up-chip-t, .up-chip.more, .codes-chip :not(.cc-new)) { color: var(--g-ink) !important; text-shadow: none; }
 html[data-skin="exedra"]:not([data-ex-witch]) .up-chip b { color: var(--g-pink-t) !important; }
 html[data-skin="exedra"]:not([data-ex-witch]) .goto-t { color: var(--g-pink-t); }
 html[data-skin="exedra"]:not([data-ex-witch]) .btn.goto-btn { color: var(--g-pink-t) !important; border-color: var(--g-pink) !important; }
@@ -435,6 +435,7 @@ html[data-skin="exedra"][data-ex-witch] {
   /* Lunares de Charlotte (amarillo sobre magenta), para lo transcurrido y la barra de progreso. */
   --w-dots: radial-gradient(circle, var(--w-yel) 0 2px, transparent 2.6px) 0 0 / 9px 9px, radial-gradient(circle, var(--w-yel) 0 2px, transparent 2.6px) 4.5px 4.5px / 9px 9px;
   /* Cuatro veces la misma frase: la cinta bajo la cabecera avanza exactamente una (exMode.ts mide su ancho en --w-runes-period) y empalma. */
+  --w-witches-txt: "CHARLOTTE · GERTRUD · OKTAVIA VON SECKENDORFF · ELSA MARIA · CANDELORO · ELLY · PATRICIA · ROBERTA · WALPURGISNACHT · ";
   --w-runes-txt: "PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · ";
   --bg: #0a0709; --panel: rgba(15, 11, 14, .94); --panel2: rgba(24, 18, 26, .96); --line: rgba(255, 79, 163, .2);
   --text: #f5eef2; --muted: #c9bcc5; --acc: var(--w-mag); --acc2: var(--w-yel); --warn: #f2e35c; --good: #7ef0c8; --bad: #ff8aa8; --live-fx: rgba(255, 79, 163, .7);
@@ -553,8 +554,16 @@ html[data-skin="exedra"][data-ex-witch] h3::before { content: ""; flex: none; wi
   box-shadow: 0 0 8px rgba(255, 79, 163, .55); }
 html[data-skin="exedra"][data-ex-witch] h3:not(:has(> button, > .btn, > a))::after { content: var(--w-runes-txt); flex: 1 1 0; min-width: 0; margin-left: 12px; overflow: hidden; white-space: nowrap;
   contain: inline-size; /* sin ancho propio: no estira el título cuando va en una fila ("Tus gachas" junto a "Ordenar") */
-  font: 10px/1 var(--ex-runes); letter-spacing: .3em; color: var(--w-mag); opacity: .6;
+  font: 10px/1 var(--ex-runes); letter-spacing: .3em; color: var(--w-yel); opacity: .42;
   -webkit-mask: linear-gradient(90deg, #000 40%, transparent); mask: linear-gradient(90deg, #000 40%, transparent); }
+/* Menos runas (4 dic 2026, dueño): con la cinta magenta de la cabecera y una fila igual detrás de cada título salían cinco o seis filas
+   idénticas por pantalla. Ahora los títulos de sección llevan otra frase ("Oktavia von Seckendorff…", los nombres de las brujas) en amarillo
+   tenue, y los títulos de dentro (tarjetas, columnas de la calculadora, ventana del evento) una fila de lunares de Charlotte en su lugar. */
+html[data-skin="exedra"][data-ex-witch] h3:not(:has(> button, > .btn, > a))::after { content: var(--w-witches-txt); }
+html[data-skin="exedra"][data-ex-witch] :is(.gcard-body, .plan-col, .modal-body, .sheet, .support-dialog) h3:not(:has(> button, > .btn, > a))::after {
+  content: ""; align-self: center; height: 7px; font-size: 0; opacity: .7;
+  background: radial-gradient(circle, var(--w-yel) 0 1.7px, transparent 2.3px) 0 50% / 12px 7px repeat-x,
+    radial-gradient(circle, var(--w-mag) 0 1.7px, transparent 2.3px) 6px 50% / 12px 7px repeat-x; }
 html[data-skin="exedra"][data-ex-witch] h3 small { color: var(--muted); font-family: var(--ex-body); letter-spacing: .01em; }
 html[data-skin="exedra"][data-ex-witch] h3:has(> .sec-ico)::before { display: none; }
 html[data-skin="exedra"][data-ex-witch] h3 > .sec-ico { color: var(--w-mag); }

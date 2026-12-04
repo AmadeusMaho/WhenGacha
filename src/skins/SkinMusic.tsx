@@ -630,7 +630,8 @@ function pickTrack(lists: [string, number][]): { list: string; index: number } {
   return { list: lists[0][0], index: 0 }
 }
 
-const API = () => `&${COMMON}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
+/** `auto` = false: la ventana carga la lista en pausa (Magia Exedra al cambiar de modo con la música parada; ver `autoRef`). */
+const API = (auto = true) => `&${auto ? COMMON : COMMON.replace('autoplay=1', 'autoplay=0')}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
 /** URL del reproductor. "Todas": una lista concreta con la API de la ventana (`enablejsapi`); la posición la pone `playVideoAt` al estar
  *  lista (YouTube ignora `index` en la URL). */
 /** Vídeos de "Populares" (o de la lista del juego), con `first` delante en la vista previa. */
@@ -641,14 +642,14 @@ function idsOf(m: Music, mode: Mode, preview: boolean): string[] {
 /** La ventana de YouTube solo carga 200 vídeos de `playlist` (comprobado 18 nov 2026: de 416 dice 200). Las listas más largas (FGO, solo el
  *  juego) se reparten en bloques de 200 y, al acabar uno, se carga el siguiente (ver el efecto de "Populares"). */
 const CHUNK = 200
-function srcOf(m: Music, mode: Mode, list: string | undefined, preview = false, chunk = 0): string {
+function srcOf(m: Music, mode: Mode, list: string | undefined, preview = false, chunk = 0, auto = true): string {
   if (mode !== 'all' || m.all.ids) {
     const ids = idsOf(m, mode, preview).slice(chunk * CHUNK, (chunk + 1) * CHUNK)
     // `firstStart`: segundo en que empieza la primera canción de la vista previa (YouTube lo aplica solo al primer vídeo de la lista).
     const at = preview && m.first && m.firstStart && chunk === 0 ? `&start=${m.firstStart}` : ''
-    return `${BASE}${ids[0]}?playlist=${ids.join(',')}${at}${API()}`
+    return `${BASE}${ids[0]}?playlist=${ids.join(',')}${at}${API(auto)}`
   }
-  return list ? `${BASE}videoseries?list=${list}${API()}` : ''
+  return list ? `${BASE}videoseries?list=${list}${API(auto)}` : ''
 }
 
 /**
@@ -777,13 +778,21 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
     want.current = t.index
     setList(t.list)
   }, [open, mode, m, byLists])
-  const src = m && open ? srcOf(m, mode, list, preview, chunk) : ''
+  // Magia Exedra: al cambiar entre chica mágica y bruja con el reproductor abierto se carga la lista del otro modo (4 dic 2026, dueño). Si algo
+  // sonaba, sigue sonando la nueva; si estaba en pausa, la nueva queda cargada sin empezar sola. Al abrir el reproductor se vuelve a autoplay.
+  const playingRef = useRef(false)
+  const autoRef = useRef(true)
+  const lastExm = useRef(exm)
+  if (lastExm.current !== exm) { lastExm.current = exm; autoRef.current = !open || playingRef.current }
+  if (!open) autoRef.current = true
+  const src = m && open ? srcOf(m, mode, list, preview, chunk, autoRef.current) : ''
   // Si suena de verdad y a qué volumen (1 dic 2026, dueño: el ecualizador de Endfield se movía aunque no sonara nada). El audio va dentro de la
   // ventana de YouTube (otro origen): no se puede analizar, así que no hay espectro real. Lo que sí dice YouTube en sus mensajes es el estado
   // (onStateChange, o playerState en infoDelivery: 1 = sonando, 2 = pausa, 0 = terminado, 3 = cargando) y el volumen (volume 0–100 y muted).
   // El aparato recibe `data-playing` solo mientras suena y no está en silencio, y `--tv-level` (0–1) con el volumen: lo animado de cada skin
   // (las barras de Endfield, los carretes del casete de Reverse: 1999) se mueve solo entonces y con esa fuerza (skins.css).
   const [audio, setAudio] = useState<{ on: boolean; level: number }>({ on: false, level: 1 })
+  useEffect(() => { playingRef.current = audio.on }, [audio.on])
   useEffect(() => {
     setAudio({ on: false, level: 1 })
     if (!open) return
