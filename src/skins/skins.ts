@@ -123,7 +123,9 @@ export const FONDOS: Record<string, string[]> = {
     'hatsune-miku-playing-with-water', 'kagamine-len', 'gumi-poker-face-vocaloid', 'miku-birthday', 'rin-kagamine-vocaloid-hd',
     'kagamine-rin-vocaloid-hd'
   ],
-  exedra: [],
+  exedra: [
+    '4k'
+  ],
   exedrawitch: [],
   navidad: [
     'christmas-trees', 'anime-christmas', 'genshin-christmas', 'niko-holiday', 'hu-tao-winter'
