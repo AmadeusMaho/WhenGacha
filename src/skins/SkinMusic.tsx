@@ -543,7 +543,7 @@ const MUSIC: Record<string, Music> = {
 }
 
 /** Skins con reproductor temático compacto (además de ZZZ, que tiene la tele): HSR funda de vinilo, Genshin pergamino, NIKKE el teléfono del
- *  comandante, WuWa el sintonizador de Frecuencia, Arknights ficha de PRTS, Uma entrada del Winning Live, Blue Archive una conversación de MomoTalk,
+ *  comandante, WuWa el sintonizador de Frecuencia, Arknights la mesa de mezclas de Monster Siren Records (faders, vúmetro y ON AIR), Uma entrada del Winning Live, Blue Archive una conversación de MomoTalk,
  *  PGR el reproductor de CD del juego (caja, disco girando y brazo), FGO CHALDEAS (el globo en la esfera armilar, sobre su
  *  plataforma holográfica), Persona 5X el móvil del Ladrón Fantasma (chat de bocadillos recortados), Endfield una ventana del juego
  *  ("// DIJIANG RADIO", cerrar redondo, corchetes amarillos y el interruptor ON/OFF de Ajustes como modos), Reverse: 1999 una radio de capilla de los
@@ -855,6 +855,9 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
           {/* Magia Exedra (modo bruja): la cinta de runas que corre encima del aparato. El texto va dos veces y se desplaza justo la mitad de su
               ancho, así el bucle empalma sin salto (con text-indent a una medida fija saltaba al volver a empezar). Solo se ve en modo bruja. */}
           {skin === 'exedra' && <i className="ex-runes" aria-hidden><b>{EX_RUNES}{EX_RUNES}</b></i>}
+          {/* Arknights (5 dic 2026), la mesa de mezclas de Monster Siren Records: la placa del estudio con la pegatina de Penguin Logistics
+              (Emperor produce para MSR). Solo decoración; diseño en skins.css. */}
+          {skin === 'arknights' && <i className="ak-plate" aria-hidden />}
           {/* FGO (16 nov 2026): los aros de la esfera armilar de CHALDEAS, con VOLUMEN: cada aro es una pila de capas separadas en
               profundidad (preserve-3d); de frente coinciden y de canto forman una banda gruesa, no una hoja de papel. Solo gira el aro
               (transform), sin repintar. Van detrás del vídeo (skins.css, "Fate/Grand Order"). */}

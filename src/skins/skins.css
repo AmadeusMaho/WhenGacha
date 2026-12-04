@@ -243,7 +243,8 @@ html[data-skin="wuwa"] .music-modes button.on { box-shadow: inset 2px 0 0 var(--
 html[data-skin="nikke"] .music-modes button { border-radius: 999px; }
 html[data-skin="nikke"] .music-modes button.on { background: rgba(127, 203, 255, .16); box-shadow: inset 0 0 0 1px var(--acc2); }
 html[data-skin="nikke"] .music-modes button.on svg { color: var(--acc2); }
-html[data-skin="arknights"] .music-dock { border-radius: 0; border: 0; background: #16171a; box-shadow: inset 2px 0 0 rgba(255, 255, 255, .85), 0 0 0 1px rgba(255, 255, 255, .12), 0 14px 40px rgba(0, 0, 0, .6);
+/* Solo el reproductor sencillo: el temático (.tv) es la mesa de mezclas de MSR (más abajo). */
+html[data-skin="arknights"] .music-dock:not(.tv) { border-radius: 0; border: 0; background: #16171a; box-shadow: inset 2px 0 0 rgba(255, 255, 255, .85), 0 0 0 1px rgba(255, 255, 255, .12), 0 14px 40px rgba(0, 0, 0, .6);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
 html[data-skin="arknights"] .music-head { box-shadow: inset 0 -3px 0 var(--ak-yel); }
 html[data-skin="arknights"] .music-title b { font-family: var(--ak-head); letter-spacing: .08em; }
@@ -511,28 +512,85 @@ html[data-skin="arknights"] .music-modes button.on svg { color: var(--ak-yel); }
 .tv-wuwa .tv-slot { letter-spacing: .12em; font-size: .58rem; contain: inline-size; }
 @media (prefers-reduced-motion: reduce) { .music-dock.tv-wuwa .tv-grille { animation: none; } }
 
-/* --- Arknights: ficha de PRTS. Chapa carbón con la esquina cortada y el canto blanco de los diálogos del juego; a la izquierda la pestaña
-   amarilla con el título en vertical; abajo, interruptores de palanca y la franja de precaución. --- */
-.music-dock.tv-arknights { --tv-on: var(--ak-yel, #ffd23f); --tv-r: 0;
-  --tv-body: linear-gradient(180deg, #2a2c31, #1b1c1f); --tv-body-sh: inset 2px 0 0 rgba(255, 255, 255, .85), inset 0 0 0 1px rgba(255, 255, 255, .12);
-  --tv-bezel: #121316; --tv-bezel-sh: inset 0 0 0 1px #3a3d43; --tv-bezel-r: 0; --tv-screen-r: 0; --tv-screen-bg: #0c0d0f;
-  --tv-btn: #0c0d0f; --tv-btn-ink: #e8eaec; --tv-btn-sh: inset 0 0 0 1px #3a3d43; --tv-btn-r: 0; --tv-power: #ffd23f; --tv-power-glow: rgba(255, 210, 63, .6);
-  --tv-slot: #ffd23f; --tv-slot-ink: #15171a; --tv-slot-sh: none; --tv-slot-r: 0; --tv-slot-ico: 'PRTS // '; --tv-font: var(--ak-num, 'Barlow'), 'Barlow', sans-serif;
-  grid-template-columns: 24px 22px 22px minmax(0, 1fr) 24px 24px; grid-template-areas: "lcd scr scr scr scr scr" "pwr k1 k2 st nx ej";
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
-.tv-arknights .tv-slot { width: auto; height: auto; padding: 8px 0; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg);
-  font-family: var(--ak-head, 'Barlow'); font-weight: 700; letter-spacing: .12em; }
-/* Tornillos del marco. */
-.tv-arknights .tv-bezel::before, .tv-arknights .tv-bezel::after { content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #8a9099, #3a3d43 70%); }
-.tv-arknights .tv-bezel::before { top: 0; left: 0; } .tv-arknights .tv-bezel::after { bottom: 0; right: 0; }
-/* Interruptores de palanca: la palanca (i) sube al elegirla y se pone amarilla. */
-.tv-arknights .tv-knob::before { width: 14px; height: 22px; border-radius: 2px; background: #0c0d0f; box-shadow: inset 0 0 0 1px #3a3d43; }
-.tv-arknights .tv-knob.on::before { box-shadow: inset 0 0 0 1px #ffd23f; }
-.tv-arknights .tv-knob i { display: block; width: 10px; height: 8px; border-radius: 1px; background: linear-gradient(180deg, #9aa0a8, #4a5058); transform: translateY(5px); }
-.tv-arknights .tv-knob.on i { transform: translateY(-5px); background: linear-gradient(180deg, #ffe27a, #d9a91a); }
+/* --- Arknights: la MESA DE MEZCLAS del estudio de MONSTER SIREN RECORDS (5 dic 2026). MSR es la discográfica más grande de Terra y el sello
+   real de la música de Arknights; Emperor (el jefe de Penguin Logistics) produce para ella y Sora es una de sus idols. Antes fue una ficha de
+   PRTS (floja) y una pantalla de combate (el DP subía pero no servía para nada): aquí cada pieza hace algo. Arriba, el rótulo MONSTER SIREN
+   (msr-logo.svg, de su web oficial) y el piloto ON AIR, que se enciende al sonar; el vídeo es el monitor del estudio; la pantalla LCD ámbar
+   muestra la pista; los modos son dos canales con su fader (el elegido arriba, con el LED encendido); el vúmetro de LEDs sigue al volumen
+   (--tv-level); a la derecha, teclas de goma: siguiente pista, cambiar de lado y apagar. --- */
+.music-dock.tv-arknights { --tv-on: #ffd23f; --tv-r: 4px;
+  --tv-body: radial-gradient(circle, #6b6f77 0 1.6px, #2a2c31 2px, transparent 2.6px) 6px 6px / calc(100% - 12px) calc(100% - 12px) space,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px), linear-gradient(180deg, #2b2d32, #18191c);
+  --tv-body-sh: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px #0b0c0e, 0 16px 40px rgba(0, 0, 0, .55);
+  --tv-bezel: #050506; --tv-bezel-sh: none; --tv-bezel-r: 3px; --tv-screen-r: 1px; --tv-screen-bg: #000;
+  --tv-btn: linear-gradient(180deg, #3a3d43, #24262b); --tv-btn-ink: #e8eaec; --tv-btn-sh: inset 0 1px 0 rgba(255, 255, 255, .15), 0 2px 0 #0b0c0e; --tv-btn-r: 4px;
+  --tv-power: #e8eaec; --tv-power-glow: transparent;
+  --tv-slot: transparent; --tv-slot-ink: #ffb347; --tv-slot-sh: none; --tv-slot-r: 0; --tv-slot-ico: ''; --tv-font: var(--ak-num, 'Barlow'), 'Barlow', sans-serif;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px 28px; grid-template-rows: auto auto 24px 22px 22px 22px;
+  grid-template-areas: "scr scr scr scr" "lcd lcd lcd lcd" "kn kn kn kn" "k1 k2 st nx" "k1 k2 st ej" "k1 k2 st pwr";
+  row-gap: 6px; column-gap: 6px; padding: 28px 12px 14px; }
+/* La placa del estudio (SkinMusic.tsx, .ak-plate): chapa atornillada con "MSR STUDIO A · TERRA" grabado y, pegada encima, algo torcida, la
+   pegatina de Penguin Logistics, al principio de la placa y dentro de ella (encima de los botones se veía rara). Solo decoración. */
+.tv-arknights .ak-plate { grid-area: kn; position: relative; z-index: 1; display: flex; justify-self: stretch; width: auto; margin: 0; align-items: center; padding: 0 14px 0 40px; border-radius: 2px;
+  background: radial-gradient(circle, #9aa0a8 0 1.4px, #3a3d43 1.8px, transparent 2.3px) 4px 50% / 6px 6px no-repeat, radial-gradient(circle, #9aa0a8 0 1.4px, #3a3d43 1.8px, transparent 2.3px) calc(100% - 4px) 50% / 6px 6px no-repeat,
+    linear-gradient(180deg, #4a4d54, #33363c 50%, #2a2c31); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -1px 0 rgba(0, 0, 0, .5), 0 1px 2px rgba(0, 0, 0, .5); }
+.tv-arknights .ak-plate::before { content: 'MSR STUDIO A · TERRA'; font: 700 8px/1 var(--ak-num, 'Barlow'), sans-serif; letter-spacing: .24em; color: #1a1b1f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .22); }
+.tv-arknights .ak-plate::after { content: ''; position: absolute; left: 14px; top: 2px; width: 17px; height: 20px; border-radius: 3px; transform: rotate(-6deg);
+  background: url(/skins/arknights/penguin.webp) 50% 45% / 13px auto no-repeat, #121316; box-shadow: 0 0 0 2px #e8eaec, 0 3px 5px rgba(0, 0, 0, .5); }
+/* Cabecera: MONSTER SIREN a la izquierda; el piloto ON AIR a la derecha (apagado en pausa, rojo encendido al sonar). */
+.tv-arknights.music-dock::before { content: ''; position: absolute; left: 13px; top: 9px; width: 96px; height: 13px; z-index: 1; pointer-events: none;
+  background: url(/skins/arknights/msr-logo.svg) 0 50% / contain no-repeat; opacity: .92; }
+.tv-arknights.music-dock::after { content: 'ON AIR'; position: absolute; right: 12px; top: 7px; z-index: 1; pointer-events: none; padding: 0 6px; border-radius: 3px;
+  font: 700 8px/15px var(--ak-num, 'Barlow'), sans-serif; letter-spacing: .2em; color: #8f959e; background: #121316; box-shadow: inset 0 0 0 1px #3a3d43; }
+.music-dock.tv-arknights[data-playing]::after { color: #fff; background: #d8262f; box-shadow: inset 0 0 0 1px #ff6b6b, 0 0 10px rgba(255, 60, 60, .75); animation: ak-tv-air 2s ease-in-out infinite; }
+@keyframes ak-tv-air { 50% { box-shadow: inset 0 0 0 1px #ff6b6b, 0 0 4px rgba(255, 60, 60, .4); } }
+/* El monitor del estudio: marco negro con un filo claro arriba (fuera del vídeo: nada encima, norma de YouTube). */
+.tv-arknights .tv-bezel { padding: 4px; box-shadow: inset 0 0 0 1px #2a2c31, 0 1px 0 rgba(255, 255, 255, .08); }
+.tv-arknights .tv-bezel::before, .tv-arknights .tv-bezel::after { display: none; }
+/* La pantalla LCD de la mesa: ámbar sobre negro, "TRK" delante. */
+.tv-arknights .tv-slot { display: flex; align-items: center; gap: 6px; width: 100%; height: 24px; padding: 0 8px; border-radius: 3px; writing-mode: horizontal-tb; transform: none;
+  background: linear-gradient(170deg, rgba(255, 255, 255, .07) 0 38%, transparent 40%), linear-gradient(180deg, #120b03, #1c1205);
+  box-shadow: inset 0 0 0 1px #3a2a10, inset 0 0 12px rgba(255, 140, 0, .12), 0 1px 0 rgba(255, 255, 255, .06);
+  font: 400 .72rem/24px var(--ak-num, 'Barlow'), monospace; letter-spacing: .08em; color: #ffb347; text-shadow: 0 0 6px rgba(255, 150, 40, .55); text-transform: uppercase; }
+.tv-arknights .tv-slot::before { content: 'TRK'; flex: none; font-size: .56rem; letter-spacing: .18em; color: #c77a1e; }
+.tv-arknights .tv-slot span { min-width: 0; overflow: hidden; color: inherit; }
+/* Canales con fader: la ranura (::before), el capuchón (i) arriba si el canal está elegido y abajo si no, el LED (::after) y el nombre. */
+.tv-arknights .tv-knob { justify-self: stretch; align-self: stretch; position: relative; display: block; height: auto; padding: 0; border-radius: 4px;
+  background: linear-gradient(180deg, #1d1f23, #141518); box-shadow: inset 0 0 0 1px #0b0c0e, inset 0 1px 0 rgba(255, 255, 255, .06); }
+.tv-arknights .tv-knob::before { content: ''; display: block; position: absolute; left: 50%; top: 14px; bottom: 20px; width: 4px; height: auto; margin-left: -2px; border-radius: 2px;
+  background: #050506; box-shadow: inset 0 0 0 1px #2a2c31; }
+.tv-arknights .tv-knob i { display: block; position: absolute; left: 50%; bottom: 20px; width: 24px; height: 12px; margin-left: -12px; border-radius: 2px;
+  background: linear-gradient(180deg, #f4f5f6 0 45%, #9aa0a8 45% 55%, #d8dbde 55%); box-shadow: 0 2px 3px rgba(0, 0, 0, .6);
+  transform: none; transition: bottom .35s cubic-bezier(.3, 1.4, .5, 1); }
+.tv-arknights .tv-knob.on i { bottom: calc(100% - 26px); }
+.tv-arknights .tv-knob::after { content: ''; position: absolute; left: 6px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: #3a2e12; box-shadow: inset 0 0 0 1px #0b0c0e; }
+.tv-arknights .tv-knob.on::after { background: #ffd23f; box-shadow: 0 0 6px #ffd23f; }
 .tv-arknights .tv-knob svg { display: none; }
-.tv-arknights .tv-power:hover { color: #ff8a8a; }
-.tv-arknights .tv-deco { grid-area: st; position: relative; align-self: center; width: 100%; height: 8px; background: repeating-linear-gradient(-45deg, #ffd23f 0 5px, #15171a 5px 10px); }
+.tv-arknights .tv-knob span { position: absolute; left: 0; right: 0; bottom: 3px; width: auto; height: 13px; clip-path: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 3px; color: #c9ccd1; font: 700 8px/13px var(--ak-num, 'Barlow'), sans-serif; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
+.tv-arknights .tv-knob.on span { color: #ffd23f; }
+.tv-arknights .tv-knob:hover:not(.on) i { bottom: 26px; }
+.tv-arknights .tv-knob:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
+/* Vúmetro: dos columnas de LEDs (verde, amarillo arriba, rojo en la cima); en pausa, apagados; al sonar, suben con el volumen y oscilan. */
+.tv-arknights .tv-deco { grid-area: st; position: relative; inset: auto; display: block; justify-self: stretch; align-self: stretch; width: auto; height: auto; border-radius: 3px; background: #0b0c0e; box-shadow: inset 0 0 0 1px #2a2c31; }
+.tv-arknights .tv-deco::before, .tv-arknights .tv-deco::after { content: ''; position: absolute; top: 5px; bottom: 5px; width: 9px; border-radius: 1px;
+  background: repeating-linear-gradient(0deg, #2a2c31 0 3px, transparent 3px 5px); }
+.tv-arknights .tv-deco::before { left: 6px; } .tv-arknights .tv-deco::after { right: 6px; }
+.music-dock.tv-arknights[data-playing] .tv-deco::before, .music-dock.tv-arknights[data-playing] .tv-deco::after { --ak-v: calc(18% + var(--tv-level, .6) * 82%);
+  background: linear-gradient(0deg, transparent var(--ak-h, 50%), #2a2c31 var(--ak-h, 50%)), linear-gradient(0deg, #3ddc84 0 60%, #ffd23f 60% 85%, #ff4d4d 85%);
+  -webkit-mask: repeating-linear-gradient(0deg, #000 0 3px, transparent 3px 5px); mask: repeating-linear-gradient(0deg, #000 0 3px, transparent 3px 5px);
+  animation: ak-tv-vu .5s ease-in-out infinite alternate; }
+.music-dock.tv-arknights[data-playing] .tv-deco::after { animation-duration: .43s; animation-delay: -.2s; }
+@property --ak-h { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+@keyframes ak-tv-vu { 0% { --ak-h: calc(var(--ak-v) * .55); } 40% { --ak-h: var(--ak-v); } 70% { --ak-h: calc(var(--ak-v) * .75); } 100% { --ak-h: calc(var(--ak-v) * .92); } }
+/* Teclas de goma: siguiente pista, cambiar de lado y apagar (con el piloto rojo). */
+.tv-arknights :is(.tv-power, .tv-eject) { width: 28px; height: 22px; justify-self: stretch; font-size: .7rem; }
+.tv-arknights :is(.tv-power, .tv-eject):active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+.tv-arknights .tv-power { color: #ff6b6b; }
+.tv-arknights :is(.tv-power, .tv-eject):hover { color: #ffd23f; }
+@media (prefers-reduced-motion: reduce) { .music-dock.tv-arknights[data-playing]::after, .music-dock.tv-arknights[data-playing] .tv-deco::before,
+  .music-dock.tv-arknights[data-playing] .tv-deco::after { animation: none; } .tv-arknights .tv-knob i { transition: none; } }
 
 /* --- Umamusume: entrada del Winning Live. Entrada blanca con el marco del vídeo en degradado verde-rosa, la matriz a la derecha
    (rosa claro, separada por el troquel con sus muescas) con dos penlights como modos y los botones; abajo, el texto de la entrada. --- */
