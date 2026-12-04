@@ -1,5 +1,5 @@
 /* Whengacha service worker: funciona sin conexión y avisa de eventos que terminan. */
-const SHELL = 'whengacha-shell-v4' // v4: v3 guardaba respuestas de /api/ (Premium salía desactivado)
+const SHELL = 'whengacha-shell-v5' // v5 (5 dic 2026): v4 guardaba también los errores (un 404 de la fuente de runas de Magia Exedra se quedaba para siempre). v4: v3 guardaba respuestas de /api/ (Premium salía desactivado)
 const IMGS = 'whengacha-img-v1'
 const API = 'whengacha-api-v2'
 const KEEP = [SHELL, IMGS, API, 'whengacha-prefs']
@@ -47,11 +47,12 @@ self.addEventListener('fetch', e => {
     )
     return
   }
-  // Resto de la app (assets con hash, iconos…): caché con actualización en segundo plano.
+  // Resto de la app (assets con hash, fuentes, iconos…): caché con actualización en segundo plano. Solo se guardan respuestas correctas
+  // (antes también los 404: una fuente que aún no estaba subida se seguía sirviendo rota desde la caché aunque ya existiera).
   if (url.origin === location.origin) {
     e.respondWith(
       caches.match(req).then(hit => {
-        const net = fetch(req).then(res => { const copy = res.clone(); caches.open(SHELL).then(c => c.put(req, copy)); return res }).catch(() => hit || caches.match('./'))
+        const net = fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put(req, copy)) } return res }).catch(() => hit || caches.match('./'))
         return hit || net
       }),
     )

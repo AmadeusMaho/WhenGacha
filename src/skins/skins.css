@@ -1322,15 +1322,14 @@ html[data-ex-witch] .tv-exedra.music-dock::before { left: auto; right: -18px; to
 @keyframes w-tv-sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg) translateY(-3px); } }
 html[data-ex-witch] .music-dock.tv-exedra[data-playing]::before { animation-play-state: running; }
 html[data-ex-witch] .tv-exedra.music-dock::after { display: none; }
-/* Una cinta de runas de bruja sobre el aparato (a la izquierda de la Doppel) que corre mientras suena (SkinMusic.tsx, .ex-runes: el texto dos
+/* Una cinta de runas de bruja sobre el aparato (a la izquierda de la Doppel) que corre siempre (SkinMusic.tsx, .ex-runes: el texto dos
    veces, desplazado justo la mitad de su ancho para que el bucle empalme). Solo en modo bruja. */
 .tv-exedra .ex-runes { display: none; }
 html[data-ex-witch] .tv-exedra .ex-runes { display: block; position: absolute; left: 10px; right: 64px; top: -17px; height: 13px; overflow: hidden; pointer-events: none;
   -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 html[data-ex-witch] .tv-exedra .ex-runes b { display: inline-block; white-space: nowrap; font: 400 11px/13px 'Witch Runes', fantasy; letter-spacing: .12em; color: #ff4fa3;
-  text-shadow: 0 0 6px rgba(255, 79, 163, .8); animation: w-tv-runes 16s linear infinite paused; }
+  text-shadow: 0 0 6px rgba(255, 79, 163, .8); animation: w-tv-runes 18s linear infinite; }
 @keyframes w-tv-runes { to { transform: translateX(-50%); } }
-html[data-ex-witch] .music-dock.tv-exedra[data-playing] .ex-runes b { animation-play-state: running; }
 /* El vídeo en un ojo: borde negro con pestañas magenta (conic-gradient alrededor). */
 html[data-ex-witch] .tv-exedra .tv-bezel { border: 5px solid transparent; background: linear-gradient(#000, #000) padding-box,
   repeating-conic-gradient(from 0deg, #ff4fa3 0 4deg, transparent 4deg 12deg) border-box;
