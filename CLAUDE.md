@@ -84,6 +84,11 @@ más capturas de pantalla, hasta que no quede ningún texto por debajo de 4.5:1.
 los destacados y a las cabeceras de sección de la ventana del evento (como Genshin y WuWa). Procedimiento y trampas conocidas en
 **`src/skins/README.md`** ("Regla: toda skin se revisa campo por campo").
 
+**Las hojas de las skins se cargan bajo demanda** (4 dic 2026): una skin nueva se registra en `SKIN_CSS` de `src/skins/skins.ts`, nunca con
+`import './<id>.css'` estático en `SkinPicker.tsx` ni en otro sitio (volvería al CSS principal que descarga toda visita). Lo que use el menú
+o el reproductor va en `skins.css`. Al abrir el menú se precargan todas las hojas, para que la vista previa (la que anima a apoyar) sea
+instantánea; `data-skin` se pone cuando la hoja ya llegó. Reglas sin `html[data-skin="<id>"]` en una hoja de skin solo valen con esa skin puesta.
+
 **Toda skin nueva lleva su reproductor de música temático** (`src/skins/SkinMusic.tsx`: su música en `MUSIC` y su id en `MINI`; su diseño en
 `src/skins/skins.css`, "Temas compactos"). Cada uno con **silueta propia y compacta** basada en un objeto de su juego, no la misma caja con otros
 colores: ZZZ la tele CRT (solo suya), HSR funda de vinilo con el disco girando, Genshin pergamino, NIKKE el teléfono del comandante, WuWa el
