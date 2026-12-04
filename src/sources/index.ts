@@ -46,6 +46,7 @@ import { syncSk7 } from './sk7rebirth'
 import { MORIMENS_ICONS, syncMorimens } from './morimens'
 import { syncExedra } from './exedra'
 import { syncOvenBreak } from './ovenbreak'
+import { PETIT_ICONS, syncPetitPlanet } from './petitplanet'
 import { syncPocket } from './ptcgp'
 import { syncResu, syncSwordMaster } from './mobilegames'
 import { azurPolish, syncAzurLane } from './azurlane'
@@ -289,7 +290,7 @@ async function cznRecurring(s: GameSync): Promise<GameSync> {
 /** Hora (UTC) a la que suelen salir las versiones: tras el mantenimiento, 11:00 UTC+8 (Endfield, 12:00 UTC+8). Para fechas de la wiki sin hora. */
 const LAUNCH_UTC_HOUR: Record<string, number> = { wuwa: 3, genshin: 3, starrail: 3, zenless: 3, endfield: 4 }
 /** Juegos cuyos banners cruzan versiones: su fin no retrasa la versión estimada (`alignPatches`). */
-const SPANNING_BANNERS = new Set(['exedra', 'ovenbreak'])
+const SPANNING_BANNERS = new Set(['exedra', 'ovenbreak', 'petitplanet'])
 
 /**
  * Iconos de recompensas de los juegos sin wiki (el recolector los busca en la wiki del juego, `withItemIcons` de collector.ts): MHO, la lista de objetos
@@ -299,7 +300,9 @@ const ITEM_ICONS: Partial<Record<string, () => Promise<Map<string, string>>>> = 
   // Pokémon Masters EX (27 nov 2026): el icono de las Gems de Serebii (pokemonmasters/items/gems.png).
   pmex: async () => new Map([['gems', 'https://www.serebii.net/pokemonmasters/items/gems.png']]),
   // Morimens (3 dic 2026): los iconos de su wiki de Fandom (morimens.ts).
-  morimens: async () => MORIMENS_ICONS }
+  morimens: async () => MORIMENS_ICONS,
+  // Petit Planet (4 dic 2026): los iconos .webp de su wiki de Fandom (petitplanet.ts).
+  petitplanet: async () => PETIT_ICONS }
 async function withItemIcons(id: string, s: GameSync): Promise<GameSync> {
   const load = ITEM_ICONS[id]
   if (!load || !s.events.some(e => e.items.some(i => !i.icon))) return s
@@ -691,6 +694,9 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'exedra': return syncExedra(id)
     // CookieRun: OvenBreak (3 dic 2026): notas de parche de cookierun.wiki (GMT+9) + cupones de PocketGamer.
     case 'ovenbreak': return syncOvenBreak(id)
+    // Petit Planet (4 dic 2026): avisos oficiales de HoYoLAB (gids=10: banners de Starsea Call y eventos con su periodo, en hora del servidor de Asia
+    // o UTC+8 fija) + lo anunciado por guías, estimado. Códigos de Game8 (codes.ts).
+    case 'petitplanet': return syncPetitPlanet(id)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)

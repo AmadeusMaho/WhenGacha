@@ -142,6 +142,10 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   exedra: [{ item: /^magica stones?$/i, per: 300 }, { item: /^(?:limited )?fate weave tickets?$/i, per: 1 }],
   // CookieRun: OvenBreak (3 dic 2026, cookierun.wiki "Crystals"): sin gacha de Galletas; 2900 Cristales desbloquean una Galleta Épica.
   ovenbreak: [{ item: /^crystals?$/i, per: 2900 }],
+  // Petit Planet (4 dic 2026; avisos oficiales de HoYoLAB y outputlag "Gacha Explained"): cada llamada de Starsea Call gasta un silbato. Curio Sea
+  // Whistle (New Curios, los limitados) y Sea Whistle (Seasonal Picks) = 1; en la tienda valen 80 y 60 Starberries. Los Lucasprouts no se canjean
+  // por silbatos en la versión de lanzamiento: no cuentan.
+  petitplanet: [{ item: /^(?:curio )?sea whistles?$/i, per: 1 }, { item: /^starberr(?:y|ies)$/i, per: 80 }],
   azurpromilia: [{ item: /^(秘虹晶|星虹)$/, per: 160 }],
   granblue: [{ item: /^crystals?$/i, per: 300 }, { item: /^premium 10-part draw tickets?$/i, per: 0.1 }, { item: /^premium draw tickets?$/i, per: 1 }],
   // Pokémon TCG Pocket: 12 Pack Hourglass = 1 sobre (la "tirada" del juego); Pack Stamina recarga 1 sobre cada 12 h.

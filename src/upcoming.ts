@@ -51,17 +51,6 @@ const APPICON = (path: string) => `https://is1-ssl.mzstatic.com/image/thumb/${pa
 
 export const UPCOMING: UpcomingGame[] = [
   {
-    id: 'petitplanet', name: 'Petit Planet', publisher: 'HoYoverse', regions: ['Global'],
-    date: '2026-12-04T00:00:00+08:00', precision: 'day', confirmed: true, status: 'prereg', platforms: 'PC · iOS · Android',
-    url: 'https://planet.hoyoverse.com/en-us/',
-    icon: APPICON('Purple211/v4/f6/77/9b/f6779b6f-4f37-9ab1-5843-72db9e7cc3b5/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png'),
-    color: '#8bd17c', color2: '#2f5a3a',
-    sources: ['https://planet.hoyoverse.com/en-us/ ("Coming December 4!")', 'https://www.pocketgamer.biz/hoyoverses-petit-planet-sets-december-4th-release-date/',
-      'App Store id6776621908 (4 dic 2026)'],
-    note: { es: 'Switch 2 en 2027.', en: 'Switch 2 version in 2027.', zh: 'Switch 2 版 2027 年推出。' },
-    checked: '2026-11-12',
-  },
-  {
     id: 'silverpalace', name: 'Silver Palace', publisher: 'Elementa', regions: ['Global'],
     date: '2026-12-14T00:00:00+08:00', precision: 'day', confirmed: true, status: 'prereg', platforms: 'PC · PS5 · iOS · Android',
     url: 'https://silverpalace.elementagames.com/en-us/home',

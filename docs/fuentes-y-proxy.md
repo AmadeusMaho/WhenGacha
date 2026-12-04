@@ -1986,3 +1986,33 @@ aviso de la 2.7.0, las fichas de Kaiden y morimens.rest). Fuentes:
 - Códigos: PocketGamer `/cookie-run-ovenbreak/coupon-codes/` (cabecera «The latest … coupon codes»: `pocketGamerCodes` acepta ahora «latest»).
 - Calculadora: Cristales, 2900 = una Galleta Épica. **Sin ingresos fijos publicados** (eventos y modo historia, variables): sin fuentes.
 
+## Petit Planet (añadido el 4 dic 2026)
+
+`src/sources/petitplanet.ts`. HoYoverse; salió el **4 dic 2026 a las 09:00 (UTC+8)** en PC, iOS y Android, a la vez en todo el mundo. Se quitó de
+`upcoming.ts`. Cuatro servidores como los demás de HoYoverse (América UTC-5, Europa UTC+1, Asia UTC+8, TW/HK/MO UTC+8; FAQ oficial del lanzamiento),
+reinicio diario a las 06:00 de cada uno (`servers.ts`, `petitplanet: HOYO`). Fuentes:
+- **Avisos oficiales de HoYoLAB**: la misma API pública que ya usaba HI3 (regla `hoyolab`, ampliada): cuenta oficial `gids=10`, lista de "Notices"
+  (type=1, hasta 20) y hasta 8 avisos por ciclo con `getPostFull` (caché 6 h, 3 s entre peticiones). El texto está en `structured_content`
+  (formato Delta: texto e imágenes); `content` llega vacío. Un aviso por banner («Limited-Time Starsea Call: The Astral Dreamseeker and Galactic
+  Dreamseeker outfits…») y por evento («"Seven Cups of Tea Beneath the Boughs" Event Details»), con su imagen y «⭐Event Period⭐»:
+  - «After launch on 2026/12/04 – 2027/01/13 05:59:59 (Server Time)» → hora del servidor de Asia, que `servers.ts` desplaza a los demás.
+  - «… (UTC+8)» → el mismo instante en todos los servidores (se guarda en `servers`).
+  - «Available after launch on December 4, 2026» → sin fin (`open`): los de novato acaban al reclamarlo todo.
+- **Gacha (Starsea Call)**: sin personajes. «New Curios» (limitados, Curio Sea Whistles) dan trajes y muebles; «Seasonal Picks» (Sea Whistles) dan Yarn o
+  Blocks para canjear el conjunto de temporada. Un aviso con dos trajes son dos banners (cada uno con su contador). Destacado = el conjunto; su retrato,
+  el arte del aviso (`bannerArtAsFace`).
+- **Códigos**: Game8 (`Petit-Planet/archives/636577`, `GAME8_CODES`). `game8Codes` acepta ahora «×» además de «x» («Lucasprout ×60»).
+  PocketGamer no tiene página (redirige a la del juego).
+- **Tiradas**: Curio Sea Whistle y Sea Whistle = 1; 80 Starberries por Curio Sea Whistle. Los Lucasprouts no se canjean por silbatos en la versión de
+  lanzamiento (outputlag, 3 dic 2026), así que no cuentan. Calculadora: Starberry, 80 por tirada, al menos una pieza del conjunto cada 10 llamadas
+  (pity 10). El pase mensual da Lucasprouts: pase 0. **Sin cifra publicada de las diarias.**
+- **Lo próximo**: HoYoverse no ha publicado aún avisos de la 1.1 ni de los banners siguientes. **Season of Snowfall** (temporada con pase, 11 dic 2026 –
+  22 feb 2027) solo sale en guías (outputlag, la cuenta atrás del juego): va como evento estimado (`KNOWN`) y se descarta solo cuando un aviso oficial
+  la nombre. La 1.1 se estima al cierre de Floradise (24 feb 2027 05:29:59 UTC+8, antes de un mantenimiento) + 5 h; un aviso «Version X.Y … Update»
+  con hora (UTC+8) da la real.
+- **Iconos**: la wiki de Fandom (petit-planet.fandom.com) guarda los objetos en .webp y el buscador del recolector solo prueba .png: van en
+  `PETIT_ICONS` (Curio Sea Whistle, Starberry, Bestie Star-Light, Blissful Floral & Fruit Tea). **Sin icono en ninguna fuente** (4 dic 2026): Sea
+  Whistle, Lucasprout, Sproutling Outfit, Bazaar Jellies, Red Star Firework y Sweet Special (ni la wiki ni Game8 los tienen aún).
+- **Descartados**: meowdb.com (calendario de eventos) exige permiso por correo y bloquea herramientas que piden más de una página cada 10 s;
+  petitplanet.wiki.gg responde "Not authorized".
+

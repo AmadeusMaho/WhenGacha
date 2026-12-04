@@ -90,7 +90,7 @@ const SOURCES = [
   { name: 'nexon-thread', ttl: 24 * HOUR, test: u => OFFICIAL_SITES && u.hostname === 'forum.nexon.com' && /^\/api\/v1\/thread\/\d{5,9}$/.test(u.pathname) && u.search === '?alias=bluearchive-en' },
   // Persona 5X (25 nov 2026): la lista de personajes, solo para los retratos de los destacados (cartas de cdn.prydwen.gg); Prydwen no tiene página de banners de P5X.
   { name: 'prydwen', ttl: 2 * HOUR, test: u => u.hostname === 'www.prydwen.gg' && (/^\/(wuthering-waves|neverness-to-everness|chaos-zero-nightmare|nikke|other-games\/mongil-star-dive|other-games\/starsavior)\/banners$/.test(u.pathname) || u.pathname === '/persona-5x/characters' || u.pathname === '/etheria-restart/characters') },
-  { name: 'game8', ttl: 6 * HOUR, test: u => u.hostname === 'game8.co' && /^\/games\/(Wuthering-Waves\/archives\/453473|Neverness-to-Everness\/archives\/592073|Chaos-Zero-Nightmare\/archives\/(559899|557967)|Arknights-Endfield\/archives\/571509|Duet-Night-Abyss\/archives\/(559948|554952|557781)|Monster-Hunter-Outlanders\/archives\/634765|Aniimo\/archives\/(622475|619365))$/.test(u.pathname) },
+  { name: 'game8', ttl: 6 * HOUR, test: u => u.hostname === 'game8.co' && /^\/games\/(Wuthering-Waves\/archives\/453473|Neverness-to-Everness\/archives\/592073|Chaos-Zero-Nightmare\/archives\/(559899|557967)|Arknights-Endfield\/archives\/571509|Duet-Night-Abyss\/archives\/(559948|554952|557781)|Monster-Hunter-Outlanders\/archives\/634765|Aniimo\/archives\/(622475|619365)|Petit-Planet\/archives\/636577)$/.test(u.pathname) },
   // Guías de eventos de WuWa en Game8 (sus recompensas; withGame8Extras en src/sources/game8.ts): como mucho 8 por ciclo, caché de 24 h.
   { name: 'game8-guide', ttl: 24 * HOUR, test: u => u.hostname === 'game8.co' && /^\/games\/Wuthering-Waves\/archives\/\d{5,7}$/.test(u.pathname) && !u.search },
   // Monster Hunter Outlanders: guía de GameWith en inglés (eventos con recompensas, banners, temporada y códigos; robots.txt solo cierra /api/).
@@ -179,8 +179,9 @@ const SOURCES = [
   { name: 'yostar-al', ttl: 6 * HOUR, test: u => u.hostname === 'azurlane.yo-star.com' && (u.pathname === '/news/' || /^\/news\/20\d\d\/\d\d\/\d\d\/maintenance-notice[a-z0-9-]*\/$/.test(u.pathname)) && !u.search },
   // Honkai Impact 3rd: avisos oficiales de HoYoLAB (cuenta oficial del juego, gids=1): la lista de "Notices" (máx. 10) y cada aviso suelto.
   // Es la API pública que usa la propia web (www.hoyolab.com, robots.txt solo cierra /genshin). Una lista + 1 aviso por ciclo.
+  // Petit Planet (4 dic 2026): la cuenta oficial del juego (gids=10), lista de "Notices" de 20 y hasta 8 avisos por ciclo (src/sources/petitplanet.ts).
   { name: 'hoyolab', ttl: 6 * HOUR, test: u => u.hostname === 'bbs-api-os.hoyolab.com' && (
-    (u.pathname === '/community/post/wapi/getNewsList' && u.searchParams.get('gids') === '1' && Number(u.searchParams.get('page_size')) <= 10 && [...u.searchParams.keys()].every(k => ['gids', 'page_size', 'type'].includes(k)))
+    (u.pathname === '/community/post/wapi/getNewsList' && (u.searchParams.get('gids') === '1' && Number(u.searchParams.get('page_size')) <= 10 || u.searchParams.get('gids') === '10' && Number(u.searchParams.get('page_size')) <= 20) && [...u.searchParams.keys()].every(k => ['gids', 'page_size', 'type'].includes(k)))
     || (u.pathname === '/community/post/wapi/getPostFull' && /^\d{6,10}$/.test(u.searchParams.get('post_id') ?? '') && [...u.searchParams.keys()].every(k => k === 'post_id'))) },
   // BrownDust2: lista de trajes del visor de Live2D de la comunidad (GitHub, MIT) para los retratos. Un archivo, 24 h.
   { name: 'bd2-l2d', ttl: 24 * HOUR, test: u => u.hostname === 'raw.githubusercontent.com' && u.pathname === '/Jelosus2/BD2-L2D-Viewer/HEAD/src/utils/character_list.ts' && !u.search },

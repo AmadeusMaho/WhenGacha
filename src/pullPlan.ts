@@ -377,6 +377,10 @@ const ECON: Record<string, Econ> = {
   // Legendaria 9900; mascota épica 1900). La calculadora cuenta en Galletas Épicas. Los Cristales salen de eventos y del modo historia, sin
   // cifra fija: sin fuentes.
   ovenbreak: { currency: 'Crystal', iconUrl: 'https://cdn.wikimg.net/en/cookierunwiki/images/4/41/Crob_item_crystal.png', per: 2900, pass: 0, pity: 0, sources: [] },
+  // Petit Planet (4 dic 2026; avisos oficiales de HoYoLAB y outputlag "Gacha Explained"): cada llamada gasta un Curio Sea Whistle, que la tienda
+  // vende por 80 Starberries. Al menos una pieza del conjunto destacado cada 10 llamadas (pity 10). El pase mensual da 180 Starberries al
+  // comprarlo y 40 Lucasprouts al día, que no se canjean por silbatos: pase 0. Sin cifra publicada de las diarias.
+  petitplanet: { currency: 'Starberry', iconUrl: 'https://static.wikia.nocookie.net/petit-planet/images/2/21/Starberry.webp/revision/latest', ticket: 'Curio Sea Whistle', per: 80, pass: 0, pity: 10, sources: [] },
   azurpromilia: { currency: '秘虹晶', iconUrl: 'https://img.game8.jp/13271299/0d13025ba184b893985c08f6845d7c2e.webp/show', per: 160, pass: 0, pity: 90, sources: [] },
   // Ingresos (1 dic 2026; otome.com y joytify, mismas cifras): 100 puntos de tareas diarias = 50 Diamonds; tareas semanales 150.
   lads: { currency: 'Diamond', iconUrl: 'https://loveanddeepspace.wiki.gg/images/Diamond_icon.png', ticket: 'Deepspace Wish', per: 150, pass: 0, pity: 70, sources: [daily(50), weekly(150)] },

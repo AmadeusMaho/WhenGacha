@@ -41,6 +41,9 @@ const REGIONS: Record<string, Regions> = {
   genshin: HOYO,
   starrail: HOYO,
   zenless: HOYO,
+  // Petit Planet (4 dic 2026): los mismos cuatro servidores (FAQ oficial del lanzamiento), reinicio a las 06:00 de cada uno. Sus avisos dan
+  // "(Server Time)" (= Asia) o "(UTC+8)" fija; petitplanet.ts guarda en `servers` el mismo instante para los de UTC+8.
+  petitplanet: HOYO,
   // HI3: su wiki y los avisos globales dan la hora del servidor de América ("2026-10-22 05:00" = fin del mantenimiento en UTC-5; honkai3.ts).
   honkai3: { ...HOYO, base: 'na' },
   // Kuro: "server time" de cada región; kuro.ts, Reverie y Prydwen usan América.

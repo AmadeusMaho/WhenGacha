@@ -30,6 +30,8 @@ const GAME8_CODES: Record<string, string> = {
   // Monster Hunter Outlanders (12 nov 2026): segunda lista, junto a la de GameWith (mho.ts).
   mho: 'Monster-Hunter-Outlanders/archives/634765',
   aniimo: 'Aniimo/archives/619365',
+  // Petit Planet (4 dic 2026): "Lucasprout ×60" (con el signo ×), "Curio Sea Whistle x10". Sin página en PocketGamer.
+  petitplanet: 'Petit-Planet/archives/636577',
 }
 
 /**
@@ -252,7 +254,7 @@ async function game8Codes(api: string): Promise<PromoCode[]> {
       if (!code || !/^[A-Za-z0-9]{4,30}$/.test(code) || out.some(c => c.code.toUpperCase() === code.toUpperCase())) continue
       const info = text(cells[0])
       if (/expired/i.test(info)) continue
-      const rewards = [...text(cells[1]).matchAll(/(?:[•・]\s*)?([A-Z][A-Za-z0-9'():\- ]{1,50}?)\s*x\s?(\d[\d,]*[kK]?)/g)].map(m => `${m[1].trim()} ×${m[2]}`)
+      const rewards = [...text(cells[1]).matchAll(/(?:[•・]\s*)?([A-Z][A-Za-z0-9'():\- ]{1,50}?)\s*[x×]\s?(\d[\d,]*[kK]?)/g)].map(m => `${m[1].trim()} ×${m[2]}`)
       // "Duration: October 20 - November 19" → caducidad; "Only for PC Users" se conserva como aviso.
       const until = /Duration:.*?[-–]\s*([A-Z][a-z]+ \d{1,2}(?:, \d{4})?)/.exec(info)?.[1]
       const pc = /only for pc/i.test(info) ? ['PC only'] : []

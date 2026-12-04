@@ -96,6 +96,8 @@ const ART: Record<string, string> = {
   sevendso: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/71/d3/06/71d306b1-ccb9-8c04-b72c-03847f00ea85/SDO_iOS_2796x1290_1_EN.jpg/1280x1280bb.jpg',
   // Etheria: Restart (30 nov 2026): capturas de la App Store verticales; el arte de biblioteca de Steam (library_hero, 1920×620, sin texto).
   etheria: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2084970/library_hero.jpg',
+  // Petit Planet (4 dic 2026): primera captura de la App Store de EE. UU. (id6776621908, el arte clave apaisado, 1280×591).
+  petitplanet: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/fa/66/2f/fa662fd8-fa66-8655-f503-2c43258ae4bf/KV-1.jpg/1280x1280bb.jpg',
   azurpromilia: 'https://webusstatic.yo-star.com/azurpromilia-jp/azurpromilia-jp-official-2026/prod/azurpromiliajpofficial2026/assets/poster-DGAu94FG.jpg',
 }
 
@@ -256,6 +258,10 @@ export const CATALOG: Game[] = [
   // los cupones de PocketGamer (src/sources/ovenbreak.ts). Un solo servidor global (GMT+9).
   def('ovenbreak', 'CookieRun: OvenBreak', 'CROB', 'Devsisters', '#f5a23c', '#3a230c', 32, '', 'CookieRun: OvenBreak', 'ovenbreak',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/37/b9/b8/37b9b81c-28ae-3de2-1d8f-b043b45065ca/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/256x256bb.jpg'),
+  // Petit Planet (4 dic 2026): avisos oficiales de HoYoLAB (banners de Starsea Call y eventos con su periodo) y códigos de Game8
+  // (src/sources/petitplanet.ts). Cuatro servidores como los demás de HoYoverse (servers.ts). Iconos de su wiki de Fandom.
+  def('petitplanet', 'Petit Planet', 'PP', 'HoYoverse', '#8bd17c', '#2f5a3a', 0, 'petit-planet.fandom.com', 'Petit Planet', 'petitplanet',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/09/f6/31/09f63116-76ce-de1a-aa94-d251a327adc8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
   // `wip`: mientras su copia no tenga eventos vigentes, sale como "En construcción" y no se puede seguir.
   // Resident Evil Survival Unit y Sword Master Story: sin web de avisos con fechas (src/sources/mobilegames.ts). Parche de la App Store, códigos y,
   // si el dueño sigue sus anuncios, eventos por Discord (canales "resu" y "swordmaster"). Sword Master Story: también Steam en cuanto publique avisos.
