@@ -17,6 +17,22 @@
 .skin-panel { max-width: min(300px, calc(100vw - 32px)); }
 /* Sin Premium: skins con candado; al pulsarlas se abre su vista previa. */
 .skin-panel button.locked { opacity: .85; }
+/* Las skins en cuadrícula de 3 columnas (4 dic 2026): ficha con el icono del juego y el nombre en dos líneas como mucho; ✓ o candado en la
+   esquina. Las opciones de la skin puesta van arriba. Cada skin sigue pintando los botones del menú a su manera (fondo, borde, forma); aquí
+   solo se fija la disposición de la ficha. */
+.skin-panel { width: min(330px, calc(100vw - 32px)); max-width: none; }
+.skin-panel .skin-grid { padding: 4px 0; }
+.skin-panel .skin-grid > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.skin-panel .skin-grid button { position: relative; flex-direction: column; justify-content: flex-start; gap: 5px; min-width: 0; height: 74px; padding: 9px 4px 6px !important;
+  text-align: center; }
+.skin-panel .skin-grid button img { width: 30px; height: 30px; border-radius: 8px; }
+.skin-panel .skin-grid button span { flex: none; width: 100%; font-size: .7rem; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.skin-panel .skin-grid :is(.skin-tick, .skin-lock) { position: absolute; top: 4px; right: 5px; font-size: .62rem; line-height: 1; }
+.skin-panel .skin-grid .skin-lock { opacity: .8; }
+@media (max-width: 600px) { .skin-panel .skin-grid button { height: 70px; } }
+/* Las skins que hacen píldoras de los botones del menú (Magia Exedra, Project SEKAI, Uma): en una ficha cuadrada quedaba un óvalo. */
+:is(html[data-skin="exedra"], html[data-skin="pjsk"], html[data-skin="uma"]) .skin-panel .skin-grid button { border-radius: 14px !important; }
 .skin-try { white-space: nowrap; flex: none; font-size: .68rem; font-weight: 700; letter-spacing: .04em; color: var(--acc); padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; opacity: .85; }
 
 .skin-lock { font-size: .8rem; }

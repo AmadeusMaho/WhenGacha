@@ -3,7 +3,7 @@ import { CATALOG } from '../catalog'
 import { useLang, type Lang } from '../i18n'
 import LiveWallpaper from './LiveWallpaper'
 import { useLiveWithFeed } from './liveFeed'
-import { clearNotice, loginWithCode, logout, requestLink, useNotice, type ApiResult } from './premium'
+import { clearNotice, loginWithCode, logout, requestLink, supportConfig, useNotice, type ApiResult } from './premium'
 import { EXEDRA_WITCH, SKINS, applySkin, endPreview, setSkin, startPreview, usePreview, useSkin, useSupporter } from './skins'
 import SupportDialog from './SupportDialog'
 import SkinMusic from './SkinMusic'
@@ -39,7 +39,7 @@ const NO_LIVE_TABS = new Set(['mine'])
 
 /** Textos propios (no van en locales.ts para que quitar las skins no toque nada más). */
 const TXT: Record<Lang, Record<string, string>> = {
-  es: { title: 'Skin del sitio', none: 'Original', locked: 'Las skins vienen con WhenGacha Premium. Apoyas una vez y son tuyas para siempre 💛',
+  es: { title: 'Skin del sitio', none: 'Original', locked: 'Las skins vienen con WhenGacha Premium. Con un solo apoyo de {min} las desbloqueas todas y son tuyas para siempre 💛',
     support: 'Apoyar y desbloquear', have: 'Escribe el correo que usaste al apoyar y te mando un enlace para activar Premium aquí. Solo llega a correos de quienes apoyaron.',
     email: 'Tu correo', send: 'Enviar enlace', busy: 'Enviando…', sent: 'Si ese correo apoyó el proyecto, te llegará en unos minutos un enlace de un solo uso, válido 30 minutos (mira también en spam). Si no, no se envía nada.',
     active: 'Premium activo en este dispositivo 💛', logout: 'Cerrar sesión aquí', loginOk: '¡Listo! Premium activado en este dispositivo 💛',
@@ -52,7 +52,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     exMode: 'Modo', exGirl: 'Chica mágica', exWitch: 'Bruja',
     live: 'Fondos animados', liveAuto: 'Auto', liveOn: 'Siempre', liveOff: 'Estáticos',
     liveHint: 'Auto: se mueven con Wi‑Fi y quedan quietos con datos móviles o conexión lenta (ahorra datos)', liveNow: 'Ahora:', liveMoving: 'en movimiento', liveStill: 'estáticos' },
-  en: { title: 'Site skin', none: 'Original', locked: "Skins come with WhenGacha Premium. Support once and they're yours forever 💛",
+  en: { title: 'Site skin', none: 'Original', locked: "Skins come with WhenGacha Premium. A single {min} support unlocks them all, and they're yours forever 💛",
     support: 'Support and unlock', have: "Enter the email you used to support and I will send you a link to turn on Premium here. It only goes to supporters' emails.",
     email: 'Your email', send: 'Send link', busy: 'Sending…', sent: 'If that email supported the project, a one-time link valid for 30 minutes will arrive in a few minutes (check spam too). Otherwise nothing is sent.',
     active: 'Premium is on for this device 💛', logout: 'Sign out here', loginOk: 'Done! Premium is on for this device 💛',
@@ -65,7 +65,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     exMode: 'Mode', exGirl: 'Magical girl', exWitch: 'Witch',
     live: 'Animated backgrounds', liveAuto: 'Auto', liveOn: 'Always', liveOff: 'Still',
     liveHint: 'Auto: they move on Wi‑Fi and stay still on mobile data or slow connections (saves data)', liveNow: 'Now:', liveMoving: 'moving', liveStill: 'still' },
-  zh: { title: '网站皮肤', none: '原版', locked: '皮肤包含在 WhenGacha 高级版中。支持一次，永久拥有 💛',
+  zh: { title: '网站皮肤', none: '原版', locked: '皮肤包含在 WhenGacha 高级版中。只需支持一次 {min}，即可解锁全部皮肤，永久拥有 💛',
     support: '支持并解锁', have: '输入支持时使用的邮箱，我会发给你在此设备开启高级版的链接。只会发给支持者的邮箱。',
     email: '你的邮箱', send: '发送链接', busy: '发送中…', sent: '如果该邮箱支持过本项目，几分钟内会收到一次性链接，30 分钟内有效（也请查看垃圾邮件）。否则不会发送任何内容。',
     active: '此设备已开启高级版 💛', logout: '在此设备退出', loginOk: '好了！此设备已开启高级版 💛',
@@ -122,6 +122,13 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
   const [code, setCode] = useState('')
   const [codeStatus, setCodeStatus] = useState<ApiResult | 'busy' | null>(null)
   const box = useRef<HTMLDivElement>(null)
+  // El precio mínimo de Premium (el mismo de la ventana de apoyo, de la configuración de Ko-fi del servidor) para el texto del menú; mientras
+  // no llega, o si el servidor no lo da, 2 USD (el que puso el dueño el 4 dic 2026).
+  const [minPrice, setMinPrice] = useState('2 USD')
+  useEffect(() => {
+    if (!open || supporter) return
+    void supportConfig().then(c => { if (c) setMinPrice(new Intl.NumberFormat(lang, { style: 'currency', currency: c.currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(c.min)) })
+  }, [open, supporter, lang])
   // Música de la vista previa (sin Premium, 15 nov 2026): el reproductor de la skin se abre y suena al dejar el ratón medio segundo en su
   // fila (no al cruzar filas: cada una cargaría un vídeo). Es solo una muestra (16 nov 2026: antes seguía sonando al sacar el ratón del
   // menú y se podía usar sin pagar): se quita en cuanto acaba la vista previa (el ratón sale del menú, pasa por "Original", se cierra el
@@ -190,7 +197,29 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
 
   // Música de la skin puesta (no de la vista previa): el botón va a la izquierda del pincel y solo existe con una skin.
   const music = skin && supporter ? SKINS.find(k => k.id === skin) : undefined
-  const tryDef = !music && tryMusic ? SKINS.find(k => k.id === tryMusic) : undefined
+  // Solo mientras dure la vista previa de ESA skin (4 dic 2026): al acabar había un render en que el reproductor seguía montado y, en Magia
+  // Exedra, recibía el cambio de modo de vuelta (y con él la orden de poner Decretum).
+  const tryDef = !music && tryMusic && preview === tryMusic ? SKINS.find(k => k.id === tryMusic) : undefined
+  // El interruptor de modo de Magia Exedra (va arriba o debajo de la cuadrícula, ver más abajo).
+  const exSwitch = (
+    <li className="skin-opt live-opt ex-opt" role="none">
+      <span>{s.exMode}</span>
+      <div className={`ex-switch ${ex}${exCycle ? ' auto' : ''}`} role="radiogroup" aria-label={s.exMode} aria-disabled={exCycle || undefined}>
+        <i className="ex-sw-lens" aria-hidden />
+        <i className="ex-sw-rift" aria-hidden />
+        {(['girl', 'witch'] as const).map(m => (
+          <button key={m} role="radio" aria-checked={ex === m} disabled={exCycle} className={`ex-sw-${m}${ex === m ? ' on' : ''}`}
+            onPointerDown={e => e.preventDefault()} onClick={() => setExMode(m)}>
+            {/* La misma gema del reproductor (GemSpin): la elegida gira; la Soul Gem se llena de negro en modo bruja y se limpia al volver. */}
+            <i className="ex-sw-ico" aria-hidden>{m === 'girl'
+              ? <GemSpin kind="soul" w={22} h={42} spin={ex === 'girl' ? .12 : 0} corrupt={ex === 'witch' ? 1 : 0} />
+              : <GemSpin kind="seed" w={18} h={42} spin={ex === 'witch' ? .2 : 0} />}</i>
+            <span><b>{m === 'girl' ? s.exGirl : s.exWitch}</b><small>{m === 'girl' ? 'Soul Gem' : 'Grief Seed'}</small></span>
+          </button>
+        ))}
+      </div>
+    </li>
+  )
   return (
     <>
     {/* `key`: al cambiar de skin el reproductor se reinicia cerrado (otra lista; no debe empezar a sonar sola). */}
@@ -237,25 +266,7 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
               {codeStatus && codeStatus !== 'busy' && <small className="skin-msg bad" role="alert">{codeStatus === 'invalid' ? s.codeBad : s[codeStatus] ?? s.unavailable}</small>}
             </li>
           ) : <>
-          <li role="none">
-            <button role="menuitemradio" aria-checked={!skin} className={!skin ? 'on' : ''} onClick={() => pick(null)} onMouseMove={() => { if (!supporter) { if (preview) endPreview(); setTryMusic(null) } }}>
-              <img src="/logo.webp" alt="" width="22" height="22" /><span>{s.none}</span>{!skin && <i>✓</i>}
-            </button>
-          </li>
-          {SKINS.map(k => (
-            <li key={k.id} role="none">
-              <button role="menuitemradio" aria-checked={skin === k.id} aria-disabled={!supporter} className={`${skin === k.id ? 'on' : ''} ${supporter ? '' : 'locked'}`}
-                // Sin Premium: vista previa al pasar el ratón (o el foco del teclado) por la fila; en móvil, al tocarla. Se quita al salir del menú.
-                // onMouseMove y no onMouseEnter: si la skin desplaza las filas, una fila "entra" bajo el ratón sin que se mueva, y eso no debe
-                // cambiar la vista previa (provocaba un vaivén entre dos filas).
-                onMouseMove={() => { if (!supporter && preview !== k.id) startPreview(k.id) }}
-                onFocus={() => { if (!supporter) startPreview(k.id) }} onBlur={() => { if (!supporter) endPreview() }}
-                onClick={() => { if (supporter) pick(k.id); else startPreview(k.id) }}>
-                <img src={CATALOG.find(g => g.id === k.game)?.logo} alt="" width="22" height="22" referrerPolicy="no-referrer" /><span>{k.name}</span>
-                {skin === k.id ? <i>✓</i> : !supporter && <><small className="skin-try">{s.try}</small><i className="skin-lock" aria-hidden>🔒</i></>}
-              </button>
-            </li>
-          ))}
+          {/* Opciones de la skin puesta, ARRIBA (antes iban al final de la lista y quedaban lejos). */}
           {/* Solo con la skin puesta de verdad (no en la vista previa: al tocar la casilla la vista previa se cerraba y la casilla desaparecía). */}
           {skin === 'arknights' && (
             <li className="skin-opt" role="none">
@@ -278,30 +289,10 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
               {liveMode.mode === 'auto' && <small className="live-now">{s.liveNow} {liveMode.animated ? s.liveMoving : s.liveStill}</small>}
             </li>
           )}
-          {/* Modo de Magia Exedra: también en la vista previa (3 dic 2026, para ver la transformación sin Premium). onPointerDown evita que el
-              botón robe el foco: si no, la fila de la skin lo perdería (onBlur) y se cerraría la vista previa. Exedra es la última fila, así que
-              al bajar el ratón hasta aquí no se cruza otra skin. */}
-          {/* Magia Exedra: el interruptor Soul Gem / Grief Seed (4 dic 2026; antes dos botones como los de los fondos). Con Premium se elige;
-              en la vista previa se ve cómo cambia solo, sin poder tocarlo (ver `exCycle`). Diseño en skins.css, "Interruptor de Magia Exedra". */}
-          {active === 'exedra' && (
-            <li className="skin-opt live-opt ex-opt" role="none">
-              <span>{s.exMode}</span>
-              <div className={`ex-switch ${ex}${exCycle ? ' auto' : ''}`} role="radiogroup" aria-label={s.exMode} aria-disabled={exCycle || undefined}>
-                <i className="ex-sw-lens" aria-hidden />
-                <i className="ex-sw-rift" aria-hidden />
-                {(['girl', 'witch'] as const).map(m => (
-                  <button key={m} role="radio" aria-checked={ex === m} disabled={exCycle} className={`ex-sw-${m}${ex === m ? ' on' : ''}`}
-                    onPointerDown={e => e.preventDefault()} onClick={() => setExMode(m)}>
-                    {/* La misma gema del reproductor (GemSpin): la elegida gira; la Soul Gem se llena de negro en modo bruja y se limpia al volver. */}
-                    <i className="ex-sw-ico" aria-hidden>{m === 'girl'
-                      ? <GemSpin kind="soul" w={22} h={42} spin={ex === 'girl' ? .12 : 0} corrupt={ex === 'witch' ? 1 : 0} />
-                      : <GemSpin kind="seed" w={18} h={42} spin={ex === 'witch' ? .2 : 0} />}</i>
-                    <span><b>{m === 'girl' ? s.exGirl : s.exWitch}</b><small>{m === 'girl' ? 'Soul Gem' : 'Grief Seed'}</small></span>
-                  </button>
-                ))}
-              </div>
-            </li>
-          )}
+          {/* Magia Exedra: el interruptor Soul Gem / Grief Seed (4 dic 2026). Con la skin puesta, arriba con las demás opciones; en la vista
+              previa (sin poder tocarlo: el modo cambia solo, ver `exCycle`), DEBAJO de la cuadrícula: arriba empujaría las fichas bajo el ratón al
+              pasar por Exedra y la vista previa saltaría a otra skin. Diseño en skins.css, "Interruptor de Magia Exedra". */}
+          {active === 'exedra' && skin === 'exedra' && exSwitch}
           {skin === 'bluearchive' && (
             <li className="skin-opt" role="none">
               <label title={s.darkHint}>
@@ -310,6 +301,28 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
               </label>
             </li>
           )}
+          {/* Las skins en una cuadrícula de 3 columnas (4 dic 2026, dueño: "la lista se hizo bastante larga"): icono del juego y nombre en
+              cada ficha; la elegida con ✓ y, sin Premium, un candado. Misma lógica que la lista de antes (vista previa al pasar el ratón). */}
+          <li role="none" className="skin-grid">
+            <div role="group" aria-label={s.title}>
+              <button role="menuitemradio" aria-checked={!skin} className={!skin ? 'on' : ''} onClick={() => pick(null)} onMouseMove={() => { if (!supporter) { if (preview) endPreview(); setTryMusic(null) } }}>
+                <img src="/logo.webp" alt="" width="30" height="30" /><span>{s.none}</span>{!skin && <i className="skin-tick">✓</i>}
+              </button>
+              {SKINS.map(k => (
+                <button key={k.id} role="menuitemradio" aria-checked={skin === k.id} aria-disabled={!supporter} className={`${skin === k.id ? 'on' : ''} ${supporter ? '' : 'locked'}`} title={k.name}
+                  // Sin Premium: vista previa al pasar el ratón (o el foco del teclado) por la ficha; en móvil, al tocarla. Se quita al salir del menú.
+                  // onMouseMove y no onMouseEnter: si la skin desplaza las fichas, una "entra" bajo el ratón sin que se mueva, y eso no debe
+                  // cambiar la vista previa (provocaba un vaivén entre dos filas).
+                  onMouseMove={() => { if (!supporter && preview !== k.id) startPreview(k.id) }}
+                  onFocus={() => { if (!supporter) startPreview(k.id) }} onBlur={() => { if (!supporter) endPreview() }}
+                  onClick={() => { if (supporter) pick(k.id); else startPreview(k.id) }}>
+                  <img src={CATALOG.find(g => g.id === k.game)?.logo} alt="" width="30" height="30" referrerPolicy="no-referrer" /><span>{k.name}</span>
+                  {skin === k.id ? <i className="skin-tick">✓</i> : !supporter && <i className="skin-lock" aria-hidden>🔒</i>}
+                </button>
+              ))}
+            </div>
+          </li>
+          {active === 'exedra' && skin !== 'exedra' && exSwitch}
           {supporter ? (
             <li className="skin-unlock skin-account">
               <p>{s.active}</p>
@@ -317,7 +330,7 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
             </li>
           ) : (
             <li className="skin-unlock">
-              <p>{s.locked}</p>
+              <p>{s.locked.replace('{min}', minPrice)}</p>
               <button className="btn sm primary support-open" onClick={() => { setDialog(true); setOpen(false) }}>{s.support}</button>
               <button className="linkbtn skin-have" onClick={() => setView('login')}>{s.haveLink}</button>
             </li>

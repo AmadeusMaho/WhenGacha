@@ -661,6 +661,13 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
   // Magia Exedra: qué gema lleva el aparato (Soul Gem o Grief Seed).
   const exm = useSyncExternalStore(subscribeExMode, exMode)
   const m = useMemo(() => preview && first0 && MUSIC[skin] ? { ...MUSIC[skin], first: first0, firstStart: start0 } : MUSIC[skin], [skin, preview, first0, start0])
+  // Al quitar el reproductor de muestra se le dice que pare antes (por si el navegador tarda en descargar la ventana).
+  useEffect(() => {
+    if (!preview) return
+    // La ventana se guarda al montar: al desmontar, React ya ha vaciado la ref.
+    const el = frame.current
+    return () => el?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'stopVideo', args: [] }), '*')
+  }, [preview])
   useEffect(() => {
     if (!preview || !first || first === first0 && start === start0) return
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'loadVideoById', args: [{ videoId: first, startSeconds: start ?? 0 }] }), '*')
