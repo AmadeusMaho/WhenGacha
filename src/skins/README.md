@@ -697,6 +697,28 @@ Una skin puede cambiar el fondo, los bordes o los filtros de la cabecera, pero n
 - **Arreglo de paso en `Timeline.tsx` (afecta a todas las skins):** el relleno de "lo transcurrido" (`.bar-prog`) se calculaba sobre el evento entero. Si la barra empezaba antes del rango visible y se recortaba, el relleno no llegaba a la línea. Ahora se mide sobre la barra dibujada.
 - Con `prefers-reduced-motion` no hay golpes ni fogonazo.
 
+## Skin Magia Exedra (3 dic 2026)
+
+- **`exedra.css`**: "el Faro de Exedra", el lugar del juego donde se guardan los recuerdos de las chicas mágicas. Sepia carbón, oro champán con la
+  filigrana de la web oficial, el rosa del logo y el violeta de las Soul Gems. Colores medidos en la cabecera del CSS (oro como texto `#ead3a2`, rosa
+  `#f6a3c6`, rosa de fondo con texto blanco `#a82a62`, violeta `#c9b4f5`). Fuentes Zen Old Mincho (rótulos, la de la web) y Zen Maru Gothic (texto), OFL.
+  - **Paneles**: el marco dorado de los vídeos de la web como `border-image` (`frame.webp`); botón principal, pestaña elegida, insignia y nombres de los
+    destacados en la cápsula negra con volutas (`capsule.webp`); rótulos de sección y cabeceras de la ventana del evento en la banda negra con remates (`band.webp`).
+  - **Pestañas**: los medallones de la portada (`nav-N.webp`, Homura compuesta en el mismo aro para la cuarta); en plata las no elegidas.
+  - **Línea de tiempo**: barras de cristal oscuro con el canto del tipo (banner rosa, evento oro, desafío violeta), lo transcurrido con la luz de la gema
+    y un brillo que pasa; "hoy" es el haz del Faro. En la esquina, el logo sobre el círculo mágico girando (en móvil, solo el círculo).
+  - **Fondo**: el círculo mágico (`wheel.webp`) girando muy despacio, estrellas que caen y la luz desde arriba; fondos de pestaña (`still-*.webp`) con velo
+    sepia. **Al cambiar de pestaña**, el haz del Faro barre la pantalla. Friso dorado (`frieze.webp`) bajo la cabecera y sobre el pie.
+  - **Destacados**: medallón con doble aro dorado y perlas a los lados, nombre en la cápsula. **Ventana de apoyo**: el marco rosa labrado de la portada.
+  - **Reproductor** (`.tv-exedra` en `skins.css`): una Puella Picture: el vídeo en el marco dorado, el círculo mágico girando detrás mientras suena,
+    el título en la cápsula con la miniatura en un medallón y la Soul Gem de Madoka abajo, que brilla y late con `data-playing` (según `--tv-level`)
+    y se enturbia en pausa. Música: los temas oficiales (Magia, Nigredo, lighthouse…) y listas del OST de fans (el canal oficial no tiene OST).
+  - Sin cursor propio.
+- **Recursos** (`public/skins/exedra/`, ~1 MB): de la web oficial (madoka-exedra.com/en, `assets_teaser2/img`) y de la ficha de Steam (app 2987800);
+  © Magica Quartet / Aniplex, Madoka Magica Exedra Partners. Lista de cada archivo en la cabecera de `exedra.css`. No hay datamine público del juego;
+  exedra.wiki prohíbe `/w/` en su robots.txt (ahí están sus imágenes), así que de ella no se descargó nada.
+- **Pendiente del dueño**: fondos animados con Wallpaureka (añadir `exedra` a `SKIN_NAMES`); mientras, `FONDOS.exedra` está vacío y se usan los fijos.
+
 ## Imágenes de las skins en R2 (1 dic 2026)
 
 **Por qué:** Botkeep importa el repositorio de GitHub con un límite de 1000 archivos y 20 MB en total. Con la skin de Project SEKAI el

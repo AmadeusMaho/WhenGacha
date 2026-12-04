@@ -519,6 +519,25 @@ const MUSIC: Record<string, Music> = {
       ['PLXTpSYv5gNcI', 79], // ワンダーランズ×ショウタイム MVまとめ
     ] },
   },
+  exedra: {
+    // Populares (3 dic 2026, vistas de YouTube con yt-dlp; todas con oEmbed 200): el juego no tiene banda sonora en su canal oficial
+    // (@madoka_exedra: solo PV, anuncios y la radio), así que van el tema principal y las canciones de la saga que suenan en él (audio de los
+    // "- Topic" oficiales) y lo más visto de la música del juego que han subido los jugadores. De más a menos: Magia (Kalafina, 3,7 M), Magia
+    // Quattro (1,5 M), Nigredo (564 k), lighthouse (FictionJunction YUUKA, tema principal, 335 k), Kimino Ginno Niwa (89 k), Navy Blue (Sorana,
+    // 49 k), Player Match BGM (47 k), Needle Witch (36 k), Title Screen, Battle Theme (Madoka Magica), Fate Weave (Pull), Critic Witch Battle #3,
+    // Chamber of Light, Fate Weave (Menu), Tower Battle Theme, Silver Witch (Gisela), Chairperson Witch (Patricia), Chairperson Witch Labyrinth
+    // Floor 1, Darkness Witch (Suleika), Needle Witch boss battle.
+    top: ['epgovgrMnxk', 'bhG81O0coYs', 'IhMZ-jcya94', 'G2jIyuReHt4', 'TRXOik0dRFk', '0bYrs2D94Tg', 'OdrEE4_C82c', 'juYccqM1fvk', '5O935rK2oJw', 'URKrMS56bnY',
+      'POZ6RX_-pxg', 'ZDiUUk4fNDY', 'loWO7Ea79pc', 'PCIPMgIE8xw', 'RCZ5fZU35T0', 'AK_EX_oHS1I', 'RRojTfLZaeg', 'Aa4DtQxPsvE', 'dYXwhjyGlh0', 'BtoOgLftFG4'],
+    // Toda la música (3 dic 2026): las listas de los jugadores que graban la música del juego (todas con oEmbed 200; algunas pistas se repiten).
+    all: { lists: [
+      ['PLVHhuaCUDLhZKXqsrtsPhIf_byGCCq86Q', 85], // Magia Exedra OST (RFPetals' Atelier: el juego base, las colaboraciones y las canciones)
+      ['PLkxbeWD34QDRItVP4tLljf9jMOQAoWAG5', 43], // Magia Exedra OST (Mark's Exedra: eventos, Sorana, Kazumi, Navidad)
+      ['PLcpPHPYc3AHg', 30], // Magia Exedra OST (Azurolu: brujas y laberintos)
+      ['PLDBG80y6bEEp_vlEQS2In6ZbRWUN8LzI0', 23], // Magia Exedra OST (•ೀ ame)
+      ['PLYbJ0A2wFWy1MIOiRtlNcwK2roF4UBfZs', 12], // Madoka Magica Magia Exedra OST (Slime Archivist: pantalla de título, Sala de la Luz, Fate Weave)
+    ] },
+  },
 }
 
 /** Skins con reproductor temático compacto (además de ZZZ, que tiene la tele): HSR funda de vinilo, Genshin pergamino, NIKKE el teléfono del
@@ -527,9 +546,10 @@ const MUSIC: Record<string, Music> = {
  *  plataforma holográfica), Persona 5X el móvil del Ladrón Fantasma (chat de bocadillos recortados), Endfield una ventana del juego
  *  ("// DIJIANG RADIO", cerrar redondo, corchetes amarillos y el interruptor ON/OFF de Ajustes como modos), Reverse: 1999 una radio de capilla de los
  *  años 20 con la bocina de gramófono de latón y el casete del juego (carretes que giran, título mecanografiado en la etiqueta), Project SEKAI la
- *  pantalla de un LIVE (el MV arriba, la pista de notas en perspectiva con las notas del juego cayendo y el COMBO que sube mientras suena).
+ *  pantalla de un LIVE (el MV arriba, la pista de notas en perspectiva con las notas del juego cayendo y el COMBO que sube mientras suena), Magia
+ *  Exedra una Puella Picture (el recuerdo en el marco dorado del Faro, con la Soul Gem que brilla mientras suena y se enturbia en pausa).
  *  Las que no estén aquí usan la ventanita sencilla. */
-const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield', 'reverse1999', 'pjsk'])
+const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield', 'reverse1999', 'pjsk', 'exedra'])
 
 /** Capas de cada aro de CHALDEAS (FGO): más capas = más grosor de canto. */
 const FGO_LAYERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]

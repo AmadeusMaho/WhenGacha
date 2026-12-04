@@ -119,6 +119,7 @@ export const FONDOS: Record<string, string[]> = {
     'sotheby-train-journey', 'reverse-1999', 'vertin', 'recoleta'
   ],
   pjsk: [],
+  exedra: [],
   navidad: [
     'christmas-trees', 'anime-christmas', 'genshin-christmas', 'niko-holiday', 'hu-tao-winter'
   ],
@@ -194,6 +195,13 @@ export const SKINS: SkinDef[] = [
   { id: 'pjsk', game: 'pjsk', name: 'Project SEKAI', fonts: 'family=Fredoka:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900',
     live: FONDOS.pjsk?.length ? cdn('pjsk') : stills('pjsk', ['vs', 'ln', 'mmj', 'vbs', 'ws', 'n25']),
     tabLive: { mine: { poster: '/skins/pjsk/still-stage.webp', fixed: true } } },
+  // exedra.css (3 dic 2026): skin "Magia Exedra" (Puella Magi Madoka Magica Side Story), el Faro de Exedra: sepia carbón, oro champán con la filigrana
+  // de los marcos oficiales, el rosa del logo y el violeta de las Soul Gems. Piezas de la web oficial (madoka-exedra.com) y de la ficha de Steam en
+  // public/skins/exedra/ (ver la cabecera del CSS). Fondos animados con Wallpaureka (FONDOS.exedra); mientras esté vacío, el interior del Faro, la
+  // Sala de la Luz con Kyubey, Sayaka, Mami, Homura ante la bruja y la barrera de una bruja; en "Mis gachas", el Faro vacío, quieto.
+  { id: 'exedra', game: 'exedra', name: 'Magia Exedra', short: 'Exedra', fonts: 'family=Zen+Old+Mincho:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700',
+    live: FONDOS.exedra?.length ? cdn('exedra') : stills('exedra', ['chamber', 'sayaka', 'mami', 'homura', 'kyubey', 'witch']),
+    tabLive: { mine: { poster: '/skins/exedra/still-lighthouse.webp', fixed: true } } },
 ]
 
 const KEY = 'whengacha:skin'
