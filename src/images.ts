@@ -189,9 +189,10 @@ function currentPatch(state: AppState, gameId: string) {
 
 /**
  * Juegos cuyo fondo NO se busca en la wiki: la búsqueda devuelve una imagen que no sirve (FGO: "FGOver.png", una captura de una página de
- * descarga del APK). Se quedan con su arte oficial de la tienda (`officialArt`).
+ * descarga del APK; Petit Planet, 5 dic 2026: "Luca.webp", un frasco con estrellas, porque su página "Version 1.0" no tiene imagen). Se quedan
+ * con su arte oficial de la tienda (`officialArt`).
  */
-const NO_WALL_SEARCH = new Set(['fgo'])
+const NO_WALL_SEARCH = new Set(['fgo', 'petitplanet'])
 
 /** Pide las imágenes que falten y devuelve un contador que cambia cuando llegan nuevas. */
 export function useImages(state: AppState): number {
