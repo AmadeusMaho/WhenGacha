@@ -1145,64 +1145,206 @@ html[data-skin="pgr"] .music-modes button.on { box-shadow: inset 0 -2px 0 #e0303
 .tv-pjsk .tv-power:hover svg { filter: none; }
 @media (prefers-reduced-motion: reduce) { .tv-pjsk .tv-grille::before, .tv-pjsk .tv-grille::after, .tv-pjsk .tv-deco::before { animation: none; } }
 
-/* --- Magia Exedra: una Puella Picture del Faro. El vídeo dentro del marco dorado de la web oficial (frame.webp como border-image) sobre la
-   penumbra del Faro, con el círculo mágico girando detrás mientras suena. Título en la cápsula negra con volutas y la miniatura de la canción
-   en un medallón dorado; modos como placas negras con hilo dorado (la elegida, rosa Soul Gem); botones redondos con aro dorado. Abajo, en el
-   centro, la Soul Gem de Madoka: brilla y late mientras suena (data-playing) y se enturbia ("grief") en pausa o en silencio.
-   Capas: .tv-deco = el fondo con el círculo mágico (::before) y las estrellas colgantes (::after); .tv-grille = la Soul Gem. --- */
-.music-dock.tv-exedra { --tv-on: #ead3a2; --tv-icon: #ead3a2; --tv-r: 14px; --tv-font: 'Zen Maru Gothic', 'Zen Old Mincho', serif;
-  --tv-body: radial-gradient(ellipse 90% 60% at 50% 0, #2c1e24, #150f12 70%);
-  --tv-body-sh: 0 0 0 1px #d4b483, 0 0 0 3px #110d0f, 0 0 0 4px rgba(212, 180, 131, .45), 0 18px 40px rgba(0, 0, 0, .6);
-  --tv-bezel: #000; --tv-bezel-sh: none; --tv-bezel-r: 0; --tv-screen-r: 0;
-  --tv-power: #ead3a2; --tv-power-glow: transparent; --tv-slot-ico: '';
+/* --- Magia Exedra: dos reproductores, uno por modo (exMode.ts).
+   CHICA MÁGICA: un relicario de Madoka. El vídeo en una ventana de capilla (arco arriba) con el aro dorado y rosa, el lazo rojo de Madoka atado
+   arriba del aparato (::before), dos cintas que cuelgan a los lados (::after), el rosetón de vitral girando detrás mientras suena y estrellas.
+   Título en la cinta rosa con cola de golondrina (como las barras); modos como cintas blancas; botones redondos con aro dorado. En el centro,
+   la Soul Gem de Madoka en volumen (GemSpin, canvas .ex-gem): turbia en pausa o en silencio (se llena de humo negro); sonando, gira, clara, con un halo que late al
+   ritmo del volumen (data-playing, --tv-level) y la estrella de cuatro puntas que destella encima.
+   BRUJA (<html data-ex-witch>): una barrera en miniatura. Negro con lunares, los dientes de Charlotte arriba y abajo (::after de .tv-deco), el
+   vídeo en un ojo (borde con pestañas magenta), la Doppel de Madoka asomando por arriba a la derecha (::before; se mece al sonar) y, en lugar
+   de la Soul Gem, la Grief Seed de Gertrud (griefseed.webp, de la wiki de Puella Magi), también en 3D, que gira mientras suena.
+   Capas: .tv-deco = el fondo (::before rosetón o mariposas, ::after volantes o dientes); .tv-grille = la gema. --- */
+.music-dock.tv-exedra { --tv-on: #b8285f; --tv-icon: #b8285f; --tv-r: 22px; --tv-font: 'Zen Maru Gothic', 'Zen Old Mincho', serif;
+  --tv-body: radial-gradient(ellipse 90% 55% at 50% 0, #fff, #fff2f7 60%, #ffe4ef);
+  --tv-body-sh: 0 0 0 1.5px #f2c4d6, 0 0 0 4px #fff, 0 0 0 5.5px #d8b26a, 0 0 0 7px #ff8fb8, 0 18px 40px rgba(120, 40, 80, .3);
+  --tv-bezel: #000; --tv-bezel-sh: none; --tv-bezel-r: 104px 104px 12px 12px / 50px 50px 12px 12px; --tv-screen-r: 100px 100px 9px 9px / 46px 46px 9px 9px;
+  --tv-power: #b8285f; --tv-power-glow: transparent; --tv-slot-ico: '';
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px 24px 24px 24px;
   grid-template-areas: "lcd lcd lcd lcd lcd lcd" "scr scr scr scr scr scr" "k1 k2 gem nx ej pwr";
-  row-gap: 8px; column-gap: 5px; padding: 10px 11px 10px; }
-/* El marco dorado alrededor del vídeo (la pantalla queda libre: el marco va en el borde del bisel). */
-.tv-exedra .tv-bezel { margin: 0 auto; padding: 0; border: 8px solid transparent; border-image: url(/skins/exedra/frame.webp) 15 / 8px stretch;
-  background: #000; background-clip: padding-box; filter: drop-shadow(0 0 6px rgba(255, 214, 150, .25)); }
-.tv-exedra .tv-deco { inset: 0; border-radius: 14px; overflow: hidden; }
-.tv-exedra .tv-deco::before { content: ''; position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; margin: -165px 0 0 -165px; opacity: .3;
-  background: url(/skins/exedra/wheel.webp) center / contain no-repeat; animation: ex-tv-turn 60s linear infinite paused; }
-.tv-exedra .tv-deco::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 70px; opacity: .55;
-  background: url(/skins/exedra/stars-arc.webp) center top / 260px auto no-repeat; }
+  row-gap: 9px; column-gap: 5px; padding: 18px 11px 15px; margin-top: 14px; }
+/* El lazo atado arriba y las dos cintas que cuelgan por los lados. */
+.tv-exedra.music-dock::before { content: ''; position: absolute; left: 50%; top: -24px; z-index: 3; width: 62px; height: 43px; margin-left: -31px; pointer-events: none;
+  background: url(/skins/exedra/bow.svg) center / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(120, 20, 60, .3)); }
+.tv-exedra.music-dock::after { content: ''; position: absolute; left: -5px; right: -5px; top: 8px; height: 70px; z-index: -1; pointer-events: none;
+  background: linear-gradient(#d8345f, #e8457a) 0 0 / 7px 100% no-repeat, linear-gradient(#d8345f, #e8457a) 100% 0 / 7px 100% no-repeat;
+  -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+/* La ventana de capilla: arco arriba, aro blanco, dorado y rosa. */
+.tv-exedra .tv-bezel { margin: 0 auto; padding: 0; border: 3px solid transparent;
+  /* Aro de oro con reflejos (conic-gradient), no un color plano; fuera, el aro rosa y un resplandor que respira con el volumen. */
+  background: linear-gradient(#000, #000) padding-box, conic-gradient(from 200deg, #fff7dc, #d8b26a 12%, #9c6f22 24%, #f3dc9a 38%, #c4923c 52%, #fff3cf 64%, #a87a2a 78%, #e9c97c 90%, #fff7dc) border-box;
+  box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px #ffd3e4, 0 0 0 4.5px #ff8fb8, 0 0 calc(6px + var(--tv-level, 0) * 18px) rgba(255, 143, 184, .55), 0 6px 14px rgba(184, 40, 95, .25);
+  transition: box-shadow .25s; }
+.tv-exedra .tv-deco { inset: 0; border-radius: 22px; overflow: hidden;
+  /* Motas de oro y rosa, y un velo nacarado; al sonar, las motas suben despacio (ex-tv-motes). */
+  background: radial-gradient(circle, #f4c842 0 1.3px, transparent 2px) 14px 22px / 70px 64px, radial-gradient(circle, #ff8fb8 0 1.5px, transparent 2.2px) 44px 8px / 90px 58px,
+    radial-gradient(circle, rgba(255, 255, 255, .95) 0 1px, transparent 1.6px) 30px 40px / 52px 46px,
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 45%, rgba(255, 214, 236, .35) 52%, transparent 66%) 0 0 / 300% 100%;
+  animation: ex-tv-motes 16s linear infinite paused; }
+@keyframes ex-tv-motes { to { background-position: 14px -234px, 44px -224px, 30px -144px, -200% 0; } }
+.music-dock.tv-exedra[data-playing] .tv-deco { animation-play-state: running; }
+.tv-exedra .tv-deco::before { content: ''; position: absolute; left: 50%; top: 44%; width: 340px; height: 340px; margin: -170px 0 0 -170px; opacity: .17;
+  background: url(/skins/exedra/rose-window.webp) center / contain no-repeat; animation: ex-tv-turn 60s linear infinite paused; }
+.tv-exedra .tv-deco::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; transform: scaleY(-1);
+  background: radial-gradient(circle at 50% 0, #fff 0 5.5px, #ffd3e4 6px 7px, transparent 7.5px) 0 0 / 14px 8px repeat-x; }
 @keyframes ex-tv-turn { to { transform: rotate(1turn); } }
 .music-dock.tv-exedra[data-playing] .tv-deco::before { animation-play-state: running; }
-/* Título: la cápsula negra con volutas; la miniatura, en un medallón dorado. */
-.tv-exedra .tv-slot { position: relative; display: flex; align-items: center; height: 30px; padding: 0 14px 0 26px; border-radius: 0; contain: inline-size;
-  border: 5px solid transparent; border-image: url(/skins/exedra/capsule-s.webp) 18 36 fill / 5px 14px stretch; box-sizing: border-box;
-  background: none; box-shadow: none; color: #ead3a2; font: 700 .68rem/20px 'Zen Maru Gothic', sans-serif; text-transform: none; letter-spacing: .02em; }
-.tv-exedra .tv-slot::before { content: ''; position: absolute; left: 2px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); border-radius: 50%;
-  background: var(--tv-thumb, url(/skins/exedra/nav-1.webp)) center / cover no-repeat, #2a1620;
-  box-shadow: 0 0 0 1.5px #d4b483; }
-.tv-exedra .tv-slot span { min-width: 0; overflow: hidden; color: #ead3a2; }
-/* Modos: placas negras con hilo dorado; la elegida, el rosa de la Soul Gem. */
+/* Título: la cinta rosa con cola de golondrina; la miniatura, en una perla con aro dorado. */
+.tv-exedra .tv-slot { position: relative; display: flex; align-items: center; height: 26px; padding: 0 18px 0 36px; border-radius: 0; contain: inline-size; box-sizing: border-box;
+  border: 0; background: linear-gradient(180deg, #d03d78, #c8336f 38%, #b4275f 62%, #a91f55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 3px rgba(90, 8, 40, .3); color: #fff;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%);
+  font: 700 .68rem/26px 'Zen Maru Gothic', sans-serif; text-transform: none; letter-spacing: .02em; }
+.tv-exedra .tv-slot::before { content: ''; position: absolute; left: 13px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); border-radius: 50%;
+  background: var(--tv-thumb, url(/skins/exedra/sg-madoka.webp)) center / cover no-repeat, #ffe4ef; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px #d8b26a; }
+.tv-exedra .tv-slot::after { content: ''; position: absolute; left: 12px; right: 12px; top: 3px; bottom: 3px; pointer-events: none;
+  border-top: 1px dashed rgba(255, 255, 255, .55); border-bottom: 1px dashed rgba(255, 255, 255, .55); }
+.tv-exedra .tv-slot span { min-width: 0; overflow: hidden; color: #fff; }
+/* Modos: cintas blancas con borde rosa; la elegida, rosa con texto blanco. */
 .tv-exedra .tv-knob { justify-self: stretch; align-self: center; display: flex; align-items: center; justify-content: center; height: 24px; min-width: 0; padding: 0 4px;
-  border-radius: 999px; background: #0b0809; color: #efe6db; font: 700 .62rem/1 'Zen Maru Gothic', sans-serif;
-  box-shadow: inset 0 0 0 1px rgba(212, 180, 131, .75); transition: box-shadow .15s, color .15s; }
+  border-radius: 999px; background: #fff; color: #3a2433; font: 700 .62rem/1 'Zen Maru Gothic', sans-serif;
+  box-shadow: inset 0 0 0 1.5px #f2c4d6; transition: box-shadow .15s, color .15s; }
 .tv-exedra .tv-knob::before { display: none; }
 .tv-exedra .tv-knob svg { display: none; }
 .tv-exedra .tv-knob span { position: static; width: auto; height: auto; clip-path: none; overflow: hidden; text-overflow: ellipsis; color: inherit; }
-.tv-exedra .tv-knob:hover:not(.on) { color: #ead3a2; box-shadow: inset 0 0 0 1px #ead3a2, 0 0 8px rgba(255, 214, 160, .3); }
-.tv-exedra .tv-knob.on { background: radial-gradient(ellipse at 50% 20%, #b8397a, #a82a62 70%); color: #fff; box-shadow: 0 0 0 1px #ffc4dc, 0 0 10px rgba(242, 140, 184, .5); }
-.tv-exedra .tv-knob:focus-visible { outline: 2px solid #ead3a2; outline-offset: 2px; }
-/* Botones redondos con aro dorado; cerrar se enciende en rosa. */
-.tv-exedra :is(.tv-power, .tv-eject) { justify-self: center; width: 23px; height: 23px; border-radius: 50%; font-size: .72rem; background: #0b0809; color: #ead3a2;
-  box-shadow: 0 0 0 1.5px #d4b483, 0 0 0 3px #0b0809, 0 0 0 3.5px rgba(212, 180, 131, .45); }
-.tv-exedra :is(.tv-power, .tv-eject):hover { color: #fff; box-shadow: 0 0 0 1.5px #ead3a2, 0 0 10px rgba(255, 214, 160, .55); }
-.tv-exedra .tv-power:hover { background: #a82a62; box-shadow: 0 0 0 1.5px #ffc4dc, 0 0 10px rgba(242, 140, 184, .6); }
+.tv-exedra .tv-knob:hover:not(.on) { color: #b8285f; box-shadow: inset 0 0 0 1.5px #ff8fb8, 0 2px 8px rgba(184, 40, 95, .2); }
+.tv-exedra .tv-knob.on { background: linear-gradient(180deg, #d03d78, #a91f55); color: #fff; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px #d8b26a, 0 2px 8px rgba(169, 31, 85, .35); }
+.tv-exedra .tv-knob:focus-visible { outline: 2px solid #b8285f; outline-offset: 2px; }
+/* Botones redondos blancos con aro dorado; cerrar, rosa. */
+.tv-exedra :is(.tv-power, .tv-eject) { justify-self: center; width: 23px; height: 23px; border-radius: 50%; font-size: .72rem; color: #b8285f;
+  /* Perlas: brillo arriba a la izquierda y sombra abajo, con el aro de oro. */
+  background: radial-gradient(circle at 34% 28%, #fff 0 22%, #fff1f6 45%, #f7d3e2 100%);
+  box-shadow: inset 0 -2px 3px rgba(184, 40, 95, .18), 0 0 0 1.5px #d8b26a, 0 0 0 3px #fff, 0 0 0 4px #ffc2da, 0 2px 5px rgba(184, 40, 95, .2); }
+.tv-exedra .tv-power { background: radial-gradient(circle at 34% 28%, #f78db5 0 14%, #d03d78 45%, #a91f55 100%); color: #fff; }
+.tv-exedra :is(.tv-power, .tv-eject):hover { transform: translateY(-1px); box-shadow: 0 0 0 1.5px #d8b26a, 0 0 0 3px #fff, 0 0 0 4px #ff8fb8, 0 0 12px rgba(255, 143, 184, .9); }
 .tv-exedra .tv-power:hover svg { filter: none; }
-/* La Soul Gem: el óvalo rosa de Madoka en su engaste dorado. En pausa, oscura y turbia; sonando, clara, con brillo que late al ritmo del volumen. */
-.music-dock.tv-exedra .tv-grille { grid-area: gem; display: block; position: relative; justify-self: center; align-self: center; width: 16px; height: 22px; min-height: 0;
-  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%; pointer-events: none;
-  background: radial-gradient(circle at 38% 28%, rgba(255, 255, 255, .9) 0 9%, transparent 22%), radial-gradient(ellipse at 50% 45%, #ffc6de, #e0659a 45%, #6e1840 90%);
-  box-shadow: 0 0 0 1.5px #d4b483, 0 0 0 2.5px #0b0809, 0 3px 0 1px #8a6b3e;
-  filter: grayscale(.7) brightness(.45) contrast(1.1); transition: filter .6s; }
-.tv-exedra .tv-grille::before { content: ''; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 6px; transform: translateX(-50%);
-  background: linear-gradient(45deg, transparent 30%, #d4b483 31% 69%, transparent 70%) center / 6px 6px no-repeat, linear-gradient(#d4b483, #8a6b3e) center / 100% 2px no-repeat; }
-.tv-exedra .tv-grille::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; opacity: 0;
-  background: radial-gradient(circle, rgba(242, 140, 184, .55), transparent 70%); animation: ex-gem 1.8s ease-in-out infinite paused; }
-@keyframes ex-gem { 50% { opacity: calc(.35 + var(--tv-level, 1) * .65); transform: scale(1.15); } }
+/* La Soul Gem de Madoka: turbia en pausa; sonando, clara, con el halo que late y la estrella que destella encima. */
+.music-dock.tv-exedra .tv-grille { grid-area: gem; display: block; position: relative; justify-self: center; align-self: center; width: 22px; height: 42px; min-height: 0; margin: -9px 0;
+  border-radius: 0; overflow: visible; pointer-events: none; background: none; box-shadow: none; perspective: 160px;
+}
+/* La gema (el <canvas> de GemSpin), encima de su halo. */
+.tv-exedra .ex-gem { position: absolute; left: 0; top: 0; z-index: 1; }
+.tv-exedra .tv-grille::before { content: ''; position: absolute; z-index: 2; left: 4px; top: 12px; width: 9px; height: 9px; opacity: 0; background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: ex-tv-star 2.4s ease-in-out infinite paused; }
+@keyframes ex-tv-star { 0%, 60%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 75% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+/* El halo: un círculo de luz (closest-side: se apaga del todo antes del borde de su caja; antes la .tv-grille base, con overflow: hidden,
+   lo recortaba en un rectángulo). */
+.tv-exedra .tv-grille::after { content: ''; position: absolute; left: 50%; top: 52%; width: 64px; height: 64px; margin: -32px 0 0 -32px; z-index: -1; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .9), rgba(255, 143, 184, .7) 30%, rgba(255, 143, 184, .25) 62%, rgba(255, 143, 184, 0)); }
+/* Solo al sonar (en pausa la animación parada dejaría el halo a medias). */
+.music-dock.tv-exedra[data-playing] .tv-grille::after { animation: ex-gem 1.8s ease-in-out infinite; }
+@keyframes ex-gem { 0%, 100% { opacity: .45; transform: scale(.85); } 50% { opacity: calc(.55 + var(--tv-level, 1) * .45); transform: scale(1.1); } }
 .music-dock.tv-exedra[data-playing] .tv-grille { filter: none; }
-.music-dock.tv-exedra[data-playing] .tv-grille::after { animation-play-state: running; }
-@media (prefers-reduced-motion: reduce) { .tv-exedra .tv-deco::before, .tv-exedra .tv-grille::after { animation: none; } .tv-exedra .tv-grille { transition: none; } }
+.music-dock.tv-exedra[data-playing] .tv-grille::after, .music-dock.tv-exedra[data-playing] .tv-grille::before { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) { .tv-exedra .tv-deco::before, .tv-exedra .tv-grille::after, .tv-exedra .tv-grille::before { animation: none; } .tv-exedra .tv-grille { transition: none; } }
+/* Modo bruja */
+html[data-ex-witch] .music-dock.tv-exedra { --tv-on: #f2e35c; --tv-icon: #f2e35c; --tv-power: #ff4fa3; --tv-r: 16px;
+  --tv-bezel-r: 50% / 22%; --tv-screen-r: 50% / 20%;
+  --tv-body: radial-gradient(circle, rgba(255, 79, 163, .08) 0 1.5px, transparent 2px) 0 0 / 14px 14px, radial-gradient(ellipse 90% 60% at 50% 0, #2a0f22, #0f0b0e 70%);
+  --tv-body-sh: 0 0 0 1.5px #ff4fa3, 0 0 22px rgba(255, 79, 163, .3), 0 18px 40px rgba(0, 0, 0, .7); padding: 16px 11px 16px; margin-top: 30px; }
+/* La Doppel de Madoka asomando por arriba a la derecha; al sonar, se mece. */
+html[data-ex-witch] .tv-exedra.music-dock::before { left: auto; right: -18px; top: -62px; width: 74px; height: 96px; margin: 0; z-index: 3;
+  background: url(/skins/exedra/w-doppel.webp) center / contain no-repeat; filter: drop-shadow(0 0 6px rgba(255, 79, 163, .5)); transform-origin: 50% 100%;
+  animation: w-tv-sway 3s ease-in-out infinite alternate paused; }
+@keyframes w-tv-sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg) translateY(-3px); } }
+html[data-ex-witch] .music-dock.tv-exedra[data-playing]::before { animation-play-state: running; }
+/* Una cinta de runas de bruja sobre el aparato (a la izquierda de la Doppel) que corre mientras suena. */
+html[data-ex-witch] .tv-exedra.music-dock::after { display: block; content: 'PUELLA MAGI · DIE HEXE · WALPURGISNACHT · PUELLA MAGI · DIE HEXE · WALPURGISNACHT · ';
+  left: 10px; right: 64px; top: -17px; height: 13px; z-index: 0; background: none; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); overflow: hidden; white-space: nowrap;
+  font: 11px/13px 'Witch Runes', fantasy; letter-spacing: .12em; color: #ff4fa3; text-shadow: 0 0 6px rgba(255, 79, 163, .8);
+  animation: w-tv-runes 14s linear infinite paused; }
+@keyframes w-tv-runes { to { text-indent: -380px; } }
+html[data-ex-witch] .music-dock.tv-exedra[data-playing]::after { animation-play-state: running; }
+/* El vídeo en un ojo: borde negro con pestañas magenta (conic-gradient alrededor). */
+html[data-ex-witch] .tv-exedra .tv-bezel { border: 5px solid transparent; background: linear-gradient(#000, #000) padding-box,
+  repeating-conic-gradient(from 0deg, #ff4fa3 0 4deg, transparent 4deg 12deg) border-box;
+  box-shadow: 0 0 0 1px #ff4fa3, 0 0 0 4px #0a0709, 0 0 0 5px rgba(242, 227, 92, .55), 0 0 calc(10px + var(--tv-level, 0) * 22px) rgba(255, 79, 163, .55); }
+html[data-ex-witch] .tv-exedra .tv-deco { border-radius: 16px; animation-name: w-tv-dots;
+  /* Lunares de Charlotte que bajan despacio al sonar, y una viñeta violeta. */
+  background: radial-gradient(circle, rgba(255, 79, 163, .3) 0 2px, transparent 2.6px) 0 0 / 22px 22px, radial-gradient(circle, rgba(242, 227, 92, .22) 0 1.4px, transparent 2px) 11px 11px / 22px 22px,
+    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(60, 8, 50, .55)); }
+@keyframes w-tv-dots { to { background-position: 0 88px, 11px 99px, 0 0; } }
+html[data-ex-witch] .tv-exedra .tv-deco::before { opacity: .35; background-image: url(/skins/exedra/w-adelbert.webp); background-size: 55%; }
+/* Los dientes de Charlotte arriba y abajo. */
+html[data-ex-witch] .tv-exedra .tv-deco::after { inset: 0; height: auto; transform: none;
+  background: linear-gradient(135deg, #ff4fa3 25%, transparent 25%) -5px 0 / 10px 10px repeat-x, linear-gradient(225deg, #ff4fa3 25%, transparent 25%) -5px 0 / 10px 10px repeat-x,
+    linear-gradient(45deg, #ff4fa3 25%, transparent 25%) -5px 100% / 10px 10px repeat-x, linear-gradient(315deg, #ff4fa3 25%, transparent 25%) -5px 100% / 10px 10px repeat-x; }
+html[data-ex-witch] .tv-exedra .tv-slot { clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 25%, 100% 50%, calc(100% - 6px) 75%, 100% 100%, 0 100%, 6px 75%, 0 50%, 6px 25%);
+  /* Negro en el centro (detrás del texto) y magenta en los extremos, que el ::after recorta en dientes. */
+  background: linear-gradient(#0a0709 0 0) center / calc(100% - 16px) calc(100% - 3px) no-repeat, #ff4fa3; color: #f2e35c; padding: 0 14px 0 34px; }
+html[data-ex-witch] .tv-exedra .tv-slot::after { left: 1.5px; right: 1.5px; top: 1.5px; bottom: 1.5px; z-index: -1; border: 0; background: #0a0709;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 5.5px) 25%, 100% 50%, calc(100% - 5.5px) 75%, 100% 100%, 0 100%, 5.5px 75%, 0 50%, 5.5px 25%); }
+html[data-ex-witch] .tv-exedra .tv-slot { isolation: isolate; }
+html[data-ex-witch] .tv-exedra .tv-slot span { color: #f2e35c; }
+html[data-ex-witch] .tv-exedra .tv-slot::before { left: 11px; background: var(--tv-thumb, url(/skins/exedra/w-charlotte-s.webp)) center / cover no-repeat, #241a22; box-shadow: 0 0 0 1.5px #f2e35c; }
+html[data-ex-witch] .tv-exedra .tv-knob { background: #140e14; color: #f5eef2; box-shadow: inset 0 0 0 1.5px rgba(126, 240, 200, .55); }
+html[data-ex-witch] .tv-exedra .tv-knob:hover:not(.on) { color: #f2e35c; box-shadow: inset 0 0 0 1.5px #f2e35c; }
+html[data-ex-witch] .tv-exedra .tv-knob.on { background: #f2e35c; color: #1a1405; box-shadow: 0 0 10px rgba(242, 227, 92, .4); }
+html[data-ex-witch] .tv-exedra .tv-knob:focus-visible { outline-color: #f2e35c; }
+html[data-ex-witch] .tv-exedra :is(.tv-power, .tv-eject) { background: radial-gradient(circle at 34% 28%, #3a1830, #0a0709 70%); color: #ff4fa3; box-shadow: 0 0 0 1.5px #ff4fa3, inset 0 0 6px rgba(255, 79, 163, .35); }
+html[data-ex-witch] .tv-exedra .tv-power { background: #c81a66; color: #fff; box-shadow: 0 0 0 1.5px #0a0709, 0 0 0 3px #ff4fa3; }
+html[data-ex-witch] .tv-exedra :is(.tv-power, .tv-eject):hover { color: #f2e35c; box-shadow: 0 0 0 1.5px #f2e35c, 0 0 10px rgba(242, 227, 92, .5); }
+html[data-ex-witch] .tv-exedra .tv-power:hover { color: #fff; }
+/* La Grief Seed: gira mientras suena, con un halo magenta. */
+/* La semilla es la gema en volumen (GemSpin, la que gira) y el halo va en ::after, quieto detrás. */
+html[data-ex-witch] .music-dock.tv-exedra .tv-grille { width: 17px; height: 41px; margin: -9px 0; background: none; filter: drop-shadow(0 0 1px #8a6fb0); }
+html[data-ex-witch] .tv-exedra .tv-grille::before { display: none; }
+html[data-ex-witch] .tv-exedra .tv-grille::after { background: radial-gradient(closest-side, rgba(255, 140, 200, .75), rgba(255, 79, 163, .45) 38%, rgba(120, 10, 70, .2) 66%, rgba(120, 10, 70, 0)); }
+@keyframes w-seed { to { transform: rotateY(1turn); } }
+html[data-ex-witch] .music-dock.tv-exedra[data-playing] .tv-grille { filter: drop-shadow(0 0 1px #ff8cc4); }
+@media (prefers-reduced-motion: reduce) { html[data-ex-witch] .tv-exedra.music-dock::before,
+  html[data-ex-witch] .tv-exedra.music-dock::after, .tv-exedra .tv-deco { animation: none; } }
+
+/* --- Interruptor de Magia Exedra (menú de skins, 4 dic 2026; SkinPicker.tsx). Dos mitades: la Soul Gem en la luz (chica mágica) y la Grief
+   Seed en la barrera (bruja), separadas por los dientes de Charlotte. Un aro (.ex-sw-lens) se desliza hasta el modo elegido; la gema elegida
+   recupera el color y su halo late, la otra queda gris. En la vista previa no se puede tocar (.auto): cambia solo. Colores
+   propios (no los de la skin): se ve igual en los dos modos. --- */
+.ex-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 60px; border-radius: 18px; overflow: hidden; isolation: isolate;
+  box-shadow: 0 0 0 1px #d8b26a, 0 4px 12px rgba(90, 20, 60, .22); }
+/* `.skin-panel .ex-switch button` y !important en fondo, color y bordes: el menú (.skin-panel button) y la propia skin (botón elegido o con
+   el ratón encima) pintan todos los botones del menú. */
+.skin-panel .ex-switch button { position: relative; display: flex; align-items: center; gap: 6px; width: auto; min-width: 0; padding: 0 8px !important; border: 0;
+  border-radius: 0 !important; box-shadow: none !important; cursor: pointer; font: inherit; text-align: left; transition: background-color .5s; }
+.skin-panel .ex-switch button > span { flex: 1 1 auto; }
+.ex-switch button > span { display: grid; gap: 1px; min-width: 0; }
+.ex-switch button b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .5s; }
+.ex-switch button small { font: 700 .56rem/1.2 'Zen Maru Gothic', sans-serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.skin-panel .ex-switch .ex-sw-girl { background: radial-gradient(ellipse at 28% 50%, #fff, #ffeef5 55%, #ffd9e8) !important; color: #6e4a60 !important; }
+/* Los lunares de cada mitad van en una capa aparte (::before): como primera capa del fondo, la auditoría de contraste los tomaba por el fondo. */
+.skin-panel .ex-switch button::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(244, 200, 66, .55) 0 1px, transparent 1.6px) 6px 8px / 20px 17px; }
+.skin-panel .ex-switch .ex-sw-witch::before { background: radial-gradient(circle, rgba(255, 79, 163, .3) 0 1.6px, transparent 2.2px) 0 0 / 14px 14px; }
+.skin-panel .ex-switch .ex-sw-girl b { font: 700 .8rem/1.2 'Zen Old Mincho', serif; color: #6e4a60 !important; }
+.skin-panel .ex-switch .ex-sw-girl small { color: #a8285a !important; }
+.skin-panel .ex-switch .ex-sw-witch { flex-direction: row-reverse; text-align: right; color: #c9bcc5 !important;
+  background: radial-gradient(ellipse at 72% 50%, #2e0f25, #0b070a 75%) !important; }
+.ex-sw-witch > span { justify-items: end; }
+.skin-panel .ex-switch .ex-sw-witch b { font: 400 1.02rem/1.15 'UnifrakturMaguntia', serif; color: #c9bcc5 !important; }
+.skin-panel .ex-switch .ex-sw-witch small { color: #ff6fb2 !important; }
+.skin-panel .ex-switch .ex-sw-girl.on b { color: #3a2433 !important; }
+.skin-panel .ex-switch .ex-sw-witch.on b { color: #f2e35c !important; }
+/* Las gemas: grises si no están elegidas; la elegida, con color, un poco más grande y su halo latiendo (círculo con closest-side). */
+.ex-sw-ico { position: relative; flex: none; width: 22px; height: 42px; transition: filter .5s, transform .6s cubic-bezier(.3, 1.6, .5, 1); }
+.ex-sw-ico canvas { position: relative; display: block; }
+.ex-sw-witch .ex-sw-ico { width: 18px; height: 42px; margin: 0 2px; filter: grayscale(1) brightness(1.6) opacity(.6); }
+.ex-sw-ico::before { content: ''; position: absolute; left: 50%; top: 52%; width: 62px; height: 62px; margin: -31px 0 0 -31px; z-index: -1; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 143, 184, .6) 35%, rgba(255, 143, 184, 0)); transition: opacity .5s; }
+.ex-sw-witch .ex-sw-ico::before { background: radial-gradient(closest-side, rgba(255, 140, 200, .8), rgba(255, 79, 163, .45) 40%, rgba(255, 79, 163, 0)); }
+.ex-switch button.on .ex-sw-ico { filter: none; transform: scale(1.14); }
+.ex-switch button.on .ex-sw-ico::before { opacity: 1; animation: ex-sw-pulse 2.2s ease-in-out infinite; }
+@keyframes ex-sw-pulse { 50% { transform: scale(1.22); opacity: .7; } }
+.ex-switch button:not(:disabled):hover .ex-sw-ico { transform: scale(1.14) rotate(-7deg); }
+.ex-switch button:not(:disabled):not(.on):hover .ex-sw-ico { filter: grayscale(.3); }
+.ex-switch button:focus-visible { outline: 2px solid #b8285f; outline-offset: -4px; }
+.ex-switch .ex-sw-witch:focus-visible { outline-color: #f2e35c; }
+.ex-switch button:disabled { cursor: default; opacity: 1; }
+/* Los dientes de Charlotte entre las dos mitades. */
+.ex-sw-rift { position: absolute; left: 50%; top: 0; bottom: 0; z-index: 1; width: 12px; margin-left: -9px; pointer-events: none; background: #0b070a;
+  clip-path: polygon(75% 0, 100% 0, 100% 100%, 75% 100%, 0 91.6%, 75% 83.3%, 0 75%, 75% 66.6%, 0 58.3%, 75% 50%, 0 41.6%, 75% 33.3%, 0 25%, 75% 16.6%, 0 8.3%);
+  filter: drop-shadow(-1px 0 0 #ff4fa3); }
+/* El aro que se desliza: oro y blanco sobre la chica mágica, magenta y negro sobre la bruja. */
+.ex-sw-lens { position: absolute; left: 4px; top: 4px; bottom: 4px; z-index: 2; width: calc(50% - 8px); border-radius: 14px; pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px #d8b26a, inset 0 0 0 3px rgba(255, 255, 255, .9), inset 0 0 16px rgba(255, 143, 184, .6);
+  transition: transform .75s cubic-bezier(.65, -.3, .3, 1.35), box-shadow .5s; }
+.ex-switch.witch .ex-sw-lens { transform: translateX(calc(100% + 8px)); box-shadow: inset 0 0 0 1.5px #ff4fa3, inset 0 0 0 3px rgba(10, 7, 9, .9), inset 0 0 18px rgba(255, 79, 163, .6); }
+@media (prefers-reduced-motion: reduce) { .ex-sw-lens, .ex-sw-ico { transition: none; } .ex-switch button.on .ex-sw-ico::before { animation: none; } }

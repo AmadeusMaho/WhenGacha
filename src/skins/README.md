@@ -699,25 +699,90 @@ Una skin puede cambiar el fondo, los bordes o los filtros de la cabecera, pero n
 
 ## Skin Magia Exedra (3 dic 2026)
 
-- **`exedra.css`**: "el Faro de Exedra", el lugar del juego donde se guardan los recuerdos de las chicas mágicas. Sepia carbón, oro champán con la
-  filigrana de la web oficial, el rosa del logo y el violeta de las Soul Gems. Colores medidos en la cabecera del CSS (oro como texto `#ead3a2`, rosa
-  `#f6a3c6`, rosa de fondo con texto blanco `#a82a62`, violeta `#c9b4f5`). Fuentes Zen Old Mincho (rótulos, la de la web) y Zen Maru Gothic (texto), OFL.
-  - **Paneles**: el marco dorado de los vídeos de la web como `border-image` (`frame.webp`); botón principal, pestaña elegida, insignia y nombres de los
-    destacados en la cápsula negra con volutas (`capsule.webp`); rótulos de sección y cabeceras de la ventana del evento en la banda negra con remates (`band.webp`).
-  - **Pestañas**: los medallones de la portada (`nav-N.webp`, Homura compuesta en el mismo aro para la cuarta); en plata las no elegidas.
-  - **Línea de tiempo**: barras de cristal oscuro con el canto del tipo (banner rosa, evento oro, desafío violeta), lo transcurrido con la luz de la gema
-    y un brillo que pasa; "hoy" es el haz del Faro. En la esquina, el logo sobre el círculo mágico girando (en móvil, solo el círculo).
-  - **Fondo**: el círculo mágico (`wheel.webp`) girando muy despacio, estrellas que caen y la luz desde arriba; fondos de pestaña (`still-*.webp`) con velo
-    sepia. **Al cambiar de pestaña**, el haz del Faro barre la pantalla. Friso dorado (`frieze.webp`) bajo la cabecera y sobre el pie.
-  - **Destacados**: medallón con doble aro dorado y perlas a los lados, nombre en la cápsula. **Ventana de apoyo**: el marco rosa labrado de la portada.
-  - **Reproductor** (`.tv-exedra` en `skins.css`): una Puella Picture: el vídeo en el marco dorado, el círculo mágico girando detrás mientras suena,
-    el título en la cápsula con la miniatura en un medallón y la Soul Gem de Madoka abajo, que brilla y late con `data-playing` (según `--tv-level`)
-    y se enturbia en pausa. Música: los temas oficiales (Magia, Nigredo, lighthouse…) y listas del OST de fans (el canal oficial no tiene OST).
-  - Sin cursor propio.
-- **Recursos** (`public/skins/exedra/`, ~1 MB): de la web oficial (madoka-exedra.com/en, `assets_teaser2/img`) y de la ficha de Steam (app 2987800);
-  © Magica Quartet / Aniplex, Madoka Magica Exedra Partners. Lista de cada archivo en la cabecera de `exedra.css`. No hay datamine público del juego;
-  exedra.wiki prohíbe `/w/` en su robots.txt (ahí están sus imágenes), así que de ella no se descargó nada.
-- **Pendiente del dueño**: fondos animados con Wallpaureka (añadir `exedra` a `SKIN_NAMES`); mientras, `FONDOS.exedra` está vacío y se usan los fijos.
+La única skin con **dos modos**: chica mágica (por defecto) y bruja. La 1.ª versión (sepia y oro con los marcos dorados de la web oficial; el modo
+bruja con marcos de tablero de ajedrez y máquina de escribir) se rehízo el mismo día porque el dueño la veía demasiado parecida a Reverse: 1999 y
+los marcos de tablero distraían. Regla de la 2.ª versión: **cada modo con su estética propia de Madoka**, nada de marcos dorados, papel ni
+máquina de escribir. En una 3.ª pasada (mismo día) las barras dejaron de parecerse a las de Project SEKAI, se añadió la transformación y se
+rehízo el reproductor. En la 4.ª (4 dic) la transformación pasó a un canvas (la de CSS "parecía de Flash"), las gemas pasaron a ser el arte
+oficial y en volumen, y la vista previa cambia de modo sola.
+
+- **Modos**: `exMode.ts` guarda el modo (`whengacha:ex-mode`) y marca `<html data-ex-witch>`. En `exedra.css`, chica mágica =
+  `html[data-skin="exedra"]:not([data-ex-witch])` y bruja = `html[data-skin="exedra"][data-ex-witch]` (misma especificidad, secciones
+  independientes). Fondos: `live`/`tabLive` de la skin (chica mágica) y `EXEDRA_WITCH` (bruja); `SkinPicker` elige según el modo. **Cada modo
+  tiene su lista de fondos animados en Wallpaureka**: `FONDOS.exedra` (chica mágica) y `FONDOS.exedrawitch` (bruja, carpeta
+  `public/skins/exedrawitch/`; en Wallpaureka, "Magia Exedra · bruja"). Mientras estén vacías se usan los fijos.
+- **Interruptor** (menú de skins, `.ex-switch` en `skins.css`): dos mitades, la Soul Gem en la luz y la Grief Seed en la barrera, con los dientes
+  de Charlotte entre ellas y un aro que se desliza hasta el modo elegido. Las gemas son las del reproductor (`GemSpin`); en modo bruja la Soul Gem
+  se ve llena de negro y se limpia al volver. Con Premium se elige; en la **vista previa** se ve pero no se toca: el modo cambia solo cada 15 s
+  (empieza en chica mágica sin animación, `previewExModeNow`; luego `previewExMode`, sin guardar), con la música de muestra de cada modo
+  ("Decretum" desde el segundo 18 y "Magia", `EX_TRY` en `SkinPicker`): el mismo reproductor cambia de canción por mensaje (`loadVideoById`),
+  sin recargarse (recargarlo hacía que la música volviera con retraso). Al acabar la vista previa (el ratón sale del menú, pasa por "Original" o
+  se cierra) se para todo (`endExPreview`). Sus estilos llevan `.skin-panel .ex-switch` y `!important` en fondo y color: el menú y la skin pintan
+  todos los botones del menú. Sin textos de ayuda debajo de "Modo" (el dueño no los quiere).
+- **Las gemas** (`gemRender.ts`, `GemSpin.tsx`): la Soul Gem de Madoka y la Grief Seed de Gertrud se dibujan como cuerpos de revolución que se
+  balancean (±26°): la silueta queda fija y la superficie se desplaza fila a fila, más oscura en los cantos, con la luz fija arriba a la
+  izquierda; junto al canto se mezcla con la imagen sin girar para que el contorno no se corte. Más de ±30° no sirve: la imagen es solo la vista
+  de frente y en el centro aparecerían los cantos estirados. La Soul Gem se **enturbia** (`corrupt`): humo negro violáceo que sube desde abajo
+  solo dentro del cristal (máscara por color: rosa/violeta, no el oro).
+- **Transformación** (`exTransform.ts`, un `<canvas class="ex-tf">` a pantalla completa; `exMode.ts` la lanza y la corta): 3,65 s. Hacia bruja:
+  penumbra y viñeta que se cierra latiendo, humo que entra en espiral, la Soul Gem se llena de negro y se agrieta (grietas ramificadas al azar,
+  recortadas a la forma de la gema), estalla en trozos de su propia imagen con una nube negra y zarcillos que se retuercen, y de dentro sale la
+  Grief Seed; luego la Doppel de Madoka y el anillo de runas; la barrera se abre en círculo. Hacia chica mágica: la Grief Seed se agrieta con
+  luz rosa y rayos suaves, estalla con un destello anamórfico, la luz cubre la pantalla, nace la Soul Gem con un anillo y caen plumas. Bokeh y
+  grano de película por debajo. El modo cambia a 1,5 s con la pantalla tapada y la gema nueva no se mueve hasta 1,8 s: en ese rato la página se
+  rehace entera (estilos, fondos, canción) y puede haber algún fotograma lento. Fluidez: todo lo caro se prepara una vez (trozos, anillo de
+  runas, rayos, plumas, degradados), sin `shadowBlur` por fotograma, canvas a ×1,25 como mucho. Si la pestaña pasa a segundo plano, cambia ya y
+  se quita. Con `prefers-reduced-motion` o fuera de la skin el cambio es inmediato. **Para capturarla** (solo en desarrollo):
+  `window.__exTfT = <segundo>` la congela en ese punto (avanzarlo de 1/60 en 1/60 para que las partículas se muevan); ojo con importar
+  `exMode.ts` desde la consola tras una recarga en caliente: la app usa la URL con `?t=…` (búscala en `performance.getEntriesByType('resource')`),
+  la otra es otra copia del módulo.
+- **Chica mágica: skin CLARA** (como Project SEKAI): blanco de cristal, el rosa de Madoka y sus lazos rojos. Tinta `#3a2433`, rosa como texto
+  `#b8285f`, rosa de fondo con texto blanco `#c8336f → #a91f55`. Zen Old Mincho (rótulos) y Zen Maru Gothic (texto).
+  - **Pestañas**: las Soul Gems de Madoka, Sayaka, Mami y Homura (`sg-madoka/sayaka/mami/homura.webp`, el arte de Mobcast de la wiki de Puella Magi); la elegida, la
+    cinta del color de su chica. (Antes eran gemas de mejora de Magia Record, que no son Soul Gems.)
+  - **Paneles** blancos con el lazo rojo en la esquina (`bow.svg`, dibujado aquí); **volantes** (fila de semicírculos en CSS) bajo la cabecera,
+    bajo la imagen de la ventana del evento, en el pie y en el reproductor.
+  - **Botones**: cintas blancas con borde rosa; el principal, la cinta rosa con brillo. Rótulos de sección y cabeceras de la ventana del evento:
+    cintas con cola de golondrina (`clip-path`).
+  - **Línea de tiempo**: barras de **cinta con cola de golondrina** en los dos extremos (`clip-path` en `.bar` y en `.bar-clip`): borde del color
+    del tipo (banner rosa, evento amarillo de Mami, desafío violeta de Homura), cuerpo de raso blanco con pespuntes discontinuos arriba y abajo
+    (`.bar-clip::after`), el arte desde 260 px con una máscara de encaje festoneado y un brillo que cruza las barras en curso. El progreso es una
+    flecha de luz en la parte baja (`.bar-prog` recortada en flecha) y, donde la cruza "hoy" (`--p`), la Soul Gem del tipo late en la punta,
+    pequeña y DEBAJO del texto (`z-index: 1`; encima tapaba letras). Solo `background-image` lleva `!important` en `.bar` (para que la animación
+    del brillo pueda mover `background-position`). "Hoy" es la flecha de luz rosa de Madoka.
+  - **Fondo**: degradado de amanecer con el rosetón de vitral girando; fondos de pestaña (el cielo de Mitakihara y el campo de flores de Magia Record,
+    la sala de los vitrales y capturas de Steam) bajo un velo blanco rosado. **Al cambiar de pestaña**, la página nueva aparece en un círculo de luz que
+    crece desde la cabecera (máscara en `::view-transition-new(root)`).
+  - Destacados en la carta dorada de gema (`card-gold.webp`). La tarjeta del banner va en ciruela oscuro con texto claro.
+- **Bruja: negro con los colores ácidos de Gekidan Inu Curry**: magenta `#ff4fa3`, amarillo `#f2e35c`, menta `#7ef0c8`. Títulos en letra gótica
+  (UnifrakturMaguntia, nunca en mayúsculas: en gótica no se leen) con una fila de **runas de bruja** detrás (`runes.ttf`; `contain: inline-size` para
+  que no estire el título cuando va en una fila); cinta fina de runas bajo la cabecera; lunares de Charlotte en lo transcurrido y en la barra de
+  progreso; pestañas con el retrato redondo de una bruja (gris salvo la elegida); destacados recortados en estrella como pegatinas; Gertrud y
+  Candeloro en los bordes, mariposas de Gertrud cruzando y en la ventana del evento; Charlotte asomando en el pie; "Magia / Exedra" en gótica en la
+  esquina de la línea de tiempo. **Al cambiar de pestaña, el ojo rojo del gacha de Magia Record se cierra y se abre**: con View Transitions va como
+  máscara de las fotos de la página (`::view-transition-old/new(root)`, con `mask-composite: exclude`; el fondo de `::view-transition` queda DEBAJO
+  de las fotos, por eso no sirve ponerlo ahí).
+  - **Barras**: dientes de Charlotte (zigzag en los extremos con `clip-path`), borde del color del tipo (magenta, amarillo, menta) bajo un relleno
+    negro con brillo interior; progreso en lunares; en la punta, una Grief Seed pequeña que gira, también bajo el texto. `skin-contrast.js` mide
+    el relleno de `.bar-clip` y no el fondo de `.bar` (que aquí es solo el borde).
+- **Reproductor** (`.tv-exedra` en `skins.css`; `.music-dock::before/::after` quedan libres para esta skin):
+  - Chica mágica, el **relicario**: marco blanco en arco de capilla (`--tv-bezel-r`/`--tv-screen-r` elípticos) con anillos blanco, oro y rosa, el
+    lazo rojo encima (`bow.svg`) y dos cintas rojas que cuelgan a los lados; el rosetón gira detrás de la pantalla al sonar; el título en una
+    cinta rosa con cola de golondrina, pespuntes y una perla; botones de perla con aro de oro; motas que suben al sonar; la Soul Gem en volumen
+    (`GemSpin`), turbia en pausa y, al sonar, limpia, balanceándose, con un halo redondo que late con `--tv-level` (antes el halo salía cuadrado:
+    la `.tv-grille` base lleva `overflow: hidden`).
+  - Bruja, el **ojo**: pantalla en forma de ojo con pestañas (`repeating-conic-gradient` en el borde), dientes de Charlotte arriba y abajo, la
+    Doppel de Madoka asomando por la esquina (se mece al sonar), una cinta de runas que corre encima, lunares que bajan, el título en una tira
+    en zigzag (negra al centro, magenta en los dientes) con letra amarilla y la Grief Seed en volumen que se balancea al sonar. Música: los temas oficiales (Magia, Nigredo, lighthouse…) y listas del OST de fans.
+- **Gemas oficiales** (4 dic): `soulgem.webp` = la Soul Gem de Madoka ("Mobcast Soul Gem (2)" de wiki.puella-magi.net, la que pasó el dueño);
+  `sg-madoka/sayaka/mami/homura.webp` = las de Madoka, Sayaka, Mami y Homura de la misma serie; `griefseed.webp` = la Grief Seed de Gertrud (wiki.puella-magi.net,
+  `File:Gertrud_Grief_Seed.png`); `w-doppel.webp` = la Doppel de Madoka (Magia Record, `doppel_w/doppel_100100_l.png`). La wiki de Fandom
+  responde 403 a las descargas automáticas.
+- **Recursos** (`public/skins/exedra/`): web oficial (madoka-exedra.com, `assets_teaser2/img`), Steam (app 2987800) y Magia Record (cerrado en 2024:
+  archivo del cliente en github.com/igi712/ma-re-data, `resource/image_native`, recortado de los atlas con sus `.plist`, formatos 0 y 3 de
+  TexturePacker). Lista de cada archivo en la cabecera de `exedra.css`, también los que quedaron sin uso desde la 2.ª versión. No hay datamine
+  público de Exedra; exedra.wiki prohíbe `/w/` en su robots.txt y The Spriters Resource responde con un desafío de Cloudflare: de ahí no se bajó nada.
+- **Pendiente del dueño**: fondos animados con Wallpaureka para cada modo (`exedra` y `exedrawitch` ya están en `SKIN_NAMES`).
 
 ## Imágenes de las skins en R2 (1 dic 2026)
 

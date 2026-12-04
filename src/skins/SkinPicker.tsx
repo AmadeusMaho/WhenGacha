@@ -4,9 +4,10 @@ import { useLang, type Lang } from '../i18n'
 import LiveWallpaper from './LiveWallpaper'
 import { useLiveWithFeed } from './liveFeed'
 import { clearNotice, loginWithCode, logout, requestLink, useNotice, type ApiResult } from './premium'
-import { SKINS, applySkin, endPreview, setSkin, startPreview, usePreview, useSkin, useSupporter } from './skins'
+import { EXEDRA_WITCH, SKINS, applySkin, endPreview, setSkin, startPreview, usePreview, useSkin, useSupporter } from './skins'
 import SupportDialog from './SupportDialog'
 import SkinMusic from './SkinMusic'
+import GemSpin from './GemSpin'
 import './skins.css'
 import './wuwa.css'
 import './genshin.css'
@@ -26,7 +27,12 @@ import './exedra.css'
 import { setTiltEnabled, subscribeTilt, tiltEnabled } from './akTilt'
 import './nikkeShots'
 import { baDark, setBaDark, subscribeBaDark } from './baDark'
+import { endExPreview, exMode, previewExMode, previewExModeNow, setExMode, subscribeExMode } from './exMode'
 import { liveState, setLiveMode, subscribeLive, type LiveMode } from './liveMode'
+
+/** Magia Exedra, vista previa: la canción de cada modo (canales oficiales, oEmbed 200 el 4 dic 2026) y el segundo en que empieza. Chica mágica:
+ *  "Decretum" (Yuki Kajiura Official) desde el segundo 18 (elección del dueño); bruja: "Magia" (Kalafina, el ending oscuro, la más vista). */
+const EX_TRY = { girl: ['XeMVu1OYYps', 18], witch: ['epgovgrMnxk', 0] } as const
 
 /** Pestañas sin fondo animado: muestran el fondo propio de la skin (o el de su tabLive). */
 const NO_LIVE_TABS = new Set(['mine'])
@@ -43,6 +49,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     codeHint: '¿El correo se abrió dentro de Gmail u otra app? Escribe tu correo arriba y aquí el código de 6 cifras que viene en él.', code: 'Código', enter: 'Entrar', codeBad: 'Código incorrecto o caducado. Pide otro correo.',
     tilt: 'Efecto giroscopio', tiltHint: 'Las tarjetas y botones se inclinan con el ratón o al girar el móvil',
     dark: 'Modo oscuro', darkHint: 'Paneles azul noche en lugar de blancos',
+    exMode: 'Modo', exGirl: 'Chica mágica', exWitch: 'Bruja',
     live: 'Fondos animados', liveAuto: 'Auto', liveOn: 'Siempre', liveOff: 'Estáticos',
     liveHint: 'Auto: se mueven con Wi‑Fi y quedan quietos con datos móviles o conexión lenta (ahorra datos)', liveNow: 'Ahora:', liveMoving: 'en movimiento', liveStill: 'estáticos' },
   en: { title: 'Site skin', none: 'Original', locked: "Skins come with WhenGacha Premium. Support once and they're yours forever 💛",
@@ -55,6 +62,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     codeHint: 'Did the email open inside Gmail or another app? Enter your email above and the 6-digit code from it here.', code: 'Code', enter: 'Sign in', codeBad: 'Wrong or expired code. Ask for a new email.',
     tilt: 'Gyroscope effect', tiltHint: 'Cards and buttons tilt with the mouse or when you turn your phone',
     dark: 'Dark mode', darkHint: 'Night-blue panels instead of white ones',
+    exMode: 'Mode', exGirl: 'Magical girl', exWitch: 'Witch',
     live: 'Animated backgrounds', liveAuto: 'Auto', liveOn: 'Always', liveOff: 'Still',
     liveHint: 'Auto: they move on Wi‑Fi and stay still on mobile data or slow connections (saves data)', liveNow: 'Now:', liveMoving: 'moving', liveStill: 'still' },
   zh: { title: '网站皮肤', none: '原版', locked: '皮肤包含在 WhenGacha 高级版中。支持一次，永久拥有 💛',
@@ -67,6 +75,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     codeHint: '邮件在 Gmail 或其他应用内打开了？在上面输入你的邮箱，在这里输入邮件中的 6 位验证码。', code: '验证码', enter: '登录', codeBad: '验证码错误或已过期，请重新获取邮件。',
     tilt: '陀螺仪效果', tiltHint: '卡片和按钮会随鼠标或手机转动而倾斜',
     dark: '深色模式', darkHint: '使用夜蓝色面板代替白色',
+    exMode: '模式', exGirl: '魔法少女', exWitch: '魔女',
     live: '动态背景', liveAuto: '自动', liveOn: '始终', liveOff: '静态',
     liveHint: '自动：Wi‑Fi 下播放，移动数据或网速慢时保持静止（节省流量）', liveNow: '当前：', liveMoving: '播放中', liveStill: '静止' },
 }
@@ -87,8 +96,11 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
   const active = preview ?? skin
   // Fondos de la skin + el de la versión actual del juego (liveFeed.ts), en TODAS las pestañas (15 nov 2026; antes solo Arknights y Blue Archive):
   // cada pestaña muestra el siguiente fondo de la lista (LiveWallpaper se vuelve a montar con la pestaña en la key).
-  const def = SKINS.find(k => k.id === active)
-  const feedLive = useLiveWithFeed(active, def?.live)
+  // Magia Exedra en modo bruja (exMode.ts): sus fondos son las barreras de EXEDRA_WITCH, sin el de la versión actual del juego.
+  const ex = useSyncExternalStore(subscribeExMode, exMode)
+  const baseDef = SKINS.find(k => k.id === active)
+  const def = baseDef?.id === 'exedra' && ex === 'witch' ? { ...baseDef, ...EXEDRA_WITCH } : baseDef
+  const feedLive = useLiveWithFeed(def === baseDef ? active : null, def?.live)
   // Pestaña con fondo propio (tabLive; PGR en "Mis gachas": el arte de inicio de sesión del juego): ese, en lugar de la rotación.
   // "Mis gachas" no lleva fondo animado en ninguna skin (15 nov 2026, petición del dueño): se ve el fondo propio de cada una (el de antes:
   // la noche de WuWa, los menús de Genshin, "KEEP OUT" de NIKKE…), salvo que la skin defina el suyo en tabLive.
@@ -121,6 +133,21 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
     const stop = setTimeout(() => setTryMusic(null), 30_500)
     return () => { clearTimeout(t); clearTimeout(stop) }
   }, [open, supporter, preview])
+  // Magia Exedra en la vista previa (4 dic 2026, dueño): el modo no se elige (la vista previa no debe servir de skin gratis); cambia solo
+  // cada 15 s con la transformación, empezando por chica mágica, al ritmo de la música de muestra (que empieza a los 0,5 s y dura 30 s:
+  // 15 s de cada modo, cada uno con su canción). Empieza en chica mágica SIN transformación (4 dic 2026, dueño: "empieza como chica mágica").
+  // Al acabar la vista previa (el ratón sale del menú, pasa por "Original", se cierra) se para todo: el ciclo, la transformación en curso
+  // (endExPreview la corta) y la música, y vuelve el modo guardado, igual que en las demás skins.
+  const exCycle = !supporter && preview === 'exedra'
+  useEffect(() => {
+    if (!exCycle) return
+    previewExModeNow('girl')
+    let next: 'girl' | 'witch' = 'witch'
+    let t: ReturnType<typeof setTimeout>
+    const step = (ms: number) => { t = setTimeout(() => { previewExMode(next); next = next === 'witch' ? 'girl' : 'witch'; step(15_000) }, ms) }
+    step(15_500)
+    return () => { clearTimeout(t); endExPreview() }
+  }, [exCycle])
   // Posición del menú en pantalla, medida al abrirlo y fija mientras está abierto: cada skin tiene otra altura de cabecera, y con la
   // vista previa el menú saltaba de sitio al pasar el ratón de una fila a otra (10 nov 2026). En móvil manda el CSS (fijo bajo la cabecera).
   const [pos, setPos] = useState<{ top: number; right: number } | null>(null)
@@ -168,7 +195,10 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
     <>
     {/* `key`: al cambiar de skin el reproductor se reinicia cerrado (otra lista; no debe empezar a sonar sola). */}
     {music && <SkinMusic key={music.id} skin={music.id} name={music.short ?? music.name} lang={lang} />}
-    {tryDef && <SkinMusic key={`try:${tryDef.id}`} skin={tryDef.id} name={tryDef.short ?? tryDef.name} lang={lang} preview />}
+    {/* Magia Exedra: otra canción en cada modo de la vista previa (Decretum / Magia; `EX_TRY`): el mismo reproductor cambia de canción al
+        cambiar el modo (SkinMusic, `first`), sin recargarse. */}
+    {tryDef && <SkinMusic key={`try:${tryDef.id}`} skin={tryDef.id} name={tryDef.short ?? tryDef.name} lang={lang} preview
+      first={tryDef.id === 'exedra' ? EX_TRY[ex][0] : undefined} start={tryDef.id === 'exedra' ? EX_TRY[ex][1] || undefined : undefined} />}
     <div className="skin" ref={box}>
       {/* Dorado como la insignia Premium (15 nov 2026): que el botón de las skins se vea entre los de la cabecera en todas las skins. */}
       <button className="btn sm lang-btn skin-btn" onClick={toggle} aria-haspopup="menu" aria-expanded={open} title={s.title} aria-label={s.title}>
@@ -248,6 +278,30 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
               {liveMode.mode === 'auto' && <small className="live-now">{s.liveNow} {liveMode.animated ? s.liveMoving : s.liveStill}</small>}
             </li>
           )}
+          {/* Modo de Magia Exedra: también en la vista previa (3 dic 2026, para ver la transformación sin Premium). onPointerDown evita que el
+              botón robe el foco: si no, la fila de la skin lo perdería (onBlur) y se cerraría la vista previa. Exedra es la última fila, así que
+              al bajar el ratón hasta aquí no se cruza otra skin. */}
+          {/* Magia Exedra: el interruptor Soul Gem / Grief Seed (4 dic 2026; antes dos botones como los de los fondos). Con Premium se elige;
+              en la vista previa se ve cómo cambia solo, sin poder tocarlo (ver `exCycle`). Diseño en skins.css, "Interruptor de Magia Exedra". */}
+          {active === 'exedra' && (
+            <li className="skin-opt live-opt ex-opt" role="none">
+              <span>{s.exMode}</span>
+              <div className={`ex-switch ${ex}${exCycle ? ' auto' : ''}`} role="radiogroup" aria-label={s.exMode} aria-disabled={exCycle || undefined}>
+                <i className="ex-sw-lens" aria-hidden />
+                <i className="ex-sw-rift" aria-hidden />
+                {(['girl', 'witch'] as const).map(m => (
+                  <button key={m} role="radio" aria-checked={ex === m} disabled={exCycle} className={`ex-sw-${m}${ex === m ? ' on' : ''}`}
+                    onPointerDown={e => e.preventDefault()} onClick={() => setExMode(m)}>
+                    {/* La misma gema del reproductor (GemSpin): la elegida gira; la Soul Gem se llena de negro en modo bruja y se limpia al volver. */}
+                    <i className="ex-sw-ico" aria-hidden>{m === 'girl'
+                      ? <GemSpin kind="soul" w={22} h={42} spin={ex === 'girl' ? .12 : 0} corrupt={ex === 'witch' ? 1 : 0} />
+                      : <GemSpin kind="seed" w={18} h={42} spin={ex === 'witch' ? .2 : 0} />}</i>
+                    <span><b>{m === 'girl' ? s.exGirl : s.exWitch}</b><small>{m === 'girl' ? 'Soul Gem' : 'Grief Seed'}</small></span>
+                  </button>
+                ))}
+              </div>
+            </li>
+          )}
           {skin === 'bluearchive' && (
             <li className="skin-opt" role="none">
               <label title={s.darkHint}>
@@ -273,7 +327,7 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
       )}
       {dialog && <SupportDialog donateUrl={donateUrl} onClose={() => setDialog(false)}
         onLogin={() => { setDialog(false); toggle(); setView('login') }} />}
-      {live && active && <LiveWallpaper key={`${active}:${tab}`} skin={active} live={live} />}
+      {live && active && <LiveWallpaper key={`${active}:${tab}${def !== baseDef ? ":witch" : ""}`} skin={active} live={live} />}
     </div>
     </>
   )

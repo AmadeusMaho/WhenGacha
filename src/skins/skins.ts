@@ -118,8 +118,13 @@ export const FONDOS: Record<string, string[]> = {
     'living-room', 'vertin-timekeeper', 'reverse-1999-desktop-wallpapers-moving', 'reverse-1999-journey', 'reverse-1999-game',
     'sotheby-train-journey', 'reverse-1999', 'vertin', 'recoleta'
   ],
-  pjsk: [],
+  pjsk: [
+    'miku-under-the-cloudy-sky', 'miku-tears-system-failure', 'miku-error-vocaloid', 'miku-aurora-vocaloid', 'vocaloid-miku',
+    'hatsune-miku-playing-with-water', 'kagamine-len', 'gumi-poker-face-vocaloid', 'miku-birthday', 'rin-kagamine-vocaloid-hd',
+    'kagamine-rin-vocaloid-hd'
+  ],
   exedra: [],
+  exedrawitch: [],
   navidad: [
     'christmas-trees', 'anime-christmas', 'genshin-christmas', 'niko-holiday', 'hu-tao-winter'
   ],
@@ -145,6 +150,16 @@ export const seasonBackgrounds = (id: string): LiveClip[] => cdn(id)
  * NIKKE: los live wallpapers oficiales de nikke-en.com/art.html. WuWa, Genshin, HSR y ZZZ: animaciones de fans de MoeWalls/Steam
  * Workshop elegidas por el dueño. ZZZ conserva `still-sofa` y Uma sus fondos fijos (`stills`).
  */
+/** Modo "bruja" de la skin Magia Exedra (exMode.ts): barreras de brujas de Magia Record (el juego anterior de la saga; archivo del cliente en
+ * github.com/igi712/ma-re-data, ver la cabecera de exedra.css): la sala collage, la maraña de cabellos, el mosaico rojo y el mar en blanco y negro.
+ * En "Mis gachas", la sala collage, quieta. Sin fondos animados propios (Wallpaureka solo rellena el modo chica mágica). */
+export const EXEDRA_WITCH: Pick<SkinDef, 'live' | 'tabLive'> = {
+  // Fondos animados propios del modo bruja (4 dic 2026): `FONDOS.exedrawitch`, que el dueño llena con Wallpaureka ("Magia Exedra · bruja")
+  // igual que los de chica mágica (`FONDOS.exedra`). Mientras esté vacío, las barreras fijas de Magia Record.
+  live: FONDOS.exedrawitch?.length ? cdn('exedrawitch') : stills('exedra', ['w-tangle', 'w-mosaic', 'w-sea', 'w-room']),
+  tabLive: { mine: { poster: '/skins/exedra/still-w-room.webp', fixed: true } },
+}
+
 export const SKINS: SkinDef[] = [
   { id: 'wuwa', game: 'wuwa', name: 'Wuthering Waves', fonts: 'family=Sora:wght@400;500;600;700&family=Barlow:wght@400;500;600;700', live: cdn('wuwa') },
   // Prueba local con piezas de interfaz del Drive "UI Assets" (genshin.css).
@@ -198,10 +213,12 @@ export const SKINS: SkinDef[] = [
   // exedra.css (3 dic 2026): skin "Magia Exedra" (Puella Magi Madoka Magica Side Story), el Faro de Exedra: sepia carbón, oro champán con la filigrana
   // de los marcos oficiales, el rosa del logo y el violeta de las Soul Gems. Piezas de la web oficial (madoka-exedra.com) y de la ficha de Steam en
   // public/skins/exedra/ (ver la cabecera del CSS). Fondos animados con Wallpaureka (FONDOS.exedra); mientras esté vacío, el interior del Faro, la
-  // Sala de la Luz con Kyubey, Sayaka, Mami, Homura ante la bruja y la barrera de una bruja; en "Mis gachas", el Faro vacío, quieto.
-  { id: 'exedra', game: 'exedra', name: 'Magia Exedra', short: 'Exedra', fonts: 'family=Zen+Old+Mincho:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700',
-    live: FONDOS.exedra?.length ? cdn('exedra') : stills('exedra', ['chamber', 'sayaka', 'mami', 'homura', 'kyubey', 'witch']),
-    tabLive: { mine: { poster: '/skins/exedra/still-lighthouse.webp', fixed: true } } },
+  // Modo chica mágica (claro): el cielo de Mitakihara con flores y la sala de los vitrales de Magia Record, y Sayaka, Mami, Homura y Kyubey (Steam);
+  // en "Mis gachas", el campo de flores dorado, quieto. Es la única skin con dos modos (exMode.ts); el de "bruja" usa EXEDRA_WITCH (arriba).
+  // UnifrakturMaguntia (gótica, OFL) es la letra de los rótulos del modo bruja.
+  { id: 'exedra', game: 'exedra', name: 'Magia Exedra', short: 'Exedra', fonts: 'family=Zen+Old+Mincho:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700&family=UnifrakturMaguntia',
+    live: FONDOS.exedra?.length ? cdn('exedra') : stills('exedra', ['sky', 'glass', 'sayaka', 'mami', 'homura', 'kyubey']),
+    tabLive: { mine: { poster: '/skins/exedra/still-flowers.webp', fixed: true } } },
 ]
 
 const KEY = 'whengacha:skin'

@@ -12,7 +12,10 @@
   function bgOf(el) {
     const layers = []; let img = false
     for (let n = el; n; n = n.parentElement) {
-      const s = getComputedStyle(n)
+      // Barras de la línea de tiempo: el texto va encima de `.bar-clip` (un hermano de `.bar-in`), no del fondo de `.bar`, que en algunas
+      // skins es solo el borde de color (Magia Exedra, 3 dic 2026: borde en zigzag magenta/amarillo bajo un relleno negro). Se mide ese relleno.
+      const clip = n.matches('.bar') && n.querySelector(':scope > .bar-clip')
+      const s = getComputedStyle(clip || n)
       // Texto con degradado (background-clip: text): ese degradado es el color de las letras, no un fondo (se mide aparte, abajo).
       if ((s.backgroundClip === 'text' || s.webkitBackgroundClip === 'text') && n === el) { const c = parse(s.backgroundColor); if (c && c.a > 0) layers.push(c); continue }
       const bi = s.backgroundImage

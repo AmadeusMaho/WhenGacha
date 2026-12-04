@@ -1,370 +1,715 @@
-/* ===== Skin "Magia Exedra" (3 dic 2026) =====
-   El Faro de Exedra, el lugar donde se guardan los recuerdos de las chicas mágicas: sepia carbón, oro champán con filigrana (los marcos de la web
-   oficial), el rosa del logo y el violeta de las Soul Gems. Tipografía Zen Old Mincho (rótulos, la de la web oficial) y Zen Maru Gothic (texto, la
-   redondeada de la interfaz del juego), de Google Fonts (OFL).
-   Colores (medidos sobre el panel #181214): oro de adorno #d4b483; oro como texto #ead3a2 (11:1); rosa como texto #f6a3c6 (8,5:1); rosa de fondo con
-   texto blanco #a82a62 (6,2:1); violeta de adorno #9b7bd8, como texto #c9b4f5 (9:1). Texto #f3ece4 / #cfc3b4.
-   public/skins/exedra/ (web oficial madoka-exedra.com/en, carpeta assets_teaser2/img, y ficha de Steam de la app 2987800; © Magica Quartet /
-   Aniplex, Madoka Magica Exedra Partners; scratchpad ex/build.py):
-   - frame.webp = el marco dorado de los vídeos (movie/frame_movie.png): borde de paneles, ventana del evento y reproductor (border-image).
-   - frame-v.webp = el marco dorado vertical con remates (teaser/frame_sp.png): retratos de "Mis gachas".
-   - frame-rose.webp = el marco rosa labrado (top/kv_movie_frame.png): la ventana de apoyo.
-   - capsule.webp / capsule-s.webp = la cápsula negra con hilo dorado y volutas de los nombres de personaje y del idioma (character/chara_name_bg.png,
-     header/bg_language.png): botón principal, pestaña elegida, insignia, título del reproductor y nombre de los destacados (border-image).
-   - band.webp = la banda negra con marco dorado y remates (teaser/frame_pc.png): cabeceras de la ventana del evento y rótulos de sección.
-   - frieze.webp = el friso dorado labrado (teaser/line_repeat.png, solo la moldura): bajo la cabecera y sobre el pie.
-   - wheel.webp = el círculo mágico (teaser/bg_wheel_black.png): fondo, esquina de la línea de tiempo y detrás del reproductor, girando.
-   - stars-arc.webp / stars-fall.webp = el arco de estrellas colgantes y las estrellas sueltas (pre/bg_deco1.png, bg_deco2.png).
-   - star-line.svg = la estrella de cuatro puntas con sus rayos (title_star.svg): el título de las secciones y el letrero de "hoy".
-   - nav-1…3.webp = los medallones de Madoka de la portada (top/btn_kv_N_on.png), y nav-4.webp el mismo aro con Homura (de character/img_thumb_A2);
-     nav-N-off.webp = las mismas en plata (los botones de la web también se apagan a gris). Pestañas: color la elegida, plata las demás.
-   - logo.webp = el logo en inglés (intro/logo_en.png): esquina de la línea de tiempo.
-   - still-*.webp = fondos de las pestañas mientras FONDOS.exedra esté vacío: el interior del Faro (introduction/bg_intro.jpg), la Sala de la Luz con
-     Kyubey (teaser/img_lighthouse_pc.jpg), la barrera de una bruja (gallery/img_05.jpg) y capturas de Steam (Sayaka, Mami, Homura, Kyubey).
-   Solo aplica con <html data-skin="exedra">. */
+/* ===== Skin "Magia Exedra" (3 dic 2026; 2.ª versión el mismo día: estética propia, ya no la de los marcos dorados) =====
+   La única skin con dos modos (exMode.ts; interruptor en el menú de skins):
+   - CHICA MÁGICA (por defecto): clara, como el lado luminoso de la serie: el cielo de Mitakihara y el campo de flores de Magia Record, blanco
+     de cristal, el rosa de Madoka y sus lazos rojos. Paneles blancos con un lazo en la esquina y el borde de volantes; botones de cinta rosa;
+     pestañas con las Soul Gems de las cuatro (Madoka, Sayaka, Mami, Homura); en la línea de tiempo, barras de cinta del color del tipo y la
+     flecha de luz rosa de Madoka como "hoy"; rótulos en cinta con cola de golondrina. Al cambiar de pestaña, la luz se abre desde arriba.
+   - BRUJA (<html data-ex-witch>): la barrera de una bruja según Gekidan Inu Curry, pero sobre negro: magenta, amarillo ácido y menta,
+     títulos en letra gótica (UnifrakturMaguntia, como las letras alemanas de las runas) con una fila de runas de bruja detrás, lunares de
+     Charlotte en lo transcurrido, retratos recortados en estrella como pegatinas, las brujas de Magia Record en los bordes y, al cambiar de
+     pestaña, el ojo rojo del gacha que parpadea.
+   Colores medidos con scripts/skin-contrast.js. Chica mágica (sobre blanco): tinta #3a2433 (13:1), tinta suave #6e4a60 (7,4:1), rosa como
+   texto #b8285f (6:1), rosa de fondo con texto blanco #c8336f → #a91f55 (5:1), oro como texto #8a5a12 (5,9:1), azul #1f5fa8, violeta #5e3aa8.
+   Bruja (sobre #0f0b0e): texto #f5eef2, suave #c9bcc5, magenta #ff4fa3 (6,9:1), amarillo #f2e35c, menta #7ef0c8; magenta de fondo con texto
+   blanco #c81a66 (5,5:1).
+   Letras (Google Fonts, OFL): Zen Old Mincho (rótulos de chica mágica; la de la web oficial), Zen Maru Gothic (texto; la redondeada del juego),
+   UnifrakturMaguntia (rótulos de bruja).
+   public/skins/exedra/ (web oficial madoka-exedra.com y ficha de Steam de la app 2987800; © Magica Quartet / Aniplex, Madoka Magica Exedra
+   Partners) y Magia Record (el juego anterior de la saga, cerrado el 31 jul 2024; archivo del cliente en github.com/igi712/ma-re-data,
+   resource/image_native; recortes de los atlas con sus .plist, scratchpad ex/build2.py):
+   - sg-madoka / sg-sayaka / sg-mami / sg-homura.webp = las Soul Gems de Madoka, Sayaka, Mami y Homura (wiki.puella-magi.net, "Mobcast Soul Gem (2), (3), (1), (4)", el arte del
+     juego de Mobcast; recortadas a 210 px de alto): iconos de las pestañas, títulos y la punta de las barras. soulgem.webp = la de Madoka
+     entera (Mobcast Soul Gem (2), la que pasó el dueño): transformación, reproductor e interruptor. gem-all.webp: sin uso.
+   - still-sky.webp = el cielo de Mitakihara con el campo de flores (scene/gacha/Gacha4, bg0005); still-flowers.webp = la misma escena
+     dorada (bg0004); still-glass.webp = la sala de los vitrales (bg/web/web_0002.jpg). rose-window.webp = el rosetón del gacha (Gacha3).
+   - card-gold.webp = la carta de gema dorada (item/frame/item_gem_frame03): retratos de los destacados (chica mágica).
+   - bow.svg = el lazo rojo de Madoka (dibujado aquí): esquina de los paneles y del reproductor.
+   - griefseed.webp = la Grief Seed de Gertrud (wiki.puella-magi.net, File:Gertrud_Grief_Seed.png, recortada): transformación,
+     reproductor, interruptor de modo y la punta de las barras en curso (bruja). w-doppel.webp = la Doppel de Madoka (Magia Record,
+     doppel_w/doppel_100100_l): transformación y reproductor de bruja.
+   - logo.webp = el logo en inglés de la web (intro/logo_en.png): esquina de la línea de tiempo.
+   - still-sayaka / mami / homura / kyubey = capturas de Steam; still-lighthouse = la Sala de la Luz (teaser/img_lighthouse_pc.jpg).
+   - Bruja: still-w-room / w-tangle / w-mosaic / w-sea = barreras (bg/quest/bg_quest_21183, 46000, 11024, 31061; capas f+g+n compuestas);
+     w-gertrud, w-charlotte, w-candeloro, w-elsa, w-elly, w-nameless = brujas (enemy_w/…_l) con su recuadro (…-s, iconos de las pestañas) y su
+     nombre en runas (…-name, sin uso); w-adelbert y w-familiar = familiares; w-eye.webp = el ojo rojo que se cierra (Gacha2, BgEffect0010–0018, tira de
+     9 fotogramas). runes.ttf = NKF10 Magicum Comicum Crassum (うみほたる, freeware, el autor pide que se use en creaciones).
+   Quedan en la carpeta (sin uso desde la 2.ª versión, por si vuelven): frame, frame-v, frame-rose, capsule, capsule-s, band, frieze, wheel,
+   stars-arc, stars-fall, star-line.svg, nav-*, card-rose, still-chamber, still-witch, still-lighthouse.
+   Selectores: chica mágica = :not([data-ex-witch]), bruja = [data-ex-witch] (misma especificidad). Solo aplica con <html data-skin="exedra">. */
 
-html[data-skin="exedra"] {
-  --ex-gold: #d4b483;     /* adornos */
-  --ex-gold-t: #ead3a2;   /* oro como texto */
-  --ex-gold-d: #8a6b3e;   /* oro en sombra */
-  --ex-pink: #f28cb8;     /* adorno rosa */
-  --ex-pink-t: #f6a3c6;   /* rosa como texto */
-  --ex-pink-b: #a82a62;   /* rosa de fondo con texto blanco */
-  --ex-violet: #9b7bd8;
-  --ex-violet-t: #c9b4f5;
-  --ex-ink: #110d0f;
-  --ex-panel: rgba(24, 18, 20, .9);
-  --ex-panel2: rgba(30, 23, 25, .94);
-  --ex-head: 'Zen Old Mincho', 'Yu Mincho', 'Times New Roman', serif;
-  --ex-body: 'Zen Maru Gothic', 'Segoe UI', system-ui, sans-serif;
-  /* Doble hilo dorado: el marco de las placas del juego dibujado con sombras (para lo pequeño, donde la imagen no se lee). */
-  --ex-line: inset 0 0 0 1px rgba(212, 180, 131, .85), inset 0 0 0 3px rgba(17, 13, 15, .9), inset 0 0 0 4px rgba(212, 180, 131, .35);
-  --bg: #110d0f;
-  --panel: var(--ex-panel);
-  --panel2: var(--ex-panel2);
-  --line: rgba(212, 180, 131, .2);
-  --text: #f3ece4;
-  --muted: #cfc3b4;
-  --acc: var(--ex-pink-t);
-  --acc2: var(--ex-gold-t);
-  --live-fx: rgba(255, 214, 160, .55);
-  color-scheme: dark;
-}
-html[data-skin="exedra"] body { background: var(--bg); font-family: var(--ex-body); font-weight: 500; }
+@font-face { font-family: "Witch Runes"; src: url(/skins/exedra/runes.ttf) format("truetype"); font-display: swap; }
+html[data-skin="exedra"] { --ex-body: 'Zen Maru Gothic', 'Segoe UI', system-ui, sans-serif; --ex-head: 'Zen Old Mincho', 'Yu Mincho', 'Times New Roman', serif;
+  --ex-goth: 'UnifrakturMaguntia', 'Old English Text MT', serif; --ex-runes: 'Witch Runes', fantasy; }
+html[data-skin="exedra"] body { font-family: var(--ex-body); font-weight: 500; }
 html[data-skin="exedra"] :is(h1, h2, h3, h4, b, strong) { font-weight: 700; }
-html[data-skin="exedra"] :is(h2, .sec-title, .stats b, .plan-total b, .modal-title h2, .month b) { font-family: var(--ex-head); font-weight: 700; letter-spacing: .03em; }
-html[data-skin="exedra"] ::selection { background: var(--ex-pink-b); color: #fff; }
-html[data-skin="exedra"] * { scrollbar-color: var(--ex-gold-d) #0c090a; }
-
-/* ===== Fondo: la penumbra del Faro con el círculo mágico girando muy despacio, la luz que entra desde arriba y estrellas que caen ===== */
-html[data-skin="exedra"] .aurora { background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255, 222, 170, .16), transparent 60%),
-  radial-gradient(ellipse 60% 50% at 85% 110%, rgba(155, 123, 216, .14), transparent 70%), radial-gradient(ellipse 60% 50% at 10% 100%, rgba(242, 140, 184, .1), transparent 70%), #0f0b0d; }
-html[data-skin="exedra"] .aurora::before { display: block; content: ""; position: absolute; left: 50%; top: 50%; width: min(120vh, 1100px); aspect-ratio: 1;
-  pointer-events: none; opacity: .55; background: url(/skins/exedra/wheel.webp) center / contain no-repeat;
-  transform: translate(-50%, -50%); animation: ex-turn 240s linear infinite; }
-html[data-skin="exedra"] .aurora::after { display: block; content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: url(/skins/exedra/stars-fall.webp) 0 0 / 900px auto repeat, radial-gradient(ellipse 95% 85% at 50% 45%, transparent 40%, rgba(0, 0, 0, .75));
-  animation: ex-stars 90s linear infinite; }
-@keyframes ex-turn { to { transform: translate(-50%, -50%) rotate(1turn); } }
-@keyframes ex-stars { to { background-position: 0 1620px, 0 0; } }
-html[data-skin="exedra"] .skin-live { filter: brightness(.5) saturate(.95) sepia(.12); }
-/* Sobre el fondo de la pestaña: velo sepia, el haz de luz del Faro desde arriba y la viñeta, bajo el contenido. */
-html[data-skin="exedra"] body:has(> .skin-live)::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 226, 180, .08), transparent 35%), radial-gradient(ellipse 90% 80% at 50% 40%, transparent 35%, rgba(10, 6, 8, .82)),
-    linear-gradient(rgba(30, 18, 22, .25), rgba(30, 18, 22, .25)); }
 html[data-skin="exedra"] main { position: relative; }
-
-/* ===== Cabecera: placa oscura con el friso dorado labrado debajo. "WhenGacha" en Mincho con el degradado rosa del logo, el "PUELLA MAGI" pequeño
-   encima en arco y la estrella del Faro sobre la G (como la que separa MADOKA y MAGICA). En móvil (≤ 700 px) no se tocan tamaños ni rellenos. ===== */
-html[data-skin="exedra"] .app > header { background: linear-gradient(180deg, rgba(20, 15, 17, .97), rgba(14, 10, 12, .94)); border-bottom: 0; box-shadow: 0 10px 26px rgba(0, 0, 0, .55); }
-html[data-skin="exedra"] .app > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 9px; pointer-events: none;
-  background: url(/skins/exedra/frieze.webp) 0 0 / auto 9px repeat-x; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
-html[data-skin="exedra"] .brand h1 { position: relative; font-family: var(--ex-head); font-weight: 900; letter-spacing: .03em;
-  background: linear-gradient(180deg, #ffd9e8 0%, #f6a3c6 45%, #e06a9c 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(90, 30, 55, .9)) drop-shadow(0 0 6px rgba(242, 140, 184, .35)); }
-html[data-skin="exedra"] .brand h1::before { content: "PUELLA · MAGI"; position: absolute; left: 50%; top: -.62em; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
-  font: 700 .36em/1 var(--ex-head); letter-spacing: .42em; color: var(--ex-gold-t); -webkit-text-fill-color: var(--ex-gold-t); opacity: .9; }
-html[data-skin="exedra"] .brand h1::after { content: ""; position: absolute; left: 41%; top: -.5em; width: .62em; height: .62em; pointer-events: none;
-  background: radial-gradient(circle, #fff 0 8%, transparent 9%), conic-gradient(from 0deg, transparent 0 40deg, #fff2c9 45deg, transparent 50deg 130deg, #fff2c9 135deg, transparent 140deg 220deg,
-    #fff2c9 225deg, transparent 230deg 310deg, #fff2c9 315deg, transparent 320deg);
-  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); filter: drop-shadow(0 0 3px #ffd98a); animation: ex-twinkle 3.6s ease-in-out infinite; }
-@keyframes ex-twinkle { 50% { transform: scale(.7) rotate(45deg); opacity: .65; } }
-@media (max-width: 700px) { html[data-skin="exedra"] .brand h1::before { display: none; } html[data-skin="exedra"] h3 { font-size: .94rem; letter-spacing: .02em; } html[data-skin="exedra"] h3::before { display: none; } }
-html[data-skin="exedra"] .brand .logo { border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ex-gold), 0 0 0 3px #110d0f, 0 0 0 4px rgba(212, 180, 131, .45); }
-/* Insignia Premium: la cápsula negra del idioma de la web, con el hilo dorado y las volutas; texto en oro. Solo aspecto (no cambia su tamaño). */
-html[data-skin="exedra"] .premium-badge { border: 0; border-radius: 999px; background: #0b0809; color: var(--ex-gold-t); text-shadow: none;
-  box-shadow: inset 0 0 0 1px var(--ex-gold), inset 0 0 0 2.5px #0b0809, inset 0 0 0 3px rgba(212, 180, 131, .45); font-family: var(--ex-head); font-weight: 700; letter-spacing: .06em; }
-html[data-skin="exedra"] .premium-badge::after { background: linear-gradient(90deg, transparent, rgba(255, 230, 180, .35), transparent); }
-
-/* ===== Pestañas: placas oscuras con hilo dorado y el medallión de un personaje (los botones de la portada); la elegida, en la cápsula con
-   volutas, el medallón en color y un halo de luz; las demás, en plata. ===== */
-html[data-skin="exedra"] header nav { gap: 8px; padding: 0 4px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
 html[data-skin="exedra"] header nav .nav-ind { display: none; }
-html[data-skin="exedra"] header nav button { position: relative; border: 0 !important; border-radius: 999px !important; background: rgba(16, 12, 14, .88) !important; color: #e6ddd2 !important;
-  box-shadow: inset 0 0 0 1px rgba(212, 180, 131, .55) !important; padding: 7px 16px 7px 44px !important; font-family: var(--ex-head); font-weight: 700;
-  font-size: .95rem; letter-spacing: .05em; transition: color .2s, box-shadow .2s, transform .2s; }
-html[data-skin="exedra"] header nav button:not(.on):hover { color: var(--ex-gold-t) !important; box-shadow: inset 0 0 0 1px var(--ex-gold), 0 0 12px rgba(255, 214, 160, .25) !important; transform: translateY(-1px); }
-html[data-skin="exedra"] header nav button.on { z-index: 1; color: var(--ex-gold-t) !important; background: transparent !important; box-shadow: none !important;
-  border: 12px solid transparent !important; border-image: url(/skins/exedra/capsule.webp) 48 60 fill / 12px 15px stretch !important; padding: 0 6px 0 30px !important;
-  filter: drop-shadow(0 0 8px rgba(255, 210, 150, .35)); }
-html[data-skin="exedra"] header nav button::before { content: ""; position: absolute; left: 6px; top: 50%; width: 34px; height: 34px; transform: translateY(-50%);
-  background: center / contain no-repeat; transition: transform .25s; }
-html[data-skin="exedra"] header nav button.on::before { left: -8px; width: 36px; height: 36px; }
-html[data-skin="exedra"] header nav button:nth-of-type(1)::before { background-image: url(/skins/exedra/nav-1-off.webp); }
-html[data-skin="exedra"] header nav button:nth-of-type(2)::before { background-image: url(/skins/exedra/nav-2-off.webp); }
-html[data-skin="exedra"] header nav button:nth-of-type(3)::before { background-image: url(/skins/exedra/nav-3-off.webp); }
-html[data-skin="exedra"] header nav button:nth-of-type(4)::before { background-image: url(/skins/exedra/nav-4-off.webp); }
-html[data-skin="exedra"] header nav button.on:nth-of-type(1)::before { background-image: url(/skins/exedra/nav-1.webp); }
-html[data-skin="exedra"] header nav button.on:nth-of-type(2)::before { background-image: url(/skins/exedra/nav-2.webp); }
-html[data-skin="exedra"] header nav button.on:nth-of-type(3)::before { background-image: url(/skins/exedra/nav-3.webp); }
-html[data-skin="exedra"] header nav button.on:nth-of-type(4)::before { background-image: url(/skins/exedra/nav-4.webp); }
-html[data-skin="exedra"] header nav button:hover::before { transform: translateY(-50%) rotate(-8deg); }
-html[data-skin="exedra"] header nav button:focus-visible { outline: 2px solid var(--ex-gold-t); outline-offset: 3px; }
+html[data-skin="exedra"] :is(.psec, .gsec, .current, .next-patch, .gcard, .up-card, .sheet, .support-dialog) { position: relative; }
+
+/* =====================================================================================================================================
+   CHICA MÁGICA
+   ===================================================================================================================================== */
+html[data-skin="exedra"]:not([data-ex-witch]) {
+  --g-ink: #3a2433; --g-ink2: #6e4a60;
+  --g-pink: #ff8fb8; --g-pink2: #ffd3e4; --g-pink-t: #b8285f; --g-pink-b: linear-gradient(180deg, #d03d78, #c8336f 50%, #a91f55);
+  --g-red: #d8345f; --g-gold: #d8b26a; --g-gold-t: #8a5a12;
+  --g-blue: #6aa8f0; --g-blue-t: #1f5fa8; --g-yellow: #f4c842; --g-yellow-t: #7d5800; --g-violet: #a487e6; --g-violet-t: #5e3aa8;
+  --g-line: #f2c4d6; --g-paper: rgba(255, 255, 255, .9); --g-paper2: #fff5f9;
+  --g-shadow: 0 8px 24px rgba(184, 40, 95, .12), 0 2px 6px rgba(90, 40, 70, .08);
+  /* Volantes: la orilla festoneada del vestido de Madoka (fila de semicírculos). */
+  --g-frill: radial-gradient(circle at 50% 0, #fff 0 5.5px, var(--g-pink2) 6px 7px, transparent 7.5px) 0 0 / 14px 8px repeat-x;
+  --bg: #fdf2f7; --panel: var(--g-paper); --panel2: var(--g-paper2); --line: rgba(58, 36, 51, .12);
+  --text: var(--g-ink); --muted: var(--g-ink2); --acc: var(--g-pink); --acc2: var(--g-pink-t);
+  --warn: #8a5a12; --good: #1f6e3c; --bad: #b3261e; --live-fx: rgba(255, 143, 184, .9);
+  color-scheme: light; }
+html[data-skin="exedra"]:not([data-ex-witch]) body { background: var(--bg); color: var(--g-ink); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(h2, .sec-title, .stats b, .plan-total b, .modal-title h2, .month b) { font-family: var(--ex-head); font-weight: 700; letter-spacing: .03em; }
+html[data-skin="exedra"]:not([data-ex-witch]) ::selection { background: rgba(255, 143, 184, .45); color: var(--g-ink); }
+html[data-skin="exedra"]:not([data-ex-witch]) * { scrollbar-color: var(--g-pink) transparent; }
+
+/* Fondo: degradado de amanecer rosa y lavanda con el rosetón de vitral girando muy despacio y destellos rosas. Sobre los fondos de las
+   pestañas, un velo blanco rosado que se abre en el centro. */
+html[data-skin="exedra"]:not([data-ex-witch]) .aurora { background: radial-gradient(ellipse 90% 70% at 50% -10%, #fff, transparent 70%), radial-gradient(ellipse 60% 50% at 0 100%, rgba(255, 170, 205, .55), transparent 70%),
+  radial-gradient(ellipse 60% 55% at 100% 90%, rgba(196, 176, 255, .5), transparent 70%), linear-gradient(180deg, #fff6fa, #fde6f0); }
+html[data-skin="exedra"]:not([data-ex-witch]) .aurora::before { display: block; content: ""; position: absolute; left: 50%; top: 50%; width: min(120vh, 1000px); aspect-ratio: 1; pointer-events: none; opacity: .1;
+  background: url(/skins/exedra/rose-window.webp) center / contain no-repeat; transform: translate(-50%, -50%); animation: g-turn 360s linear infinite; }
+html[data-skin="exedra"]:not([data-ex-witch]) .aurora::after { display: block; content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 143, 184, .7) 0 1.5px, transparent 2.5px) 0 0 / 120px 140px, radial-gradient(circle, rgba(244, 200, 66, .6) 0 1.2px, transparent 2px) 60px 70px / 160px 150px;
+  animation: g-float 60s linear infinite; }
+@keyframes g-turn { to { transform: translate(-50%, -50%) rotate(1turn); } }
+@keyframes g-float { to { background-position: 0 -840px, 60px -830px; } }
+html[data-skin="exedra"]:not([data-ex-witch]) .skin-live { filter: saturate(1.05); }
+/* Arte del juego de la vista Cuadrícula (.wall, solo si la skin no tiene fondo puesto, p. ej. en la vista previa): bajo el mismo velo claro. */
+html[data-skin="exedra"]:not([data-ex-witch]) .wall-tint { background: linear-gradient(rgba(255, 246, 250, .82), rgba(255, 238, 246, .9)); }
+html[data-skin="exedra"]:not([data-ex-witch]) body:has(> .skin-live)::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, rgba(255, 246, 250, .55), rgba(255, 238, 246, .85)); }
+
+/* Cabecera: cristal blanco con la orilla de volantes rosa debajo. "WhenGacha" en Mincho con el degradado rosa, "PUELLA MAGI" encima y la
+   estrella de Madoka que titila. En móvil (≤ 700 px) no se tocan tamaños ni rellenos. */
+html[data-skin="exedra"]:not([data-ex-witch]) .app > header { background: rgba(255, 255, 255, .86); backdrop-filter: blur(10px) saturate(1.2); border-bottom: 0; box-shadow: 0 4px 18px rgba(184, 40, 95, .1); }
+html[data-skin="exedra"]:not([data-ex-witch]) .app > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; pointer-events: none; background: var(--g-frill);
+  filter: drop-shadow(0 2px 1px rgba(184, 40, 95, .12)); }
+html[data-skin="exedra"]:not([data-ex-witch]) .brand h1 { position: relative; font-family: var(--ex-head); font-weight: 900; letter-spacing: .03em;
+  background: linear-gradient(180deg, #c8336f 0%, #a91f55 55%, #8c1a48 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-skin="exedra"]:not([data-ex-witch]) .brand h1::before { content: "PUELLA · MAGI"; position: absolute; left: 50%; top: -.62em; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font: 700 .36em/1 var(--ex-head); letter-spacing: .42em; color: var(--g-gold-t); -webkit-text-fill-color: var(--g-gold-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .brand h1::after { content: ""; position: absolute; left: 41%; top: -.5em; width: .62em; height: .62em; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 14%, #ffb6d1 40%, #ff5c9a 75%); clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  filter: drop-shadow(0 0 2px #ff8fb8); animation: g-twinkle 3.6s ease-in-out infinite; }
+@keyframes g-twinkle { 50% { transform: scale(.7) rotate(45deg); opacity: .7; } }
+html[data-skin="exedra"]:not([data-ex-witch]) .brand .logo { border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--g-pink), 0 2px 8px rgba(184, 40, 95, .3); }
+html[data-skin="exedra"]:not([data-ex-witch]) .premium-badge { border: 0; border-radius: 999px; background: var(--g-pink-b); color: #fff; text-shadow: none; box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--g-pink2), 0 2px 6px rgba(184, 40, 95, .3);
+  font-family: var(--ex-head); font-weight: 700; letter-spacing: .06em; }
+html[data-skin="exedra"]:not([data-ex-witch]) .premium-badge::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); }
+
+/* Pestañas: cintas blancas con borde rosa y la Soul Gem de cada una delante (Madoka, Sayaka, Mami, Homura); apagadas, las gemas se ven pálidas.
+   La elegida: la cinta del color de su chica, con texto blanco y la gema encendida, con un destello. */
+html[data-skin="exedra"]:not([data-ex-witch]) header nav { gap: 8px; padding: 0 4px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button { --gc: #c8336f; --gc2: #a91f55; position: relative; border: 0 !important; border-radius: 999px !important; background: #fff !important; color: var(--g-ink) !important;
+  box-shadow: inset 0 0 0 1.5px var(--g-line), 0 2px 6px rgba(184, 40, 95, .08) !important; padding: 7px 16px 7px 40px !important; font-family: var(--ex-head); font-weight: 700;
+  font-size: .95rem; letter-spacing: .04em; transition: color .2s, box-shadow .2s, transform .2s, background .2s; }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:nth-of-type(2) { --gc: #2f6fc0; --gc2: #1f5fa8; }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:nth-of-type(3) { --gc: #a06b00; --gc2: #7d5800; }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:nth-of-type(4) { --gc: #6e48c0; --gc2: #5e3aa8; }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button::before { content: ""; position: absolute; left: 11px; top: 50%; width: 19px; height: 34px; transform: translateY(-50%); background: center / contain no-repeat;
+  filter: saturate(.35) opacity(.75); transition: transform .25s, filter .25s; }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:nth-of-type(1)::before { background-image: url(/skins/exedra/sg-madoka.webp); }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:nth-of-type(2)::before { background-image: url(/skins/exedra/sg-sayaka.webp); }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:nth-of-type(3)::before { background-image: url(/skins/exedra/sg-mami.webp); }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:nth-of-type(4)::before { background-image: url(/skins/exedra/sg-homura.webp); }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:not(.on):hover { color: var(--gc2) !important; box-shadow: inset 0 0 0 1.5px var(--gc), 0 4px 10px rgba(184, 40, 95, .14) !important; transform: translateY(-1px); }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:hover::before { filter: none; transform: translateY(-50%) rotate(-10deg) scale(1.08); }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button.on { z-index: 1; color: #fff !important; background: linear-gradient(180deg, var(--gc), var(--gc2)) !important;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gc), 0 4px 12px rgba(90, 40, 70, .25) !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button.on::before { left: 5px; width: 31px; height: 31px; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .9)) drop-shadow(0 1px 2px rgba(0, 0, 0, .3)); }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button.on::after { content: ""; position: absolute; left: 28px; top: 3px; width: 9px; height: 9px; pointer-events: none; background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: g-twinkle 2.4s ease-in-out infinite; }
+html[data-skin="exedra"]:not([data-ex-witch]) header nav button:focus-visible { outline: 2px solid var(--g-pink-t); outline-offset: 3px; }
 @media (max-width: 700px) {
-  html[data-skin="exedra"] header nav { gap: 4px; padding: 2px 3px; }
-  html[data-skin="exedra"] header nav button { padding: 6px 6px 6px 27px !important; font-size: .78rem; letter-spacing: .01em; }
-  html[data-skin="exedra"] header nav button.on { border-width: 8px !important; border-image-width: 8px 10px !important; padding: 0 2px 0 19px !important; }
-  html[data-skin="exedra"] header nav button::before { left: 3px; width: 22px; height: 22px; }
-  html[data-skin="exedra"] header nav button.on::before { left: -6px; width: 24px; height: 24px; } }
+  html[data-skin="exedra"]:not([data-ex-witch]) header nav { gap: 4px; padding: 2px 3px; }
+  html[data-skin="exedra"]:not([data-ex-witch]) header nav button { padding: 6px 7px 6px 26px !important; font-size: .78rem; letter-spacing: .01em; }
+  html[data-skin="exedra"]:not([data-ex-witch]) header nav button::before { left: 4px; width: 19px; height: 19px; }
+  html[data-skin="exedra"]:not([data-ex-witch]) header nav button.on::before { left: 2px; width: 22px; height: 22px; }
+  html[data-skin="exedra"]:not([data-ex-witch]) header nav button.on::after { display: none; } }
 
-/* ===== Botones: placas redondeadas oscuras con el doble hilo dorado; el principal, la cápsula negra con volutas y texto en oro (los botones
-   del juego), con un destello que la recorre al pasar el ratón ===== */
-html[data-skin="exedra"] .btn { border-radius: 999px; border: 0; background: rgba(20, 15, 17, .92); color: #efe6db; box-shadow: var(--ex-line); text-shadow: none;
-  transition: box-shadow .18s, color .18s, transform .18s; }
-html[data-skin="exedra"] .btn::after { display: none; }
-html[data-skin="exedra"] .btn:hover:not(:disabled) { background: rgba(34, 26, 28, .95) !important; color: var(--ex-gold-t); transform: translateY(-1px);
-  box-shadow: var(--ex-line), 0 0 14px rgba(255, 214, 160, .22); }
-html[data-skin="exedra"] .btn:active:not(:disabled) { transform: translateY(1px); }
-html[data-skin="exedra"] :is(.btn.primary, .site-foot a.btn.donate), html[data-skin="exedra"] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) {
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 236, 200, .28) 45%, transparent 60%) -200% 0 / 250% 100% no-repeat, #0b0809 !important;
-  color: var(--ex-gold-t); box-shadow: inset 0 0 0 1px var(--ex-gold), inset 0 0 0 3px #0b0809, inset 0 0 0 4px rgba(212, 180, 131, .5), 0 3px 10px rgba(0, 0, 0, .5);
-  font-family: var(--ex-head); font-weight: 700; letter-spacing: .04em; }
-html[data-skin="exedra"] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) { background-position: 160% 0, 0 0 !important; transition: background-position .7s ease, box-shadow .2s;
-  box-shadow: inset 0 0 0 1px var(--ex-gold-t), inset 0 0 0 3px #0b0809, inset 0 0 0 4px rgba(212, 180, 131, .7), 0 0 16px rgba(255, 214, 160, .3); }
-html[data-skin="exedra"] :is(.btn.primary, .site-foot a.btn.donate) .spark { color: var(--ex-pink-t); }
-html[data-skin="exedra"] .btn:disabled { opacity: 1; background: #1a1517; box-shadow: inset 0 0 0 1px rgba(207, 195, 180, .3); color: #a89d92; }
-html[data-skin="exedra"] .btn.mark .spark { color: var(--ex-gold-t); }
-html[data-skin="exedra"] :is(.btn, .chip, .ichip, .seg button, .bar, .pick):focus-visible { outline: 2px solid var(--ex-gold-t); outline-offset: 3px; }
-html[data-skin="exedra"] header .btn.on { background: #2a1620 !important; color: var(--ex-pink-t); box-shadow: inset 0 0 0 1px var(--ex-pink), 0 0 10px rgba(242, 140, 184, .3); }
-html[data-skin="exedra"] :is(select, input:not([type="checkbox"]):not([type="range"])) { border-radius: 8px; border: 1px solid rgba(212, 180, 131, .6); background: #0d0a0b; color: #f3ece4; }
-html[data-skin="exedra"] :is(input, select):focus { border-color: var(--ex-gold-t); box-shadow: 0 0 0 2px rgba(212, 180, 131, .25); outline: none; }
-html[data-skin="exedra"] :is(input, textarea)::placeholder { color: #a89d92; opacity: 1; }
-html[data-skin="exedra"] :is(input[type="checkbox"], input[type="range"]) { accent-color: var(--ex-pink); }
+/* Botones: cintas blancas con el borde rosa; al pasar el ratón se tiñen de rosa. El principal, la cinta rosa de Madoka con texto blanco y un
+   brillo que la recorre. */
+html[data-skin="exedra"]:not([data-ex-witch]) .btn { border-radius: 999px; border: 0; background: #fff; color: var(--g-ink); box-shadow: inset 0 0 0 1.5px var(--g-line), 0 2px 5px rgba(184, 40, 95, .08); text-shadow: none;
+  transition: box-shadow .18s, color .18s, transform .18s, background .18s; }
+html[data-skin="exedra"]:not([data-ex-witch]) .btn::after { display: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .btn:hover:not(:disabled) { background: #fff0f6 !important; color: var(--g-pink-t); transform: translateY(-1px); box-shadow: inset 0 0 0 1.5px var(--g-pink), 0 4px 10px rgba(184, 40, 95, .16); }
+html[data-skin="exedra"]:not([data-ex-witch]) .btn:active:not(:disabled) { transform: translateY(1px); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.btn.primary, .site-foot a.btn.donate), html[data-skin="exedra"]:not([data-ex-witch]) :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) {
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .4) 45%, transparent 60%) -200% 0 / 250% 100% no-repeat, var(--g-pink-b) !important;
+  background-color: #b8285f !important; color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--g-pink), 0 4px 12px rgba(169, 31, 85, .3); font-family: var(--ex-head); font-weight: 700; letter-spacing: .04em; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) { background-position: 160% 0, 0 0 !important; transition: background-position .7s ease, box-shadow .2s, transform .18s; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.btn.primary, .site-foot a.btn.donate) .spark { color: #fff; }
+html[data-skin="exedra"]:not([data-ex-witch]) .btn:disabled { opacity: 1; background: #f6eef2; box-shadow: inset 0 0 0 1px rgba(58, 36, 51, .15); color: #7a6170; }
+html[data-skin="exedra"]:not([data-ex-witch]) .btn.mark .spark { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.btn, .chip, .ichip, .seg button, .bar, .pick):focus-visible { outline: 2px solid var(--g-pink-t); outline-offset: 3px; }
+html[data-skin="exedra"]:not([data-ex-witch]) header .btn.on { background: #ffe4ef !important; color: var(--g-pink-t); box-shadow: inset 0 0 0 1.5px var(--g-pink); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(select, input:not([type="checkbox"]):not([type="range"])) { border-radius: 10px; border: 1.5px solid var(--g-line); background: #fff; color: var(--g-ink); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(input, select):focus { border-color: var(--g-pink); box-shadow: 0 0 0 3px rgba(255, 143, 184, .3); outline: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(input, textarea)::placeholder { color: #8a6f80; opacity: 1; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(input[type="checkbox"], input[type="range"]) { accent-color: #c8336f; }
 
-/* ===== Chips y filtros: cápsulas con hilo dorado; el elegido, con el rosa de la Soul Gem de Madoka y su brillo ===== */
-html[data-skin="exedra"] :is(.chip, .ichip, .seg, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip, .pick-search) {
-  border-radius: 999px; border: 1px solid rgba(212, 180, 131, .5); background: rgba(16, 12, 14, .9); color: #efe6db; box-shadow: none; }
-html[data-skin="exedra"] :is(.chip, .ichip, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip):hover { border-color: var(--ex-gold-t); background: rgba(40, 30, 32, .95) !important; }
-html[data-skin="exedra"] .seg { padding: 2px; gap: 3px; }
-html[data-skin="exedra"] .seg button { border-radius: 999px; color: #e2d8cc; }
-html[data-skin="exedra"] :is(.chip.on, .seg button.on, .ichip.on:not(.banner):not(.event):not(.challenge), .fopt.on),
-html[data-skin="exedra"] :is(.chip.on, .seg button.on):hover { background: radial-gradient(ellipse at 50% 20%, #b8397a, var(--ex-pink-b) 70%) !important; color: #fff; border-color: #ffc4dc;
-  box-shadow: 0 0 10px rgba(242, 140, 184, .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
-html[data-skin="exedra"] .codes-chip :is(.cc-txt, .cc-chev) { color: #efe6db !important; }
+/* Chips y filtros: cintas blancas; el elegido, la cinta rosa. */
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.chip, .ichip, .seg, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip, .pick-search) {
+  border-radius: 999px; border: 1.5px solid var(--g-line); background: rgba(255, 255, 255, .95); color: var(--g-ink); box-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.chip, .ichip, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip):hover { border-color: var(--g-pink); background: #fff0f6 !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) .seg { padding: 2px; gap: 3px; }
+html[data-skin="exedra"]:not([data-ex-witch]) .seg button { border-radius: 999px; color: var(--g-ink); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.chip.on, .seg button.on, .ichip.on:not(.banner):not(.event):not(.challenge), .fopt.on),
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.chip.on, .seg button.on):hover { background: var(--g-pink-b) !important; color: #fff; border-color: #c8336f; box-shadow: 0 2px 8px rgba(169, 31, 85, .3); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.up-chip .up-chip-t, .up-chip.more, .codes-chip *) { color: var(--g-ink) !important; text-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .up-chip b { color: var(--g-pink-t) !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) .goto-t { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .btn.goto-btn { color: var(--g-pink-t) !important; border-color: var(--g-pink) !important; }
 
-/* ===== Etiquetas ===== */
-html[data-skin="exedra"] .tag { border-radius: 999px; border: 1px solid rgba(212, 180, 131, .65); background: #120e10; color: #efe6db; font-weight: 700; }
-html[data-skin="exedra"] .tag.great { color: var(--ex-gold-t); border-color: var(--ex-gold); }
-html[data-skin="exedra"] .tag.good { color: #9fe3b4; }
-html[data-skin="exedra"] .tag.mid { color: var(--ex-gold-t); }
-html[data-skin="exedra"] .tag.bad { color: var(--ex-pink-t); }
-html[data-skin="exedra"] .pill.hot { border-radius: 999px; background: var(--ex-pink-b); color: #fff; box-shadow: 0 0 8px rgba(242, 140, 184, .5); }
-html[data-skin="exedra"] .pill.new { border-radius: 999px; background: var(--ex-gold-t); color: #2a1d10; }
-/* "Hoy": la estrella del Faro sobre la línea (que es el haz de luz), en una cápsula negra con hilo dorado. Conserva el translateX(-50%) de la base. */
-html[data-skin="exedra"] .today-flag { border-radius: 999px; background: #0b0809; color: var(--ex-gold-t); font-family: var(--ex-head); font-weight: 700; letter-spacing: .06em;
-  box-shadow: inset 0 0 0 1px var(--ex-gold), 0 0 12px rgba(255, 220, 160, .45); }
-html[data-skin="exedra"] .today-flag::after { border-top-color: var(--ex-gold); }
-html[data-skin="exedra"] .soon-card em { border-radius: 999px; background: #0b0809; color: var(--ex-gold-t); }
-html[data-skin="exedra"] .soon-card.urgent em { background: var(--ex-pink-b); color: #fff; }
+/* Etiquetas */
+html[data-skin="exedra"]:not([data-ex-witch]) .tag { border-radius: 999px; border: 1.5px solid var(--g-line); background: #fff; color: var(--g-ink); font-weight: 700; }
+html[data-skin="exedra"]:not([data-ex-witch]) .tag.great { color: var(--g-gold-t); border-color: var(--g-gold); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tag.good { color: #1f6e3c; border-color: #9fdcb4; }
+html[data-skin="exedra"]:not([data-ex-witch]) .tag.mid { color: var(--g-gold-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tag.bad { color: var(--g-pink-t); border-color: var(--g-pink); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pill.hot { border-radius: 999px; background: var(--g-pink-b); color: #fff; box-shadow: 0 0 8px rgba(255, 143, 184, .6); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pill.new { border-radius: 999px; background: var(--g-yellow); color: #3a2a00; }
+/* "Hoy": la cinta rosa sobre la flecha de luz. Conserva el translateX(-50%) de la base. */
+html[data-skin="exedra"]:not([data-ex-witch]) .today-flag { border-radius: 999px; background: var(--g-pink-b); color: #fff; font-family: var(--ex-head); font-weight: 700; letter-spacing: .06em;
+  box-shadow: 0 0 0 1.5px #fff, 0 0 12px rgba(255, 143, 184, .8); }
+html[data-skin="exedra"]:not([data-ex-witch]) .today-flag::after { border-top-color: #a91f55; }
+html[data-skin="exedra"]:not([data-ex-witch]) .soon-card em { border-radius: 999px; background: #ffe4ef; color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .soon-card.urgent em { background: var(--g-pink-b); color: #fff; }
 
-/* ===== Títulos: Mincho con la estrella de cuatro puntas del Faro delante y un hilo dorado que nace de una perla y se apaga ===== */
-html[data-skin="exedra"] h3 { color: var(--ex-gold-t); font-family: var(--ex-head); font-weight: 700; letter-spacing: .05em; font-size: 1.06rem; }
-html[data-skin="exedra"] h3::before { content: ""; flex: none; width: 16px; height: 16px; background: linear-gradient(135deg, #fff6dc, var(--ex-gold) 60%, var(--ex-gold-d));
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 4px rgba(255, 214, 150, .6)); }
-html[data-skin="exedra"] h3:not(:has(> button, > .btn, > a))::after { content: ""; flex: 1 1 0; min-width: 0; height: 9px; margin-left: 8px;
-  background: linear-gradient(90deg, var(--ex-gold), rgba(212, 180, 131, .45) 55%, transparent) 0 50% / 100% 1px no-repeat,
-    radial-gradient(circle, var(--ex-gold-t) 0 2.5px, transparent 3px) 0 50% / 9px 9px no-repeat; }
-html[data-skin="exedra"] h3 small { color: #cfc3b4; font-family: var(--ex-body); letter-spacing: .01em; }
-html[data-skin="exedra"] h3:has(> .sec-ico)::before { display: none; }
-html[data-skin="exedra"] h3 > .sec-ico { color: var(--ex-gold-t); }
-html[data-skin="exedra"] :is(.bcard, .ecard, .soon-card, .up-card) h3 { color: #f3ece4; font-family: var(--ex-body); font-weight: 700; letter-spacing: 0; font-size: inherit; }
-html[data-skin="exedra"] :is(.bcard, .ecard, .soon-card, .up-card) h3::before, html[data-skin="exedra"] :is(.bcard, .ecard, .soon-card, .up-card) h3::after { display: none; }
+/* Títulos: Mincho ciruela con la Soul Gem de Madoka delante y un collar de perlas rosas detrás que se desvanece. */
+html[data-skin="exedra"]:not([data-ex-witch]) h3 { color: var(--g-ink); font-family: var(--ex-head); font-weight: 700; letter-spacing: .04em; font-size: 1.06rem; }
+html[data-skin="exedra"]:not([data-ex-witch]) h3::before { content: ""; flex: none; width: 15px; height: 26px; background: url(/skins/exedra/sg-madoka.webp) center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(184, 40, 95, .35)); }
+html[data-skin="exedra"]:not([data-ex-witch]) h3:not(:has(> button, > .btn, > a))::after { content: ""; flex: 1 1 0; min-width: 0; height: 8px; margin-left: 10px;
+  background: radial-gradient(circle, var(--g-pink) 0 2px, transparent 2.6px) 0 50% / 9px 8px repeat-x;
+  -webkit-mask: linear-gradient(90deg, #000 30%, transparent); mask: linear-gradient(90deg, #000 30%, transparent); }
+html[data-skin="exedra"]:not([data-ex-witch]) h3 small { color: var(--g-ink2); font-family: var(--ex-body); letter-spacing: .01em; }
+html[data-skin="exedra"]:not([data-ex-witch]) h3:has(> .sec-ico)::before { display: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) h3 > .sec-ico { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.bcard, .ecard, .soon-card, .up-card) h3 { color: var(--g-ink); font-family: var(--ex-body); font-weight: 700; letter-spacing: 0; font-size: inherit; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.bcard, .ecard, .soon-card, .up-card) h3::before, html[data-skin="exedra"]:not([data-ex-witch]) :is(.bcard, .ecard, .soon-card, .up-card) h3::after { display: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .kind-head { color: var(--g-ink); border-color: var(--g-line); font-family: var(--ex-head); }
+html[data-skin="exedra"]:not([data-ex-witch]) .kind-head small { color: var(--g-ink2); }
+@media (max-width: 700px) { html[data-skin="exedra"]:not([data-ex-witch]) .brand h1::before { display: none; } html[data-skin="exedra"]:not([data-ex-witch]) h3 { font-size: .94rem; letter-spacing: .02em; } }
 
-/* ===== Paneles: placa oscura translúcida con el marco dorado de la web oficial (border-image) ===== */
-html[data-skin="exedra"] :is(.tl, .gcard, .psec, .gsec, .up-card, .soon-card, .current, .next-patch, .modal, .support-dialog, .sheet, .consent, .ecard, .bcard) {
-  border-radius: 0; border: 7px solid transparent; border-image: url(/skins/exedra/frame.webp) 15 / 7px stretch; background-color: var(--ex-panel); background-clip: padding-box;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
-html[data-skin="exedra"] :is(.skin-panel, .lang-menu) { border-radius: 14px; border: 0; background-color: #0f0b0d; box-shadow: var(--ex-line), 0 14px 34px rgba(0, 0, 0, .6); }
-html[data-skin="exedra"] :is(.psec, .gsec, .current, .next-patch, .gcard, .up-card) { position: relative; }
-html[data-skin="exedra"] :is(.gcard-body, .ecard-body, .modal-body, .grid.even .codes[open] > ul) { background: #151012; }
-html[data-skin="exedra"] :is(.gcard-hero, .ecard-img) { background-color: #1d1216; }
-html[data-skin="exedra"] :is(.gcard-hero .fade, .ecard-img .fade) { background: linear-gradient(transparent 20%, rgba(21, 16, 18, .97)); }
-html[data-skin="exedra"] .ecard.bnr .fade { background: linear-gradient(transparent 70%, rgba(21, 16, 18, .97)); }
-html[data-skin="exedra"] :is(.modal-hero-fade, .modal-hero.bnr .modal-hero-fade, .modal-hero.wide-art .modal-hero-fade) { background: linear-gradient(transparent 35%, rgba(21, 16, 18, .98)); }
-html[data-skin="exedra"] :is(.gcard, .ecard, .bcard, .up-card, .soon-card) { transition: transform .22s ease, box-shadow .22s, filter .22s; }
-html[data-skin="exedra"] :is(.gcard, .ecard, .bcard, .up-card, .soon-card):hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0, 0, 0, .55), 0 0 22px rgba(255, 214, 160, .16); filter: brightness(1.06); }
-html[data-skin="exedra"] .soon-card.urgent { box-shadow: 0 10px 28px rgba(0, 0, 0, .5), inset 3px 0 0 var(--ex-pink); }
-html[data-skin="exedra"] .gsec-head { background: #120e10; border-radius: 0; box-shadow: inset 0 -1px 0 rgba(212, 180, 131, .55); }
-html[data-skin="exedra"] .gsec-head h2 { color: var(--ex-gold-t); }
-html[data-skin="exedra"] .gsec-head .fold { border-radius: 50%; }
-html[data-skin="exedra"] :is(.lang-menu, .skin-panel) button { border-radius: 999px; }
-html[data-skin="exedra"] :is(.lang-menu, .skin-panel) button.on { background: #2a1620; color: var(--ex-pink-t); box-shadow: inset 0 0 0 1px var(--ex-pink); }
-html[data-skin="exedra"] :is(.lang-menu, .skin-panel) button.on :is(i, span, small) { color: var(--ex-pink-t); }
-html[data-skin="exedra"] :is(.lang-menu, .skin-panel) button:not(.on):hover { background: rgba(212, 180, 131, .14); color: var(--ex-gold-t); }
-html[data-skin="exedra"] :is(.lang-menu, .skin-panel) button:not(.on):hover :is(i, span, small) { color: var(--ex-gold-t); }
-html[data-skin="exedra"] .skin-panel :is(.skin-try, .skin-lock) { color: var(--ex-gold-t); border-color: rgba(212, 180, 131, .55); opacity: 1; }
-html[data-skin="exedra"] .skin-panel .skin-title { color: var(--ex-gold-t) !important; font-family: var(--ex-head); font-weight: 700; letter-spacing: .06em; box-shadow: inset 0 -1px 0 rgba(212, 180, 131, .6); }
-html[data-skin="exedra"] :is(.support-dialog, .skin-panel, .consent, .modal-body, .psec, .gsec, .current, .next-patch, .gcard-body) :is(a:not(.btn), .linkbtn, .link-btn) { color: var(--ex-pink-t) !important; }
+/* Paneles: cristal blanco con borde rosa pálido y esquinas redondas; los grandes llevan el lazo rojo de Madoka en la esquina. */
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.tl, .gcard, .psec, .gsec, .up-card, .soon-card, .current, .next-patch, .modal, .support-dialog, .sheet, .consent, .ecard, .bcard) {
+  border-radius: 18px; border: 1.5px solid var(--g-line); background-color: var(--g-paper); box-shadow: var(--g-shadow); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.psec, .gsec, .current, .next-patch, .sheet, .support-dialog)::before { content: ""; position: absolute; left: 12px; top: -12px; z-index: 3; width: 40px; height: 28px; pointer-events: none;
+  background: url(/skins/exedra/bow.svg) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(120, 20, 60, .25)); transform: rotate(-8deg); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.skin-panel, .lang-menu) { border-radius: 16px; border: 1.5px solid var(--g-line); background-color: #fff; box-shadow: 0 14px 34px rgba(90, 40, 70, .2); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.gcard-body, .ecard-body, .modal-body, .grid.even .codes[open] > ul) { background: #fff; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.gcard-hero, .ecard-img) { background-color: #f7d6e4; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.gcard-hero .fade, .ecard-img .fade) { background: linear-gradient(transparent 25%, rgba(70, 28, 52, .82)); }
+html[data-skin="exedra"]:not([data-ex-witch]) .ecard.bnr .fade { background: linear-gradient(transparent 60%, rgba(70, 28, 52, .82)); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gcard-head { --text: #fff; --muted: #fbe6ef; color: #fff; }
+html[data-skin="exedra"]:not([data-ex-witch]) .gcard-head :is(h2, h3, b, strong) { color: #fff; text-shadow: 0 1px 4px rgba(40, 10, 30, .7); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gcard-head h2 { font-family: var(--ex-head); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gcard-head p { color: #ffd3e4; text-shadow: 0 1px 3px rgba(40, 10, 30, .8); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gcard-hero { --acc2: #ffd3e4; --acc: #ffd3e4; --text: #fff; --muted: #fbe6ef; background-image: linear-gradient(160deg, #ffc2da, #c9b4f5); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gcard-hero .head-meta, html[data-skin="exedra"]:not([data-ex-witch]) .gcard-hero .head-meta * { color: #ffe0ec; text-shadow: 0 1px 3px rgba(40, 10, 30, .8); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gcard-hero .pill.hot { color: #fff; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.gcard, .ecard, .bcard, .up-card, .soon-card) { transition: transform .22s ease, box-shadow .22s; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.gcard, .ecard, .bcard, .up-card, .soon-card):hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(184, 40, 95, .18), 0 0 0 1.5px var(--g-pink); }
+html[data-skin="exedra"]:not([data-ex-witch]) .soon-card.urgent { box-shadow: var(--g-shadow), inset 4px 0 0 var(--g-red); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gsec-head { background: linear-gradient(180deg, #fff, #fff4f8); border-radius: 16px 16px 0 0; box-shadow: inset 0 -1.5px 0 var(--g-line); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gsec-head h2 { color: var(--g-ink); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gsec-head .fold { border-radius: 50%; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.lang-menu, .skin-panel) button { border-radius: 999px; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.lang-menu, .skin-panel) button.on { background: #ffe4ef; color: var(--g-pink-t); box-shadow: inset 0 0 0 1.5px var(--g-pink); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.lang-menu, .skin-panel) button.on :is(i, span, small) { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.lang-menu, .skin-panel) button:not(.on):hover { background: #fff0f6; color: #a01d4e; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.lang-menu, .skin-panel) button:not(.on):hover :is(i, span, small) { color: #a01d4e; }
+html[data-skin="exedra"]:not([data-ex-witch]) .skin-panel :is(.skin-try, .skin-lock) { color: var(--g-pink-t); border-color: var(--g-pink); opacity: 1; }
+html[data-skin="exedra"]:not([data-ex-witch]) .skin-panel .skin-title { color: var(--g-pink-t) !important; font-family: var(--ex-head); font-weight: 700; letter-spacing: .06em; box-shadow: inset 0 -1.5px 0 var(--g-line); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(a:not(.btn), .linkbtn, .link-btn) { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.support-dialog, .skin-panel, .consent, .modal-body, .psec, .gsec, .current, .next-patch, .gcard-body) :is(a:not(.btn), .linkbtn, .link-btn) { color: var(--g-pink-t) !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.skin-account p, .skin-msg.good) { color: #1f6e3c; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.skin-msg.bad, .support-error) { color: #b3261e; }
 
-/* Filas de listas: placas con el hilo dorado a la izquierda; al pasar el ratón se iluminan. */
-html[data-skin="exedra"] :is(.list li, .hist li) { margin: 0 0 4px; padding: 7px 10px; border-radius: 6px; background: rgba(255, 240, 220, .035); border: 0; box-shadow: inset 2px 0 0 rgba(212, 180, 131, .7); }
-html[data-skin="exedra"] :is(.list li, .hist li):hover { background: rgba(255, 230, 190, .08); box-shadow: inset 3px 0 0 var(--ex-gold-t); }
-html[data-skin="exedra"] .progress { border-radius: 999px; background: #2a2124; box-shadow: inset 0 0 0 1px rgba(212, 180, 131, .35); }
-html[data-skin="exedra"] .progress i { border-radius: 999px; background: linear-gradient(90deg, #a82a62, #f28cb8 70%, #ffe1ee) !important; box-shadow: 0 0 8px rgba(242, 140, 184, .55) !important; }
-html[data-skin="exedra"] .stats > div { border-radius: 10px; background: rgba(16, 12, 14, .85); border: 0; box-shadow: var(--ex-line); }
-html[data-skin="exedra"] .stats b { color: var(--ex-gold-t); }
-html[data-skin="exedra"] .gsec-head .stats b { color: var(--ex-pink-t); }
-html[data-skin="exedra"] :is(.ev-loc, .gcard-head p) { color: var(--ex-gold-t); }
+/* Filas de listas: blancas con la cinta rosa a la izquierda. */
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.list li, .hist li) { margin: 0 0 4px; padding: 7px 10px; border-radius: 10px; background: var(--g-paper2); border: 0; box-shadow: inset 3px 0 0 var(--g-pink); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.list li, .hist li):hover { background: #ffe9f2; box-shadow: inset 4px 0 0 var(--g-red); }
+html[data-skin="exedra"]:not([data-ex-witch]) .ev-title { color: var(--g-ink); }
+html[data-skin="exedra"]:not([data-ex-witch]) .up-lbl { color: var(--g-ink2); }
+html[data-skin="exedra"]:not([data-ex-witch]) .progress { border-radius: 999px; background: #f6e3ec; box-shadow: inset 0 0 0 1px var(--g-line); }
+html[data-skin="exedra"]:not([data-ex-witch]) .progress i { border-radius: 999px; background: linear-gradient(90deg, #ff8fb8, #e8457a) !important; box-shadow: 0 0 8px rgba(255, 143, 184, .6) !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) .stats > div { border-radius: 14px; background: #fff; border: 0; box-shadow: inset 0 0 0 1.5px var(--g-line); }
+html[data-skin="exedra"]:not([data-ex-witch]) .stats b { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .gsec-head .stats b { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.ev-loc, .gcard-body .ev-loc) { color: var(--g-gold-t); }
 
-/* ===== Línea de tiempo: el archivo del Faro. Barras de cristal oscuro con el canto de su tipo (banner = rosa de Soul Gem, evento = oro,
-   desafío = violeta de bruja); lo transcurrido, la luz de la gema; "hoy", un haz de luz dorada. En la esquina, el logo sobre el círculo mágico. ===== */
-html[data-skin="exedra"] [style*="--c:"] { --c: #f28cb8 !important; --c2: #1a1316 !important; }
-html[data-skin="exedra"] .tl.tl { background-color: rgba(14, 10, 12, .74); backdrop-filter: blur(2px); }
-html[data-skin="exedra"] :is(.tl-corner, .tl-label, .tl-axis) { background: #120e10; }
-html[data-skin="exedra"] .tl-axis { box-shadow: inset 0 -1px 0 rgba(212, 180, 131, .6); }
-html[data-skin="exedra"] .tl-lane { border-color: rgba(212, 180, 131, .08); }
-html[data-skin="exedra"] .grid-line { background: rgba(212, 180, 131, .07); }
-html[data-skin="exedra"] .grid-line.month-line { background: linear-gradient(180deg, var(--ex-gold), rgba(212, 180, 131, .12) 60px); }
-html[data-skin="exedra"] .tick { color: #cfc3b4; }
-html[data-skin="exedra"] .month b { color: var(--ex-gold-t); }
-html[data-skin="exedra"] .month { border-left: 1px solid var(--ex-gold); }
-html[data-skin="exedra"] .tl-corner { overflow: hidden; }
-html[data-skin="exedra"] .tl-corner::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; pointer-events: none; opacity: .5;
-  background: url(/skins/exedra/wheel.webp) center / contain no-repeat; transform: translate(-50%, -50%); animation: ex-turn 90s linear infinite; }
-html[data-skin="exedra"] .tl-corner::after { content: ""; position: absolute; inset: 8px 10px; pointer-events: none; background: url(/skins/exedra/logo.webp) center / contain no-repeat;
-  filter: drop-shadow(0 1px 3px #000); }
-html[data-skin="exedra"] .tl-label { box-shadow: inset -1px 0 0 rgba(212, 180, 131, .55); }
-html[data-skin="exedra"] .tl-label-in strong { font-family: var(--ex-head); font-weight: 700; letter-spacing: .02em; color: var(--ex-gold-t); }
-html[data-skin="exedra"] .tl-label-in small { color: #cfc3b4; }
-html[data-skin="exedra"] .tl-label .avatar { border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ex-gold), 0 0 0 3px #120e10, 0 0 0 4px rgba(212, 180, 131, .4); }
-html[data-skin="exedra"] .tl-label .fold { border-radius: 50%; background: #0b0809; border: 1px solid var(--ex-gold); color: var(--ex-gold-t); }
-html[data-skin="exedra"] .tl-label .fold:hover { background: #2a1620; color: var(--ex-pink-t); border-color: var(--ex-pink); }
-html[data-skin="exedra"] .bar { border-radius: 999px; border: 1px solid rgba(212, 180, 131, .4); background: linear-gradient(180deg, rgba(40, 31, 34, .96), rgba(22, 16, 18, .96)) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 240, 220, .08); }
-html[data-skin="exedra"] .bar-clip { border-radius: 999px; }
-html[data-skin="exedra"] .bar.banner { box-shadow: inset 4px 0 0 var(--ex-pink), inset 0 1px 0 rgba(255, 240, 220, .08); }
-html[data-skin="exedra"] .bar.event { box-shadow: inset 4px 0 0 var(--ex-gold), inset 0 1px 0 rgba(255, 240, 220, .08); }
-html[data-skin="exedra"] .bar.challenge { box-shadow: inset 4px 0 0 var(--ex-violet), inset 0 1px 0 rgba(255, 240, 220, .08); }
-html[data-skin="exedra"] .bar:hover { border-color: var(--ex-gold-t); filter: brightness(1.12); }
-html[data-skin="exedra"] .bar.live { border-color: rgba(242, 140, 184, .7); }
-html[data-skin="exedra"] .bar.challenge.live { border-color: rgba(155, 123, 216, .75); }
-html[data-skin="exedra"] .bar.event.live { border-color: rgba(234, 211, 162, .75); }
-/* Lo transcurrido: la luz de la Soul Gem del color del tipo, con un brillo que la recorre. */
-html[data-skin="exedra"] .bar-prog { opacity: .9; background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, .28) 50%, transparent 60%) -100% 0 / 220% 100% no-repeat,
-  linear-gradient(90deg, rgba(168, 42, 98, .55), rgba(242, 140, 184, .75)); animation: ex-gleam 5s ease-in-out infinite; }
-html[data-skin="exedra"] .bar.event .bar-prog { background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, .28) 50%, transparent 60%) -100% 0 / 220% 100% no-repeat,
-  linear-gradient(90deg, rgba(138, 107, 62, .55), rgba(212, 180, 131, .75)); }
-html[data-skin="exedra"] .bar.challenge .bar-prog { background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, .25) 50%, transparent 60%) -100% 0 / 220% 100% no-repeat,
-  linear-gradient(90deg, rgba(80, 52, 140, .6), rgba(155, 123, 216, .78)); }
-@keyframes ex-gleam { 60%, 100% { background-position: 160% 0, 0 0; } }
-html[data-skin="exedra"] .bar.past { opacity: 1; filter: sepia(.6) grayscale(.55) brightness(.6); }
-html[data-skin="exedra"] .bar .bar-txt .when.upcoming { color: #e2d8cc !important; }
-html[data-skin="exedra"] .bar.live .bar-txt { position: relative; z-index: 2; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
-/* "Hoy": el haz del Faro, dorado y blanco con su resplandor. */
-html[data-skin="exedra"] .now-line { background: linear-gradient(180deg, #fff6dc, var(--ex-gold) 40%, rgba(212, 180, 131, .5)) !important;
-  box-shadow: 0 0 6px rgba(255, 230, 180, .9), 0 0 18px rgba(255, 214, 150, .45); }
-html[data-skin="exedra"] .sec-band { border-top: 0; background: linear-gradient(90deg, rgba(212, 180, 131, .55), transparent 70%) 0 0 / 100% 1px no-repeat !important; }
-/* Rótulos de sección: la banda negra con marco dorado y remates de la web (border-image). */
-html[data-skin="exedra"] .sec-band .sec-title { display: inline-block; padding: 0 16px; color: var(--ex-gold-t) !important; font-size: .86rem; letter-spacing: .08em;
-  border: 6px solid transparent; border-image: url(/skins/exedra/band.webp) 18 30 fill / 6px 10px stretch; }
-html[data-skin="exedra"] .sec-band.banner .sec-title { color: var(--ex-pink-t) !important; }
-html[data-skin="exedra"] .sec-band.challenge .sec-title { color: var(--ex-violet-t) !important; }
-html[data-skin="exedra"] .patch-mark { opacity: 1; color: var(--ex-gold-t); }
-html[data-skin="exedra"] .month-band { background: rgba(255, 236, 200, .025); }
-html[data-skin="exedra"] .lane-empty { color: #bfb3a5; font-style: italic; }
+/* Línea de tiempo: cada barra es una CINTA del lazo de Madoka: cola de golondrina en las dos puntas (clip-path), el canto del color del
+   tipo (banner = rosa de Madoka, evento = amarillo de Mami, desafío = violeta de Homura), satén blanco con costuras a punto atrás arriba y abajo,
+   y el arte del evento a la derecha tras un borde de encaje. Lo transcurrido es la FLECHA DE LUZ del arco de Madoka, abajo, y en su punta (en
+   las barras en curso) brilla la Soul Gem del tipo. "Hoy", la flecha de luz rosa. En la esquina, el logo sobre el rosetón. */
+html[data-skin="exedra"]:not([data-ex-witch]) [style*="--c:"] { --c: #ff8fb8 !important; --c2: #fff0f6 !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl.tl { background-color: rgba(255, 252, 254, .86); backdrop-filter: blur(3px); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.tl-corner, .tl-label, .tl-axis) { background: #fff; }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-axis { box-shadow: inset 0 -1.5px 0 var(--g-line); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-lane { border-color: rgba(184, 40, 95, .08); }
+html[data-skin="exedra"]:not([data-ex-witch]) .grid-line { background: rgba(184, 40, 95, .07); }
+html[data-skin="exedra"]:not([data-ex-witch]) .grid-line.month-line { background: linear-gradient(180deg, var(--g-pink), rgba(255, 143, 184, .15) 60px); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tick { color: var(--g-ink2); }
+html[data-skin="exedra"]:not([data-ex-witch]) .month b { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .month { border-left: 1.5px solid var(--g-pink); }
+html[data-skin="exedra"]:not([data-ex-witch]) .month-band { background: rgba(255, 143, 184, .05); }
+html[data-skin="exedra"]:not([data-ex-witch]) .lane-empty { color: var(--g-ink2); font-style: italic; }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner { overflow: hidden; }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; pointer-events: none; opacity: .3;
+  background: url(/skins/exedra/rose-window.webp) center / contain no-repeat; transform: translate(-50%, -50%); animation: g-turn 120s linear infinite; }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::after { content: ""; position: absolute; inset: 8px 10px; pointer-events: none; background: url(/skins/exedra/logo.webp) center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(90, 30, 60, .45)); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-label { box-shadow: inset -1.5px 0 0 var(--g-line); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-label-in strong { font-family: var(--ex-head); font-weight: 700; letter-spacing: .02em; color: var(--g-ink); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-label-in small { color: var(--g-ink2); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-label .avatar { border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--g-pink); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-label .fold { border-radius: 50%; background: #fff; border: 1.5px solid var(--g-pink); color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .tl-label .fold:hover { background: #ffe4ef; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar { --gb: #ff8fb8; --gbd: #d8345f; --gb2: #fff0f6; --gbt: rgba(255, 244, 249, .97); --gg: rgba(255, 143, 184, .55); --gem: url(/skins/exedra/sg-madoka.webp);
+  border: 0; border-radius: 0; color: var(--g-ink); box-shadow: none;
+  /* Solo la imagen con !important (la base pinta .bar.banner con el atajo): la posición queda libre para la animación del brillo. */
+  background-image: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, .85) 50%, transparent 58%), linear-gradient(180deg, var(--gb), var(--gbd)) !important;
+  background-size: 220% 100%, 100% 100%; background-position: -100% 0, 0 0; background-repeat: no-repeat;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%); }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar.event { --gb: #f4c842; --gbd: #c99412; --gb2: #fff8de; --gbt: rgba(255, 250, 232, .97); --gg: rgba(244, 200, 66, .6); --gem: url(/skins/exedra/sg-mami.webp); }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar.challenge { --gb: #a487e6; --gbd: #6e48c0; --gb2: #f3eeff; --gbt: rgba(246, 242, 255, .97); --gg: rgba(164, 135, 230, .55); --gem: url(/skins/exedra/sg-homura.webp); }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar::before { display: none; }
+/* El satén: blanco con el brillo arriba, recortado igual que la cinta y 2 px más adentro (así el canto de color se ve alrededor). */
+html[data-skin="exedra"]:not([data-ex-witch]) .bar-clip { inset: 2px; border-radius: 0; background: linear-gradient(180deg, #fff 0, #fff 30%, var(--gb2) 70%, #fff); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%); }
+/* Costuras: puntada discontinua arriba y abajo, de punta a punta, por encima del arte. */
+html[data-skin="exedra"]:not([data-ex-witch]) .bar-clip::after { display: block; content: ""; position: absolute; inset: 3px 13px; z-index: 1; background: none; pointer-events: none;
+  border-top: 1.5px dashed var(--gb); border-bottom: 1.5px dashed var(--gb); opacity: .75; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar .bar-txt { width: fit-content; max-width: 100%; padding-right: 26px; margin-right: -12px; background: linear-gradient(90deg, var(--gbt) calc(100% - 26px), transparent); }
+/* El arte, a la derecha, entra tras un borde de encaje (festón de semicírculos). */
+html[data-skin="exedra"]:not([data-ex-witch]) .bar .bar-bg { --o: .9 !important; inset: 0 auto 0 260px; width: calc(100% - 260px); max-width: none; height: 100%; object-fit: cover; object-position: 50% 28%;
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 5px, #000 5.5px) 0 0 / 12px 12px repeat-y, linear-gradient(90deg, transparent 6px, #000 40px) 0 0 / 100% 100% no-repeat;
+  mask: radial-gradient(circle at 0 50%, transparent 5px, #000 5.5px) 0 0 / 12px 12px repeat-y, linear-gradient(90deg, transparent 6px, #000 40px) 0 0 / 100% 100% no-repeat; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar:hover { filter: brightness(1.04) saturate(1.1); box-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar:hover .bar-bg { --o: 1 !important; }
+/* En curso: un brillo recorre el canto de la cinta. */
+html[data-skin="exedra"]:not([data-ex-witch]) .bar.live { box-shadow: none; animation: g-sheen 3.2s ease-in-out infinite; animation-delay: calc(var(--pn, 0) * -.07s); }
+@keyframes g-sheen { 55%, 100% { background-position: 200% 0, 0 0; } }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar.past { opacity: 1; filter: grayscale(.85) brightness(.98); }
+/* Lo transcurrido: la flecha de luz (asta abajo y punta de flecha), con el color del tipo que se aclara hacia la punta. */
+html[data-skin="exedra"]:not([data-ex-witch]) .bar-prog { opacity: 1; animation: none; border: 0; background: linear-gradient(90deg, transparent, var(--gb) 55%, #fff);
+  clip-path: polygon(0 80%, calc(100% - 13px) 80%, calc(100% - 13px) 68%, 100% 85%, calc(100% - 13px) 100%, calc(100% - 13px) 91%, 0 91%); }
+/* La Soul Gem del tipo, en la punta de la flecha (donde la cruza "hoy"), latiendo; bajo el texto. */
+html[data-skin="exedra"]:not([data-ex-witch]) .bar.live::after { content: ""; position: absolute; left: var(--p, 50%); top: 85%; z-index: 1; width: 13px; height: 18px; margin: -9px 0 0 -6px; pointer-events: none;
+  background: var(--gem) center / contain no-repeat; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px var(--gb)); animation: g-gem 2.4s ease-in-out infinite; }
+@keyframes g-gem { 50% { transform: translateY(-2px) scale(1.12); filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px var(--gb)); } }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.bar-in b, .bar .bar-in b, .bar .bar-txt b) { color: var(--g-ink) !important; text-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar-in em { color: var(--g-ink2); text-shadow: none; opacity: 1; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar .bar-txt small { color: var(--g-ink2) !important; text-shadow: none !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar .bar-txt :is(.when, .when.upcoming) { color: var(--g-blue-t) !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar .bar-txt .when.soon { color: var(--g-gold-t) !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar .bar-txt .when.urgent { color: #b3261e !important; }
+html[data-skin="exedra"]:not([data-ex-witch]) .when.ended { color: var(--g-ink2); }
+html[data-skin="exedra"]:not([data-ex-witch]) .bar .thumb { border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px var(--gb); }
+/* "Hoy": la flecha de luz de Madoka (blanca en el centro, rosa alrededor). */
+html[data-skin="exedra"]:not([data-ex-witch]) .now-line { width: 3px; margin-left: -1.5px; opacity: 1; background: linear-gradient(180deg, #fff, #ffc2da 40%, rgba(255, 143, 184, .6)) !important;
+  box-shadow: 0 0 0 1px rgba(232, 69, 122, .55), 0 0 10px #ff8fb8, 0 0 22px rgba(255, 143, 184, .6); }
+/* Rótulos de sección: cinta con cola de golondrina del color del tipo y texto blanco. */
+html[data-skin="exedra"]:not([data-ex-witch]) .sec-band { background: none !important; border-top: 1.5px solid; border-image: linear-gradient(90deg, var(--g-pink), transparent 70%) 1; }
+html[data-skin="exedra"]:not([data-ex-witch]) .sec-band .sec-title { display: inline-block; padding: 2px 20px; color: #fff !important; font-size: .84rem; letter-spacing: .08em; background: var(--g-pink-b);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%); }
+html[data-skin="exedra"]:not([data-ex-witch]) .sec-band.banner .sec-title { background: var(--g-pink-b); }
+html[data-skin="exedra"]:not([data-ex-witch]) .sec-band.event .sec-title { background: linear-gradient(180deg, #a06b00, #7d5800); }
+html[data-skin="exedra"]:not([data-ex-witch]) .sec-band.challenge .sec-title { background: linear-gradient(180deg, #6e48c0, #5e3aa8); }
+html[data-skin="exedra"]:not([data-ex-witch]) .patch-mark { opacity: 1; color: var(--g-pink-t); background: #fff; border-color: var(--g-pink); box-shadow: 0 1px 4px rgba(184, 40, 95, .15); }
+html[data-skin="exedra"]:not([data-ex-witch]) .sec-ico { color: var(--g-pink-t); }
 
-/* ===== Destacados (ventana del evento): el medallión de los botones de la portada (aro dorado con rombos a los lados) y el nombre en la cápsula
-   negra con volutas. Al pasar el ratón, el aro brilla. ===== */
-html[data-skin="exedra"] .featured { gap: 12px 10px; padding: 6px 2px 8px; }
-html[data-skin="exedra"] .portrait { position: relative; width: 96px; gap: 0; transition: transform .22s ease; }
-html[data-skin="exedra"] .portrait:hover { transform: translateY(-3px); z-index: 1; }
-html[data-skin="exedra"] .portrait img { width: 80px; height: 80px; margin: 8px auto 0; border: 0; border-radius: 50%; object-position: 50% 12%;
-  background: radial-gradient(circle at 50% 35%, #fbe3ee, #c77aa3 70%, #5c2340);
-  box-shadow: 0 0 0 2px #120e10, 0 0 0 3.5px var(--ex-gold), 0 0 0 6px #120e10, 0 0 0 7px rgba(212, 180, 131, .55), 0 6px 14px rgba(0, 0, 0, .6); transition: box-shadow .22s; }
-html[data-skin="exedra"] .portrait:hover img { transform: none; box-shadow: 0 0 0 2px #120e10, 0 0 0 3.5px var(--ex-gold-t), 0 0 0 6px #120e10, 0 0 0 7px var(--ex-gold), 0 0 18px rgba(255, 214, 150, .5); }
-/* Las perlas doradas a los lados del aro (como en los medallones de la web). */
-html[data-skin="exedra"] .portrait::before { content: ""; position: absolute; left: 50%; top: 42px; width: 104px; height: 8px; transform: translateX(-50%); pointer-events: none; z-index: 1;
-  background: radial-gradient(circle, var(--ex-gold-t) 0 2.5px, transparent 3px) 0 0 / 8px 8px no-repeat, radial-gradient(circle, var(--ex-gold-t) 0 2.5px, transparent 3px) 100% 0 / 8px 8px no-repeat; }
-html[data-skin="exedra"] .portrait span { position: relative; z-index: 1; margin: -8px 0 0; padding: 0 8px; color: var(--ex-gold-t); font-weight: 700; font-size: .74rem; line-height: 1.25;
-  border: 6px solid transparent; border-image: url(/skins/exedra/capsule-s.webp) 18 36 fill / 6px 12px stretch; }
-html[data-skin="exedra"] .portrait small { margin-top: 3px; color: #cfc3b4; font-size: .68rem; }
-/* Retratos de banner de "Mis gachas": el marco dorado vertical con remates. */
-html[data-skin="exedra"] .bport { border-radius: 0; border: 5px solid transparent; border-image: url(/skins/exedra/frame-v.webp) 24 / 5px stretch; box-shadow: 0 6px 14px rgba(0, 0, 0, .55); }
-html[data-skin="exedra"] .bport:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.08); }
-html[data-skin="exedra"] .bport .p-time { border-radius: 999px; background: rgba(11, 8, 9, .9); color: var(--ex-gold-t); border: 0; box-shadow: inset 0 0 0 1px rgba(212, 180, 131, .6); backdrop-filter: none; }
-html[data-skin="exedra"] .bport .p-time.hot { background: var(--ex-pink-b); color: #fff; box-shadow: none; }
+/* Destacados (ventana del evento): la carta de gema dorada de Magia Record (card-gold.webp). El retrato, en un medallón con aro dorado; el
+   nombre, dentro del óvalo. Al pasar el ratón, la carta se eleva y brilla. */
+html[data-skin="exedra"]:not([data-ex-witch]) .featured { gap: 12px 10px; padding: 6px 2px 8px; }
+html[data-skin="exedra"]:not([data-ex-witch]) .portrait { position: relative; display: flex; flex-direction: column; align-items: center; width: 104px; aspect-ratio: 652 / 990; gap: 0;
+  padding: 12px 8px 0; box-sizing: border-box; background: url(/skins/exedra/card-gold.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 5px 8px rgba(120, 60, 80, .3)); transition: transform .22s ease, filter .22s; }
+html[data-skin="exedra"]:not([data-ex-witch]) .portrait:hover { transform: translateY(-4px) rotate(-1deg); z-index: 1; filter: drop-shadow(0 8px 12px rgba(120, 60, 80, .35)) drop-shadow(0 0 10px rgba(255, 143, 184, .7)); }
+html[data-skin="exedra"]:not([data-ex-witch]) .portrait img { width: 70px; height: 70px; margin: 0; border: 0; border-radius: 50%; object-position: 50% 12%; transform: none;
+  background: radial-gradient(circle at 50% 35%, #fff2f7, #ffc2da 70%, #e98ab0); box-shadow: 0 0 0 2px #fff8ea, 0 0 0 3.5px #c99a4b, 0 3px 8px rgba(120, 80, 30, .35); }
+html[data-skin="exedra"]:not([data-ex-witch]) .portrait:hover img { transform: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .portrait span { margin: auto 0 0; width: 84%; padding: 0 0 2px; color: #5b3a12; font-weight: 700; font-size: .7rem; line-height: 1.15; text-align: center; text-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .portrait small { margin: 1px 0 19%; color: #6e4d22; font-size: .62rem; }
+/* Retratos de banner de "Mis gachas": marco blanco con el aro rosa, como una foto con cinta. */
+html[data-skin="exedra"]:not([data-ex-witch]) .bport { border-radius: 14px; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--g-pink), 0 6px 14px rgba(120, 40, 80, .2); }
+html[data-skin="exedra"]:not([data-ex-witch]) .bport:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 0 0 2px #c8336f, 0 8px 18px rgba(120, 40, 80, .25); }
+html[data-skin="exedra"]:not([data-ex-witch]) .bport .p-time { border-radius: 999px; background: rgba(255, 255, 255, .95); color: var(--g-pink-t); border: 0; box-shadow: 0 0 0 1px var(--g-line); backdrop-filter: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bport .p-time.hot { background: var(--g-pink-b); color: #fff; box-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bport.more { background: #fff0f6; color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .bport :is(.p-n small, small) { color: #fff; }
 
-/* ===== Ventana del evento: marco dorado, el arco de estrellas colgantes sobre el título y las cabeceras de sección en la banda negra con remates ===== */
-html[data-skin="exedra"] .modal { background-color: #151012; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 24px 60px rgba(0, 0, 0, .75), 0 0 60px rgba(255, 214, 160, .08); }
-html[data-skin="exedra"] .modal-hero { position: relative; background: radial-gradient(ellipse at 50% 0, #3a2430, #151012 75%); }
-html[data-skin="exedra"] .modal-hero::after { content: ""; position: absolute; left: 50%; top: 0; width: min(520px, 100%); height: 130px; transform: translateX(-50%); pointer-events: none; opacity: .85;
-  background: url(/skins/exedra/stars-arc.webp) center top / contain no-repeat; mix-blend-mode: screen; }
-html[data-skin="exedra"] .modal-title h2 { color: #fff4f8; text-shadow: 0 2px 4px #000, 0 0 16px rgba(242, 140, 184, .45); }
-html[data-skin="exedra"] .modal-title small { color: var(--ex-gold-t); }
-html[data-skin="exedra"] .modal-body h3 { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 0 22px 0 10px; color: var(--ex-gold-t);
-  border: 7px solid transparent; border-image: url(/skins/exedra/band.webp) 18 30 fill / 7px 10px stretch; }
-html[data-skin="exedra"] .modal-body h3::after { display: none; }
-html[data-skin="exedra"] .modal-body h3 small { color: #cfc3b4; }
-html[data-skin="exedra"] .modal .x, html[data-skin="exedra"] .support-x { border-radius: 50%; background: #0b0809; color: var(--ex-gold-t); box-shadow: 0 0 0 1.5px var(--ex-gold), 0 0 0 3px #0b0809, 0 0 0 4px rgba(212, 180, 131, .45); }
-html[data-skin="exedra"] .modal .x:hover, html[data-skin="exedra"] .support-x:hover { color: var(--ex-pink-t); box-shadow: 0 0 0 1.5px var(--ex-pink), 0 0 12px rgba(242, 140, 184, .5); }
+/* Ventana del evento: cristal blanco con el borde de volantes bajo la imagen; las cabeceras de sección, cintas con cola de golondrina. */
+html[data-skin="exedra"]:not([data-ex-witch]) .modal { background-color: #fff; box-shadow: 0 24px 60px rgba(90, 30, 60, .35), 0 0 0 1px rgba(255, 255, 255, .6); }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-hero { position: relative; background: linear-gradient(160deg, #ffc2da, #c9b4f5); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.modal-hero-fade, .modal-hero.bnr .modal-hero-fade, .modal-hero.wide-art .modal-hero-fade) { background: linear-gradient(transparent 35%, rgba(70, 28, 52, .86)); }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 8px; pointer-events: none; background: var(--g-frill); transform: scaleY(-1); }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-title h2 { color: #fff; text-shadow: 0 2px 6px rgba(40, 10, 30, .6); }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-title :is(p, small, span) { color: #fff !important; text-shadow: 0 1px 3px rgba(40, 10, 30, .7); }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-hero.art-strip .modal-title h2 { color: var(--g-ink); text-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-hero.art-strip .modal-title :is(p, small, span) { color: var(--g-ink2) !important; text-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-body h3 { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 3px 24px 3px 14px; color: #fff; background: var(--g-pink-b);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%); }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-body h3::before { filter: drop-shadow(0 0 2px rgba(255, 255, 255, .9)); }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-body h3::after { display: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .modal-body h3 small, html[data-skin="exedra"]:not([data-ex-witch]) .modal-body h3 > * { color: #ffe4ef; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.modal > .close, .modal .x, .support-x, .modal-close, .gcard-hero .x.corner) { border: 0; border-radius: 50%; color: #fff; background: var(--g-pink-b) !important;
+  box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(169, 31, 85, .4); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.modal > .close, .modal .x, .support-x, .modal-close):hover { transform: rotate(90deg); transition: transform .25s; }
 
-/* Ventana de apoyo: el marco rosa labrado de la portada de la web. Pie: el friso dorado arriba y las estrellas colgantes. */
-html[data-skin="exedra"] .support-dialog { border-width: 14px; border-image: url(/skins/exedra/frame-rose.webp) 28 / 14px stretch;
-  background: radial-gradient(ellipse at 50% 0, rgba(242, 140, 184, .16), transparent 60%), #151012; background-clip: padding-box; }
-html[data-skin="exedra"] .support-dialog h2 { color: var(--ex-pink-t); font-family: var(--ex-head); letter-spacing: .03em; box-shadow: inset 0 -1px 0 rgba(212, 180, 131, .6); padding-bottom: 6px; }
-html[data-skin="exedra"] .site-foot { position: relative; border-top: 0; }
-html[data-skin="exedra"] .site-foot::before { content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 9px; pointer-events: none;
-  background: url(/skins/exedra/frieze.webp) 0 0 / auto 9px repeat-x; transform: scaleY(-1); filter: drop-shadow(0 -2px 3px rgba(0, 0, 0, .5)); }
-html[data-skin="exedra"] .site-foot::after { content: ""; position: absolute; right: 2%; top: 4px; width: 260px; height: 126px; pointer-events: none; opacity: .7;
-  background: url(/skins/exedra/stars-arc.webp) right top / contain no-repeat; }
+/* Ventana de apoyo y pie: volantes y el lazo. */
+html[data-skin="exedra"]:not([data-ex-witch]) .support-dialog { background: radial-gradient(ellipse at 50% 0, rgba(255, 194, 218, .5), transparent 60%), #fff; }
+html[data-skin="exedra"]:not([data-ex-witch]) .support-dialog h2 { color: var(--g-pink-t); font-family: var(--ex-head); letter-spacing: .03em; box-shadow: inset 0 -1.5px 0 var(--g-line); padding-bottom: 6px; }
+html[data-skin="exedra"]:not([data-ex-witch]) .site-foot { position: relative; border-top: 0; }
+html[data-skin="exedra"]:not([data-ex-witch]) .site-foot::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; pointer-events: none; background: var(--g-frill); transform: scaleY(-1); }
 
-/* ===== Textos con color fijo de la hoja base ===== */
-html[data-skin="exedra"] :is(.code-until, .prec) { color: var(--ex-gold-t); }
-html[data-skin="exedra"] .link-btn { color: var(--ex-pink-t); }
-html[data-skin="exedra"] .stars { color: var(--ex-gold-t); text-shadow: 0 0 6px rgba(255, 214, 150, .5); }
-html[data-skin="exedra"] .cc-new { background: var(--ex-pink-b); color: #fff; }
-html[data-skin="exedra"] .plan .plan-total b { color: var(--ex-gold-t); }
-html[data-skin="exedra"] .plan :is(.plan-step, .plan-sum-n b) { color: var(--ex-pink-t); border-color: var(--ex-pink-t); }
-html[data-skin="exedra"] .gcard-head :is(h2, span) { text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, .9); }
-html[data-skin="exedra"] .gcard-hero { background-image: radial-gradient(ellipse at 30% 0, #4a2a3a, #151012 70%); }
-html[data-skin="exedra"] .gcard-head h2 { font-family: var(--ex-head); color: #fff4f8; }
-html[data-skin="exedra"] .up-ver { color: var(--ex-gold-t); }
-html[data-skin="exedra"] .up-chip b { color: var(--ex-pink-t) !important; }
-html[data-skin="exedra"] .bcard.bcard { background-image: radial-gradient(ellipse at 30% 0, #3a2430, #151012 60%); }
-html[data-skin="exedra"] .ecard-body small { color: var(--ex-gold-t); }
+/* Textos con color fijo de la hoja base */
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.hist .pname, .cur-name, .next-top em, .desc) { color: var(--g-ink); }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.code-until, .prec) { color: var(--g-gold-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .up-ver { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .cc-new { background: var(--g-pink-b); color: #fff; }
+html[data-skin="exedra"]:not([data-ex-witch]) .prog span { color: var(--g-ink); text-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) .prog.urgent span { color: #b3261e; }
+html[data-skin="exedra"]:not([data-ex-witch]) .stars { color: #c08a1e; text-shadow: none; }
+html[data-skin="exedra"]:not([data-ex-witch]) :is(.bport, .bcard-top) .stars { color: #ffd76a; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+html[data-skin="exedra"]:not([data-ex-witch]) .fbtn .badge { color: #fff; background: #c8336f; }
+html[data-skin="exedra"]:not([data-ex-witch]) .soon-card :is(.soon-txt b, .soon-txt strong, .soon-t, b) { color: var(--g-ink); }
+html[data-skin="exedra"]:not([data-ex-witch]) .soon-card .soon-txt small { color: var(--g-ink2); }
+html[data-skin="exedra"]:not([data-ex-witch]) .ecard-body small { color: var(--g-gold-t); }
+/* La tarjeta del banner (fondo de su arte) va en ciruela oscuro, con texto claro. */
+html[data-skin="exedra"]:not([data-ex-witch]) .bcard.bcard { --text: #fff; --muted: #f3dbe6; --warn: #ffd76a; --good: #9ff2c4; --bad: #ffa3c6; color: #fff; background-color: #3a2433;
+  background-image: linear-gradient(160deg, #57304a, #2e1a28 60%); border-color: #6e4a60; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bcard.bcard :is(.prog span, h3, b, strong) { color: #fff; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bcard.bcard :is(small, .muted) { color: #f3dbe6; }
+html[data-skin="exedra"]:not([data-ex-witch]) .bcard.bcard .ev-loc { color: #ffc2da; }
+html[data-skin="exedra"]:not([data-ex-witch]) .plan .plan-total b { color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .plan :is(.plan-step, .plan-sum-n b) { color: var(--g-pink-t); border-color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .plan :is(.plan-ev .plan-val b, .plan-evhead b, .plan-ev.soon .plan-ev-t > small, .plan-sum-ev .plan-ico) { color: var(--g-pink-t); }
 
-/* ===== Movimiento: al cambiar de pestaña, el haz del Faro barre la pantalla (un abanico de luz que gira desde arriba) y el contenido aparece ===== */
-html[data-skin="exedra"] main { animation: ex-in .5s ease-out backwards; }
-html[data-skin="exedra"] main::before { content: ""; position: fixed; left: 50%; top: -40vh; width: 240vmax; height: 240vmax; z-index: 950; pointer-events: none; transform-origin: 50% 0;
-  background: conic-gradient(from 170deg at 50% 0, transparent 0deg, rgba(255, 236, 200, .0) 4deg, rgba(255, 236, 200, .32) 10deg, rgba(255, 255, 255, .5) 12deg, rgba(255, 236, 200, .32) 14deg, transparent 20deg);
-  animation: ex-beam .9s cubic-bezier(.5, 0, .3, 1) both; }
-@keyframes ex-in { from { opacity: 0; transform: translateY(6px); } }
-@keyframes ex-beam { from { transform: translateX(-50%) rotate(-38deg); opacity: 1; } to { transform: translateX(-50%) rotate(30deg); opacity: 0; visibility: hidden; } }
-html[data-skin="exedra"].has-vt main { animation: none; }
-html[data-skin="exedra"].has-vt main::before { display: none; }
+/* Catálogo de "Mis gachas": tarjetas blancas; la elegida, con la cinta rosa y la ✓ en una Soul Gem. */
+html[data-skin="exedra"]:not([data-ex-witch]) .pick { border-radius: 14px; border: 0; background-color: #fff; box-shadow: inset 0 0 0 1.5px var(--g-line); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick-art img { opacity: .85; }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick:hover:not(:disabled) .pick-art img { opacity: 1; }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick-art::after { background: linear-gradient(90deg, rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, .82) 40%, rgba(255, 255, 255, .3) 72%, rgba(255, 255, 255, 0) 100%); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick.on .pick-art::after { background: linear-gradient(90deg, rgba(255, 236, 244, .96) 0, rgba(255, 236, 244, .84) 40%, rgba(255, 236, 244, .3) 72%, rgba(255, 236, 244, 0) 100%); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick-txt strong { color: var(--g-ink); text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px rgba(255, 255, 255, .9); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick-txt small { color: var(--g-ink); font-weight: 700; text-shadow: 0 0 3px #fff, 0 0 6px #fff; }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick:not(:disabled):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px var(--g-pink), 0 6px 14px rgba(184, 40, 95, .16); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick.on { box-shadow: inset 0 0 0 2px #c8336f, 0 0 0 3px #ffe4ef; }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick .check { border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--g-pink); color: var(--g-pink-t); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick.on .check { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 40% 30%, #ffd1e4, #e0659a 45%, #8a1f4f); color: #fff;
+  box-shadow: 0 0 0 1.5px var(--g-gold), 0 0 10px rgba(255, 143, 184, .7); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick .avatar { box-shadow: 0 0 0 1.5px var(--g-pink); }
+html[data-skin="exedra"]:not([data-ex-witch]) .pick.wip .pick-txt { opacity: 1; color: var(--g-ink2); }
+@media (max-width: 700px) { html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::after { display: none; } html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::before { opacity: .5; width: 70px; height: 70px; } }
+
+/* Movimiento: al cambiar de pestaña, la luz de Madoka se abre desde arriba (con View Transitions, un círculo de borde suave que crece desde
+   el centro de la cabecera; sin ellas, el contenido aparece). */
+html[data-skin="exedra"]:not([data-ex-witch]) main { animation: g-in .45s ease-out backwards; }
+@keyframes g-in { from { opacity: 0; transform: translateY(6px); } }
+html[data-skin="exedra"]:not([data-ex-witch]).has-vt main { animation: none; }
+html[data-skin="exedra"]:not([data-ex-witch])::view-transition-old(root) { animation: none; }
+html[data-skin="exedra"]:not([data-ex-witch])::view-transition-new(root) { -webkit-mask: radial-gradient(circle closest-side, #000 82%, transparent) 50% 0 / 0 0 no-repeat; mask: radial-gradient(circle closest-side, #000 82%, transparent) 50% 0 / 0 0 no-repeat;
+  animation: g-open .55s cubic-bezier(.45, 0, .2, 1) both; }
+@keyframes g-open { from { -webkit-mask-size: 0 0; mask-size: 0 0; -webkit-mask-position: 50% 0; mask-position: 50% 0; }
+  to { -webkit-mask-size: 340vmax 340vmax; mask-size: 340vmax 340vmax; -webkit-mask-position: 50% -170vmax; mask-position: 50% -170vmax; } }
 @media (prefers-reduced-motion: reduce) {
-  html[data-skin="exedra"] main, html[data-skin="exedra"] .aurora::before, html[data-skin="exedra"] .aurora::after, html[data-skin="exedra"] .tl-corner::before,
-  html[data-skin="exedra"] .bar-prog, html[data-skin="exedra"] .brand h1::after { animation: none; }
-  html[data-skin="exedra"] main::before { display: none; }
-  html[data-skin="exedra"] :is(.btn, header nav button, .portrait, .gcard, .ecard, .bcard, .up-card, .soon-card) { transition: none; } }
+  html[data-skin="exedra"]:not([data-ex-witch]) main, html[data-skin="exedra"]:not([data-ex-witch]) .aurora::before, html[data-skin="exedra"]:not([data-ex-witch]) .aurora::after, html[data-skin="exedra"]:not([data-ex-witch]) .tl-corner::before, html[data-skin="exedra"]:not([data-ex-witch]) .bar.live, html[data-skin="exedra"]:not([data-ex-witch]) .bar.live::after, html[data-skin="exedra"]:not([data-ex-witch]) .brand h1::after, html[data-skin="exedra"]:not([data-ex-witch]) header nav button.on::after { animation: none; }
+  html[data-skin="exedra"]:not([data-ex-witch])::view-transition-new(root) { animation: none; -webkit-mask: none; mask: none; }
+  html[data-skin="exedra"]:not([data-ex-witch]) :is(.btn, header nav button, .portrait, .gcard, .ecard, .bcard, .up-card, .soon-card) { transition: none; } }
 
-/* Catálogo de "Mis gachas": placas con el doble hilo dorado; la elegida, con el brillo rosa y la ✓ en una gema. */
-html[data-skin="exedra"] .pick { border-radius: 12px; border: 0; background-color: rgba(16, 12, 14, .9); box-shadow: var(--ex-line); }
-html[data-skin="exedra"] .pick:not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--ex-line), 0 0 16px rgba(255, 214, 160, .2); }
-html[data-skin="exedra"] .pick.on { box-shadow: inset 0 0 0 1px var(--ex-pink), inset 0 0 0 3px #110d0f, inset 0 0 0 4px rgba(242, 140, 184, .45), 0 0 16px rgba(242, 140, 184, .25); }
-html[data-skin="exedra"] .pick .check { border-radius: 50%; background: #0b0809; box-shadow: inset 0 0 0 1px var(--ex-gold); color: var(--ex-gold-t); }
-html[data-skin="exedra"] .pick.on .check { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 40% 30%, #ffd1e4, #e0659a 45%, #8a1f4f); color: #fff; box-shadow: 0 0 0 1.5px var(--ex-gold), 0 0 10px rgba(242, 140, 184, .6); }
-html[data-skin="exedra"] .pick .avatar { box-shadow: 0 0 0 1.5px var(--ex-gold); }
-html[data-skin="exedra"] .pick.wip .pick-txt { opacity: 1; color: #bfb3a5; }
-/* Móvil: la columna de juegos mide ~50 px; en la esquina, solo el círculo mágico (el logo no se leía). */
-@media (max-width: 700px) { html[data-skin="exedra"] .tl-corner::after { display: none; } html[data-skin="exedra"] .tl-corner::before { opacity: .8; width: 70px; height: 70px; } }
+/* =====================================================================================================================================
+   BRUJA
+   ===================================================================================================================================== */
+html[data-skin="exedra"][data-ex-witch] {
+  --w-mag: #ff4fa3; --w-mag-b: #c81a66; --w-yel: #f2e35c; --w-mint: #7ef0c8; --w-vio: #b48cff;
+  --w-ink: #0f0b0e; --w-ink2: #18121a;
+  /* Lunares de Charlotte (amarillo sobre magenta), para lo transcurrido y la barra de progreso. */
+  --w-dots: radial-gradient(circle, var(--w-yel) 0 2px, transparent 2.6px) 0 0 / 9px 9px, radial-gradient(circle, var(--w-yel) 0 2px, transparent 2.6px) 4.5px 4.5px / 9px 9px;
+  --w-runes-txt: "PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · PUELLA MAGI · WALPURGISNACHT · DIE HEXE";
+  --bg: #0a0709; --panel: rgba(15, 11, 14, .94); --panel2: rgba(24, 18, 26, .96); --line: rgba(255, 79, 163, .2);
+  --text: #f5eef2; --muted: #c9bcc5; --acc: var(--w-mag); --acc2: var(--w-yel); --warn: #f2e35c; --good: #7ef0c8; --bad: #ff8aa8; --live-fx: rgba(255, 79, 163, .7);
+  color-scheme: dark; }
+html[data-skin="exedra"][data-ex-witch] body { background: var(--bg); color: var(--text); }
+html[data-skin="exedra"][data-ex-witch] :is(h2, .sec-title, .stats b, .plan-total b, .modal-title h2, .month b) { font-family: var(--ex-goth); font-weight: 400; letter-spacing: .02em; text-transform: none; }
+html[data-skin="exedra"][data-ex-witch] .month b { text-transform: capitalize; }
+html[data-skin="exedra"][data-ex-witch] .stats b, html[data-skin="exedra"][data-ex-witch] .plan-total b { font-family: var(--ex-body); font-weight: 700; }
+html[data-skin="exedra"][data-ex-witch] ::selection { background: var(--w-mag-b); color: #fff; }
+html[data-skin="exedra"][data-ex-witch] * { scrollbar-color: var(--w-mag-b) #0a0709; }
+
+/* Fondo: negro con un resplandor magenta; en los bordes, Gertrud y Candeloro meciéndose, y las mariposas de Gertrud (Adelbert) y un familiar
+   cruzando arriba despacio. Las barreras (EXEDRA_WITCH) son los fondos de las pestañas. */
+html[data-skin="exedra"][data-ex-witch] .aurora { background: radial-gradient(ellipse 70% 55% at 50% 30%, #2a0f22, #0a0709 75%); }
+html[data-skin="exedra"][data-ex-witch] .aurora::before { display: block; content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background: url(/skins/exedra/w-gertrud.webp) left -30px bottom -20px / 330px auto no-repeat, url(/skins/exedra/w-candeloro.webp) right -10px bottom -30px / 250px auto no-repeat;
+  animation: w-sway 9s ease-in-out infinite alternate; }
+html[data-skin="exedra"][data-ex-witch] .aurora::after { display: block; content: ""; position: absolute; inset: 0 0 auto; height: 260px; pointer-events: none; opacity: .7;
+  background: url(/skins/exedra/w-adelbert.webp) 0 20px / 120px auto no-repeat, url(/skins/exedra/w-familiar.webp) 0 30px / 70px auto no-repeat;
+  animation: w-drift 70s linear infinite; }
+@keyframes w-sway { from { transform: translateY(0) rotate(0); } to { transform: translateY(-10px) rotate(.6deg); } }
+@keyframes w-drift { from { background-position: -140px 20px, -400px 60px; } to { background-position: calc(100vw + 20px) 50px, calc(100vw - 200px) 10px; } }
+html[data-skin="exedra"][data-ex-witch] .skin-live { filter: brightness(.5) saturate(1.25) contrast(1.1); }
+html[data-skin="exedra"][data-ex-witch] body:has(> .skin-live)::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 90% 80% at 50% 40%, transparent 30%, rgba(6, 2, 5, .88)), linear-gradient(rgba(20, 4, 14, .3), rgba(20, 4, 14, .3)); }
+@media (max-width: 700px) { html[data-skin="exedra"][data-ex-witch] .aurora::before { background-size: 0 0, 150px auto; opacity: .4; } }
+
+/* Cabecera: negra, con una cinta fina de runas magenta que corre debajo ("Puella Magi · Walpurgisnacht…" en runas de bruja). */
+html[data-skin="exedra"][data-ex-witch] .app > header { background: rgba(10, 7, 9, .95); border-bottom: 0; box-shadow: 0 8px 22px rgba(0, 0, 0, .6); }
+html[data-skin="exedra"][data-ex-witch] .app > header::after { content: var(--w-runes-txt); position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; pointer-events: none; overflow: hidden; white-space: nowrap;
+  font: 9px/14px var(--ex-runes); letter-spacing: .3em; color: var(--w-mag); background: #0a0709; box-shadow: 0 1px 0 rgba(255, 79, 163, .35); opacity: .9;
+  animation: w-runes 50s linear infinite; }
+@keyframes w-runes { to { text-indent: -1400px; } }
+html[data-skin="exedra"][data-ex-witch] main { padding-top: 22px; }
+html[data-skin="exedra"][data-ex-witch] .brand h1 { position: relative; font-family: var(--ex-goth); font-weight: 400; letter-spacing: .01em;
+  background: linear-gradient(180deg, #ffd0e6 0%, var(--w-mag) 55%, #e0307f); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 6px rgba(255, 79, 163, .45)); }
+html[data-skin="exedra"][data-ex-witch] .brand h1::before { content: "WHENGACHA"; position: absolute; left: 50%; top: -.75em; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font: .36em/1 var(--ex-runes); letter-spacing: .3em; color: var(--w-yel); -webkit-text-fill-color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] .brand .logo { border-radius: 50%; box-shadow: 0 0 0 1.5px var(--w-mag), 0 0 10px rgba(255, 79, 163, .5); }
+html[data-skin="exedra"][data-ex-witch] .premium-badge { border: 0; border-radius: 999px; background: var(--w-yel); color: #1a1405; text-shadow: none; box-shadow: 0 0 10px rgba(242, 227, 92, .35); font-weight: 700; }
+html[data-skin="exedra"][data-ex-witch] .premium-badge::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); }
+@media (max-width: 700px) { html[data-skin="exedra"][data-ex-witch] .brand h1::before { display: none; } }
+
+/* Pestañas: píldoras negras con el retrato redondo de una bruja (Charlotte, Gertrud, Elly, Candeloro) apagado; la elegida, con el aro magenta
+   que brilla, el texto amarillo y la bruja en color. */
+html[data-skin="exedra"][data-ex-witch] header nav { gap: 8px; padding: 0 4px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
+html[data-skin="exedra"][data-ex-witch] header nav button { position: relative; border: 0 !important; border-radius: 999px !important; background: #140e14 !important; color: #e9dfe6 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18) !important; padding: 7px 16px 7px 42px !important; font-family: var(--ex-goth); font-weight: 400; font-size: 1.05rem;
+  letter-spacing: .02em; transition: color .2s, box-shadow .2s, transform .2s; }
+html[data-skin="exedra"][data-ex-witch] header nav button::before { content: ""; position: absolute; left: 5px; top: 50%; width: 30px; height: 30px; transform: translateY(-50%); border-radius: 50%; background: center / cover no-repeat #241a22;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .3); filter: grayscale(1) brightness(.8); transition: filter .25s, transform .25s, box-shadow .25s; }
+html[data-skin="exedra"][data-ex-witch] header nav button:nth-of-type(1)::before { background-image: url(/skins/exedra/w-charlotte-s.webp); }
+html[data-skin="exedra"][data-ex-witch] header nav button:nth-of-type(2)::before { background-image: url(/skins/exedra/w-gertrud-s.webp); }
+html[data-skin="exedra"][data-ex-witch] header nav button:nth-of-type(3)::before { background-image: url(/skins/exedra/w-elly-s.webp); }
+html[data-skin="exedra"][data-ex-witch] header nav button:nth-of-type(4)::before { background-image: url(/skins/exedra/w-candeloro-s.webp); }
+html[data-skin="exedra"][data-ex-witch] header nav button:not(.on):hover { color: var(--w-yel) !important; box-shadow: inset 0 0 0 1px var(--w-mint) !important; transform: translateY(-1px); }
+html[data-skin="exedra"][data-ex-witch] header nav button:hover::before { filter: none; transform: translateY(-50%) rotate(-12deg); }
+html[data-skin="exedra"][data-ex-witch] header nav button.on { z-index: 1; color: var(--w-yel) !important; background: #1d0f1a !important; box-shadow: inset 0 0 0 2px var(--w-mag), 0 0 14px rgba(255, 79, 163, .45) !important; }
+html[data-skin="exedra"][data-ex-witch] header nav button.on::before { filter: none; box-shadow: 0 0 0 2px var(--w-yel), 0 0 8px rgba(242, 227, 92, .5); }
+html[data-skin="exedra"][data-ex-witch] header nav button:focus-visible { outline: 2px solid var(--w-yel); outline-offset: 3px; }
+@media (max-width: 700px) {
+  html[data-skin="exedra"][data-ex-witch] header nav { gap: 4px; padding: 2px 3px; }
+  html[data-skin="exedra"][data-ex-witch] header nav button { padding: 6px 7px 6px 27px !important; font-size: .82rem; letter-spacing: 0; }
+  html[data-skin="exedra"][data-ex-witch] header nav button::before { left: 3px; width: 21px; height: 21px; } }
+
+/* Botones: píldoras negras con el hilo menta; al pasar el ratón, amarillo. El principal, magenta con texto blanco y lunares que asoman. */
+html[data-skin="exedra"][data-ex-witch] .btn { border-radius: 999px; border: 0; background: #140e14; color: #f5eef2; box-shadow: inset 0 0 0 1.5px rgba(126, 240, 200, .55); text-shadow: none;
+  transition: box-shadow .18s, color .18s, transform .18s; }
+html[data-skin="exedra"][data-ex-witch] .btn::after { display: none; }
+html[data-skin="exedra"][data-ex-witch] .btn:hover:not(:disabled) { background: #1d141d !important; color: var(--w-yel); transform: translateY(-1px) rotate(-1deg); box-shadow: inset 0 0 0 1.5px var(--w-yel), 0 0 12px rgba(242, 227, 92, .25); }
+html[data-skin="exedra"][data-ex-witch] .btn:active:not(:disabled) { transform: translateY(1px); }
+html[data-skin="exedra"][data-ex-witch] :is(.btn.primary, .site-foot a.btn.donate), html[data-skin="exedra"][data-ex-witch] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) {
+  background: var(--w-mag-b) !important; color: #fff; box-shadow: 0 0 0 2px #0a0709, 0 0 0 3.5px var(--w-mag), 0 0 14px rgba(255, 79, 163, .4); font-weight: 700; }
+html[data-skin="exedra"][data-ex-witch] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) { color: #fff; transform: translateY(-1px) rotate(-1.5deg); box-shadow: 0 0 0 2px #0a0709, 0 0 0 3.5px var(--w-yel), 0 0 18px rgba(255, 79, 163, .6); }
+html[data-skin="exedra"][data-ex-witch] :is(.btn.primary, .site-foot a.btn.donate) .spark { color: #fff; }
+html[data-skin="exedra"][data-ex-witch] .btn:disabled { opacity: 1; background: #161116; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); color: #a89aa4; }
+html[data-skin="exedra"][data-ex-witch] .btn.mark .spark { color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] :is(.btn, .chip, .ichip, .seg button, .bar, .pick):focus-visible { outline: 2px solid var(--w-yel); outline-offset: 3px; }
+html[data-skin="exedra"][data-ex-witch] header .btn.on { background: #2a0f22 !important; color: var(--w-mag); box-shadow: inset 0 0 0 1.5px var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] :is(select, input:not([type="checkbox"]):not([type="range"])) { border-radius: 10px; border: 1.5px solid rgba(255, 79, 163, .45); background: #0d090c; color: #f5eef2; }
+html[data-skin="exedra"][data-ex-witch] :is(input, select):focus { border-color: var(--w-yel); box-shadow: 0 0 0 2px rgba(242, 227, 92, .25); outline: none; }
+html[data-skin="exedra"][data-ex-witch] :is(input, textarea)::placeholder { color: #a89aa4; opacity: 1; }
+html[data-skin="exedra"][data-ex-witch] :is(input[type="checkbox"], input[type="range"]) { accent-color: var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] :is(.chip, .ichip, .seg, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip, .pick-search) { border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, .16); background: rgba(16, 11, 15, .94); color: #f5eef2; box-shadow: none; }
+html[data-skin="exedra"][data-ex-witch] :is(.chip, .ichip, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip):hover { border-color: var(--w-mint); background: #1a1219 !important; }
+html[data-skin="exedra"][data-ex-witch] .seg { padding: 2px; gap: 3px; }
+html[data-skin="exedra"][data-ex-witch] .seg button { border-radius: 999px; color: #e9dfe6; }
+html[data-skin="exedra"][data-ex-witch] :is(.chip.on, .seg button.on, .ichip.on:not(.banner):not(.event):not(.challenge), .fopt.on),
+html[data-skin="exedra"][data-ex-witch] :is(.chip.on, .seg button.on):hover { background: var(--w-yel) !important; color: #1a1405; border-color: var(--w-yel); box-shadow: 0 0 10px rgba(242, 227, 92, .35); }
+html[data-skin="exedra"][data-ex-witch] .codes-chip :is(.cc-txt, .cc-chev) { color: #f5eef2 !important; }
+html[data-skin="exedra"][data-ex-witch] .up-chip b { color: var(--w-mag) !important; }
+
+/* Etiquetas */
+html[data-skin="exedra"][data-ex-witch] .tag { border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, .2); background: #120d11; color: #f5eef2; font-weight: 700; }
+html[data-skin="exedra"][data-ex-witch] .tag.great { color: var(--w-yel); border-color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] .tag.good { color: var(--w-mint); }
+html[data-skin="exedra"][data-ex-witch] .tag.mid { color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] .tag.bad { color: var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] :is(.pill.hot, .soon-card.urgent em, .cc-new) { border-radius: 999px; background: var(--w-mag-b); color: #fff; box-shadow: 0 0 8px rgba(255, 79, 163, .5); }
+html[data-skin="exedra"][data-ex-witch] .pill.new { border-radius: 999px; background: var(--w-yel); color: #1a1405; }
+html[data-skin="exedra"][data-ex-witch] .today-flag { border-radius: 999px; background: var(--w-yel); color: #1a1405; font-weight: 700; box-shadow: 0 0 12px rgba(242, 227, 92, .55); }
+html[data-skin="exedra"][data-ex-witch] .today-flag::after { border-top-color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] .soon-card em { border-radius: 999px; background: #241a22; color: var(--w-yel); }
+
+/* Títulos: letra gótica amarilla, un lunar de Charlotte delante y una fila de runas de bruja detrás que se desvanece. */
+html[data-skin="exedra"][data-ex-witch] h3 { color: var(--w-yel); font-family: var(--ex-goth); font-weight: 400; letter-spacing: .02em; font-size: 1.22rem; text-transform: none; }
+html[data-skin="exedra"][data-ex-witch] h3::before { content: ""; flex: none; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle, var(--w-yel) 0 3px, var(--w-mag) 3.5px 6.5px, transparent 7px);
+  box-shadow: 0 0 8px rgba(255, 79, 163, .55); }
+html[data-skin="exedra"][data-ex-witch] h3:not(:has(> button, > .btn, > a))::after { content: var(--w-runes-txt); flex: 1 1 0; min-width: 0; margin-left: 12px; overflow: hidden; white-space: nowrap;
+  contain: inline-size; /* sin ancho propio: no estira el título cuando va en una fila ("Tus gachas" junto a "Ordenar") */
+  font: 10px/1 var(--ex-runes); letter-spacing: .3em; color: var(--w-mag); opacity: .6;
+  -webkit-mask: linear-gradient(90deg, #000 40%, transparent); mask: linear-gradient(90deg, #000 40%, transparent); }
+html[data-skin="exedra"][data-ex-witch] h3 small { color: var(--muted); font-family: var(--ex-body); letter-spacing: .01em; }
+html[data-skin="exedra"][data-ex-witch] h3:has(> .sec-ico)::before { display: none; }
+html[data-skin="exedra"][data-ex-witch] h3 > .sec-ico { color: var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] :is(.bcard, .ecard, .soon-card, .up-card) h3 { color: #f5eef2; font-family: var(--ex-body); font-weight: 700; letter-spacing: 0; font-size: inherit; }
+html[data-skin="exedra"][data-ex-witch] :is(.bcard, .ecard, .soon-card, .up-card) h3::before, html[data-skin="exedra"][data-ex-witch] :is(.bcard, .ecard, .soon-card, .up-card) h3::after { display: none; }
+html[data-skin="exedra"][data-ex-witch] .kind-head { color: var(--w-yel); border-color: rgba(255, 79, 163, .3); font-family: var(--ex-goth); font-weight: 400; text-transform: none; }
+@media (max-width: 700px) { html[data-skin="exedra"][data-ex-witch] h3 { font-size: 1.04rem; } }
+
+/* Paneles: negro casi opaco con el hilo magenta y una trama de lunares apenas visible. */
+html[data-skin="exedra"][data-ex-witch] :is(.tl, .gcard, .psec, .gsec, .up-card, .soon-card, .current, .next-patch, .modal, .support-dialog, .sheet, .consent, .ecard, .bcard) {
+  border-radius: 14px; border: 1px solid rgba(255, 79, 163, .32); background-color: var(--panel);
+  background-image: radial-gradient(circle, rgba(255, 79, 163, .06) 0 1.5px, transparent 2px); background-size: 18px 18px; box-shadow: 0 10px 28px rgba(0, 0, 0, .55); }
+html[data-skin="exedra"][data-ex-witch] :is(.skin-panel, .lang-menu) { border-radius: 14px; border: 1px solid rgba(255, 79, 163, .4); background-color: #0f0b0e; box-shadow: 0 14px 34px rgba(0, 0, 0, .7); }
+html[data-skin="exedra"][data-ex-witch] :is(.gcard-body, .ecard-body, .modal-body, .grid.even .codes[open] > ul) { background: #110c10; }
+html[data-skin="exedra"][data-ex-witch] :is(.gcard-hero, .ecard-img) { background-color: #1d0f1a; }
+html[data-skin="exedra"][data-ex-witch] :is(.gcard-hero .fade, .ecard-img .fade) { background: linear-gradient(transparent 20%, rgba(17, 12, 16, .97)); }
+html[data-skin="exedra"][data-ex-witch] .ecard.bnr .fade { background: linear-gradient(transparent 70%, rgba(17, 12, 16, .97)); }
+html[data-skin="exedra"][data-ex-witch] :is(.modal-hero-fade, .modal-hero.bnr .modal-hero-fade, .modal-hero.wide-art .modal-hero-fade) { background: linear-gradient(transparent 35%, rgba(17, 12, 16, .98)); }
+html[data-skin="exedra"][data-ex-witch] :is(.gcard, .ecard, .bcard, .up-card, .soon-card) { transition: transform .22s ease, box-shadow .22s, border-color .22s; }
+html[data-skin="exedra"][data-ex-witch] :is(.gcard, .ecard, .bcard, .up-card, .soon-card):hover { transform: translateY(-3px) rotate(-.4deg); border-color: var(--w-mag); box-shadow: 0 14px 30px rgba(0, 0, 0, .6), 0 0 18px rgba(255, 79, 163, .25); }
+html[data-skin="exedra"][data-ex-witch] .soon-card.urgent { box-shadow: 0 10px 28px rgba(0, 0, 0, .55), inset 3px 0 0 var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] .gsec-head { background: #120c11; border-radius: 13px 13px 0 0; box-shadow: inset 0 -1px 0 rgba(255, 79, 163, .4); }
+html[data-skin="exedra"][data-ex-witch] .gsec-head h2 { color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] .gsec-head .fold { border-radius: 50%; }
+html[data-skin="exedra"][data-ex-witch] :is(.lang-menu, .skin-panel) button { border-radius: 999px; }
+html[data-skin="exedra"][data-ex-witch] :is(.lang-menu, .skin-panel) button.on { background: #2a0f22; color: var(--w-mag); box-shadow: inset 0 0 0 1.5px var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] :is(.lang-menu, .skin-panel) button.on :is(i, span, small) { color: var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] :is(.lang-menu, .skin-panel) button:not(.on):hover, html[data-skin="exedra"][data-ex-witch] :is(.lang-menu, .skin-panel) button:not(.on):hover :is(i, span, small) { background: rgba(242, 227, 92, .08); color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] .skin-panel :is(.skin-try, .skin-lock) { color: var(--w-yel); border-color: rgba(242, 227, 92, .55); opacity: 1; }
+html[data-skin="exedra"][data-ex-witch] .skin-panel .skin-title { color: var(--w-yel) !important; font-family: var(--ex-goth); font-weight: 400; font-size: 1.1em; text-transform: none; letter-spacing: .03em; box-shadow: inset 0 -1px 0 rgba(255, 79, 163, .45); }
+html[data-skin="exedra"][data-ex-witch] :is(.support-dialog, .skin-panel, .consent, .modal-body, .psec, .gsec, .current, .next-patch, .gcard-body) :is(a:not(.btn), .linkbtn, .link-btn) { color: var(--w-mint) !important; }
+html[data-skin="exedra"][data-ex-witch] :is(.list li, .hist li) { margin: 0 0 4px; padding: 7px 10px; border-radius: 10px; background: rgba(255, 255, 255, .035); border: 0; box-shadow: inset 3px 0 0 var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] :is(.list li, .hist li):hover { background: rgba(255, 79, 163, .08); box-shadow: inset 4px 0 0 var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] .progress { border-radius: 999px; background: #241a22; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+html[data-skin="exedra"][data-ex-witch] .progress i { border-radius: 999px; background: var(--w-dots), var(--w-mag-b) !important; box-shadow: 0 0 8px rgba(255, 79, 163, .5) !important; }
+html[data-skin="exedra"][data-ex-witch] .stats > div { border-radius: 12px; background: rgba(16, 11, 15, .9); border: 0; box-shadow: inset 0 0 0 1px rgba(255, 79, 163, .3); }
+html[data-skin="exedra"][data-ex-witch] :is(.stats b, .ev-loc, .gcard-head p, .code-until, .prec, .up-ver, .ecard-body small, .modal-title small, .plan .plan-total b) { color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] :is(.gsec-head .stats b, .plan .plan-step, .plan .plan-sum-n b, .link-btn) { color: var(--w-mag) !important; border-color: var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] .stars { color: var(--w-yel); text-shadow: 0 0 6px rgba(242, 227, 92, .4); }
+html[data-skin="exedra"][data-ex-witch] :is(.gcard-head h2, .modal-title h2) { color: #fff; font-family: var(--ex-goth); font-weight: 400; text-shadow: 0 2px 4px #000, 0 0 14px rgba(255, 79, 163, .55); }
+html[data-skin="exedra"][data-ex-witch] .gcard-head :is(h2, span) { text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, .9); }
+html[data-skin="exedra"][data-ex-witch] :is(.gcard-hero, .bcard.bcard) { background-image: radial-gradient(ellipse at 30% 0, #3b1230, #110c10 70%); }
+
+/* Línea de tiempo: cada barra es una tira de la barrera con los dientes de Charlotte en las puntas (clip-path en zigzag): canto de neón del
+   tipo (banner = magenta, evento = amarillo, desafío = menta) y cuerpo negro; lo transcurrido, lunares del mismo color, y en su punta (barras en
+   curso) gira una Grief Seed. "Hoy", un hilo magenta que brilla. En la esquina, "Magia Exedra" en gótica. */
+html[data-skin="exedra"][data-ex-witch] [style*="--c:"] { --c: #ff4fa3 !important; --c2: #140e14 !important; }
+html[data-skin="exedra"][data-ex-witch] .tl.tl { background-color: rgba(12, 8, 11, .82); backdrop-filter: blur(2px); }
+html[data-skin="exedra"][data-ex-witch] :is(.tl-corner, .tl-label, .tl-axis) { background: #0f0b0e; }
+html[data-skin="exedra"][data-ex-witch] .tl-axis { box-shadow: inset 0 -1px 0 rgba(255, 79, 163, .45); }
+html[data-skin="exedra"][data-ex-witch] .tl-lane { border-color: rgba(255, 255, 255, .05); }
+html[data-skin="exedra"][data-ex-witch] .grid-line { background: rgba(255, 255, 255, .05); }
+html[data-skin="exedra"][data-ex-witch] .grid-line.month-line { background: linear-gradient(180deg, var(--w-mag), rgba(255, 79, 163, .1) 60px); }
+html[data-skin="exedra"][data-ex-witch] .tick { color: var(--muted); }
+html[data-skin="exedra"][data-ex-witch] .month { border-left: 1.5px solid var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] .month b { color: var(--w-yel); font-size: 1.1em; }
+html[data-skin="exedra"][data-ex-witch] .month-band { background: rgba(255, 79, 163, .03); }
+html[data-skin="exedra"][data-ex-witch] .lane-empty { color: #a89aa4; font-style: italic; }
+html[data-skin="exedra"][data-ex-witch] .tl-corner { overflow: hidden; }
+html[data-skin="exedra"][data-ex-witch] .tl-corner::before { content: "Magia"; position: absolute; left: 0; right: 0; top: 50%; margin-top: -1.05em; pointer-events: none; text-align: center;
+  font: 1.15rem/1 var(--ex-goth); color: var(--w-yel); text-shadow: 0 0 8px rgba(242, 227, 92, .35); }
+html[data-skin="exedra"][data-ex-witch] .tl-corner::after { content: "Exedra"; position: absolute; left: 0; right: 0; top: 50%; margin-top: .05em; pointer-events: none; text-align: center;
+  font: 1.15rem/1 var(--ex-goth); color: var(--w-mag); text-shadow: 0 0 8px rgba(255, 79, 163, .45); }
+html[data-skin="exedra"][data-ex-witch] .tl-label { box-shadow: inset -1px 0 0 rgba(255, 79, 163, .4); }
+html[data-skin="exedra"][data-ex-witch] .tl-label-in strong { font-family: var(--ex-body); font-weight: 700; color: #f5eef2; }
+html[data-skin="exedra"][data-ex-witch] .tl-label-in small { color: var(--muted); }
+html[data-skin="exedra"][data-ex-witch] .tl-label .avatar { border-radius: 50%; box-shadow: 0 0 0 1.5px var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] .tl-label .fold { border-radius: 50%; background: #140e14; border: 1px solid var(--w-mag); color: var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] .tl-label .fold:hover { background: var(--w-yel); color: #1a1405; border-color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] .bar { --wb: var(--w-mag); --wd: rgba(255, 79, 163, .5); border: 0; border-radius: 0; background: var(--wb) !important; box-shadow: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 25%, 100% 50%, calc(100% - 7px) 75%, 100% 100%, 0 100%, 7px 75%, 0 50%, 7px 25%); }
+html[data-skin="exedra"][data-ex-witch] .bar.event { --wb: var(--w-yel); --wd: rgba(242, 227, 92, .45); }
+html[data-skin="exedra"][data-ex-witch] .bar.challenge { --wb: var(--w-mint); --wd: rgba(126, 240, 200, .45); }
+html[data-skin="exedra"][data-ex-witch] .bar::before { display: none; }
+html[data-skin="exedra"][data-ex-witch] .bar-clip { inset: 1.5px; border-radius: 0; background: #120c11; box-shadow: inset 0 0 12px var(--wd);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6.5px) 25%, 100% 50%, calc(100% - 6.5px) 75%, 100% 100%, 0 100%, 6.5px 75%, 0 50%, 6.5px 25%); }
+html[data-skin="exedra"][data-ex-witch] .bar:hover { filter: brightness(1.15); box-shadow: none; }
+html[data-skin="exedra"][data-ex-witch] .bar.live { box-shadow: none; }
+html[data-skin="exedra"][data-ex-witch] .bar-prog { opacity: .55; animation: none; background: radial-gradient(circle, var(--wb) 0 2.4px, transparent 3px) 0 0 / 10px 10px, radial-gradient(circle, var(--wb) 0 2.4px, transparent 3px) 5px 5px / 10px 10px;
+  border-right: 2px solid var(--wb); }
+html[data-skin="exedra"][data-ex-witch] .bar.live::after { content: ""; position: absolute; left: var(--p, 50%); top: 72%; z-index: 1; width: 10px; height: 25px; margin: -12px 0 0 -5px; pointer-events: none;
+  background: url(/skins/exedra/griefseed.webp) center / contain no-repeat; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 4px var(--wb)); animation: w-seed-b 3s linear infinite; animation-delay: calc(var(--pn, 0) * -.05s); }
+@keyframes w-seed-b { to { transform: rotateY(1turn); } }
+html[data-skin="exedra"][data-ex-witch] .bar.past { opacity: 1; filter: grayscale(1) brightness(.6); }
+html[data-skin="exedra"][data-ex-witch] .bar .bar-txt .when.upcoming { color: #e9dfe6 !important; }
+html[data-skin="exedra"][data-ex-witch] .bar.live .bar-txt { position: relative; z-index: 2; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+html[data-skin="exedra"][data-ex-witch] .now-line { width: 2px; background: var(--w-mag) !important; box-shadow: 0 0 6px var(--w-mag), 0 0 16px rgba(255, 79, 163, .6); }
+html[data-skin="exedra"][data-ex-witch] .sec-band { background: none !important; border-top: 1px solid; border-image: linear-gradient(90deg, var(--w-mag), transparent 70%) 1; }
+html[data-skin="exedra"][data-ex-witch] .sec-band .sec-title { display: inline-block; padding: 0 4px; color: var(--w-mag) !important; font-size: 1.08rem; letter-spacing: .03em; text-shadow: 0 0 8px rgba(255, 79, 163, .4); }
+html[data-skin="exedra"][data-ex-witch] .sec-band.event .sec-title { color: var(--w-yel) !important; text-shadow: 0 0 8px rgba(242, 227, 92, .35); }
+html[data-skin="exedra"][data-ex-witch] .sec-band.challenge .sec-title { color: var(--w-mint) !important; text-shadow: 0 0 8px rgba(126, 240, 200, .35); }
+html[data-skin="exedra"][data-ex-witch] .patch-mark { opacity: 1; color: var(--w-yel); background: #140e14; border-color: rgba(242, 227, 92, .6); }
+html[data-skin="exedra"][data-ex-witch] .sec-ico { color: var(--w-mag); }
+
+/* Destacados: retratos recortados en estrella, como pegatinas de la barrera, con la estrella amarilla detrás que gira al pasar el ratón. */
+html[data-skin="exedra"][data-ex-witch] .featured { gap: 14px 10px; padding: 8px 2px 8px; }
+html[data-skin="exedra"][data-ex-witch] .portrait { position: relative; display: flex; flex-direction: column; align-items: center; width: 96px; gap: 0; padding: 0; background: none; filter: none; transition: transform .22s ease; }
+html[data-skin="exedra"][data-ex-witch] .portrait::before { content: ""; position: absolute; left: 50%; top: -3px; width: 90px; height: 90px; margin-left: -45px; pointer-events: none; background: var(--w-yel);
+  clip-path: polygon(50% 0, 61% 18%, 82% 10%, 79% 32%, 100% 40%, 84% 55%, 96% 75%, 73% 78%, 68% 100%, 50% 88%, 32% 100%, 27% 78%, 4% 75%, 16% 55%, 0 40%, 21% 32%, 18% 10%, 39% 18%);
+  transition: transform .4s ease; }
+html[data-skin="exedra"][data-ex-witch] .portrait:nth-child(3n+2)::before { background: var(--w-mint); }
+html[data-skin="exedra"][data-ex-witch] .portrait:nth-child(3n)::before { background: var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] .portrait:hover { transform: translateY(-4px); z-index: 1; }
+html[data-skin="exedra"][data-ex-witch] .portrait:hover::before { transform: rotate(30deg) scale(1.05); }
+html[data-skin="exedra"][data-ex-witch] .portrait img { position: relative; width: 78px; height: 78px; margin: 3px auto 0; border: 0; border-radius: 0; object-position: 50% 12%; transform: none; background: #241a22;
+  clip-path: polygon(50% 3%, 60% 20%, 79% 14%, 76% 34%, 95% 41%, 80% 55%, 91% 72%, 71% 75%, 66% 95%, 50% 85%, 34% 95%, 29% 75%, 9% 72%, 20% 55%, 5% 41%, 24% 34%, 21% 14%, 40% 20%); box-shadow: none; }
+html[data-skin="exedra"][data-ex-witch] .portrait:hover img { transform: none; }
+html[data-skin="exedra"][data-ex-witch] .portrait span { position: relative; margin: 8px auto 0; max-width: 100%; padding: 0; color: #f5eef2; font-weight: 700; font-size: .72rem; line-height: 1.15; text-align: center; text-shadow: 0 1px 2px #000; }
+html[data-skin="exedra"][data-ex-witch] .portrait small { margin: 2px 0 0; color: var(--muted); font-size: .64rem; }
+html[data-skin="exedra"][data-ex-witch] .bport { border-radius: 12px; border: 2px solid var(--w-mag); box-shadow: 0 0 10px rgba(255, 79, 163, .25), 0 6px 14px rgba(0, 0, 0, .55); }
+html[data-skin="exedra"][data-ex-witch] .bport:hover { transform: translateY(-2px) scale(1.03); border-color: var(--w-yel); }
+html[data-skin="exedra"][data-ex-witch] .bport .p-time { border-radius: 999px; background: rgba(10, 7, 9, .9); color: var(--w-yel); border: 0; box-shadow: inset 0 0 0 1px rgba(242, 227, 92, .5); backdrop-filter: none; }
+html[data-skin="exedra"][data-ex-witch] .bport .p-time.hot { background: var(--w-mag-b); color: #fff; box-shadow: none; }
+
+/* Ventana del evento: las mariposas de Gertrud revolotean en la esquina; las cabeceras de sección, como los títulos (gótica y runas). */
+html[data-skin="exedra"][data-ex-witch] .modal { background-color: #110c10; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 24px 60px rgba(0, 0, 0, .8), 0 0 50px rgba(255, 79, 163, .12); }
+html[data-skin="exedra"][data-ex-witch] .modal-hero { position: relative; background: radial-gradient(ellipse at 50% 0, #3b1230, #110c10 75%); }
+html[data-skin="exedra"][data-ex-witch] .modal-hero::after { content: ""; position: absolute; right: 58px; top: 8px; width: 110px; height: 120px; pointer-events: none; opacity: .9;
+  background: url(/skins/exedra/w-adelbert.webp) center / contain no-repeat; animation: w-sway 4s ease-in-out infinite alternate; }
+html[data-skin="exedra"][data-ex-witch] .modal-body h3 small { color: var(--muted); }
+html[data-skin="exedra"][data-ex-witch] :is(.modal > .close, .modal .x, .support-x, .modal-close, .gcard-hero .x.corner) { border: 0; border-radius: 50%; background: #0a0709 !important; color: var(--w-mag);
+  box-shadow: 0 0 0 1.5px var(--w-mag), 0 0 10px rgba(255, 79, 163, .4); }
+html[data-skin="exedra"][data-ex-witch] :is(.modal > .close, .modal .x, .support-x, .modal-close):hover { color: var(--w-yel); box-shadow: 0 0 0 1.5px var(--w-yel), 0 0 12px rgba(242, 227, 92, .45); }
+html[data-skin="exedra"][data-ex-witch] .support-dialog { background: radial-gradient(ellipse at 50% 0, rgba(255, 79, 163, .16), transparent 60%), #110c10; }
+html[data-skin="exedra"][data-ex-witch] .support-dialog h2 { color: var(--w-yel); font-family: var(--ex-goth); font-weight: 400; letter-spacing: .02em; box-shadow: inset 0 -1px 0 rgba(255, 79, 163, .45); padding-bottom: 6px; }
+/* Pie: el hilo magenta arriba y Charlotte asomando a la derecha. */
+html[data-skin="exedra"][data-ex-witch] .site-foot { position: relative; border-top: 0; box-shadow: inset 0 1px 0 rgba(255, 79, 163, .4); }
+html[data-skin="exedra"][data-ex-witch] .site-foot::after { content: ""; position: absolute; right: 3%; top: -100px; width: 150px; height: 136px; pointer-events: none;
+  background: url(/skins/exedra/w-charlotte.webp) right bottom / contain no-repeat; animation: w-sway 5s ease-in-out infinite alternate; }
+
+/* Catálogo de "Mis gachas": placas negras; la elegida, con el aro magenta y la ✓ en una Grief Seed amarilla. */
+html[data-skin="exedra"][data-ex-witch] .pick { border-radius: 12px; border: 0; background-color: rgba(16, 11, 15, .92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html[data-skin="exedra"][data-ex-witch] .pick:not(:disabled):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--w-mint), 0 0 14px rgba(126, 240, 200, .18); }
+html[data-skin="exedra"][data-ex-witch] .pick.on { box-shadow: inset 0 0 0 2px var(--w-mag), 0 0 16px rgba(255, 79, 163, .3); }
+html[data-skin="exedra"][data-ex-witch] .pick .check { border-radius: 50%; background: #0a0709; box-shadow: inset 0 0 0 1.5px var(--w-mag); color: var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] .pick.on .check { background: var(--w-yel); color: #1a1405; box-shadow: 0 0 10px rgba(242, 227, 92, .6); }
+html[data-skin="exedra"][data-ex-witch] .pick .avatar { box-shadow: 0 0 0 1.5px var(--w-mag); }
+html[data-skin="exedra"][data-ex-witch] .pick.wip .pick-txt { opacity: 1; color: #a89aa4; }
+@media (max-width: 700px) { html[data-skin="exedra"][data-ex-witch] .tl-corner::before { content: "M"; font-size: 1.6rem; margin-top: -.5em; } html[data-skin="exedra"][data-ex-witch] .tl-corner::after { display: none; } }
+
+/* Al cambiar de pestaña: el ojo rojo del gacha de Magia Record se cierra y se vuelve a abrir (w-eye.webp, 9 fotogramas en tira). Sin View
+   Transitions, el ojo se dibuja encima del contenido. */
+html[data-skin="exedra"][data-ex-witch] main::before { content: ""; position: fixed; left: 0; top: 0; z-index: 950; width: 100vw; height: 100vh; pointer-events: none;
+  background: url(/skins/exedra/w-eye.webp) 0 0 / 100% 900% no-repeat; animation: w-blink .26s steps(9, jump-none) 2 alternate both, w-blink-end .52s linear both; }
+@keyframes w-blink { from { background-position: 0 0; } to { background-position: 0 100%; } }
+@keyframes w-blink-end { 0%, 92% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+html[data-skin="exedra"][data-ex-witch].has-vt main::before { display: none; }
+/* Con View Transitions (Chrome/Edge) el ojo se hace con máscaras: la foto de la página vieja se ve solo por el hueco del ojo, que se cierra (los
+   9 fotogramas, invertidos con mask-composite), y la nueva aparece por el ojo que se abre; detrás, el párpado rojo oscuro. */
+html[data-skin="exedra"][data-ex-witch]::view-transition { background: #3d0607; }
+html[data-skin="exedra"][data-ex-witch]::view-transition-old(root), html[data-skin="exedra"][data-ex-witch]::view-transition-new(root) {
+  mask-image: linear-gradient(#000, #000), url(/skins/exedra/w-eye.webp); mask-size: 100% 100%, 100% 900%; mask-repeat: no-repeat; mask-composite: exclude; }
+html[data-skin="exedra"][data-ex-witch]::view-transition-old(root) { animation: w-lid .26s steps(9, jump-none) both, w-old .26s linear both; }
+html[data-skin="exedra"][data-ex-witch]::view-transition-new(root) { animation: w-lid .26s steps(9, jump-none) .26s reverse both, w-new .01s linear .26s both; }
+@keyframes w-lid { from { mask-position: 0 0, 0 0; } to { mask-position: 0 0, 0 100%; } }
+@keyframes w-old { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes w-new { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="exedra"][data-ex-witch]::view-transition { background: none; }
+  html[data-skin="exedra"][data-ex-witch]::view-transition-old(root), html[data-skin="exedra"][data-ex-witch]::view-transition-new(root) { animation: none; mask: none; }
+  html[data-skin="exedra"][data-ex-witch] .aurora::before, html[data-skin="exedra"][data-ex-witch] .aurora::after, html[data-skin="exedra"][data-ex-witch] .modal-hero::after, html[data-skin="exedra"][data-ex-witch] .site-foot::after, html[data-skin="exedra"][data-ex-witch] .app > header::after, html[data-skin="exedra"][data-ex-witch] .bar.live::after { animation: none; }
+  html[data-skin="exedra"][data-ex-witch] main::before { display: none; }
+  html[data-skin="exedra"][data-ex-witch] :is(.btn, header nav button, .portrait, .portrait::before, .gcard, .ecard, .bcard, .up-card, .soon-card) { transition: none; } }
+
+
+/* =====================================================================================================================================
+   TRANSFORMACIÓN al cambiar de modo: se dibuja en un <canvas class="ex-tf"> (exTransform.ts, 3,4 s). Aquí solo su capa: a pantalla completa,
+   por encima de todo y sin recibir clics. Sin prefijo de skin: si la vista previa se cierra a mitad, exMode.ts la quita.
+   ===================================================================================================================================== */
+.ex-tf { position: fixed; inset: 0; z-index: 3000; width: 100%; height: 100%; pointer-events: none; }

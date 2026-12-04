@@ -1,6 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import type { Lang } from '../i18n'
+import GemSpin from './GemSpin'
+import { exMode, subscribeExMode } from './exMode'
 
 /**
  * Música de cada skin (13 nov 2026): un botón junto al pincel (solo con una skin puesta) abre un mini-reproductor de YouTube flotante con la
@@ -24,7 +26,7 @@ type Source = { lists: [string, number][] }
 /** `first` (opcional): la canción con la que empieza la vista previa (sin Premium) si no conviene la más vista; luego sigue `top` en orden. */
 /** `game` (opcional, 18 nov 2026): tercer modo con las más vistas SOLO del juego, cuando `top` mezcla otras obras de la franquicia (FGO: `top`
  *  es toda la saga Fate). Con `game`, `top` se llama "Todo Fate" (`topName`) y el selector muestra tres opciones. */
-type Music = { top: string[]; all: Source; first?: string; game?: string[]; topName?: Record<Lang, [short: string, long: string]> }
+type Music = { top: string[]; all: Source; first?: string; firstStart?: number; game?: string[]; topName?: Record<Lang, [short: string, long: string]> }
 const MUSIC: Record<string, Music> = {
   genshin: {
     // Populares (15 nov 2026, vistas de YouTube con yt-dlp): solo canciones sueltas (fuera álbumes y conciertos de una hora, tráilers y cortos).
@@ -547,7 +549,7 @@ const MUSIC: Record<string, Music> = {
  *  ("// DIJIANG RADIO", cerrar redondo, corchetes amarillos y el interruptor ON/OFF de Ajustes como modos), Reverse: 1999 una radio de capilla de los
  *  años 20 con la bocina de gramófono de latón y el casete del juego (carretes que giran, título mecanografiado en la etiqueta), Project SEKAI la
  *  pantalla de un LIVE (el MV arriba, la pista de notas en perspectiva con las notas del juego cayendo y el COMBO que sube mientras suena), Magia
- *  Exedra una Puella Picture (el recuerdo en el marco dorado del Faro, con la Soul Gem que brilla mientras suena y se enturbia en pausa).
+ *  Exedra un relicario en arco de capilla con la Soul Gem en volumen (GemSpin) que se enturbia en pausa (en modo bruja, el ojo con la Grief Seed).
  *  Las que no estén aquí usan la ventanita sencilla. */
 const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield', 'reverse1999', 'pjsk', 'exedra'])
 
@@ -613,7 +615,9 @@ const CHUNK = 200
 function srcOf(m: Music, mode: Mode, list: string | undefined, preview = false, chunk = 0): string {
   if (mode !== 'all') {
     const ids = idsOf(m, mode, preview).slice(chunk * CHUNK, (chunk + 1) * CHUNK)
-    return `${BASE}${ids[0]}?playlist=${ids.join(',')}${API()}`
+    // `firstStart`: segundo en que empieza la primera canción de la vista previa (YouTube lo aplica solo al primer vídeo de la lista).
+    const at = preview && m.first && m.firstStart && chunk === 0 ? `&start=${m.firstStart}` : ''
+    return `${BASE}${ids[0]}?playlist=${ids.join(',')}${at}${API()}`
   }
   return list ? `${BASE}videoseries?list=${list}${API()}` : ''
 }
@@ -645,11 +649,22 @@ function Marquee({ text }: { text: string }) {
   return <bdi ref={box} className={`mq${d > 2 ? ' on' : ''}`} style={style}><bdi ref={inner} className="mq-in">{text}</bdi></bdi>
 }
 
-export default function SkinMusic({ skin, name, lang, preview = false }: { skin: string; name: string; lang: Lang; preview?: boolean }) {
+/** `first` / `start` (vista previa): la canción con la que empieza, en lugar de la de `MUSIC`, y desde qué segundo (Magia Exedra: una por
+ *  modo, ver SkinPicker `EX_TRY`). */
+export default function SkinMusic({ skin, name, lang, preview = false, first, start }: { skin: string; name: string; lang: Lang; preview?: boolean; first?: string; start?: number }) {
   const s = TXT[lang] ?? TXT.es
   const [open, setOpen] = useState(preview)
   const [side, setSide] = useState<'left' | 'right'>(() => (read(SIDE_KEY) === 'left' ? 'left' : 'right'))
-  const m = MUSIC[skin]
+  // La primera canción se fija al montar; si `first` cambia después (Magia Exedra al cambiar de modo en la vista previa), la ventana NO se
+  // recarga (eso hacía que la música volviera con retraso): se le pide la otra canción por mensaje (efecto de abajo).
+  const [first0] = useState(first), [start0] = useState(start)
+  // Magia Exedra: qué gema lleva el aparato (Soul Gem o Grief Seed).
+  const exm = useSyncExternalStore(subscribeExMode, exMode)
+  const m = useMemo(() => preview && first0 && MUSIC[skin] ? { ...MUSIC[skin], first: first0, firstStart: start0 } : MUSIC[skin], [skin, preview, first0, start0])
+  useEffect(() => {
+    if (!preview || !first || first === first0 && start === start0) return
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'loadVideoById', args: [{ videoId: first, startSeconds: start ?? 0 }] }), '*')
+  }, [preview, first, start, first0, start0])
   // Modo guardado (compartido entre skins): "game" solo existe en las que tienen `game`; en las demás, "Populares" (top).
   // La vista previa empieza en "Populares" (la del juego si la hay) y deja cambiar de modo sin guardarlo.
   const [saved, setSaved] = useState<Mode>(() => { if (preview) return 'game'; const r = read(MODE_KEY); return r === 'top' || r === 'game' ? r : 'all' })
@@ -808,6 +823,7 @@ export default function SkinMusic({ skin, name, lang, preview = false }: { skin:
   const listen = () => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*')
   // Lo que pone el título del aparato: la canción que suena (si YouTube ya la dijo); si no, el nombre del juego.
   const song = (vid && titles[vid]) || name
+  const playing = audio.on && audio.level > 0
   const player = <iframe key={`${skin}:${mode}:${mode === 'all' ? list : chunk}`} ref={frame} className="music-frame" src={src} title={`${s.title} · ${name}`} width="200" height="200" onLoad={listen}
     allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
   return (
@@ -823,7 +839,7 @@ export default function SkinMusic({ skin, name, lang, preview = false }: { skin:
            Las demás skins de MINI reutilizan este HTML con otra silueta, compacta y sin mueble de tele (skins.css, "Temas compactos"):
            la primera versión les ponía a todas el mismo mueble y acababan pareciendo teles (13 nov 2026). */
         <div className={`music-dock tv ${skin === 'zzz' ? '' : 'tv-mini '}tv-${skin} ${side}${preview ? ' preview' : ''}`} role="region" aria-label={`${s.title} · ${name}`}
-          data-playing={audio.on && audio.level > 0 ? '' : undefined}
+          data-playing={playing ? '' : undefined}
           style={{ ...(vid ? { '--tv-thumb': `url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)` } : {}), '--tv-level': audio.level } as React.CSSProperties}>
           {skin !== 'zzz' && <span className="tv-deco" aria-hidden />}
           {/* FGO (16 nov 2026): los aros de la esfera armilar de CHALDEAS, con VOLUMEN: cada aro es una pila de capas separadas en
@@ -842,7 +858,11 @@ export default function SkinMusic({ skin, name, lang, preview = false }: { skin:
                   </button>
                 ))}
               </div>
-              <div className="tv-grille" aria-hidden />
+              {/* Magia Exedra (4 dic 2026): la gema en volumen (GemSpin, gemRender.ts) según el modo: la Soul Gem, turbia en pausa y limpia,
+                  girando y brillando con el volumen al sonar; en modo bruja, la Grief Seed, que gira al sonar. */}
+              <div className="tv-grille" aria-hidden>{skin === 'exedra' && (exm === 'witch'
+                ? <GemSpin className="ex-gem" kind="seed" w={17} h={41} spin={playing ? .32 : 0} light={playing ? audio.level * .6 : 0} />
+                : <GemSpin className="ex-gem" kind="soul" w={22} h={42} spin={playing ? .14 : 0} corrupt={playing ? 0 : .55} light={playing ? audio.level * .7 : 0} />)}</div>
             </div>
           </div>
           <div className="tv-deck">
