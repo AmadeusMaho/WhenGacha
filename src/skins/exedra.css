@@ -31,13 +31,15 @@
    - still-sayaka / mami / homura / kyubey = capturas de Steam; still-lighthouse = la Sala de la Luz (teaser/img_lighthouse_pc.jpg).
    - Bruja: still-w-room / w-tangle / w-mosaic / w-sea = barreras (bg/quest/bg_quest_21183, 46000, 11024, 31061; capas f+g+n compuestas);
      w-gertrud, w-charlotte, w-candeloro, w-elsa, w-elly, w-nameless = brujas (enemy_w/…_l) con su recuadro (…-s, iconos de las pestañas) y su
-     nombre en runas (…-name, sin uso); w-adelbert y w-familiar = familiares; w-eye.webp = el ojo rojo que se cierra (Gacha2, BgEffect0010–0018, tira de
+     nombre en runas (…-name, sin uso); w-adelbert y w-familiar = familiares; w-eye.webp = el ojo rojo que se cierra (sin uso desde el 4 dic; Gacha2, BgEffect0010–0018, tira de
      9 fotogramas). runes.ttf = NKF10 Magicum Comicum Crassum (うみほたる, freeware, el autor pide que se use en creaciones).
    Quedan en la carpeta (sin uso desde la 2.ª versión, por si vuelven): frame, frame-v, frame-rose, capsule, capsule-s, band, frieze, wheel,
    stars-arc, stars-fall, star-line.svg, nav-*, card-rose, still-chamber, still-witch, still-lighthouse.
    Selectores: chica mágica = :not([data-ex-witch]), bruja = [data-ex-witch] (misma especificidad). Solo aplica con <html data-skin="exedra">. */
 
-@font-face { font-family: "Witch Runes"; src: url(/skins/exedra/runes.ttf) format("truetype"); font-display: swap; }
+/* font-display: block: mientras carga no se ve el texto con otra letra ("PUELLA MAGI…" parecía traducido); antes de este cambio, además, runes.ttf
+   no se subía a R2 (skins:sync no conocía .ttf) y en la web siempre salía así. */
+@font-face { font-family: "Witch Runes"; src: url(/skins/exedra/runes.ttf) format("truetype"); font-display: block; }
 html[data-skin="exedra"] { --ex-body: 'Zen Maru Gothic', 'Segoe UI', system-ui, sans-serif; --ex-head: 'Zen Old Mincho', 'Yu Mincho', 'Times New Roman', serif;
   --ex-goth: 'UnifrakturMaguntia', 'Old English Text MT', serif; --ex-runes: 'Witch Runes', fantasy; }
 html[data-skin="exedra"] body { font-family: var(--ex-body); font-weight: 500; }
@@ -430,7 +432,8 @@ html[data-skin="exedra"][data-ex-witch] {
   --w-ink: #0f0b0e; --w-ink2: #18121a;
   /* Lunares de Charlotte (amarillo sobre magenta), para lo transcurrido y la barra de progreso. */
   --w-dots: radial-gradient(circle, var(--w-yel) 0 2px, transparent 2.6px) 0 0 / 9px 9px, radial-gradient(circle, var(--w-yel) 0 2px, transparent 2.6px) 4.5px 4.5px / 9px 9px;
-  --w-runes-txt: "PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · PUELLA MAGI · WALPURGISNACHT · DIE HEXE";
+  /* Cuatro veces la misma frase: la cinta bajo la cabecera avanza exactamente una (exMode.ts mide su ancho en --w-runes-period) y empalma. */
+  --w-runes-txt: "PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · ";
   --bg: #0a0709; --panel: rgba(15, 11, 14, .94); --panel2: rgba(24, 18, 26, .96); --line: rgba(255, 79, 163, .2);
   --text: #f5eef2; --muted: #c9bcc5; --acc: var(--w-mag); --acc2: var(--w-yel); --warn: #f2e35c; --good: #7ef0c8; --bad: #ff8aa8; --live-fx: rgba(255, 79, 163, .7);
   color-scheme: dark; }
@@ -461,8 +464,8 @@ html[data-skin="exedra"][data-ex-witch] body:has(> .skin-live)::after { content:
 html[data-skin="exedra"][data-ex-witch] .app > header { background: rgba(10, 7, 9, .95); border-bottom: 0; box-shadow: 0 8px 22px rgba(0, 0, 0, .6); }
 html[data-skin="exedra"][data-ex-witch] .app > header::after { content: var(--w-runes-txt); position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; pointer-events: none; overflow: hidden; white-space: nowrap;
   font: 9px/14px var(--ex-runes); letter-spacing: .3em; color: var(--w-mag); background: #0a0709; box-shadow: 0 1px 0 rgba(255, 79, 163, .35); opacity: .9;
-  animation: w-runes 50s linear infinite; }
-@keyframes w-runes { to { text-indent: -1400px; } }
+  animation: w-runes 40s linear infinite; }
+@keyframes w-runes { to { text-indent: calc(var(--w-runes-period, 1100px) * -1); } }
 html[data-skin="exedra"][data-ex-witch] main { padding-top: 22px; }
 html[data-skin="exedra"][data-ex-witch] .brand h1 { position: relative; font-family: var(--ex-goth); font-weight: 400; letter-spacing: .01em;
   background: linear-gradient(180deg, #ffd0e6 0%, var(--w-mag) 55%, #e0307f); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -683,28 +686,18 @@ html[data-skin="exedra"][data-ex-witch] .pick .avatar { box-shadow: 0 0 0 1.5px 
 html[data-skin="exedra"][data-ex-witch] .pick.wip .pick-txt { opacity: 1; color: #a89aa4; }
 @media (max-width: 700px) { html[data-skin="exedra"][data-ex-witch] .tl-corner::before { content: "M"; font-size: 1.6rem; margin-top: -.5em; } html[data-skin="exedra"][data-ex-witch] .tl-corner::after { display: none; } }
 
-/* Al cambiar de pestaña: el ojo rojo del gacha de Magia Record se cierra y se vuelve a abrir (w-eye.webp, 9 fotogramas en tira). Sin View
-   Transitions, el ojo se dibuja encima del contenido. */
-html[data-skin="exedra"][data-ex-witch] main::before { content: ""; position: fixed; left: 0; top: 0; z-index: 950; width: 100vw; height: 100vh; pointer-events: none;
-  background: url(/skins/exedra/w-eye.webp) 0 0 / 100% 900% no-repeat; animation: w-blink .26s steps(9, jump-none) 2 alternate both, w-blink-end .52s linear both; }
-@keyframes w-blink { from { background-position: 0 0; } to { background-position: 0 100%; } }
-@keyframes w-blink-end { 0%, 92% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-html[data-skin="exedra"][data-ex-witch].has-vt main::before { display: none; }
-/* Con View Transitions (Chrome/Edge) el ojo se hace con máscaras: la foto de la página vieja se ve solo por el hueco del ojo, que se cierra (los
-   9 fotogramas, invertidos con mask-composite), y la nueva aparece por el ojo que se abre; detrás, el párpado rojo oscuro. */
-html[data-skin="exedra"][data-ex-witch]::view-transition { background: #3d0607; }
-html[data-skin="exedra"][data-ex-witch]::view-transition-old(root), html[data-skin="exedra"][data-ex-witch]::view-transition-new(root) {
-  mask-image: linear-gradient(#000, #000), url(/skins/exedra/w-eye.webp); mask-size: 100% 100%, 100% 900%; mask-repeat: no-repeat; mask-composite: exclude; }
-html[data-skin="exedra"][data-ex-witch]::view-transition-old(root) { animation: w-lid .26s steps(9, jump-none) both, w-old .26s linear both; }
-html[data-skin="exedra"][data-ex-witch]::view-transition-new(root) { animation: w-lid .26s steps(9, jump-none) .26s reverse both, w-new .01s linear .26s both; }
-@keyframes w-lid { from { mask-position: 0 0, 0 0; } to { mask-position: 0 0, 0 100%; } }
-@keyframes w-old { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes w-new { from { opacity: 0; } }
+/* Al cambiar de pestaña (4 dic 2026, dueño: el ojo rojo que se cerraba a saltos era brusco): un fundido suave. La página vieja se apaga hacia
+   un violeta oscuro y la nueva sale de ese mismo tono, sin máscaras ni fotogramas. Solo con View Transitions (Chrome/Edge); sin ellas, el cambio
+   es directo (como en las demás skins). w-eye.webp queda sin uso. */
+html[data-skin="exedra"][data-ex-witch]::view-transition { background: #12060f; }
+html[data-skin="exedra"][data-ex-witch]::view-transition-old(root) { animation: w-out .22s cubic-bezier(.4, 0, 1, 1) both; }
+html[data-skin="exedra"][data-ex-witch]::view-transition-new(root) { animation: w-in .34s cubic-bezier(0, 0, .2, 1) .08s both; }
+@keyframes w-out { to { opacity: 0; filter: brightness(.55) saturate(1.2); } }
+@keyframes w-in { from { opacity: 0; filter: brightness(.55) saturate(1.2); } }
 @media (prefers-reduced-motion: reduce) {
   html[data-skin="exedra"][data-ex-witch]::view-transition { background: none; }
-  html[data-skin="exedra"][data-ex-witch]::view-transition-old(root), html[data-skin="exedra"][data-ex-witch]::view-transition-new(root) { animation: none; mask: none; }
+  html[data-skin="exedra"][data-ex-witch]::view-transition-old(root), html[data-skin="exedra"][data-ex-witch]::view-transition-new(root) { animation: none; }
   html[data-skin="exedra"][data-ex-witch] .aurora::before, html[data-skin="exedra"][data-ex-witch] .aurora::after, html[data-skin="exedra"][data-ex-witch] .modal-hero::after, html[data-skin="exedra"][data-ex-witch] .site-foot::after, html[data-skin="exedra"][data-ex-witch] .app > header::after, html[data-skin="exedra"][data-ex-witch] .bar.live::after { animation: none; }
-  html[data-skin="exedra"][data-ex-witch] main::before { display: none; }
   html[data-skin="exedra"][data-ex-witch] :is(.btn, header nav button, .portrait, .portrait::before, .gcard, .ecard, .bcard, .up-card, .soon-card) { transition: none; } }
 
 

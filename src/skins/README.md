@@ -759,9 +759,9 @@ oficial y en volumen, y la vista previa cambia de modo sola.
   que no estire el título cuando va en una fila); cinta fina de runas bajo la cabecera; lunares de Charlotte en lo transcurrido y en la barra de
   progreso; pestañas con el retrato redondo de una bruja (gris salvo la elegida); destacados recortados en estrella como pegatinas; Gertrud y
   Candeloro en los bordes, mariposas de Gertrud cruzando y en la ventana del evento; Charlotte asomando en el pie; "Magia / Exedra" en gótica en la
-  esquina de la línea de tiempo. **Al cambiar de pestaña, el ojo rojo del gacha de Magia Record se cierra y se abre**: con View Transitions va como
-  máscara de las fotos de la página (`::view-transition-old/new(root)`, con `mask-composite: exclude`; el fondo de `::view-transition` queda DEBAJO
-  de las fotos, por eso no sirve ponerlo ahí).
+  esquina de la línea de tiempo. **Al cambiar de pestaña, un fundido suave** (4 dic 2026): la página vieja se apaga hacia un violeta oscuro y la
+  nueva sale de ese tono (`::view-transition-old/new(root)`). Antes era el ojo rojo del gacha de Magia Record cerrándose en 9 fotogramas como
+  máscara; el dueño lo veía brusco y se quitó (`w-eye.webp` queda sin uso).
   - **Barras**: dientes de Charlotte (zigzag en los extremos con `clip-path`), borde del color del tipo (magenta, amarillo, menta) bajo un relleno
     negro con brillo interior; progreso en lunares; en la punta, una Grief Seed pequeña que gira, también bajo el texto. `skin-contrast.js` mide
     el relleno de `.bar-clip` y no el fondo de `.bar` (que aquí es solo el borde).

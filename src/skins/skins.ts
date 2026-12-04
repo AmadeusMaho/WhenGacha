@@ -124,9 +124,11 @@ export const FONDOS: Record<string, string[]> = {
     'kagamine-rin-vocaloid-hd'
   ],
   exedra: [
-    '4k'
+    '4k', 'madoka-magica-op2', 'madoka-magica-tell-em', 'madoka-magica-meguca'
   ],
-  exedrawitch: [],
+  exedrawitch: [
+    'akemi-homura', 'mahou-shoujo', 'gomffy-purella', 'puella-magi', 'madoka-magica-oktavia-von-seckendorff-theme'
+  ],
   navidad: [
     'christmas-trees', 'anime-christmas', 'genshin-christmas', 'niko-holiday', 'hu-tao-winter'
   ],

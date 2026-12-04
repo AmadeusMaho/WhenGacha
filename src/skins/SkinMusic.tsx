@@ -553,6 +553,9 @@ const MUSIC: Record<string, Music> = {
  *  Las que no estén aquí usan la ventanita sencilla. */
 const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield', 'reverse1999', 'pjsk', 'exedra'])
 
+/** Texto de la cinta de runas del reproductor de Magia Exedra en modo bruja (con la fuente de runas se ve en runas). */
+const EX_RUNES = 'PUELLA MAGI · DIE HEXE · WALPURGISNACHT · '
+
 /** Capas de cada aro de CHALDEAS (FGO): más capas = más grosor de canto. */
 const FGO_LAYERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
@@ -849,6 +852,9 @@ export default function SkinMusic({ skin, name, lang, preview = false, first, st
           data-playing={playing ? '' : undefined}
           style={{ ...(vid ? { '--tv-thumb': `url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)` } : {}), '--tv-level': audio.level } as React.CSSProperties}>
           {skin !== 'zzz' && <span className="tv-deco" aria-hidden />}
+          {/* Magia Exedra (modo bruja): la cinta de runas que corre encima del aparato. El texto va dos veces y se desplaza justo la mitad de su
+              ancho, así el bucle empalma sin salto (con text-indent a una medida fija saltaba al volver a empezar). Solo se ve en modo bruja. */}
+          {skin === 'exedra' && <i className="ex-runes" aria-hidden><b>{EX_RUNES}{EX_RUNES}</b></i>}
           {/* FGO (16 nov 2026): los aros de la esfera armilar de CHALDEAS, con VOLUMEN: cada aro es una pila de capas separadas en
               profundidad (preserve-3d); de frente coinciden y de canto forman una banda gruesa, no una hoja de papel. Solo gira el aro
               (transform), sin repintar. Van detrás del vídeo (skins.css, "Fate/Grand Order"). */}

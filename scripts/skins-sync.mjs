@@ -25,7 +25,7 @@ const CDN = 'https://fondos.whengacha.site'
 // Mismo nombre puede cambiar de contenido (se rehace una imagen): un día de caché, no "immutable".
 const CACHE = 'public, max-age=86400'
 const TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml',
-  '.gif': 'image/gif', '.woff2': 'font/woff2', '.cur': 'image/x-icon', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.json': 'application/json' }
+  '.gif': 'image/gif', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf', '.cur': 'image/x-icon', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.json': 'application/json' }
 
 const args = process.argv.slice(2)
 const dry = args.includes('--dry')

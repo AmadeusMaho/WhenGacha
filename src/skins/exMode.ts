@@ -27,11 +27,28 @@ let running: { cancel: () => boolean; to: ExMode } | null = null
 export const exMode = () => mode
 export const subscribeExMode = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
 
+// La cinta de runas bajo la cabecera (modo bruja) avanza exactamente lo que mide una vuelta de su frase, para que el bucle empalme sin salto
+// (exedra.css, w-runes). Se mide con la fuente de runas ya cargada, con el mismo tamaño y espaciado que la cinta.
+const RUNE_PERIOD = 'PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · '
+function measureRunes() {
+  void document.fonts.load('9px "Witch Runes"').then(() => {
+    const s = document.createElement('span')
+    s.textContent = RUNE_PERIOD
+    s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:9px/14px "Witch Runes",fantasy;letter-spacing:.3em'
+    document.body.append(s)
+    const w = s.getBoundingClientRect().width
+    s.remove()
+    if (w > 0) root.style.setProperty('--w-runes-period', `${w}px`)
+  }, () => {})
+}
+if (mode === 'witch') queueMicrotask(measureRunes)
+
 function apply(v: ExMode, save: boolean) {
   if (save) try { localStorage.setItem(KEY, v) } catch { /* sin localStorage: vale para esta visita */ }
   if (v === mode) return
   mode = v
   root.toggleAttribute('data-ex-witch', v === 'witch')
+  if (v === 'witch') measureRunes()
   listeners.forEach(l => l())
 }
 
