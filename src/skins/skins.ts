@@ -277,16 +277,52 @@ subscribe(() => {
   if (preview && isSupporter()) { const keep = preview; preview = null; setSkin(keep) }
 })
 
-/** Pone `data-skin` en <html> y carga sus fuentes. Sin skin, no deja nada. */
+/*
+ * Hojas de cada skin bajo demanda (4 dic 2026): antes las 15 iban en el CSS principal (unos 640 kB, 117 kB comprimidos) y las descargaba toda
+ * visita, aunque casi nadie lleva una skin puesta. Ahora cada una es un archivo aparte que se trae al ponerla o previsualizarla, y todas a la
+ * vez al abrir el menú de skins (SkinPicker), para que la vista previa siga siendo instantánea (es lo que anima a apoyar). skins.css (menú,
+ * reproductores, interruptor de Magia Exedra) sigue en el principal. `data-skin` se pone cuando la hoja ya está, para no ver la página a medio
+ * vestir; con una skin guardada, la página espera oculta como mucho 1,5 s (clase skin-wait, App.css) en vez de enseñar el aspecto original.
+ */
+const SKIN_CSS: Record<string, () => Promise<unknown>> = {
+  wuwa: () => import('./wuwa.css'), genshin: () => import('./genshin.css'), zzz: () => import('./zzz.css'), hsr: () => import('./hsr.css'),
+  nikke: () => import('./nikke.css'), uma: () => import('./uma.css'), arknights: () => import('./arknights.css'),
+  bluearchive: () => import('./bluearchive.css'), pgr: () => import('./pgr.css'), fgo: () => import('./fgo.css'),
+  persona5x: () => import('./persona5x.css'), endfield: () => import('./endfield.css'), reverse1999: () => import('./reverse1999.css'),
+  pjsk: () => import('./pjsk.css'), exedra: () => import('./exedra.css'),
+}
+const cssLoads = new Map<string, Promise<void>>()
+/** Trae la hoja de una skin (una sola vez). Si falla la red, se resuelve igual: mejor la skin a medias que quedarse sin cambiar. */
+export function loadSkinCss(id: string): Promise<void> {
+  let p = cssLoads.get(id)
+  if (!p) {
+    const load = SKIN_CSS[id]
+    p = load ? load().then(() => undefined, () => { cssLoads.delete(id) }) : Promise.resolve()
+    cssLoads.set(id, p)
+  }
+  return p
+}
+/** Todas las hojas, para el menú de skins. */
+export const preloadSkinCss = () => { for (const s of SKINS) void loadSkinCss(s.id) }
+
+let wanted: string | null = null
+/** Pone `data-skin` en <html> (cuando su hoja ya está cargada) y carga sus fuentes. Sin skin, no deja nada. */
 export function applySkin(id: string | null) {
   const root = document.documentElement
   const def = SKINS.find(s => s.id === id)
-  if (def) root.setAttribute('data-skin', def.id)
-  else root.removeAttribute('data-skin')
+  wanted = def?.id ?? null
+  if (!def) { root.removeAttribute('data-skin'); root.classList.remove('skin-wait'); return }
+  void loadSkinCss(def.id).then(() => {
+    if (wanted !== def.id) return
+    root.setAttribute('data-skin', def.id)
+    root.classList.remove('skin-wait')
+  })
   if (def?.fonts && !document.getElementById(`skin-font-${def.id}`)) {
     const link = Object.assign(document.createElement('link'), { id: `skin-font-${def.id}`, rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?${def.fonts}&display=swap` })
     document.head.appendChild(link)
   }
 }
 
+// Al cargar con una skin guardada: la página espera oculta a su hoja (como mucho 1,5 s) en vez de salir un momento con el aspecto original.
+if (current) { document.documentElement.classList.add('skin-wait'); setTimeout(() => document.documentElement.classList.remove('skin-wait'), 1500) }
 applySkin(current)

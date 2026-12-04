@@ -281,7 +281,9 @@ gestión (`npm run premium -- add|revoke|check correo`): **`docs/premium.md`**.
 ## Añadir otra skin
 
 1. `public/skins/<id>/` con sus imágenes.
-2. `src/skins/<id>.css` con todas las reglas bajo `html[data-skin="<id>"]` (usa `wuwa.css` de modelo) e impórtala en `SkinPicker.tsx`.
+2. `src/skins/<id>.css` con todas las reglas bajo `html[data-skin="<id>"]` (usa `wuwa.css` de modelo) y añádela a `SKIN_CSS` en `skins.ts`
+   (las hojas se cargan bajo demanda desde el 4 dic 2026: la de la skin puesta y, al abrir el menú, todas para la vista previa; **no la importes
+   en `SkinPicker.tsx`**, o volvería al CSS principal que descarga toda visita). Lo que use el menú o el reproductor va en `skins.css`.
 3. Una entrada en `SKINS` (`skins.ts`).
 4. **Revisión de legibilidad (obligatoria antes de subirla)**: ver abajo.
 

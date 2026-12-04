@@ -1138,3 +1138,7 @@ img.plan-ico { object-fit: contain; }
 /* Traducción no oficial de un título (Azur Promilia; `TrMark` en ui.tsx): marca pequeña DELANTE del título (detrás la cortaban los puntos suspensivos) con el mismo color del texto (sin opacidad: contraste) y el original en el modal. */
 .tr-mark { display: inline-block; margin-right: .4em; flex: none; padding: 0 .3em; border: 1px solid currentColor; border-radius: 4px; font-size: .62em; font-weight: 600; line-height: 1.4; vertical-align: .15em; letter-spacing: .02em; white-space: nowrap; }
 .modal-title small.tr-orig { display: block; margin-top: 2px; font-size: .78rem; text-shadow: 0 1px 6px #000; }
+
+/* Skin guardada cargándose (skins.ts, hojas bajo demanda): la página espera oculta a su hoja, como mucho 1,5 s, en vez de salir un instante
+   con el aspecto original. */
+html.skin-wait body { visibility: hidden; }

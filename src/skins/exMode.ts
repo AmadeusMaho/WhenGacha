@@ -31,7 +31,9 @@ export const subscribeExMode = (l: () => void) => { listeners.add(l); return () 
 // (exedra.css, w-runes). Se mide con la fuente de runas ya cargada, con el mismo tamaño y espaciado que la cinta.
 const RUNE_PERIOD = 'PUELLA MAGI · WALPURGISNACHT · DIE HEXE · KYUBEY · GRIEF SEED · SOUL GEM · MITAKIHARA · '
 function measureRunes() {
-  void document.fonts.load('9px "Witch Runes"').then(() => {
+  // Sin la hoja de Magia Exedra (que declara la fuente; se carga bajo demanda, skins.ts) no hay cara que medir: se mide al ponerse la skin.
+  void document.fonts.load('9px "Witch Runes"').then(faces => {
+    if (!faces.length) return
     const s = document.createElement('span')
     s.textContent = RUNE_PERIOD
     s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:9px/14px "Witch Runes",fantasy;letter-spacing:.3em'
@@ -42,6 +44,8 @@ function measureRunes() {
   }, () => {})
 }
 if (mode === 'witch') queueMicrotask(measureRunes)
+// `data-skin="exedra"` llega cuando su hoja ya está cargada (skins.ts): entonces se puede medir.
+new MutationObserver(() => { if (mode === 'witch' && root.dataset.skin === 'exedra') measureRunes() }).observe(root, { attributes: true, attributeFilter: ['data-skin'] })
 
 function apply(v: ExMode, save: boolean) {
   if (save) try { localStorage.setItem(KEY, v) } catch { /* sin localStorage: vale para esta visita */ }

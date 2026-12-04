@@ -4,26 +4,11 @@ import { useLang, type Lang } from '../i18n'
 import LiveWallpaper from './LiveWallpaper'
 import { useLiveWithFeed } from './liveFeed'
 import { clearNotice, loginWithCode, logout, requestLink, supportConfig, useNotice, type ApiResult } from './premium'
-import { EXEDRA_WITCH, SKINS, applySkin, endPreview, setSkin, startPreview, usePreview, useSkin, useSupporter } from './skins'
+import { EXEDRA_WITCH, SKINS, applySkin, endPreview, preloadSkinCss, setSkin, startPreview, usePreview, useSkin, useSupporter } from './skins'
 import SupportDialog from './SupportDialog'
 import SkinMusic from './SkinMusic'
 import GemSpin from './GemSpin'
 import './skins.css'
-import './wuwa.css'
-import './genshin.css'
-import './zzz.css'
-import './hsr.css'
-import './nikke.css'
-import './uma.css'
-import './arknights.css'
-import './bluearchive.css'
-import './pgr.css'
-import './fgo.css'
-import './persona5x.css'
-import './endfield.css'
-import './reverse1999.css'
-import './pjsk.css'
-import './exedra.css'
 import { setTiltEnabled, subscribeTilt, tiltEnabled } from './akTilt'
 import './nikkeShots'
 import { baDark, setBaDark, subscribeBaDark } from './baDark'
@@ -113,6 +98,9 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
   // Fondos animados en movimiento o estáticos (liveMode.ts): selector solo si la skin puesta trae fondos.
   const liveMode = useSyncExternalStore(subscribeLive, liveState)
   const [open, setOpen] = useState(false)
+  // Al abrir el menú se traen las hojas de todas las skins (skins.ts, SKIN_CSS): así la vista previa al pasar el ratón sale al instante, como
+  // cuando venían todas en el CSS principal. Quien no abre el menú no las descarga.
+  useEffect(() => { if (open) preloadSkinCss() }, [open])
   // Vista del menú: las skins, o "entrar con el correo" (aparte, para no llenar el menú de texto).
   const [view, setView] = useState<'skins' | 'login'>('skins')
   const [dialog, setDialog] = useState(false)
