@@ -96,8 +96,13 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
 
   const banners = bannersOf(state.events, g.id, now)
   const useDate = cfg.target === 'date' || (!banners.length && !!cfg.date)
-  // Sin elegir: el próximo banner que aún no ha empezado (para el que estás ahorrando); si no hay, el que está en curso.
-  const banner = useDate ? undefined : banners.find(b => b.id === cfg.target) ?? banners.find(b => +new Date(b.start) > now) ?? banners[0]
+  // Sin elegir: el próximo banner que aún no ha empezado (para el que estás ahorrando); si no hay, el que está en curso. Los principales antes que
+  // los secundarios (6 dic 2026: en Duel Links salía un mazo de estructura y en Tower of Fantasy un gachapon de trajes); y si los en curso son todos
+  // de tienda sin fin (las cajas de Duel Links), el más reciente.
+  const main = banners.filter(b => !b.minor)
+  const current = main.filter(b => +new Date(b.start) <= now)
+  const banner = useDate ? undefined : banners.find(b => b.id === cfg.target) ?? main.find(b => +new Date(b.start) > now) ?? banners.find(b => +new Date(b.start) > now)
+    ?? current.find(b => !b.open) ?? current[current.length - 1] ?? banners[0]
   const started = !!banner && +new Date(banner.start) <= now
   const until = useDate
     ? (cfg.date ? +new Date(`${cfg.date}T23:59`) : 0)

@@ -1865,7 +1865,7 @@ y de regreso no se listan; los gratis, de selección, garantizados y COLORFUL+, 
 **Descartados (30 nov y 1 dic 2026)**, buscadas más fuentes para cada uno:
 - **Snowbreak: Containment Zone**: Steam sin avisos desde enero; su web oficial (snowbreak.amazingseasun.com) sigue anunciando la actualización del 29 de enero
   (el juego estuvo cerrado del 2 mar al 8 may 2026 y no la han puesto al día). Sin fuente con fechas.
-- **Tower of Fantasy**: Steam solo resume cada versión (sin horas de eventos desde marzo de 2026) y el servidor nuevo ("Warp") quitó el gacha.
+- **Tower of Fantasy**: Steam solo resume cada versión (sin horas de eventos desde marzo de 2026) y el servidor nuevo ("Warp") quitó el gacha. **Añadido el 6 dic 2026** con su wiki de Fandom (ver «Yu-Gi-Oh! Duel Links y Tower of Fantasy»): el servidor estándar conserva el gacha.
 - **Heaven Burns Red (global)**: ni Steam ni sección de noticias en su web (heavenburnsred.yo-star.com: solo un carrusel); los avisos salen en X.
 - **Ash Echoes (global)**: cerró el 18 jun 2026.
 - **Cookie Run: Kingdom**: la wiki (cookierun.wiki) da el día del parche sin horas y su robots.txt cierra el sitio a varios robots; sin otra fuente.
@@ -2016,3 +2016,46 @@ reinicio diario a las 06:00 de cada uno (`servers.ts`, `petitplanet: HOYO`). Fue
 - **Descartados**: meowdb.com (calendario de eventos) exige permiso por correo y bloquea herramientas que piden más de una página cada 10 s;
   petitplanet.wiki.gg responde "Not authorized".
 
+
+## Yu-Gi-Oh! Duel Links y Tower of Fantasy (añadidos el 6 dic 2026)
+
+**Yu-Gi-Oh! Duel Links (`duellinks`, `src/sources/duellinks.ts`)**. Regla nueva `duellinksmeta`: la API pública de duellinksmeta.com, la misma que la de
+Master Duel (mismo equipo; robots.txt solo cierra /cdn-cgi/). Dos consultas fijas por ciclo (3 h, 3 s entre peticiones):
+- `/api/v1/sets?sort=-release&limit=20`: las cajas (Main Box, Mini Box, Selection Box, Structure Deck, Deck Build Box) con su salida exacta en UTC (fin del
+  mantenimiento: «2026-12-01T07:30:00Z»), el arte y la carta destacada (su imagen, `s3.duellinksmeta.com/cards/<id>_w100.webp`, es el retrato). Las cajas no
+  caducan: cada una dura hasta la siguiente del mismo tipo o queda abierta. Las de Rush Duel llevan «[RUSH]». Mazos y Deck Build Box, secundarios.
+- `/api/v1/articles?sort=-date&limit=30`: eventos (categoría `event`) y torneos del juego (KC Cup, «Goha Rush Festival», categoría `tournament` con
+  contador). **El `countdownDate` de un evento es su FIN exacto** (2026-12-11T04:59Z, 13:59 JST, el cierre de Konami; comprobado con Lukeman, Bingo y
+  GR Festival). El inicio: el contador del «Advance Notice» o la salida de una caja de como mucho 12 h antes de la noticia (fin del mantenimiento); si no,
+  el reinicio diario (05:00 UTC, "≈"). Los torneos de la comunidad (Quantum, Meta Weekly…) no tienen contador y no se listan.
+- Recompensas: el primer bloque «… Rewards» con objetos («1050 Gems», «9 UR/SR GR Festival Tickets», «1st Sheet - 10 Gems»). Tiradas: 50 Gems = 1 sobre.
+- Calculadora: Gem, 50 por sobre, sin garantía (una Mini Box son 100 sobres). Ingresos del «November 2026 Gems Report» de duellinksmeta (cada Gem del mes):
+  inicio de sesión mínimo 260/mes, Street Replay 150/mes (≈ 5/día), misiones semanales 150/mes (≈ 35/semana) y Ranked Duels acumulado 810/mes (modo de
+  dificultad). El informe se deja de publicar tras noviembre (su autor lo dice): si Konami cambia las cifras, revisarlas a mano.
+- **Sin códigos** (Konami no los usa en Duel Links) ni **versiones** (el juego no numera actualizaciones). **Sin icono de las Gems ni de otros objetos**:
+  Yugipedia solo tiene el de Master Duel y duellinksmeta no publica iconos de objetos (6 dic 2026).
+
+**Tower of Fantasy (`tof`, `src/sources/tof.ts`)**. Servidor estándar (el «Warp» de nov 2025 no tiene gacha). Steam dejó de publicar los avisos de eventos
+en la 6.2 (ago 2026), así que la fuente es su **wiki de Fandom** (toweroffantasy.fandom.com, regla `wiki` ya existente, caché 12 h) + Steam para la versión:
+- Un generador `categorymembers` con el texto de las páginas: Category:Event (40 últimos) y Category:Weapon_Special_Orders (12 últimos). Cada página lleva
+  `{{Event}}` o `{{Special Order}}` con `time_start`/`time_end`. Una consulta más para las armas destacadas (`|simulacrum = Painter`, su versión: las de
+  versiones anteriores son reposiciones) y otra a Steam: 4 por ciclo.
+- **Horas** (comprobado con 265 periodos de los avisos oficiales de Steam 2025–2026, que van en UTC: 248 cierran a las «21:00 (UTC+0)», los inicios son
+  «After update» o «04:00»): la wiki escribe la hora de Asia (GMT+8) salvo el inicio tras la actualización, que copia el fin del mantenimiento en UTC.
+  `10:00` de inicio = 10:00 UTC; `12:00` = 04:00 UTC; `05:00` de fin = 21:00 UTC de la víspera; `21:00` de fin (algunas páginas) = 21:00 UTC de la víspera
+  (la hora UTC con la fecha de Asia). Un solo instante para todo el mundo.
+- Banners: los de arma limitada, con el simulacro como destacado (retrato «Icon Simulacrum X.png»; el arma en la etiqueta). Los de matrices van a la par y
+  no se listan. Los gachapones de trajes (15 tiradas con precio creciente) van como banners secundarios. Pase, tienda, recargas y Order Gift, secundarios
+  y sin recompensas (son de pago o por tirar).
+- Recompensas: `{{Card|…|x=N}}` / `{{Item|…|x=N}}` de las secciones de recompensas, hitos y objetivos (no las de precios ni pesos). Iconos de las monedas
+  («Icon Currency X.png», `TOF_ICONS`); el resto, el buscador del recolector (todos encontrados el 6 dic 2026). Tiradas: Red Nucleus = 1, Dark Crystal 150.
+- Versiones: «Ver.6.5 "…" Update Announcement» de Steam con «Update Time / November 24, 06:00 - 10:00 (UTC+0)» (las cuatro últimas: Steam da 20 avisos y
+  faltan versiones antiguas). La siguiente, estimada al cierre de la Season Updates (21:00 UTC) + el mantenimiento: 10:00 UTC del día siguiente.
+- Lo próximo: la wiki crea las páginas en cuanto se anuncia («Supply Run/2026-12-15»). Sin simulacros anunciados sin fecha (6 dic 2026).
+- Códigos: «Promotional Codes» de la wiki (`PAGES` de codes.ts): pestaña «|-|Active Code=» hasta «|-|Expired Code=» y recompensas `{{Item|X|x=N}}`.
+- Calculadora: Dark Crystal, 150 por tirada (Red Nucleus), meta 120 (120 Flame Gold canjean el arma; SSR seguro cada 80), pase mensual 100/día,
+  7-Day Sign-In 20/semana y compensación de mantenimiento 400 por versión (avisos de la 6.4 y 6.5). Sin cifras publicadas de Activity Missions ni Crews.
+- El CDN de Fandom (static.wikia.nocookie.net) responde 403 a Node: las imágenes se comprueban en el navegador, donde cargan.
+
+**Calculadora (los dos)**: `PARTIAL_PULL_APIS` de `src/logic.ts` (suma las tiradas de los eventos pendientes). El objetivo por defecto (`Planner.tsx`) prefiere
+ahora los banners principales a los secundarios y, si los vigentes son todos de tienda sin fin (cajas de Duel Links), el más reciente.

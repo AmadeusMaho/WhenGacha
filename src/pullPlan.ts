@@ -381,6 +381,24 @@ const ECON: Record<string, Econ> = {
   // vende por 80 Starberries. Al menos una pieza del conjunto destacado cada 10 llamadas (pity 10). El pase mensual da 180 Starberries al
   // comprarlo y 40 Lucasprouts al día, que no se canjean por silbatos: pase 0. Sin cifra publicada de las diarias.
   petitplanet: { currency: 'Starberry', iconUrl: 'https://static.wikia.nocookie.net/petit-planet/images/2/21/Starberry.webp/revision/latest', ticket: 'Curio Sea Whistle', per: 80, pass: 0, pity: 10, sources: [] },
+  // Yu-Gi-Oh! Duel Links (6 dic 2026; duellinksmeta, "November 2026 Gems Report": cada Gem que se pudo ganar el mes). 50 Gems por sobre; la calculadora
+  // cuenta en sobres, sin garantía (una Mini Box son 100 sobres y se reinicia). Ingresos fijos del informe, al mes: inicio de sesión diario (mínimo) 260,
+  // Street Replay diario 150 (≈ 5 al día), misiones semanales 150 (≈ 35 a la semana) y las recompensas acumuladas de Ranked Duels 810 (modo de
+  // dificultad). No se cuentan
+  // los eventos (varían cada mes; la app suma los que conoce), las subidas de rango ni Duelist Point / Coda (fuera del juego).
+  duellinks: { currency: 'Gem', per: 50, pass: 0, pity: 0, sources: [
+    { name: 'Daily login (minimum)', amount: 260, per: 'month', day: 1 },
+    { name: 'Daily Street Replay', amount: 5, per: 'day' },
+    { name: 'Weekly Missions', amount: 35, per: 'week' },
+    { name: 'Ranked Duels (cumulative)', amount: 810, per: 'month', day: 1, endgame: true }] },
+  // Tower of Fantasy (6 dic 2026; su wiki y los avisos oficiales de Steam): 150 Dark Crystal por Red Nucleus (1 tirada de arma limitada). SSR seguro cada
+  // 80 y el arma destacada, como mucho a las 120 (cada tirada da 1 Flame Gold y 120 se canjean por ella): meta 120. Pase mensual: 100 Dark Crystal al
+  // día. Ingresos fijos: 7-Day Sign-In 20 a la semana y la compensación de mantenimiento de cada versión, 400 (avisos de la 6.4 y la 6.5). El resto
+  // (Activity Missions, Crews, Apex League…) no tiene cifra publicada: sin fuentes.
+  tof: { currency: 'Dark Crystal', iconUrl: 'https://static.wikia.nocookie.net/toweroffantasy/images/e/ee/Icon_Currency_Dark_Crystal.png/revision/latest',
+    ticket: 'Red Nucleus', per: 150, pass: 100, pity: 120, sources: [
+      { name: '7-Day Sign-In', amount: 20, per: 'week' },
+      { key: 'maint', amount: 400, per: 'patch' }] },
   azurpromilia: { currency: '秘虹晶', iconUrl: 'https://img.game8.jp/13271299/0d13025ba184b893985c08f6845d7c2e.webp/show', per: 160, pass: 0, pity: 90, sources: [] },
   // Ingresos (1 dic 2026; otome.com y joytify, mismas cifras): 100 puntos de tareas diarias = 50 Diamonds; tareas semanales 150.
   lads: { currency: 'Diamond', iconUrl: 'https://loveanddeepspace.wiki.gg/images/Diamond_icon.png', ticket: 'Deepspace Wish', per: 150, pass: 0, pity: 70, sources: [daily(50), weekly(150)] },

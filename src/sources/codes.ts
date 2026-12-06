@@ -13,6 +13,8 @@ const PAGES: Record<string, { host: string; page: string }> = {
   wuwa: { host: 'wutheringwaves.fandom.com', page: 'Redemption Code' },
   reverse1999: { host: 'reverse1999.fandom.com', page: 'Promotional Code' },
   nte: { host: 'neverness-to-everness.fandom.com', page: 'Redemption Codes' },
+  // Tower of Fantasy (6 dic 2026): pestañas «|-|Active Code=» / «|-|Expired Code=» y recompensas `{{Item|Red Nucleus|x=1}}`.
+  tof: { host: 'toweroffantasy.fandom.com', page: 'Promotional Codes' },
 }
 
 /**
@@ -276,6 +278,8 @@ function rewardsOf(cell: string): string[] {
     }
   }
   for (const m of cell.matchAll(/\{\{\s*Item Box\s*\|\s*([\d,.]+)\s*\|\s*([^|}]+)/gi)) out.push(`${m[2].trim()} ×${num(m[1]).toLocaleString('en-US')}`)
+  // Tower of Fantasy: `{{Item|Red Nucleus|x=1}}`, `{{Item|Gold|x=100,000}}` (sin x = 1). Solo si no hubo otro formato.
+  if (!out.length) for (const m of cell.matchAll(/\{\{\s*Item\s*\|\s*([^|}]+?)\s*(?:\|\s*x\s*=\s*([\d,.]+)\s*)?(?:\|[^}]*)?\}\}/gi)) out.push(`${m[1].trim()} ×${m[2] ? num(m[2]).toLocaleString('en-US') : 1}`)
   return out
 }
 
@@ -291,7 +295,7 @@ export async function syncWikiCodes(api: string): Promise<PromoCode[]> {
   if (!res.ok) throw new Error(`${cfg.host} → HTTP ${res.status}`)
   const text: string = (await res.json())?.parse?.wikitext?.['*'] ?? ''
   // Solo hasta el primer apartado de caducados.
-  const cut = text.search(/^=+\s*(Expired|Inactive|Past)\b/im)
+  const cut = text.search(/^(?:=+\s*|\|-\|\s*)(Expired|Inactive|Past)\b/im)
   const active = cut > 0 ? text.slice(0, cut) : text
   const out: PromoCode[] = []
   const seen = new Set<string>()

@@ -146,6 +146,11 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   // Whistle (New Curios, los limitados) y Sea Whistle (Seasonal Picks) = 1; en la tienda valen 80 y 60 Starberries. Los Lucasprouts no se canjean
   // por silbatos en la versión de lanzamiento: no cuentan.
   petitplanet: [{ item: /^(?:curio )?sea whistles?$/i, per: 1 }, { item: /^starberr(?:y|ies)$/i, per: 80 }],
+  // Yu-Gi-Oh! Duel Links (6 dic 2026, duellinksmeta "Gems Report"): 50 Gems por sobre (100 sobres de una Mini Box = 5000 Gems).
+  duellinks: [{ item: /^gems?$/i, per: 50 }],
+  // Tower of Fantasy (6 dic 2026, su wiki): Red Nucleus (arma limitada) = 1 tirada y cuesta 150 Dark Crystal. Special Voucher (matrices) y Gold
+  // Nucleus (permanente) no cuentan: no sirven en el banner de arma limitada, que es el que se calcula.
+  tof: [{ item: /^red nucle(?:us|i)$/i, per: 1 }, { item: /^dark crystals?$/i, per: 150 }],
   azurpromilia: [{ item: /^(秘虹晶|星虹)$/, per: 160 }],
   granblue: [{ item: /^crystals?$/i, per: 300 }, { item: /^premium 10-part draw tickets?$/i, per: 0.1 }, { item: /^premium draw tickets?$/i, per: 1 }],
   // Pokémon TCG Pocket: 12 Pack Hourglass = 1 sobre (la "tirada" del juego); Pack Stamina recarga 1 sobre cada 12 h.

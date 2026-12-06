@@ -98,6 +98,9 @@ const ART: Record<string, string> = {
   etheria: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2084970/library_hero.jpg',
   // Petit Planet (4 dic 2026): primera captura de la App Store de EE. UU. (id6776621908, el arte clave apaisado, 1280×591).
   petitplanet: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/fa/66/2f/fa662fd8-fa66-8655-f503-2c43258ae4bf/KV-1.jpg/1280x1280bb.jpg',
+  // Duel Links y Tower of Fantasy (6 dic 2026): las capturas de la App Store son verticales; el arte de biblioteca de Steam (library_hero, sin texto).
+  duellinks: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601510/library_hero.jpg',
+  tof: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2064650/library_hero.jpg',
   azurpromilia: 'https://webusstatic.yo-star.com/azurpromilia-jp/azurpromilia-jp-official-2026/prod/azurpromiliajpofficial2026/assets/poster-DGAu94FG.jpg',
 }
 
@@ -262,6 +265,14 @@ export const CATALOG: Game[] = [
   // (src/sources/petitplanet.ts). Cuatro servidores como los demás de HoYoverse (servers.ts). Iconos de su wiki de Fandom.
   def('petitplanet', 'Petit Planet', 'PP', 'HoYoverse', '#8bd17c', '#2f5a3a', 0, 'petit-planet.fandom.com', 'Petit Planet', 'petitplanet',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/09/f6/31/09f63116-76ce-de1a-aa94-d251a327adc8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
+  // Yu-Gi-Oh! Duel Links (6 dic 2026): API de duellinksmeta.com (cajas con hora exacta, eventos y torneos del juego con su fin exacto) (src/sources/duellinks.ts).
+  // Un solo servidor mundial. Sin códigos (Konami no los usa en Duel Links).
+  def('duellinks', 'Yu-Gi-Oh! Duel Links', 'YGODL', 'Konami', '#3d8bff', '#121a3d', 0, '', 'Yu-Gi-Oh! Duel Links', 'duellinks',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/40/73/f7/4073f7e0-0cb0-52ac-c4eb-8b87cdbb87b1/AppIcon-0-0-1x_U007emarketing-0-8-85-220.png/256x256bb.jpg'),
+  // Tower of Fantasy (6 dic 2026): su wiki de Fandom (eventos y banners de arma con hora, ajustada a los avisos oficiales en UTC) + versiones de Steam
+  // + códigos de la wiki (src/sources/tof.ts). Servidor estándar (el "Warp" no tiene gacha). Versión cada ~6 semanas.
+  def('tof', 'Tower of Fantasy', 'ToF', 'Hotta Studio', '#5ad0e6', '#13263a', 42, 'toweroffantasy.fandom.com', 'Tower of Fantasy', 'tof',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/68/f8/c5/68f8c533-4fe2-dab2-acec-36bfd7e86a85/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/256x256bb.jpg'),
   // `wip`: mientras su copia no tenga eventos vigentes, sale como "En construcción" y no se puede seguir.
   // Resident Evil Survival Unit y Sword Master Story: sin web de avisos con fechas (src/sources/mobilegames.ts). Parche de la App Store, códigos y,
   // si el dueño sigue sus anuncios, eventos por Discord (canales "resu" y "swordmaster"). Sword Master Story: también Steam en cuanto publique avisos.

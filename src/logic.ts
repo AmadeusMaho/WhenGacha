@@ -28,7 +28,8 @@ export type Tone = 'great' | 'good' | 'mid' | 'bad' | 'off'
 const PULL_APIS = new Set(['genshin', 'starrail', 'zenless'])
 export const detailsPulls = (g?: Game) => !g?.api || PULL_APIS.has(g.api)
 /** Juegos cuyos avisos oficiales detallan algunas recompensas (src/sources/pulls.ts): el planificador da un mínimo. */
-const PARTIAL_PULL_APIS = new Set(['wuwa', 'reverse1999', 'nikke', 'pgr'])
+// Duel Links (recompensas de las noticias de duellinksmeta) y Tower of Fantasy (las de cada página de evento de su wiki), 6 dic 2026.
+const PARTIAL_PULL_APIS = new Set(['wuwa', 'reverse1999', 'nikke', 'pgr', 'duellinks', 'tof'])
 export const partialPulls = (g?: Game) => !!g?.api && PARTIAL_PULL_APIS.has(g.api)
 
 /** `label` queda vacío cuando el juego no detalla tiradas: no hay nada que valorar. */

@@ -47,6 +47,8 @@ import { MORIMENS_ICONS, syncMorimens } from './morimens'
 import { syncExedra } from './exedra'
 import { syncOvenBreak } from './ovenbreak'
 import { PETIT_ICONS, syncPetitPlanet } from './petitplanet'
+import { syncDuelLinks } from './duellinks'
+import { TOF_ICONS, syncTof } from './tof'
 import { syncPocket } from './ptcgp'
 import { syncResu, syncSwordMaster } from './mobilegames'
 import { azurPolish, syncAzurLane } from './azurlane'
@@ -290,7 +292,7 @@ async function cznRecurring(s: GameSync): Promise<GameSync> {
 /** Hora (UTC) a la que suelen salir las versiones: tras el mantenimiento, 11:00 UTC+8 (Endfield, 12:00 UTC+8). Para fechas de la wiki sin hora. */
 const LAUNCH_UTC_HOUR: Record<string, number> = { wuwa: 3, genshin: 3, starrail: 3, zenless: 3, endfield: 4 }
 /** Juegos cuyos banners cruzan versiones: su fin no retrasa la versión estimada (`alignPatches`). */
-const SPANNING_BANNERS = new Set(['exedra', 'ovenbreak', 'petitplanet'])
+const SPANNING_BANNERS = new Set(['exedra', 'ovenbreak', 'petitplanet', 'duellinks'])
 
 /**
  * Iconos de recompensas de los juegos sin wiki (el recolector los busca en la wiki del juego, `withItemIcons` de collector.ts): MHO, la lista de objetos
@@ -302,7 +304,9 @@ const ITEM_ICONS: Partial<Record<string, () => Promise<Map<string, string>>>> = 
   // Morimens (3 dic 2026): los iconos de su wiki de Fandom (morimens.ts).
   morimens: async () => MORIMENS_ICONS,
   // Petit Planet (4 dic 2026): los iconos .webp de su wiki de Fandom (petitplanet.ts).
-  petitplanet: async () => PETIT_ICONS }
+  petitplanet: async () => PETIT_ICONS,
+  // Tower of Fantasy (6 dic 2026): las monedas del gacha («Icon Currency X.png» de su wiki; los demás objetos, el buscador del recolector).
+  tof: async () => TOF_ICONS }
 async function withItemIcons(id: string, s: GameSync): Promise<GameSync> {
   const load = ITEM_ICONS[id]
   if (!load || !s.events.some(e => e.items.some(i => !i.icon))) return s
@@ -697,6 +701,10 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     // Petit Planet (4 dic 2026): avisos oficiales de HoYoLAB (gids=10: banners de Starsea Call y eventos con su periodo, en hora del servidor de Asia
     // o UTC+8 fija) + lo anunciado por guías, estimado. Códigos de Game8 (codes.ts).
     case 'petitplanet': return syncPetitPlanet(id)
+    // Yu-Gi-Oh! Duel Links (6 dic 2026): API de duellinksmeta.com (cajas con hora exacta; eventos y torneos del juego con su fin exacto).
+    case 'duellinks': return syncDuelLinks(id)
+    // Tower of Fantasy (6 dic 2026): wiki de Fandom (eventos y banners de arma con hora) + versiones de Steam. Códigos de la wiki (codes.ts).
+    case 'tof': return syncTof(id)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)

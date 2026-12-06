@@ -178,6 +178,8 @@ const ICON_FILES: Partial<Record<string, (n: string) => string[]>> = {
   gfl2: n => [`${n} Covenant Avatar.png`],
   wuwa: n => [`Resonator ${n}.png`, `Weapon ${n}.png`],
   // HI3: arma de 5★/4★ ("Key of Mirroring (5) (Icon).png") y pieza superior del set de estigmas ("Let Time Be Your Name (T).png"); las valquirias, por su página.
+  // Tower of Fantasy (6 dic 2026): «Icon Simulacrum Painter.png»; si el destacado es el arma, «Icon Weapon Imperial Staff.png».
+  tof: n => [`Icon Simulacrum ${n}.png`, `Icon Weapon ${n}.png`],
   honkai3: n => [`${n} (5) (Icon).png`, `${n} (4) (Icon).png`, `${n} (Icon).png`, `${n} (T).png`],
 }
 const MAX_FACES = 40
