@@ -96,7 +96,8 @@ async function handleStatic(req, res, pathname) {
     if (!info) return send(res, 503, {}, 'La app no está compilada (falta dist/)')
   }
 
-  if (rel === '/index.html' && req.method === 'GET') {
+  // Solo la portada cuenta como visita: la app no tiene más rutas, y las inventadas (/admin, /wp-login…) que caen al index son escáneres.
+  if (rel === '/index.html' && req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
     countVisit(req, String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress || '?')
   }
 
@@ -134,7 +135,10 @@ const server = http.createServer(async (req, res) => {
   // Marca de "esto lo respondió WhenGacha y no una página del host": la usa el Worker de respaldo (cloudflare/failover, REQUIRE_MARKER).
   res.setHeader('x-served-by', SERVED_BY)
   try {
-    const url = new URL(req.url ?? '/', 'http://localhost')
+    // Los escáneres de vulnerabilidades mandan rutas que no son URL válidas ("/\…", secuencias de escape): 400 sin ensuciar el log.
+    let url
+    try { url = new URL(req.url ?? '/', 'http://localhost') } catch { url = null }
+    if (!url || url.host !== 'localhost') return send(res, 400, {}, 'Petición no válida')
     // WhenGacha Premium (apoyo, acceso por correo y sesión): las únicas rutas con POST. server/supporter.mjs
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url)
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { allow: 'GET, HEAD' }, 'Método no permitido')

@@ -32,13 +32,16 @@ export function countVisit(req, ip) {
   const mode = req.headers['sec-fetch-mode']
   if (mode && mode !== 'navigate') return
   if (!String(req.headers.accept ?? '').includes('text/html')) return
+  // Todo navegador manda Accept-Language con un idioma ("es-AR,es;q=0.9"). Sin él, o con algo como "${jndi:…}", es un escáner.
+  const langHeader = String(req.headers['accept-language'] ?? '')
+  if (!/^\s*([a-z]{2,3}|\*)\b/i.test(langHeader)) return
   rollDay()
   views++
   const h = createHash('sha256').update(SALT).update(ip).update('|').update(ua).update('|').update(day).digest('hex').slice(0, 16)
   const isNew = !visitors.has(h)
   if (isNew) visitors.add(h)
   if (visitors.size > 50_000) visitors.clear() // tope de memoria; no debería pasar
-  const lang = String(req.headers['accept-language'] ?? '').slice(0, 2) || '?'
+  const lang = /^\s*([a-z]{2})/i.exec(langHeader)?.[1].toLowerCase() ?? '?'
   const mobile = /Mobi|Android|iPhone/i.test(ua) ? 'móvil' : 'escritorio'
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`
   console.log(`[visitas] ${isNew ? 'nuevo visitante' : 'otra vez'} (${mobile}, ${lang}) · hoy: ${n(views, 'visita', 'visitas')}, ${n(visitors.size, 'único', 'únicos')}`)

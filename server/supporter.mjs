@@ -94,6 +94,8 @@ const langOf = l => (LANGS.has(l) ? l : 'es')
 const newSession = h => sign('session', { h }, TTL.session)
 const accessLink = token => `${publicUrl()}/?acceso=${encodeURIComponent(token)}`
 
+const API_ROUTES = new Set(['/api/support/config', '/api/support/kofi', '/api/login', '/api/login/verify', '/api/login/code', '/api/session'])
+
 export async function handleApi(req, res, url) {
   const route = url.pathname.replace(/\/+$/, '')
   const ip = ipOf(req)
@@ -102,6 +104,8 @@ export async function handleApi(req, res, url) {
       return json(res, 200, { enabled: supportEnabled(), login: loginEnabled(), kofiUrl: kofiUrl(),
         currency: currency(), min: minAmount() })
     }
+    // Rutas que no existen (escáneres probando /api/users, /api/auth/login…): 404 sin leer el cuerpo ni dejar rastro en el log.
+    if (!API_ROUTES.has(route)) return json(res, 404, { error: 'not-found' })
     if (req.method !== 'POST') return json(res, 405, { error: 'method' })
     // Antes del límite general por IP: lo llama Ko-fi (siempre desde sus servidores) y solo vale con el token secreto.
     if (route === '/api/support/kofi') return await kofiWebhook(req, res)
