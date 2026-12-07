@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { evTitle, evTitleFull, featName, getLang, locale, t } from './i18n'
 import { bannerArt, eventImage, faceOf, officialArt, splashOf, wallpaperOf } from './images'
 import { countdown, eventStatus, trackedGames, verdict } from './logic'
@@ -8,6 +8,7 @@ import { iosNotInstalled, useInstall } from './install'
 import { GameAvatar, Img, ReorderList, Tag, TrMark, cssVar, fmtDate, fmtDateY, heroOf, useArtShape, type Ctx } from './ui'
 import type { Game, GameEvent, Patch } from './types'
 import { regionsOf, serverOf } from './servers'
+import { isLite, setLite, subscribeLite } from './lite'
 import { upcomingList, type UpcomingGame } from './upcoming'
 import { notExpired } from './sources/codes'
 import { seasonNow } from './seasonal'
@@ -61,6 +62,7 @@ export function MyGachas({ ctx, goGame }: { ctx: Ctx; goGame: (id: string) => vo
   const showAdd = addOpen || !mine.length || !!q
 
   const install = useInstall()
+  const lite = useSyncExternalStore(subscribeLite, isLite)
   const [ios] = useState(iosNotInstalled)
   const toggleNotify = async () => {
     if (!state.notify && !(await enableNotifications())) { setMsg(t('notify.blocked')); return }
@@ -133,6 +135,10 @@ export function MyGachas({ ctx, goGame }: { ctx: Ctx; goGame: (id: string) => vo
         </div>
         {(install || ios) && <p className="muted install-hint">{t(install ? 'install.hint' : 'install.ios')}</p>}
         {msg && <p className="muted">{msg}</p>}
+        {/* Modo lite (lite.ts / lite.css): se enciende solo en equipos muy modestos; aquí se fuerza encendido o apagado. */}
+        <div className="group lite-row">
+          <button className={`btn sm ghost ${lite ? 'on' : ''}`} onClick={() => setLite(!lite)} aria-pressed={lite}>{t('lite.btn')}</button>
+        </div>
       </section>
     </>
   )

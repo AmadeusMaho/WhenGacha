@@ -4,6 +4,7 @@ import { bannerArt, eventImage, faceOf, officialArt, splashOf, wallpaperOf } fro
 import { KIND_LABEL, countdown, eventStatus, packRows, pullsBefore, trackedGames, verdict } from './logic'
 import { FILTER_ICON, GameAvatar, Img, Tag, TrMark, anyArt, cssVar, fmtDate, fmtEnd, fmtDateTime, ReorderList, ZoneTag, type Ctx } from './ui'
 import { locale } from './i18n'
+import { cssParallax } from './lite'
 import type { AppState, Game, GameEvent, Kind } from './types'
 
 const DAY = 86_400_000
@@ -221,11 +222,13 @@ function EndingSoon({ state, games, now, open, showMinor }: Pick<Ctx, 'state' | 
   return (
     <section className="soon-strip" aria-label={t('soon.title')}>
       <h3>
-        {t('soon.title')} {items.length > 0 && <small>{items.length}</small>}
+        <span className="soon-ttl">{t('soon.title')} {items.length > 0 && <small>{items.length}</small>}</span>
         {items.length > 1 && (
           // Mismo botón que "Ir a…" (`.btn.goto-btn`: acento de la skin y la forma que cada skin da a `.btn`), con su flechita.
-          <button className={`btn sm goto-btn soon-more ${expanded ? 'on' : ''}`} onClick={() => setExpanded(x => !x)} aria-expanded={expanded}>
-            {expanded ? t('soon.collapse') : t('soon.expand')}
+          // En pantallas estrechas solo la flechita (App.css): con el texto no cabía junto al título y bajaba a otra línea.
+          <button className={`btn sm goto-btn soon-more ${expanded ? 'on' : ''}`} onClick={() => setExpanded(x => !x)} aria-expanded={expanded}
+            aria-label={expanded ? t('soon.collapse') : t('soon.expand')} title={expanded ? t('soon.collapse') : t('soon.expand')}>
+            <span className="soon-more-t">{expanded ? t('soon.collapse') : t('soon.expand')}</span>
             <svg className="goto-caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4.5 6 7.5 9 4.5" /></svg>
           </button>
         )}
@@ -442,8 +445,10 @@ function GridView({ state, games, now, open, filters, fold }: Ctx & { filters: F
     return () => io.disconnect()
   }, [ids])
 
-  // Parallax suave del fondo con el scroll.
+  // Parallax suave del fondo con el scroll. En modo ligero (móviles y equipos modestos) lo hace CSS con una animación ligada al scroll
+  // (lite.css), sin JS en cada scroll; aquí solo si no hay soporte.
   useEffect(() => {
+    if (cssParallax()) return
     let raf = 0
     const onScroll = () => {
       cancelAnimationFrame(raf)
@@ -461,7 +466,7 @@ function GridView({ state, games, now, open, filters, fold }: Ctx & { filters: F
           const src = wallpaperOf(g.id) || officialArt(g.id) || anyArt(state, g.id)
           return (
             <div key={g.id} className={`wall-layer ${g.id === active ? 'on' : ''}`} style={cssVar(g)}>
-              <Img src={src} />
+              <div className="wall-pan"><Img src={src} /></div>
               <span className="wall-tint" />
             </div>
           )

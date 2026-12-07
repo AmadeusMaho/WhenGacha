@@ -67,6 +67,31 @@
   .gsec .kind-group.tall .grid > .bcard, .gsec .kind-group.tall .grid > .ecard { aspect-ratio: 1 / 1.02; }
   .bcard-info h3 { font-size: 1.15rem; }
 }
+/* Tabletas (701–980 px): logo, pestañas y botones no caben en una fila (faltan ~160 px) y los botones bajaban solos a una segunda línea.
+   Como en móvil: logo y botones en una línea y las pestañas debajo, a todo el ancho. */
+@media (min-width: 701px) and (max-width: 980px) {
+  .brand { order: 1; }
+  .head-actions { order: 2; margin-left: auto; }
+  header nav { order: 3; width: 100%; }
+  header nav button { flex: 1; }
+  .gsec-head { top: 128px; } /* bajo la cabecera, que aquí ocupa dos filas */
+}
+/* Móviles estrechos (≤ 359 px, p. ej. 320): logo y botones en UNA fila. A 320 px se pasaban por ~24 px y los botones bajaban a una
+   segunda línea; se ajustan rellenos y huecos, sin quitar nada. */
+@media (max-width: 359px) {
+  header { gap: 6px 3px; }
+  .head-actions { gap: 3px; }
+  .head-actions .btn.sm { padding: 5px 4px; }
+  .head-actions .lang-btn { gap: 3px; }
+  html[data-season="christmas"] header .brand h1 { margin-right: 1.5em; } /* header: festive.css carga después */
+  /* Pestañas: con la letra o los iconos de algunas skins las cuatro no caben en ~296 px y la página entera se podía mover de lado. Se
+     reduce un poco la barra entera (zoom: ocupa el mismo ancho y no recorta los adornos que esas skins sacan por fuera), solo en esas. */
+  html[data-skin="uma"] header nav { zoom: .85; }
+  html[data-skin="exedra"] header nav { zoom: .86; }
+  html[data-skin="nikke"] header nav, html[data-skin="fgo"] header nav { zoom: .89; }
+  html[data-skin="reverse1999"] header nav { zoom: .91; }
+  html[data-skin="pjsk"] header nav { zoom: .93; }
+}
 
 /* ====== Mis gachas: buscador y catálogo compacto ====== */
 .add-toggle { display: inline-flex; margin-bottom: 10px; }

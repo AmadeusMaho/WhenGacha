@@ -1,0 +1,32 @@
+/* ====== Modo ligero (html.lite, ver src/lite.ts) ======
+   Solo para móviles de gama muy baja o que no aguantan la página (se mide el scroll). Lo que no se ve ya está optimizado para todos (App.css,
+   lite.ts); aquí SÍ cambia algo el aspecto:
+   es el precio de que la página sea usable en esos equipos. Con !important donde las skins ponen lo mismo con más especificidad. */
+
+/* 1. Desenfoque de lo que hay detrás: lo más caro (se rehace en cada fotograma al moverse sobre el fondo fijo). */
+html.lite *, html.lite *::before, html.lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* 2. Sin el desenfoque, los paneles de la skin base van más opacos para que el texto se lea igual sobre el fondo. */
+html.lite:not([data-skin]) { --panel: rgba(22, 27, 48, .9); --panel2: rgba(34, 40, 68, .94); }
+html.lite:not([data-skin]) header { background: rgba(10, 13, 26, .92); }
+html.lite:not([data-skin]) header nav, html.lite:not([data-skin]) .seg { background: rgba(26, 31, 52, .94); }
+html.lite:not([data-skin]) .gsec { background: rgba(14, 18, 36, .86); }
+html.lite:not([data-skin]) .gsec-head { background: rgba(10, 13, 26, .94); }
+html.lite:not([data-skin]) .consent { background: rgba(26, 31, 52, .97); }
+/* Solo en la skin base: las skins claras (Genshin, Uma, Project SEKAI) ponen texto oscuro en sus etiquetas y con este fondo no se leía. */
+html.lite:not([data-skin]) .ecard-img .tag, html.lite:not([data-skin]) .gcard-hero .corner, html.lite:not([data-skin]) .pill { background-color: rgba(8, 10, 20, .78); }
+html.lite:not([data-skin]) .backdrop { background: rgba(5, 5, 12, .86); }
+html.lite:not([data-skin]) .sheet-backdrop { background: rgba(5, 5, 12, .78); }
+
+/* 3. Fondo de la Cuadrícula quieto y sin desenfoque a pantalla completa; Genshin igual con el suyo. */
+html.lite .wall-pan { animation: none !important; transform: scale(1.07); }
+html.lite .wall-layer img { filter: saturate(1.2) brightness(.58); }
+html.lite[data-skin="genshin"] .skin-live { filter: brightness(.52) saturate(1.05); }
+
+/* 4. Sin entrada escalonada de tarjetas: aparecen directamente. */
+html.lite .ecard, html.lite .bcard, html.lite .gcard, html.lite .pick, html.lite .psec, html.lite .gsec,
+html.lite .stats div { animation: none; }
+
+/* 5. Adornos que se repiten sin fin (lucecitas del arbolito, brillos de botones, vaivén de la imagen del evento): quietos. */
+html.lite .xt-light, html.lite .premium-badge::after, html.lite .skin-btn::after { animation: none; }
+html.lite .modal-hero .hero-art { animation: heroZoom 1.4s var(--ease) both; }
