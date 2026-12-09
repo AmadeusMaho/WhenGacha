@@ -278,7 +278,7 @@ asumió cuál; el sistema está hecho para ser inofensivo en ambos casos.
 | CZN | **Prydwen** (banners, ISO exacto) | **solo eventos** (imprescindible; la página de Game8 de CZN tiene otro formato y no se ha implementado) |
 | NIKKE | Prydwen (inicio exacto; fin = 04:59:59 KST, "≈") + wiki Fandom (eventos) | complemento: eventos y banners |
 | Arknights | wiki.gg Cargo: eventos (`EventServerDetails`) y banners (`Banners`), **horas en UTC** | complemento: eventos |
-| Arknights: Endfield | wiki.gg Cargo (`Ameu*` ya viene en **UTC**, no UTC‑5) | opcional (`GACHAFOCUS_EXTRAS`) |
+| Arknights: Endfield | wiki.gg Cargo (`Ameu*` ya viene en **UTC**, no UTC‑5) + respaldo: notas de versión oficiales de Gryphline (`gryphline.ts`, 9 dic 2026) | opcional (`GACHAFOCUS_EXTRAS`) |
 | Umamusume | uma.moe (`is_confirmed` decide "≈") + **umapyoi.net** `/api/v1/character/list` (retrato oficial de cada destacado por nombre; 1 petición, caché 24 h; robots.txt `Allow: /`) | opcional |
 | Blue Archive | bluearchive.wiki: banners (`action=parse`) + **Bucket** `events` y `raids` (eventos, ejercicios conjuntos, Total/Grand Assault, Final Restriction; hora exacta). Si Bucket falla, tabla HTML de `Events`. Avisos del #game-news oficial vía Discord (canal propio desde el 6 nov 2026; "Event Period: Now through …" empieza a la hora del mensaje). **Códigos**: el aviso los trae solo en la imagen, así que van a mano en `BA_CODES` (`mediawiki.ts`), que caducan solos | complemento: eventos (apagado) |
 | Reverse: 1999 | wiki Fandom (`Events`, `Summons`, horas con "(UTC-5)") | complemento: eventos |
@@ -2059,3 +2059,25 @@ en la 6.2 (ago 2026), así que la fuente es su **wiki de Fandom** (toweroffantas
 
 **Calculadora (los dos)**: `PARTIAL_PULL_APIS` de `src/logic.ts` (suma las tiradas de los eventos pendientes). El objetivo por defecto (`Planner.tsx`) prefiere
 ahora los banners principales a los secundarios y, si los vigentes son todos de tienda sin fin (cajas de Duel Links), el más reciente.
+
+## Endfield: respaldo con los avisos oficiales de Gryphline (9 dic 2026)
+
+- **Caso**: la API de wiki.gg cayó (`api.php` daba 502 o no respondía en 30–60 s, también desde el PC y en Brave: página de Cloudflare con
+  "Host: Error"). La portada de la wiki seguía cargando porque salía de la caché de Cloudflare (`CF-Cache-Status: HIT`). Endfield dependía
+  solo de la wiki (gachafocus apagado) y se quedaba con la copia anterior.
+- **Fuente** (`src/sources/gryphline.ts`): la web oficial (endfield.gryphline.com, robots.txt `Allow: /`) pide sus avisos a una API JSON sin claves,
+  `web-news.gryphline.com/api/bulletin` (lista, máx. 20, `tabs[]=notices`) y `/api/bulletin/<cid>` (el aviso, HTML en `data.data`). Se usan **2
+  peticiones por ciclo**: la lista y las "Version Update Notes" de la versión en curso, que traen todos los banners de operador y de arma de la
+  versión y todos sus eventos con hora de servidor de América/Europa (UTC‑5). Proxy: fuente `gryphline` (3 h de caché, 3 s entre peticiones).
+- **Lo que no se inventa**: los banners de arma que "terminan tras 3 Chartered Headhunting" y lo que solo da inicio quedan fuera. Lo que acaba
+  "Before version update and maintenance" (o "Throughout the version") lleva un fin estimado (`≈`): inicio de la versión + `patchCycleDays` − 6 h.
+- **Sin duplicados**: la wiki manda (`withEndfieldNews` en `src/sources/index.ts`): de lo oficial solo entra lo que ella no tenga. Mismo elemento
+  = mismo tipo (banner o no), periodos que se solapan y, en banners, el mismo destacado; en lo demás, nombre igual, contenido o casi igual
+  (`similar`: "Workers' Guards: Roll Call" / "Workers' Guard: Roll Call"). No se exige el mismo fin: "Monumental Revelation: Tyranny" acaba el
+  9 dic en la wiki (fase) y el 23 dic en el aviso (evento). Los banners oficiales se titulan como los de la wiki (el destacado; el arma sin su tipo).
+- **`carryOver` (src/collector.ts) ahora también**: reconoce como el mismo evento uno de nombre casi igual o de periodo solapado (antes solo
+  "uno contiene al otro" y fin a ±2 días: con la wiki caída se habría arrastrado el de la wiki junto al oficial); completa lo nuevo con lo que la
+  copia anterior (de menos de 24 h) ya sabía del mismo evento (imagen, recompensas, retratos, horas de Asia, descripción y, si lo nuevo es
+  estimado, las fechas exactas); y conserva las versiones de la copia anterior si el ciclo no trae ninguna (`patchesSeen`, hasta 3 días).
+- Probado con la wiki caída (collect real + `carryOver` contra la copia anterior) y simulando la wiki viva (la copia anterior + las notas): sin
+  duplicados; con la wiki viva solo se añade "Sanity Supply" (2 tandas), que la wiki no lista.

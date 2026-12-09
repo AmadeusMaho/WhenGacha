@@ -20148,7 +20148,7 @@ var viaProxy = (url) => `/proxy?u=${encodeURIComponent(url)}`;
 * Las imágenes se cargan directo desde su sitio en el navegador (como al visitarlo); si fallan, se busca otra.
 */
 var SITE$6 = "https://gachafocus.com.br";
-var DAY$67 = 864e5;
+var DAY$68 = 864e5;
 var GACHAFOCUS = {
 	arknights: {
 		slug: "arknights",
@@ -20221,7 +20221,7 @@ function parseUnits(tile) {
 }
 function parseTiles(gameId, cfg, doc, section) {
 	const out = [];
-	const from = Date.now() - 3 * DAY$67;
+	const from = Date.now() - 3 * DAY$68;
 	doc.querySelectorAll("main article.tile").forEach((tile) => {
 		const dates = pickDates(tile);
 		const title = text$18(tile.querySelector(".tile-title"));
@@ -20384,7 +20384,7 @@ function mapBanner(gameId, r, idx) {
 		source: "api"
 	};
 }
-async function getJson$7(url) {
+async function getJson$8(url) {
 	const res = await fetch(viaProxy(url));
 	if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
 	return res.json();
@@ -20430,7 +20430,7 @@ function patchesFrom(gameId, banners) {
 }
 async function syncGame(gameId, api) {
 	if (api !== "genshin" && api !== "starrail" && api !== "zenless") throw new Error("Fuente no soportada por ennead");
-	const [cal, codes] = await Promise.all([getJson$7(`${BASE$11}/${api}/calendar`), getJson$7(`${BASE$11}/${api}/codes`).catch(() => ({ active: [] }))]);
+	const [cal, codes] = await Promise.all([getJson$8(`${BASE$11}/${api}/calendar`), getJson$8(`${BASE$11}/${api}/codes`).catch(() => ({ active: [] }))]);
 	const events = (cal.events ?? []).filter(valid).map((r) => mapEvent(gameId, "event", r));
 	const challenges = (cal.challenges ?? []).filter(valid).map((r) => mapEvent(gameId, "challenge", r, `:${r.name}`));
 	const banners = (cal.banners ?? []).filter(valid).map((r, i) => mapBanner(gameId, r, i));
@@ -20446,7 +20446,7 @@ async function syncGame(gameId, api) {
 }
 /** Códigos activos de otros juegos de HoYoverse que ennead cubre sin calendario (Honkai Impact 3rd: `/mihoyo/honkai/codes`). */
 async function syncHoyoCodes(key) {
-	return (await getJson$7(`${BASE$11}/${key}/codes`)).active ?? [];
+	return (await getJson$8(`${BASE$11}/${key}/codes`)).active ?? [];
 }
 // src/sources/codes.ts
 /**
@@ -20647,7 +20647,7 @@ var PG_FALLBACK = {
 	endfield: "arknights-endfield",
 	dna: "duet-night-abyss"
 };
-var MONTHS$33 = [
+var MONTHS$34 = [
 	"jan",
 	"feb",
 	"mar",
@@ -20676,14 +20676,14 @@ function codeUntil(c, now = Date.now()) {
 		+k[2] - 1,
 		+k[3]
 	];
-	else if ((k = /\b([A-Za-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?\b(?:,? (\d{4}))?/.exec(raw)) && MONTHS$33.includes(k[1].slice(0, 3).toLowerCase())) [m, d, y] = [
-		MONTHS$33.indexOf(k[1].slice(0, 3).toLowerCase()),
+	else if ((k = /\b([A-Za-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?\b(?:,? (\d{4}))?/.exec(raw)) && MONTHS$34.includes(k[1].slice(0, 3).toLowerCase())) [m, d, y] = [
+		MONTHS$34.indexOf(k[1].slice(0, 3).toLowerCase()),
 		+k[2],
 		k[3] ? +k[3] : void 0
 	];
-	else if ((k = /\b(\d{1,2}) ([A-Za-z]{3,9})\.?,? (\d{4})?/.exec(raw)) && MONTHS$33.includes(k[2].slice(0, 3).toLowerCase())) [d, m, y] = [
+	else if ((k = /\b(\d{1,2}) ([A-Za-z]{3,9})\.?,? (\d{4})?/.exec(raw)) && MONTHS$34.includes(k[2].slice(0, 3).toLowerCase())) [d, m, y] = [
 		+k[1],
-		MONTHS$33.indexOf(k[2].slice(0, 3).toLowerCase()),
+		MONTHS$34.indexOf(k[2].slice(0, 3).toLowerCase()),
 		k[3] ? +k[3] : void 0
 	];
 	if (m === void 0 || d === void 0) return void 0;
@@ -21463,8 +21463,8 @@ function shortDescription(d) {
 * ("[Update Maintenance Duration] 2026-11-05 05:00 - 2026-11-05 10:00 (UTC-5)").
 * Los banners ("Time-Limited … Banner") traen los personajes con RATE UP. Los paquetes y trajes de pago se omiten.
 */
-var API$15 = "https://re1999.bluepoch.com/activity/official/websites/information/query";
-var DAY$66 = 864e5;
+var API$16 = "https://re1999.bluepoch.com/activity/official/websites/information/query";
+var DAY$67 = 864e5;
 var DATE$1 = "(\\d{4}-\\d{2}-\\d{2})";
 var RANGE$3 = new RegExp(`(?:After the version update on ${DATE$1}|${DATE$1} (\\d{1,2}):(\\d{2}))\\s*-\\s*${DATE$1} (\\d{1,2}):(\\d{2})\\s*\\(UTC([+-]\\d+)\\)`, "i");
 var MAINT = new RegExp(`${DATE$1} (\\d{1,2}):(\\d{2})\\s*-\\s*${DATE$1} (\\d{1,2}):(\\d{2})\\s*\\(UTC([+-]\\d+)\\)`);
@@ -21500,7 +21500,7 @@ async function syncBluepoch(gameId) {
 		current: "1",
 		pageSize: "10"
 	});
-	const res = await fetch(viaProxy(`${API$15}?${qs}`));
+	const res = await fetch(viaProxy(`${API$16}?${qs}`));
 	if (!res.ok) throw new Error(`bluepoch → HTTP ${res.status}`);
 	const json = await res.json();
 	const notices = json?.data?.pageData;
@@ -21511,7 +21511,7 @@ async function syncBluepoch(gameId) {
 		const m = MAINT.exec(lines$6(n.content).join("\n"));
 		if (m) maintEnd.set(m[1], at$8(m[4], +m[5], +m[6], +m[7]));
 	}
-	const now = Date.now(), from = now - 3 * DAY$66, to = now + 120 * DAY$66;
+	const now = Date.now(), from = now - 3 * DAY$67, to = now + 120 * DAY$67;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	for (const n of notices) {
@@ -21550,7 +21550,7 @@ async function syncBluepoch(gameId) {
 			const end = at$8(m[5], +m[6], +m[7], off) + 59e3;
 			const near = ls.slice(i + 1, i + 6).join(" ");
 			if (/Garment|Pack$/i.test(subtitle ?? "") || /^New Packs$/i.test(name) || /Price:/.test(near)) continue;
-			if (!(end > start) || end < from || start > to || end - start > 150 * DAY$66) continue;
+			if (!(end > start) || end < from || start > to || end - start > 150 * DAY$67) continue;
 			const banner = /Banner/i.test(subtitle ?? "");
 			const id = `${gameId}:${banner ? "banner" : "event"}:bp:${name}:${new Date(start).toISOString().slice(0, 10)}`;
 			if (seen.has(id)) continue;
@@ -21682,8 +21682,8 @@ async function withChallengeRewards(s, host, game, pages) {
 * Rotatorios con calendario fijo documentado (sin fuente con fechas): se calcula el ciclo en curso y el siguiente.
 * Cada regla cita su origen; si el juego cambia el calendario, hay que actualizarla aquí.
 */
-var HOUR$26 = 36e5;
-var DAY$65 = 24 * HOUR$26;
+var HOUR$27 = 36e5;
+var DAY$66 = 24 * HOUR$27;
 var ev = (gameId, title, start, end, description, approx, now) => ({
 	id: `${gameId}:challenge:cycle:${title}:${new Date(start).toISOString().slice(0, 10)}`,
 	gameId,
@@ -21703,15 +21703,15 @@ var ev = (gameId, title, start, end, description, approx, now) => ({
 * Hora del servidor: como el resto de HI3 en la app, la de América (UTC-5; servers.ts la desplaza a cada región) y marcado "≈".
 */
 function hi3MemorialArena(gameId, now = Date.now()) {
-	const off = -5 * HOUR$26;
+	const off = -5 * HOUR$27;
 	const local = new Date(now + off);
 	const back = (local.getUTCDay() - 2 + 7) % 7;
 	let start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - back, 4) - off;
-	if (start > now) start -= 7 * DAY$65;
+	if (start > now) start -= 7 * DAY$66;
 	return [0, 1].map((k) => {
-		const s = start + k * 7 * DAY$65;
+		const s = start + k * 7 * DAY$66;
 		return {
-			...ev(gameId, "Memorial Arena", s, s + 6 * DAY$65 - 2 * HOUR$26 - 1e3, "⟦d.hi3Arena⟧ ⟦d.upTo|140 Crystals⟧", true, now),
+			...ev(gameId, "Memorial Arena", s, s + 6 * DAY$66 - 2 * HOUR$27 - 1e3, "⟦d.hi3Arena⟧ ⟦d.upTo|140 Crystals⟧", true, now),
 			items: [{
 				name: "Crystals",
 				amount: 140
@@ -21724,7 +21724,7 @@ function hi3MemorialArena(gameId, now = Date.now()) {
 * (wiki de Fandom, página "Artificial Somnambulism"). Las recompensas de Limbo Experiment se reinician con cada ciclo.
 */
 function r99Limbo(gameId, now = Date.now()) {
-	const off = 8 * HOUR$26;
+	const off = 8 * HOUR$27;
 	const at = (y, m, d) => Date.UTC(y, m, d, 5) - off;
 	const local = new Date(now + off);
 	const y = local.getUTCFullYear(), m = local.getUTCMonth();
@@ -21763,7 +21763,7 @@ function r99Limbo(gameId, now = Date.now()) {
 */
 function alExercise(gameId, now = Date.now()) {
 	const ref = Date.UTC(2024, 11, 16, 7);
-	const len = 14 * DAY$65;
+	const len = 14 * DAY$66;
 	const start = ref + Math.floor((now - ref) / len) * len;
 	return [0, 1].map((k) => {
 		const s = start + k * len;
@@ -21785,16 +21785,16 @@ function alExercise(gameId, now = Date.now()) {
 * diario del juego, 05:00 del servidor, con la hora de América (UTC-5), y se marca "≈".
 */
 function pgrPainCage(gameId, now = Date.now()) {
-	const off = -5 * HOUR$26;
+	const off = -5 * HOUR$27;
 	const local = new Date(now + off);
 	const back = (local.getUTCDay() - 1 + 7) % 7;
 	let start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - back, 5) - off;
-	if (start > now) start -= 7 * DAY$65;
+	if (start > now) start -= 7 * DAY$66;
 	return [0, 1].map((k) => {
-		const s = start + k * 7 * DAY$65;
+		const s = start + k * 7 * DAY$66;
 		const W = "https://static.wikitide.net/pgrwiki/thumb";
 		return {
-			...ev(gameId, "Phantom Pain Cage", s, s + 7 * DAY$65 - 1e3, "⟦d.pgrCage⟧ ⟦d.upTo|450 Black Cards⟧", true, now),
+			...ev(gameId, "Phantom Pain Cage", s, s + 7 * DAY$66 - 1e3, "⟦d.pgrCage⟧ ⟦d.upTo|450 Black Cards⟧", true, now),
 			image: "/icons/pgr-pain-cage.webp",
 			items: [
 				{
@@ -21825,12 +21825,12 @@ function pgrWarZone(gameId, now = Date.now()) {
 	const d = new Date(now);
 	const back = (d.getUTCDay() - 1 + 7) % 7;
 	let start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back, 7);
-	if (start > now) start -= 7 * DAY$65;
+	if (start > now) start -= 7 * DAY$66;
 	const W = "https://static.wikitide.net/pgrwiki/thumb";
 	return [0, 1].map((k) => {
-		const s = start + k * 7 * DAY$65;
+		const s = start + k * 7 * DAY$66;
 		return {
-			...ev(gameId, "War Zone", s, s + 6 * DAY$65 + 13 * HOUR$26 - 1e3, "⟦d.pgrWarZone⟧ ⟦d.upTo|600 Black Cards⟧", false, now),
+			...ev(gameId, "War Zone", s, s + 6 * DAY$66 + 13 * HOUR$27 - 1e3, "⟦d.pgrWarZone⟧ ⟦d.upTo|600 Black Cards⟧", false, now),
 			items: [{
 				name: "Black Card",
 				amount: 600,
@@ -21881,7 +21881,7 @@ var thumb$1 = (a) => sized(a.media_thumbnail_url ? a.media_thumbnail_url.startsW
 *  mantenimiento" = 00:00 UTC (el mantenimiento semanal empieza a las 00:00 UTC desde el 29/07, según su aviso oficial).
 *  Lo que no se puede fechar con seguridad se descarta en vez de inventarlo.
 */
-var DAY$64 = 864e5;
+var DAY$65 = 864e5;
 var BOARDS = {
 	announcements: 139238,
 	events: 139240,
@@ -22001,7 +22001,7 @@ function fromUpdate(gameId, lines, ends, fallbackImage) {
 	});
 	return out;
 }
-var MONTHS$32 = [
+var MONTHS$33 = [
 	"jan",
 	"feb",
 	"mar",
@@ -22031,10 +22031,10 @@ function fromEventPost(gameId, a) {
 	const w = /Event Period\s*[-:]\s*([A-Za-z]+)\.? (\d{1,2})\w* \([A-Za-z]{3}\)\s*[–—-]\s*([A-Za-z]+)\.? (\d{1,2})\w* \([A-Za-z]{3}\)\s*(\d{1,2}:\d{2})\s*\(UTC\)/i.exec(s);
 	const c = /Claim Period\s*[-:]\s*(\d{1,2})\/(\d{1,2})[^■※]*?(\d{1,2})\/(\d{1,2})\s*\([A-Za-z]{3}\)\s*(\d{1,2}:\d{2})/i.exec(s);
 	if (w) {
-		const sm = MONTHS$32.indexOf(w[1].slice(0, 3).toLowerCase()) + 1, em = MONTHS$32.indexOf(w[3].slice(0, 3).toLowerCase()) + 1;
+		const sm = MONTHS$33.indexOf(w[1].slice(0, 3).toLowerCase()) + 1, em = MONTHS$33.indexOf(w[3].slice(0, 3).toLowerCase()) + 1;
 		if (!sm || !em) return null;
 		start = utc$3(yearOf(sm, +w[2]), sm, +w[2], "00:00");
-		if (+start < posted && posted - +start < DAY$64) start = new Date(posted);
+		if (+start < posted && posted - +start < DAY$65) start = new Date(posted);
 		end = utc$3(yearOf(em, +w[4]) + (em < sm ? 1 : 0), em, +w[4], w[5]);
 		approx = true;
 		minor = true;
@@ -22069,7 +22069,7 @@ async function syncCznEvents(gameId) {
 	]);
 	if (upd.status === "rejected" && evs.status === "rejected") throw upd.reason;
 	const ends = ann.status === "fulfilled" ? maintenanceEnds$2(ann.value) : /* @__PURE__ */ new Map();
-	const from = Date.now() - 3 * DAY$64;
+	const from = Date.now() - 3 * DAY$65;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	const add = (e) => {
@@ -22078,7 +22078,7 @@ async function syncCznEvents(gameId) {
 		seen.add(key);
 		out.push(e);
 	};
-	if (upd.status === "fulfilled") for (const a of upd.value.filter((x) => Date.now() - x.create_datetime < 75 * DAY$64).slice(0, RECENT_UPDATES)) try {
+	if (upd.status === "fulfilled") for (const a of upd.value.filter((x) => Date.now() - x.create_datetime < 75 * DAY$65).slice(0, RECENT_UPDATES)) try {
 		for (const e of fromUpdate(gameId, await bodyLines(a.article_id), ends, thumb$1(a))) add(e);
 	} catch {}
 	if (evs.status === "fulfilled") for (const a of evs.value) {
@@ -22111,9 +22111,9 @@ async function syncCznEvents(gameId) {
 * Los formatos varían por juego, así que el lector es tolerante: busca rangos de fechas ("Period: Oct. 19, 2026 after maintenance – Nov. 09, 2026 19:59
 * (UTC-7)", "11/9 (Mon) 19:00 ~ 11/16 (Mon) 18:59 (UTC)", "2026/11/03 04:00 - 2026/11/10 02:59 (UTC-7)") y les pone el nombre más cercano.
 */
-var API$14 = "https://discord.com/api/v10/channels";
-var DAY$63 = 864e5;
-var MONTHS$31 = [
+var API$15 = "https://discord.com/api/v10/channels";
+var DAY$64 = 864e5;
+var MONTHS$32 = [
 	"jan",
 	"feb",
 	"mar",
@@ -22178,16 +22178,16 @@ function dateIn(s, year) {
 		...t
 	};
 	m = /([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/.exec(s);
-	if (m && MONTHS$31.includes(m[1].slice(0, 3).toLowerCase())) return {
+	if (m && MONTHS$32.includes(m[1].slice(0, 3).toLowerCase())) return {
 		y: m[3] ? +m[3] : year,
-		mo: MONTHS$31.indexOf(m[1].slice(0, 3).toLowerCase()),
+		mo: MONTHS$32.indexOf(m[1].slice(0, 3).toLowerCase()),
 		d: +m[2],
 		...t
 	};
 	m = /\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?(?:,?\s+(\d{4}))?\b/.exec(s);
-	if (m && MONTHS$31.includes(m[2].slice(0, 3).toLowerCase())) return {
+	if (m && MONTHS$32.includes(m[2].slice(0, 3).toLowerCase())) return {
 		y: m[3] ? +m[3] : year,
-		mo: MONTHS$31.indexOf(m[2].slice(0, 3).toLowerCase()),
+		mo: MONTHS$32.indexOf(m[2].slice(0, 3).toLowerCase()),
 		d: +m[1],
 		...t
 	};
@@ -22293,7 +22293,7 @@ function endingEvents(gameId, messages) {
 		const endAt = /EVENTS ENDING\**:?\**\s*<t:(\d{9,11})/i.exec(text)?.[1];
 		if (!endAt) continue;
 		const end = +endAt * 1e3;
-		if (end < now - 3 * DAY$63) continue;
+		if (end < now - 3 * DAY$64) continue;
 		const start = starts.filter((s) => s < end).sort((a, b) => b - a)[0] ?? +new Date(m.timestamp);
 		const sec = /\*\*Limited[- ]Time Events\*\*([\s\S]*?)(?:⸻|$)/i.exec(text)?.[1] ?? "";
 		for (const line of sec.split("\n")) {
@@ -22419,7 +22419,7 @@ function rangeIn(line, year, fallbackZone, postedAt, hours) {
 		const start = def(a, 0, 0, hours?.start);
 		return {
 			start,
-			end: start + +lasts[2] * DAY$63 - 1e3,
+			end: start + +lasts[2] * DAY$64 - 1e3,
 			afterMaint: after ? `${a.y}-${a.mo}-${a.d}` : null,
 			approx: !after && a.h === void 0
 		};
@@ -22432,7 +22432,7 @@ function rangeIn(line, year, fallbackZone, postedAt, hours) {
 		const b = dateIn(only[1], new Date(postedAt).getUTCFullYear());
 		if (!b) return null;
 		let end = Date.UTC(b.y, b.mo, b.d, (b.h ?? 23) - zone, b.mi ?? 59) + (b.h === void 0 ? 59e3 : 0);
-		if (end < postedAt - 30 * DAY$63 && !/\d{4}/.test(only[1])) end = Date.UTC(b.y + 1, b.mo, b.d, (b.h ?? 23) - zone, b.mi ?? 59);
+		if (end < postedAt - 30 * DAY$64 && !/\d{4}/.test(only[1])) end = Date.UTC(b.y + 1, b.mo, b.d, (b.h ?? 23) - zone, b.mi ?? 59);
 		return end > postedAt ? {
 			start: postedAt,
 			end,
@@ -22448,7 +22448,7 @@ function rangeIn(line, year, fallbackZone, postedAt, hours) {
 		const start = def(a, 0, 0, hours?.start);
 		return {
 			start,
-			end: start + 42 * DAY$63,
+			end: start + 42 * DAY$64,
 			afterMaint: after ? `${a.y}-${a.mo}-${a.d}` : null,
 			approx: !after && a.h === void 0,
 			open: true
@@ -22686,7 +22686,7 @@ function bracketRewards$1(section) {
 async function discordMessages(gameId) {
 	const channel = discordChannel(gameId);
 	if (!channel) return [];
-	const res = await fetch(viaProxy(`${API$14}/${channel}/messages?limit=100`));
+	const res = await fetch(viaProxy(`${API$15}/${channel}/messages?limit=100`));
 	if (!res.ok) throw new Error(`discord ${gameId} → HTTP ${res.status}`);
 	const messages = await res.json();
 	if (!Array.isArray(messages)) throw new Error("discord: respuesta inesperada");
@@ -22749,18 +22749,18 @@ function announcedBanners(gameId, msgs, dated, now) {
 	const out = [];
 	const low = (s) => s.toLowerCase();
 	for (const { text, at, image } of msgs) {
-		if (now - at > 21 * DAY$63) continue;
+		if (now - at > 21 * DAY$64) continue;
 		for (const x of text.replace(/[*_`]/g, "").matchAll(ANNOUNCED)) {
 			const name = x[1].trim().replace(/\bIchgo\b/, "Ichigo");
 			if ([...dated, ...out].some((e) => e.kind === "banner" && (low(e.title).includes(low(name)) || e.featured.some((f) => low(f.name) === low(name))))) continue;
 			const wd = BANNER_WEEKDAY[gameId], [h, mi] = DAY_HOURS[gameId]?.start ?? [0, 0];
-			let start = at + 7 * DAY$63;
+			let start = at + 7 * DAY$64;
 			if (wd !== void 0) {
 				const d = new Date(at);
 				start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, mi);
-				while (start <= at || new Date(start).getUTCDay() !== wd) start += DAY$63;
+				while (start <= at || new Date(start).getUTCDay() !== wd) start += DAY$64;
 			}
-			const end = start + 14 * DAY$63 - 1e3;
+			const end = start + 14 * DAY$64 - 1e3;
 			if (end < now) continue;
 			out.push({
 				id: `${gameId}:banner:dc:upcoming:${name}`,
@@ -22825,7 +22825,7 @@ function parseNotices(gameId, messages) {
 			break;
 		}
 	}
-	const now = Date.now(), from = now - 3 * DAY$63, to = now + 120 * DAY$63;
+	const now = Date.now(), from = now - 3 * DAY$64, to = now + 120 * DAY$64;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	for (const m of messages) {
@@ -22901,7 +22901,7 @@ function parseNotices(gameId, messages) {
 					start = maintAt.get(r.afterMaint) ?? start;
 				}
 			}
-			if (!(r.end > start) || r.end < from || start > to || r.end - start > 150 * DAY$63) continue;
+			if (!(r.end > start) || r.end < from || start > to || r.end - start > 150 * DAY$64) continue;
 			const ctx = [
 				name,
 				bannerName ? "banner" : "",
@@ -22977,8 +22977,8 @@ function parseNotices(gameId, messages) {
 		}
 	}
 	const exactOver = (a, b) => !a.precision && b.precision === "approx";
-	const twins = out.filter((e, i) => e.kind === "banner" && out.some((o, j) => j !== i && o.kind === "banner" && o.title === e.title && Math.abs(Date.parse(o.end) - Date.parse(e.end)) <= DAY$63 && (exactOver(o, e) || !exactOver(e, o) && j < i)));
-	const costumeTwin = (e) => e.kind === "event" && !!e.minor && out.some((o) => o.kind === "banner" && o.title === e.title && Math.abs(Date.parse(o.start) - Date.parse(e.start)) <= DAY$63);
+	const twins = out.filter((e, i) => e.kind === "banner" && out.some((o, j) => j !== i && o.kind === "banner" && o.title === e.title && Math.abs(Date.parse(o.end) - Date.parse(e.end)) <= DAY$64 && (exactOver(o, e) || !exactOver(e, o) && j < i)));
+	const costumeTwin = (e) => e.kind === "event" && !!e.minor && out.some((o) => o.kind === "banner" && o.title === e.title && Math.abs(Date.parse(o.start) - Date.parse(e.start)) <= DAY$64);
 	const events = out.filter((e) => !twins.includes(e) && !costumeTwin(e));
 	events.push(...announcedBanners(gameId, messages.map((m) => ({
 		text: textOf(m),
@@ -23008,7 +23008,7 @@ function codesFrom(msgs) {
 		if (/\b(?:old\s+)?(?:coupons?|codes?)\s+(?:will\s+)?expire\b/i.test(full)) continue;
 		const gifts = [...text.matchAll(/\bgift\s*[:：]\s*`?([A-Z0-9]{8,16})`?/gi)].map((m) => m[1]).filter((c) => /\d/.test(c) && /[A-Z]/.test(c));
 		const named = /\bcodes?\b/i.test(text);
-		if (Date.now() - at > 45 * DAY$63 || !named && !gifts.length || /\b(expired|no longer valid)\b/i.test(text)) continue;
+		if (Date.now() - at > 45 * DAY$64 || !named && !gifts.length || /\b(expired|no longer valid)\b/i.test(text)) continue;
 		const found = new Set(gifts);
 		if (named) {
 			for (const m of text.matchAll(/\bcodes?\b[^\n:：-]{0,30}[:：-]\s*`?([A-Za-z0-9]{5,24})`?/gi)) if (/^[A-Z0-9]+$/.test(m[1]) || /\d/.test(m[1])) found.add(m[1]);
@@ -23021,7 +23021,7 @@ function codesFrom(msgs) {
 		const rewards = [...text.matchAll(/([A-Z][A-Za-z' ]{2,40}?)\s*[x×]\s?(\d(?:[\d,.]*\d)?\s*[kK]?)/g)].map((m) => `${clean$13(m[1]).replace(/^.*\b(?:for|get|obtain|receive|claim|rewards?:?)\s+/i, "")} ×${m[2].trim()}`);
 		const until = /(?:valid until|until|expires?(?: on)?|expiration(?: date)?)\s*:?\s*([A-Za-z]{3,9}\.? \d{1,2}(?:,? \d{4})?|\d{4}[/-]\d{1,2}[/-]\d{1,2})/i.exec(text)?.[1] ?? /validity\s*:[^\n]*?[~～]\s*(?:\d{1,2}:\d{2},?\s*)?([A-Za-z]{3,9}\.? \d{1,2})/i.exec(text)?.[1];
 		const untilAt = until ? Date.parse(/\d{4}/.test(until) ? until.replace(/\//g, "-") : `${until.replace(".", "")} ${new Date(at).getUTCFullYear()}`) : NaN;
-		if (untilAt && untilAt + DAY$63 < Date.now()) continue;
+		if (untilAt && untilAt + DAY$64 < Date.now()) continue;
 		for (const code of found) {
 			if (out.some((c) => c.code.toUpperCase() === code.toUpperCase()) || /^(?:code|codes)$/i.test(code)) continue;
 			out.push({
@@ -23044,10 +23044,10 @@ function codesFrom(msgs) {
 *  - Modos con subpágina fechada (cambios recientes) y héroes anunciados (`type = Upcoming`): ver `datedModes` y `upcomingHeroes`.
 * 5–6 consultas por ciclo (caché de 12 h en el proxy).
 */
-var API$13 = "https://afk-journey.fandom.com/api.php";
-var DAY$62 = 864e5;
+var API$14 = "https://afk-journey.fandom.com/api.php";
+var DAY$63 = 864e5;
 async function query$1(params) {
-	const res = await fetch(viaProxy(`${API$13}?${new URLSearchParams({
+	const res = await fetch(viaProxy(`${API$14}?${new URLSearchParams({
 		...params,
 		format: "json",
 		formatversion: "2",
@@ -23097,13 +23097,13 @@ async function events$4(gameId) {
 		piprop: "thumbnail",
 		pithumbsize: "480"
 	});
-	const now = Date.now(), from = now - 3 * DAY$62, to = now + 120 * DAY$62;
+	const now = Date.now(), from = now - 3 * DAY$63, to = now + 120 * DAY$63;
 	const out = [];
 	for (const p of j.query?.pages ?? []) {
 		const text = content$2(p);
 		if (!/\{\{\s*Event Infobox/i.test(text)) continue;
 		const s = at$7(field$1(text, "time_start")), e = at$7(field$1(text, "time_end"));
-		if (isNaN(s) || isNaN(e) || e <= s || e < from || s > to || e - s > 150 * DAY$62) continue;
+		if (isNaN(s) || isNaN(e) || e <= s || e < from || s > to || e - s > 150 * DAY$63) continue;
 		const name = field$1(text, "name") || p.title.replace(/\/\d{4}-\d\d-\d\d$/, "");
 		const groups = [field$1(text, "group"), field$1(text, "group2")].filter(Boolean);
 		const kind = /\/\d{4}-\d\d-\d\d$/.test(p.title) && groups.some((g) => /Guild|Strategy/i.test(g)) ? "challenge" : "event";
@@ -23143,7 +23143,7 @@ async function datedModes(gameId, known) {
 	const now = Date.now();
 	const titles = [...new Set((rc.query?.recentchanges ?? []).map((r) => r.title))].filter((t) => {
 		const m = /^(.+)\/(\d{4}-\d\d-\d\d)$/.exec(t);
-		return !!m && !/^Rate Up/i.test(m[1]) && !known.has(t) && Date.parse(m[2]) > now - 40 * DAY$62;
+		return !!m && !/^Rate Up/i.test(m[1]) && !known.has(t) && Date.parse(m[2]) > now - 40 * DAY$63;
 	}).slice(0, 50);
 	if (!titles.length) return [];
 	const j = await query$1({
@@ -23161,7 +23161,7 @@ async function datedModes(gameId, known) {
 		const mode = /\{\{\s*Battle Mode Infobox/i.test(text);
 		if (!mode && !/\{\{\s*Event Infobox/i.test(text)) continue;
 		const s = at$7(field$1(text, "time_start")), e = at$7(field$1(text, "time_end"));
-		if (isNaN(s) || isNaN(e) || e <= s || e < now - 3 * DAY$62 || s > now + 120 * DAY$62 || e - s > 150 * DAY$62) continue;
+		if (isNaN(s) || isNaN(e) || e <= s || e < now - 3 * DAY$63 || s > now + 120 * DAY$63 || e - s > 150 * DAY$63) continue;
 		const base = p.title.replace(/\/\d{4}-\d\d-\d\d$/, "");
 		const own = field$1(text, mode ? "title" : "name");
 		const name = own && own !== base ? `${base}: ${own}` : base;
@@ -23208,7 +23208,7 @@ async function upcomingHeroes(gameId) {
 		const text = content$2(p);
 		if (!/\{\{\s*Character Infobox/i.test(text) || !/^upcoming$/i.test(field$1(text, "type"))) continue;
 		const s = at$7(field$1(text, "release_date"));
-		if (isNaN(s) || s < now - 3 * DAY$62 || s > now + 60 * DAY$62) continue;
+		if (isNaN(s) || s < now - 3 * DAY$63 || s > now + 60 * DAY$63) continue;
 		const name = field$1(text, "name") || p.title;
 		out.push({
 			id: `${gameId}:banner:upcoming:${name}`,
@@ -23217,7 +23217,7 @@ async function upcomingHeroes(gameId) {
 			title: name,
 			description: "⟦d.afkTeased⟧",
 			start: new Date(s).toISOString(),
-			end: (/* @__PURE__ */ new Date(s + 21 * DAY$62 - 6e4)).toISOString(),
+			end: (/* @__PURE__ */ new Date(s + 21 * DAY$63 - 6e4)).toISOString(),
 			items: [],
 			pulls: 0,
 			source: "api",
@@ -23254,7 +23254,7 @@ async function banners$5(gameId) {
 		const text = content$2(p);
 		const s = at$7(field$1(text, "time_start")), e = at$7(field$1(text, "time_end"));
 		const heroes = field$1(text, "hero").split(";").map((h) => h.trim()).filter(Boolean);
-		if (!heroes.length || isNaN(s) || isNaN(e) || e <= s || e < now - 3 * DAY$62) continue;
+		if (!heroes.length || isNaN(s) || isNaN(e) || e <= s || e < now - 3 * DAY$63) continue;
 		const ret = /return/i.test(field$1(text, "type")) || /Rate Up Return/.test(p.title);
 		rows.push({
 			p,
@@ -23356,10 +23356,10 @@ async function syncAfkJourney(gameId) {
 *  - "Notice of Live Update on October 29 (UTC)": eventos menores con fechas explícitas.
 * "After the X maintenance" = fin de ese mantenimiento; "before the X maintenance" = su inicio (siempre 23:50 UTC si aún no hay aviso).
 */
-var API$12 = "https://webapi.browndust2.com/api/notices";
+var API$13 = "https://webapi.browndust2.com/api/notices";
 var LOCALE = "en-us";
-var DAY$61 = 864e5;
-var MONTHS$30 = [
+var DAY$62 = 864e5;
+var MONTHS$31 = [
 	"january",
 	"february",
 	"march",
@@ -23381,7 +23381,7 @@ var RELEVANT = /Events after the .+ Update|Contents Schedule after|Routine Maint
 /** Cupones de canje ("🎁 November 2026 Coupon", "🌝Full Moon Coupon"); no los descuentos de la tienda web. */
 var COUPON = /Coupon/i;
 var NOT_COUPON$1 = /Web ?Shop|Webstore|Web Store|Discount|Withdrawal|Collab|Restriction/i;
-var monthIdx = (s) => MONTHS$30.findIndex((m) => m.startsWith(s.toLowerCase().slice(0, 3)));
+var monthIdx = (s) => MONTHS$31.findIndex((m) => m.startsWith(s.toLowerCase().slice(0, 3)));
 /** Año de una fecha sin año ("November 18") a partir de la fecha del aviso: si cae >6 meses antes, es del año siguiente. */
 function yearFor(mo, ref) {
 	const y = ref.getUTCFullYear();
@@ -23440,7 +23440,7 @@ function point$2(s, ref, m, side) {
 		const known = (after ? m.end : m.start).get(day);
 		if (known !== void 0) return [known, false];
 		const d = +new Date(day);
-		return [after ? d + DAY$61 + (MAINT_END_NEXT_DAY[0] * 60 + MAINT_END_NEXT_DAY[1]) * 6e4 : d + (MAINT_START$1[0] * 60 + MAINT_START$1[1]) * 6e4, after || side === "start"];
+		return [after ? d + DAY$62 + (MAINT_END_NEXT_DAY[0] * 60 + MAINT_END_NEXT_DAY[1]) * 6e4 : d + (MAINT_START$1[0] * 60 + MAINT_START$1[1]) * 6e4, after || side === "start"];
 	}
 	return [explicit(s, ref), false];
 }
@@ -23456,7 +23456,7 @@ var CHALLENGE$12 = /Colosseum|Tower of Salvation|Mirror War|Guild Raid|Arena|Tar
 function parseNotice(gameId, n, m, out, seen, pickups, art) {
 	const ref = new Date(n.publishedAt);
 	const ls = lines$5(n);
-	const now = Date.now(), from = now - 3 * DAY$61, to = now + 120 * DAY$61;
+	const now = Date.now(), from = now - 3 * DAY$62, to = now + 120 * DAY$62;
 	let section = "", img, pickup = "", usedSection = false;
 	/** Evento de la sección actual: su imagen suele venir después del periodo. */
 	let current;
@@ -23464,7 +23464,7 @@ function parseNotice(gameId, n, m, out, seen, pickups, art) {
 	let costume = "";
 	const push = (kind, title, a, b, extra = {}) => {
 		const [start, s1] = point$2(a, ref, m, "start"), [end, e1] = point$2(b, ref, m, "end");
-		if (isNaN(start) || isNaN(end) || end <= start || end < from || start > to || end - start > 150 * DAY$61) return;
+		if (isNaN(start) || isNaN(end) || end <= start || end < from || start > to || end - start > 150 * DAY$62) return;
 		const id = `${gameId}:${kind}:${title.toLowerCase()}:${new Date(start).toISOString().slice(0, 10)}`;
 		if (seen.has(id)) return;
 		seen.add(id);
@@ -23628,7 +23628,7 @@ function readCoupon(n) {
 	if (!code) return null;
 	const endTxt = /(?:Redemption Period|Expiry Date|Valid Until|Period)\s*:[^\n]*?(?:[-–]|Until)\s*([A-Z][a-z]+\.? \d{1,2},?\s*(?:\d{4},?\s*)?\d{1,2}:\d{2}(?:\s*[AP]M)?)/i.exec(text)?.[1];
 	const end = endTxt ? explicit(endTxt, ref) : NaN;
-	if ((isNaN(end) ? +ref + 31 * DAY$61 : end) < Date.now()) return null;
+	if ((isNaN(end) ? +ref + 31 * DAY$62 : end) < Date.now()) return null;
 	return {
 		code,
 		rewards: [/Rewards?\s*:\s*([^\n]+)/i.exec(text)?.[1]?.trim(), isNaN(end) ? void 0 : `Until ${new Date(end).toUTCString().slice(5, 16)} (UTC)`].filter((x) => !!x)
@@ -23642,7 +23642,7 @@ function readCoupon(n) {
 *  - El resto de secciones → los eventos y rotatorios cuyo nombre empieza igual ("Golden Colosseum · Trial Season 50", "Guild Raid · Boss Defense").
 */
 async function withDevNotesArt(items, out) {
-	const devs = items.filter((i) => /Developer Notes/i.test(i.subject) && Date.now() - Date.parse(i.publishedAt) < 70 * DAY$61).slice(0, 2);
+	const devs = items.filter((i) => /Developer Notes/i.test(i.subject) && Date.now() - Date.parse(i.publishedAt) < 70 * DAY$62).slice(0, 2);
 	if (!devs.length || out.every((e) => e.image)) return;
 	const sections = /* @__PURE__ */ new Map();
 	let season;
@@ -23693,16 +23693,16 @@ async function get$11(url) {
 	if (!res.ok) throw new Error(`browndust2 → HTTP ${res.status}`);
 	return res.json();
 }
-var notice = (id) => get$11(`${API$12}/${id}?${new URLSearchParams({ locale: LOCALE })}`);
+var notice = (id) => get$11(`${API$13}/${id}?${new URLSearchParams({ locale: LOCALE })}`);
 async function syncBd2(gameId) {
-	const items = (await get$11(`${API$12}?${new URLSearchParams({
+	const items = (await get$11(`${API$13}?${new URLSearchParams({
 		locale: LOCALE,
 		page: "0",
 		limit: "50"
 	})}`)).items ?? [];
 	if (!items.length) throw new Error("browndust2: lista de avisos vacía");
 	if (items.filter((i) => /Contents Schedule after/i.test(i.subject)).length < 2) {
-		const more = await get$11(`${API$12}?${new URLSearchParams({
+		const more = await get$11(`${API$13}?${new URLSearchParams({
 			locale: LOCALE,
 			page: "1",
 			limit: "50"
@@ -23767,10 +23767,10 @@ async function syncBd2(gameId) {
 * (canal "infinitynikki" de DISCORD_CHANNELS: #game-news y #redeem-codes del Discord oficial), que manda sobre la wiki.
 * La web oficial (chaos.infoldgames.com) firma sus peticiones con una clave: no se usa. 4 consultas por ciclo (caché de 12 h).
 */
-var API$11 = "https://infinity-nikki.fandom.com/api.php";
-var DAY$60 = 864e5;
+var API$12 = "https://infinity-nikki.fandom.com/api.php";
+var DAY$61 = 864e5;
 async function query(params) {
-	const res = await fetch(viaProxy(`${API$11}?${new URLSearchParams({
+	const res = await fetch(viaProxy(`${API$12}?${new URLSearchParams({
 		...params,
 		format: "json",
 		formatversion: "2",
@@ -23814,13 +23814,13 @@ async function events$3(gameId) {
 		piprop: "thumbnail",
 		pithumbsize: "480"
 	});
-	const now = Date.now(), from = now - 3 * DAY$60, to = now + 120 * DAY$60;
+	const now = Date.now(), from = now - 3 * DAY$61, to = now + 120 * DAY$61;
 	const out = [];
 	for (const p of j.query?.pages ?? []) {
 		const text = content$1(p);
 		if (!/\{\{\s*Event Infobox/i.test(text)) continue;
 		const s = at$6(field(text, "time_start"), field(text, "time_start_offset")), e = at$6(field(text, "time_end"), field(text, "time_end_offset"));
-		if (isNaN(s) || isNaN(e) || e <= s || e < from || s > to || e - s > 150 * DAY$60) continue;
+		if (isNaN(s) || isNaN(e) || e <= s || e < from || s > to || e - s > 150 * DAY$61) continue;
 		const name = field(text, "title") || p.title.replace(/\s*\((Event)\)$/, "").replace(/\/\d{4}-\d\d-\d\d$/, "");
 		const type = field(text, "type");
 		const r = rewards(text);
@@ -23861,7 +23861,7 @@ async function banners$4(gameId) {
 	for (const p of j.query?.pages ?? []) {
 		const text = content$1(p);
 		const s = at$6(field(text, "time_start"), field(text, "time_start_offset")), e = at$6(field(text, "time_end"), field(text, "time_end_offset"));
-		if (isNaN(s) || isNaN(e) || e <= s || e < now - 3 * DAY$60 || /^perm/i.test(field(text, "duration"))) continue;
+		if (isNaN(s) || isNaN(e) || e <= s || e < now - 3 * DAY$61 || /^perm/i.test(field(text, "duration"))) continue;
 		const name = p.title.replace(/\/\d{4}-\d\d-\d\d$/, "");
 		out.push({
 			id: `${gameId}:banner:${p.title}`,
@@ -23932,7 +23932,7 @@ async function syncInfinityNikki(gameId) {
 *    el aviso "Maintenance Notice (Completed)" del tablón de mantenimientos (hora exacta de fin); si aún no existe, se estima y se marca "≈".
 *    Lo que no se puede fechar con seguridad se descarta en vez de inventarlo.
 */
-var DAY$59 = 864e5;
+var DAY$60 = 864e5;
 var BANNERS$1 = "https://bannerhistory.app/en/e7-pickup-history";
 /** Hora (UTC) a la que se supone terminado un mantenimiento cuyo aviso de cierre aún no existe. */
 var FALLBACK_MAINTENANCE_END = "09:00";
@@ -23973,7 +23973,7 @@ async function syncBanners(gameId) {
 	if (!res.ok) throw new Error(`bannerhistory → HTTP ${res.status}`);
 	const list = arrayAfter(flightData(await res.text()), "\"banners\":");
 	if (!list?.length) throw new Error("bannerhistory: no se encontraron banners");
-	const from = Date.now() - 3 * DAY$59;
+	const from = Date.now() - 3 * DAY$60;
 	const out = [];
 	for (const b of list) {
 		const s = +new Date(b.startUtc), e = +new Date(b.endUtc);
@@ -24070,7 +24070,7 @@ function tableRewards(lines) {
 	return [...sum].map(([n, q]) => `${n} x${q}`);
 }
 async function syncEvents(gameId, list, ends) {
-	const from = Date.now() - 3 * DAY$59;
+	const from = Date.now() - 3 * DAY$60;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	let details = 0;
@@ -24078,7 +24078,7 @@ async function syncEvents(gameId, list, ends) {
 		if (NOT_AN_EVENT.test(a.title)) continue;
 		let text = a.summary ?? "";
 		let p = period$1(text, a.create_datetime, ends);
-		if (!p && details < MAX_DETAILS && Date.now() - a.create_datetime < 100 * DAY$59) {
+		if (!p && details < MAX_DETAILS && Date.now() - a.create_datetime < 100 * DAY$60) {
 			details++;
 			try {
 				text = await bodyText(a.article_id);
@@ -24130,7 +24130,7 @@ async function syncEvents(gameId, list, ends) {
 * "New 5★ Hero, <nombre>" seguido del periodo de su invocación.
 */
 async function syncNewHeroes(gameId, list, ends, known) {
-	const from = Date.now() - 3 * DAY$59;
+	const from = Date.now() - 3 * DAY$60;
 	const out = [];
 	for (const a of list.filter((x) => /Update Content/i.test(x.title)).slice(0, 2)) {
 		let lines;
@@ -24147,7 +24147,7 @@ async function syncNewHeroes(gameId, list, ends, known) {
 			const p = period$1(after.filter((l) => !l.startsWith("@@IMG ")).join("\n"), a.create_datetime, ends);
 			if (!p || +p.end < from) return;
 			const nk = name.toLowerCase();
-			if ([...known, ...out].some((b) => b.kind === "banner" && Math.abs(+new Date(b.start) - +p.start) <= 3 * DAY$59 && b.featured.some((f) => {
+			if ([...known, ...out].some((b) => b.kind === "banner" && Math.abs(+new Date(b.start) - +p.start) <= 3 * DAY$60 && b.featured.some((f) => {
 				const fk = f.name.toLowerCase();
 				return fk.includes(nk) || nk.includes(fk);
 			}))) return;
@@ -24236,9 +24236,9 @@ async function syncEpic7(gameId) {
 * en los tres, aviso oficial). La app usa el de América, el más cercano a su público: inicio 10:00 y fin 05:00 (UTC-5).
 */
 var SITE$5 = "https://game8.co/games/Duet-Night-Abyss/archives";
-var HOUR$25 = 36e5;
-var DAY$58 = 24 * HOUR$25;
-var MONTHS$29 = [
+var HOUR$26 = 36e5;
+var DAY$59 = 24 * HOUR$26;
+var MONTHS$30 = [
 	"january",
 	"february",
 	"march",
@@ -24257,7 +24257,7 @@ var at$5 = (y, m, d, h) => Date.UTC(y, m, d, h - -5);
 /** "November 10 – December 21, 2026", "October 20, 2026 – November 22, 2026" → [inicio, fin] (ms, hora de América); null sin fin. */
 function dnaRange(s) {
 	const found = [...s.matchAll(/([A-Z][a-z]+)\.? (\d{1,2})(?:(?:st|nd|rd|th)?,? (\d{4}))?/g)].map((m) => ({
-		m: MONTHS$29.indexOf(m[1].toLowerCase()),
+		m: MONTHS$30.indexOf(m[1].toLowerCase()),
 		d: +m[2],
 		y: m[3] ? +m[3] : NaN
 	})).filter((x) => x.m >= 0);
@@ -24279,7 +24279,7 @@ var imgOf$3 = (el) => {
 /** Eventos vigentes y próximos (tablas "Event | Schedule & Summary"); la tabla de pasados y la de permanentes no traen dos fechas útiles. */
 async function events$2(gameId) {
 	const doc = await page$8("559948");
-	const from = Date.now() - 3 * DAY$58, to = Date.now() + 120 * DAY$58;
+	const from = Date.now() - 3 * DAY$59, to = Date.now() + 120 * DAY$59;
 	const out = [];
 	for (const tr of doc.querySelectorAll("table tr")) {
 		const cells = [...tr.children].filter((c) => /^T[DH]$/i.test(c.tagName));
@@ -24292,7 +24292,7 @@ async function events$2(gameId) {
 		const r = ranges.find((x) => x[1] > from) ?? ranges[0];
 		if (!r) continue;
 		const [start, end] = r;
-		if (!(end > start) || end < from || start > to || end - start > 150 * DAY$58) continue;
+		if (!(end > start) || end < from || start > to || end - start > 150 * DAY$59) continue;
 		const summary = info.replace(/^.*?\d{4}\s*/, "").trim();
 		out.push({
 			id: `${gameId}:event:g8:${name}:${new Date(start).toISOString().slice(0, 10)}`,
@@ -24318,7 +24318,7 @@ async function events$2(gameId) {
 function ggRange(s) {
 	const m = /(\d{1,2}) ([A-Z][a-z]+)(?: (\d{4}))? to (\d{1,2}) ([A-Z][a-z]+) (\d{4})/.exec(s);
 	if (!m) return null;
-	const am = MONTHS$29.indexOf(m[2].toLowerCase()), bm = MONTHS$29.indexOf(m[5].toLowerCase());
+	const am = MONTHS$30.indexOf(m[2].toLowerCase()), bm = MONTHS$30.indexOf(m[5].toLowerCase());
 	if (am < 0 || bm < 0) return null;
 	const by = +m[6];
 	return [at$5(m[3] ? +m[3] : am > bm ? by - 1 : by, am, +m[1], 10), at$5(by, bm, +m[4], 5)];
@@ -24334,7 +24334,7 @@ function ggEvents(gameId, doc, now = Date.now()) {
 		const spans = [...li.children];
 		const name = text$17(spans[0]);
 		const r = /^Dates\s*:/i.test(text$17(spans[1])) ? ggRange(text$17(spans[1])) : null;
-		if (!name || !r || r[1] < now - 3 * DAY$58 || !(r[1] > r[0]) || r[1] - r[0] > 150 * DAY$58) continue;
+		if (!name || !r || r[1] < now - 3 * DAY$59 || !(r[1] > r[0]) || r[1] - r[0] > 150 * DAY$59) continue;
 		out.push({
 			id: `${gameId}:event:gg:${name}:${new Date(r[0]).toISOString().slice(0, 10)}`,
 			gameId,
@@ -24367,7 +24367,7 @@ async function ggList(gameId) {
 function withGg(g8, gg) {
 	const k = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 	const same = (a, b) => k(a) === k(b) || k(a).startsWith(k(b)) || k(b).startsWith(k(a));
-	return [...g8, ...gg.filter((e) => !/^immersive theatre$/i.test(e.title) && !g8.some((o) => o.kind === "event" && same(o.title, e.title) && Math.abs(Date.parse(o.end) - Date.parse(e.end)) <= 2 * DAY$58))];
+	return [...g8, ...gg.filter((e) => !/^immersive theatre$/i.test(e.title) && !g8.some((o) => o.kind === "event" && same(o.title, e.title) && Math.abs(Date.parse(o.end) - Date.parse(e.end)) <= 2 * DAY$59))];
 }
 /** Banners Myriad limitados (cosméticos) y la versión en que salieron. */
 async function banners$3(gameId) {
@@ -24405,8 +24405,8 @@ async function banners$3(gameId) {
 	for (const b of parsed) {
 		if (b.s === void 0) continue;
 		const e = b.e ?? parsed.find((o) => o.e && o.s === b.s)?.e;
-		const end = e ?? b.s + 41 * DAY$58 - 5 * HOUR$25;
-		if (end < now - 3 * DAY$58) continue;
+		const end = e ?? b.s + 41 * DAY$59 - 5 * HOUR$26;
+		if (end < now - 3 * DAY$59) continue;
 		const skin = /\bskin for [^,.]+? called ([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim() ?? /'s skin,\s+([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim() ?? /Skin Drops\s+(.+?)(?=\s+\S+(?:\s+\S+)*\s+Banner and\b|$)/.exec(b.info)?.[1]?.trim();
 		const owner = /skin for ([A-Z][\w:' ]+?) called/.exec(b.info)?.[1] ?? /features ([A-Z][\w:' ]+?)'s skin/.exec(b.info)?.[1];
 		out.push({
@@ -24451,9 +24451,9 @@ async function banners$3(gameId) {
 */
 function dnaTheatre(gameId, now = Date.now()) {
 	const anchor = at$5(2026, 9, 20, 10);
-	const k = Math.floor((now - anchor) / (28 * DAY$58));
+	const k = Math.floor((now - anchor) / (28 * DAY$59));
 	return [k, k + 1].map((i) => {
-		const s = anchor + i * 28 * DAY$58;
+		const s = anchor + i * 28 * DAY$59;
 		return {
 			id: `${gameId}:challenge:cycle:Immersive Theatre:${new Date(s).toISOString().slice(0, 10)}`,
 			gameId,
@@ -24461,7 +24461,7 @@ function dnaTheatre(gameId, now = Date.now()) {
 			title: "Immersive Theatre",
 			description: "⟦d.dnaTheatre⟧",
 			start: new Date(s).toISOString(),
-			end: (/* @__PURE__ */ new Date(s + 28 * DAY$58 - 5 * HOUR$25 - 1e3)).toISOString(),
+			end: (/* @__PURE__ */ new Date(s + 28 * DAY$59 - 5 * HOUR$26 - 1e3)).toISOString(),
 			items: [{
 				name: "Secret Letter Clue",
 				amount: 280
@@ -24507,8 +24507,8 @@ async function syncDna(gameId) {
 * 2 páginas de lootandwaifus por ciclo (caché de 1 h en el proxy, 3 s entre peticiones).
 */
 var LOOT$1 = "https://lootandwaifus.com";
-var DAY$57 = 864e5;
-var MONTHS$28 = [
+var DAY$58 = 864e5;
+var MONTHS$29 = [
 	"jan",
 	"feb",
 	"mar",
@@ -24522,7 +24522,7 @@ var MONTHS$28 = [
 	"nov",
 	"dec"
 ];
-var monthOf$1 = (s) => MONTHS$28.indexOf(s.slice(0, 3).toLowerCase());
+var monthOf$1 = (s) => MONTHS$29.indexOf(s.slice(0, 3).toLowerCase());
 var text$16 = (el) => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 async function page$7(path) {
 	const res = await fetch(viaProxy(`${LOOT$1}${path}`));
@@ -24537,7 +24537,7 @@ function trickcalRange(s) {
 }
 async function banners$2(gameId) {
 	const doc = await page$7("/trickcal-chibi-go-banner-history/");
-	const from = Date.now() - 3 * DAY$57, to = Date.now() + 120 * DAY$57;
+	const from = Date.now() - 3 * DAY$58, to = Date.now() + 120 * DAY$58;
 	const out = [];
 	doc.querySelectorAll(".bh-list[data-server=\"GLOBAL\"] .bh-row").forEach((row) => {
 		const name = text$16(row.querySelector("h3"));
@@ -24616,7 +24616,7 @@ async function syncTrickcalNews(gameId) {
 		const y = m[1] ? +m[1] : new Date(at(n.publish_time)).getUTCFullYear();
 		return Date.UTC(y, +m[2] - 1, +m[3]);
 	};
-	const wanted = list.filter((n) => /event notice|update|maintenance/i.test(n.title) && Date.now() - titled(n) < 40 * DAY$57).sort((a, b) => titled(b) - titled(a)).slice(0, 3);
+	const wanted = list.filter((n) => /event notice|update|maintenance/i.test(n.title) && Date.now() - titled(n) < 40 * DAY$58).sort((a, b) => titled(b) - titled(a)).slice(0, 3);
 	const messages = [];
 	for (const n of wanted) {
 		const html = (await fetch(viaProxy(`${BILI}/detail?${BILI_Q}&news_id=${n.news_id}`)).then((r) => r.ok ? r.json() : null).catch(() => null))?.data?.content ?? "";
@@ -24691,7 +24691,7 @@ function trickcalNotice(gameId, text, posted) {
 		const r = rangeIn(line, year, 9);
 		if (r) cur.r = r;
 	}
-	const now = Date.now(), from = now - 3 * DAY$57, to = now + 120 * DAY$57;
+	const now = Date.now(), from = now - 3 * DAY$58, to = now + 120 * DAY$58;
 	const out = [];
 	for (const p of parts) {
 		const apostle = /apostle|recruit/i.test(p.raw) && !/card|selection/i.test(p.raw);
@@ -24761,8 +24761,8 @@ async function syncTrickcal(gameId) {
 * 3 consultas a la wiki por ciclo (caché de 12 h en el proxy).
 */
 var WIKI$7 = "https://iopwiki.com";
-var DAY$56 = 864e5;
-var MONTHS$27 = [
+var DAY$57 = 864e5;
+var MONTHS$28 = [
 	"jan",
 	"feb",
 	"mar",
@@ -24862,7 +24862,7 @@ function gfl2Events(text) {
 	return out;
 }
 async function events$1(gameId) {
-	const now = Date.now(), from = now - 3 * DAY$56, to = now + 120 * DAY$56;
+	const now = Date.now(), from = now - 3 * DAY$57, to = now + 120 * DAY$57;
 	const found = gfl2Events(await wikitext$2("GFL2 Events")).filter((e) => e.end >= from && e.start <= to);
 	if (!found.length) throw new Error("iopwiki GFL2: no se encontraron eventos");
 	const shops = /* @__PURE__ */ new Map();
@@ -24913,7 +24913,7 @@ function gfl2Range(line, year) {
 	const zone = Number(/UTC\s*([+-]\d{1,2})/i.exec(line)?.[1] ?? -4);
 	const a = /([A-Z][a-z]{2})[a-z]*\.? (\d{1,2}),? (\d{1,2}):(\d{2})\s*[-–~]\s*([A-Z][a-z]{2})[a-z]*\.? (\d{1,2}),? (\d{1,2}):(\d{2})/.exec(line);
 	if (a) {
-		const m1 = MONTHS$27.indexOf(a[1].toLowerCase()), m2 = MONTHS$27.indexOf(a[5].toLowerCase());
+		const m1 = MONTHS$28.indexOf(a[1].toLowerCase()), m2 = MONTHS$28.indexOf(a[5].toLowerCase());
 		if (m1 < 0 || m2 < 0) return null;
 		return [Date.UTC(year, m1, +a[2], +a[3] - zone, +a[4]), Date.UTC(m2 < m1 ? year + 1 : year, m2, +a[6], +a[7] - zone, +a[8], 59)];
 	}
@@ -24936,7 +24936,7 @@ async function banners$1(gameId) {
 	const text = await wikitext$2("GFL2 Banners");
 	const en = text.slice(text.search(/^==\s*EN\s*==/m));
 	if (en.length === text.length) throw new Error("iopwiki GFL2: falta la sección EN de los banners");
-	const now = Date.now(), from = now - 3 * DAY$56, to = now + 120 * DAY$56;
+	const now = Date.now(), from = now - 3 * DAY$57, to = now + 120 * DAY$57;
 	const out = [];
 	const pages = /* @__PURE__ */ new Map();
 	for (const m of en.matchAll(/\[\[([^|\]]+)(?:\|([^\]]+))?\]\]|\{\{GFL2\|([^}|]+)/gi)) {
@@ -25034,10 +25034,10 @@ async function syncGfl2Official(gameId) {
 	const list = (await Promise.all(pages.map((r) => r.ok ? r.json().catch(() => null) : null))).flatMap((j) => j?.data?.list ?? []).filter((n, i, all) => all.findIndex((x) => x.Id === n.Id) === i);
 	const at = (s) => Date.parse(`${s.replace(" ", "T")}-04:00`);
 	const out = [];
-	for (const n of list.filter((x) => Date.now() - at(x.Date) < 45 * DAY$56)) {
+	for (const n of list.filter((x) => Date.now() - at(x.Date) < 45 * DAY$57)) {
 		const d = await fetch(viaProxy(`${SUNBORN}/news/${n.Id}`)).then((r) => r.ok ? r.json() : null).catch(() => null);
 		const e = d?.data?.Content ? gfl2Notice(gameId, n.Title, d.data.Content, new Date(at(n.Date)).getUTCFullYear()) : null;
-		if (e && +new Date(e.end) > Date.now() - 3 * DAY$56 && !out.some((o) => o.id === e.id)) out.push(e);
+		if (e && +new Date(e.end) > Date.now() - 3 * DAY$57 && !out.some((o) => o.id === e.id)) out.push(e);
 	}
 	if (!out.length && !list.length) throw new Error("sunborn GFL2: sin avisos");
 	return {
@@ -25073,8 +25073,8 @@ async function syncGfl2(gameId) {
 * 4 páginas de GameWith (caché de 6 h) y 1 de Game8 por ciclo.
 */
 var GW$1 = "https://gamewith.ai/monster-hunter-outlanders/en/articles";
-var DAY$55 = 864e5;
-var MONTHS$26 = [
+var DAY$56 = 864e5;
+var MONTHS$27 = [
 	"jan",
 	"feb",
 	"mar",
@@ -25103,7 +25103,7 @@ async function page$6(path) {
 /** "October 29, 2026 to November 13, 2026", "Thu, Oct 29 – Fri, Nov 27" (año: el más cercano a hoy) → [inicio, fin]; null si es permanente. */
 function mhoRange(s, now = Date.now()) {
 	const found = [...s.matchAll(/([A-Z][a-z]{2})[a-z]*\.? (\d{1,2})(?:,? (\d{4}))?/g)].map((m) => ({
-		m: MONTHS$26.indexOf(m[1].toLowerCase()),
+		m: MONTHS$27.indexOf(m[1].toLowerCase()),
 		d: +m[2],
 		y: m[3] ? +m[3] : NaN
 	})).filter((x) => x.m >= 0);
@@ -25140,7 +25140,7 @@ function mhoRewards(rows) {
 }
 async function events(gameId) {
 	const doc = await page$6("event-list");
-	const now = Date.now(), from = now - 3 * DAY$55, to = now + 120 * DAY$55;
+	const now = Date.now(), from = now - 3 * DAY$56, to = now + 120 * DAY$56;
 	const heads = [...doc.querySelectorAll("h2")];
 	const key = (s) => s.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, "");
 	const out = [];
@@ -25183,7 +25183,7 @@ async function events(gameId) {
 /** Banners con fecha (destacado y rotatorio); el de principiante y el permanente no caducan y no salen. */
 async function banners(gameId) {
 	const doc = await page$6("current-banners");
-	const now = Date.now(), from = now - 3 * DAY$55;
+	const now = Date.now(), from = now - 3 * DAY$56;
 	const out = [];
 	const table = [...doc.querySelectorAll("table")].find((t) => /banner/i.test(text$15(t.querySelector("th"))));
 	const faces = /* @__PURE__ */ new Map();
@@ -25246,7 +25246,7 @@ async function challenges(gameId) {
 			if (src) return src;
 		}
 	};
-	if (season && sr && sr[1] > now - 3 * DAY$55) {
+	if (season && sr && sr[1] > now - 3 * DAY$56) {
 		out.push({
 			id: `${gameId}:challenge:gw:${season[1]}:${new Date(sr[0]).toISOString().slice(0, 10)}`,
 			gameId,
@@ -25285,9 +25285,9 @@ async function challenges(gameId) {
 	}
 	const mcImage = imgAfter(/^monster challenge$/i);
 	const anchor = dayStart(2026, 10, 3);
-	const k = Math.max(0, Math.floor((now - anchor) / (14 * DAY$55)));
+	const k = Math.max(0, Math.floor((now - anchor) / (14 * DAY$56)));
 	for (const i of [k, k + 1]) {
-		const s = anchor + i * 14 * DAY$55;
+		const s = anchor + i * 14 * DAY$56;
 		out.push({
 			id: `${gameId}:challenge:cycle:Monster Challenge:${new Date(s).toISOString().slice(0, 10)}`,
 			gameId,
@@ -25296,7 +25296,7 @@ async function challenges(gameId) {
 			description: "⟦d.mhoChallenge⟧ ⟦d.upTo|100 Rutacoin⟧",
 			image: mcImage,
 			start: new Date(s).toISOString(),
-			end: (/* @__PURE__ */ new Date(s + 14 * DAY$55 - 1e3)).toISOString(),
+			end: (/* @__PURE__ */ new Date(s + 14 * DAY$56 - 1e3)).toISOString(),
 			items: [{
 				name: "Rutacoin",
 				amount: 100
@@ -25354,7 +25354,7 @@ async function syncMhoNews(gameId) {
 	const res = await fetch(viaProxy(`${PI}/GetContentByLabel?get_num=6`));
 	if (!res.ok) throw new Error(`playerinfinite MHO → HTTP ${res.status}`);
 	const list = (await res.json())?.data?.info_content ?? [];
-	const recent = list.filter((n) => Date.now() - +n.pub_timestamp * 1e3 < 40 * DAY$55).slice(0, 4);
+	const recent = list.filter((n) => Date.now() - +n.pub_timestamp * 1e3 < 40 * DAY$56).slice(0, 4);
 	const messages = [];
 	for (const n of recent) {
 		const d = await fetch(viaProxy(`${PI}/GetContentInfoById?content_id=${n.content_id}`)).then((r) => r.ok ? r.json() : null).catch(() => null);
@@ -25518,8 +25518,8 @@ async function wikitext$1(host, page) {
 }
 // src/sources/onmyoji.ts
 var HOST$2 = "onmyoji.fandom.com";
-var DAY$54 = 864e5;
-var MONTHS$25 = [
+var DAY$55 = 864e5;
+var MONTHS$26 = [
 	"jan",
 	"feb",
 	"mar",
@@ -25541,7 +25541,7 @@ var MINOR$17 = /\b(?:pass|gift|shop|vault|skins?|makeover|pack|accessories|follo
 function side(s) {
 	const t = s.toLowerCase().replace(/(\d+)(?:st|nd|rd|th)\b/g, "$1");
 	const mon = /([a-z]{3,})/.exec(t)?.[1];
-	const m = mon ? MONTHS$25.indexOf(mon.slice(0, 3)) : -1;
+	const m = mon ? MONTHS$26.indexOf(mon.slice(0, 3)) : -1;
 	if (m < 0) return null;
 	const year = /\b(20\d{2})\b/.exec(t)?.[1];
 	const day = /\b(\d{1,2})\b/.exec(t.replace(/\b20\d{2}\b/, ""))?.[1];
@@ -25573,7 +25573,7 @@ function onmyojiFeatured(title) {
 }
 async function syncOnmyoji(gameId) {
 	const text = await wikitext$1(HOST$2, "Events/Global");
-	const now = Date.now(), from = now - 3 * DAY$54, to = now + 120 * DAY$54;
+	const now = Date.now(), from = now - 3 * DAY$55, to = now + 120 * DAY$55;
 	const rows = [];
 	for (const sec of text.split(/^==\s*(?=\d{4}\s*==)/m).slice(1)) {
 		const year = +sec.slice(0, 4);
@@ -25634,9 +25634,9 @@ async function syncOnmyoji(gameId) {
 * 2 consultas a la wiki por ciclo (plantilla e imágenes, caché de 12 h) y 1 página de PocketGamer.
 */
 var HOST$1 = "pathtonowhere.wiki.gg";
-var DAY$53 = 864e5;
+var DAY$54 = 864e5;
 var TZ$8 = -7;
-var MONTHS$24 = [
+var MONTHS$25 = [
 	"jan",
 	"feb",
 	"mar",
@@ -25653,7 +25653,7 @@ var MONTHS$24 = [
 /** "November 3rd, 14:00" (año: el más cercano a `now`) → ms en UTC. */
 function when$5(s, now, after) {
 	const m = /([A-Za-z]{3,})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(?:(\d{4}),?\s*)?(\d{1,2}):(\d{2})/.exec(s);
-	const mo = m ? MONTHS$24.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
+	const mo = m ? MONTHS$25.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
 	if (!m || mo < 0) return null;
 	const at = (y) => Date.UTC(y, mo, +m[2], +m[4] - TZ$8, +m[5]);
 	if (m[3]) return at(+m[3]);
@@ -25709,7 +25709,7 @@ async function syncPtnWiki(gameId) {
 	const events = [];
 	for (const it of items) {
 		const r = ptnRange(it.date, now);
-		if (!r || r[1] < now - 3 * DAY$53 || r[1] <= r[0]) continue;
+		if (!r || r[1] < now - 3 * DAY$54 || r[1] <= r[0]) continue;
 		const kind = KIND[it.type] ?? "event";
 		events.push({
 			id: `${gameId}:${kind}:wiki:${it.name}:${new Date(r[0]).toISOString().slice(0, 10)}`,
@@ -25754,7 +25754,7 @@ function ptnNotice(gameId, html, now = Date.now()) {
 		const title = /\[([^\]]{2,60})\]/.exec(head)?.[1]?.trim() ?? head;
 		const when = block.slice(1).map((l) => /^■?\s*(?:Event Duration|Available From|Available Time|Duration)\s*:\s*(.+)$/i.exec(l)?.[1]).find((w) => w && /\d{1,2}:\d{2}/.test(w))?.replace(/After the maintenance on ([A-Za-z]+ \d{1,2}(?:st|nd|rd|th)?)/i, "$1, 14:00");
 		const r = when ? ptnRange(when, now) : null;
-		if (!r || r[1] < now - 3 * DAY$53 || r[1] <= r[0]) return;
+		if (!r || r[1] < now - 3 * DAY$54 || r[1] <= r[0]) return;
 		const desc = block.find((l) => /^■?\s*Event Description\s*:/i.test(l))?.replace(/^■?\s*Event Description\s*:\s*/i, "");
 		const rewards = pullsIn("ptn", block.slice(1));
 		out.push({
@@ -25779,7 +25779,7 @@ async function syncPtnNews(gameId) {
 	const res = await fetch(viaProxy(`${WEB$1}/api/news?offset=0&limit=6&locale=en-EN`));
 	if (!res.ok) throw new Error(`aisno PtN → HTTP ${res.status}`);
 	const list = (await res.json())?.data?.data ?? [];
-	const recent = list.filter((n) => Date.now() - n.publish_time < 45 * DAY$53).slice(0, 2);
+	const recent = list.filter((n) => Date.now() - n.publish_time < 45 * DAY$54).slice(0, 2);
 	const events = [];
 	for (const n of recent) {
 		const html = await fetch(viaProxy(`${WEB$1}/en-EN/news/${n.id}`)).then((r) => r.ok ? r.text() : "").catch(() => "");
@@ -25843,10 +25843,10 @@ async function syncPtn(gameId) {
 */
 var GW = "https://gamewith.net/sword-of-convallaria";
 var NEWS$1 = "https://poster-api.starforce.tw/api/v1.0/form/articles/list";
-var HOUR$24 = 36e5;
-var DAY$52 = 24 * HOUR$24;
+var HOUR$25 = 36e5;
+var DAY$53 = 24 * HOUR$25;
 var TZ$7 = -4;
-var MONTHS$23 = [
+var MONTHS$24 = [
 	"jan",
 	"feb",
 	"mar",
@@ -25869,7 +25869,7 @@ async function page$5(id) {
 /** "Until November 19th, 11:59 PM (UTC -4)", "Until November 20, 2026" → fin en ms (año: el más cercano a hoy). Sin hora, 23:59:59. */
 function socUntil(s, now = Date.now()) {
 	const m = /Until\s+([A-Za-z]{3,})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?(?:,?\s*(\d{1,2}):(\d{2})\s*([AP]M)?)?/i.exec(s);
-	const mo = m ? MONTHS$23.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
+	const mo = m ? MONTHS$24.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
 	if (!m || mo < 0) return null;
 	let h = m[4] ? +m[4] : 23;
 	if (m[6]) h = h % 12 + (/p/i.test(m[6]) ? 12 : 0);
@@ -25884,9 +25884,9 @@ function socUntil(s, now = Date.now()) {
 }
 /** Inicio estimado para lo que solo tiene fin: 14 días antes, sin pasar de hoy (a las 00:00 del servidor). */
 var guessStart = (end, now) => {
-	const t = Math.min(end - 14 * DAY$52, now);
-	const d = new Date(t + TZ$7 * HOUR$24);
-	return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - TZ$7 * HOUR$24;
+	const t = Math.min(end - 14 * DAY$53, now);
+	const d = new Date(t + TZ$7 * HOUR$25);
+	return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - TZ$7 * HOUR$25;
 };
 /** Icono de cada personaje (la lista de la cabecera de las páginas de GameWith): nombre → URL. */
 function characterIcons(doc) {
@@ -25917,7 +25917,7 @@ async function gwBanners(gameId, now) {
 		const cells = [...tr.children].filter((c) => c.tagName === "TD");
 		if (cells.length < 2) continue;
 		const name = text$14(cells[0]), end = socUntil(text$14(cells[1]), now);
-		if (!name || !end || end < now - 3 * DAY$52) continue;
+		if (!name || !end || end < now - 3 * DAY$53) continue;
 		const gear = /gear|astral imprint|weapon/i.test(name);
 		const who = gear ? "" : name.replace(/\s*(?:Rate[- ]?Up|Rerun|Debut|Chance Up|Banner|Summon)\b.*$/i, "").trim();
 		const icon = icons.get(who.toLowerCase());
@@ -25971,7 +25971,7 @@ async function gwUpcoming(gameId, after) {
 		description: "⟦d.socUpcoming⟧",
 		image: icon,
 		start: new Date(start).toISOString(),
-		end: (/* @__PURE__ */ new Date(start + 14 * DAY$52 - 1e3)).toISOString(),
+		end: (/* @__PURE__ */ new Date(start + 14 * DAY$53 - 1e3)).toISOString(),
 		items: [],
 		featured: [{
 			name,
@@ -25997,7 +25997,7 @@ async function gwEvents(gameId, now) {
 			const src = (s.tagName === "IMG" ? s : s.querySelector("img"))?.getAttribute("data-original") || void 0;
 			if (!image && src && !/\/gacha\/c\d+\.png$/.test(src)) image = src;
 		}
-		if (!title || !end || end < now - 3 * DAY$52) continue;
+		if (!title || !end || end < now - 3 * DAY$53) continue;
 		out.push({
 			id: `${gameId}:event:gw:${title}:${new Date(end).toISOString().slice(0, 10)}`,
 			gameId,
@@ -26021,7 +26021,7 @@ async function gwEvents(gameId, now) {
 function socPeriod(s) {
 	const zone = /\(UTC\s*([+-]\d{1,2})\)/i.exec(s);
 	if (!zone || /permanent/i.test(s)) return null;
-	const at = [...s.matchAll(/(\d{1,2}):(\d{2}),\s*([A-Za-z]{3,})\.?\s+(\d{1,2}),\s*(\d{4})/g)].map((m) => Date.UTC(+m[5], MONTHS$23.indexOf(m[3].slice(0, 3).toLowerCase()), +m[4], +m[1] - +zone[1], +m[2]));
+	const at = [...s.matchAll(/(\d{1,2}):(\d{2}),\s*([A-Za-z]{3,})\.?\s+(\d{1,2}),\s*(\d{4})/g)].map((m) => Date.UTC(+m[5], MONTHS$24.indexOf(m[3].slice(0, 3).toLowerCase()), +m[4], +m[1] - +zone[1], +m[2]));
 	return at.length >= 2 && at.every((t) => !isNaN(t)) ? [at[0], at[1] + 59e3] : null;
 }
 /** Eventos de los avisos de mantenimiento oficiales (últimos 40 días). */
@@ -26029,7 +26029,7 @@ async function syncSocOfficial(gameId) {
 	const res = await fetch(viaProxy(`${NEWS$1}?block_code=ssrpg-website-news&language=en&page=1&page_size=6`));
 	if (!res.ok) throw new Error(`starforce SoC → HTTP ${res.status}`);
 	const list = (await res.json())?.data?.list ?? [];
-	const recent = list.filter((a) => a.category === "update" && Date.now() - Date.parse(a.time) < 40 * DAY$52 && /^https:\/\/website\.xdcdn\.net\//.test(a.content_url)).slice(0, 2);
+	const recent = list.filter((a) => a.category === "update" && Date.now() - Date.parse(a.time) < 40 * DAY$53 && /^https:\/\/website\.xdcdn\.net\//.test(a.content_url)).slice(0, 2);
 	const events = [];
 	for (const a of recent) {
 		const lines = htmlText((await fetch(viaProxy(a.content_url)).then((r) => r.ok ? r.json() : null).catch(() => null))?.content ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
@@ -26037,7 +26037,7 @@ async function syncSocOfficial(gameId) {
 			const head = /^\d+\.\s*\[([^\]]+)\]\s*(.*)$/.exec(lines[i]);
 			if (!head) continue;
 			const r = socPeriod(lines.slice(i + 1, i + 4).find((l) => /\(UTC\s*-4\)/i.test(l)) ?? "");
-			if (!r || r[1] < Date.now() - 3 * DAY$52) continue;
+			if (!r || r[1] < Date.now() - 3 * DAY$53) continue;
 			const summon = /summon event/i.test(head[2]);
 			const title = head[1].trim();
 			events.push({
@@ -26103,7 +26103,7 @@ var socTweets = (gameId) => parseNotices(gameId, TWEETS.map((t, i) => ({
 	id: `tw${i}`,
 	timestamp: t.at,
 	content: t.text
-}))).events.filter((e) => Date.parse(e.end) > Date.now() - 3 * DAY$52);
+}))).events.filter((e) => Date.parse(e.end) > Date.now() - 3 * DAY$53);
 /** Mismo personaje en un aviso y en GameWith: "Agata - Polaris of Winter" (variante, en los tuits) = "SP Agata" (GameWith); "Agata" = "Agata". */
 var who = (n, tweet) => {
 	return `${(tweet ? /\s[-–]\s/.test(n) : /^sp\s/i.test(n)) ? "sp:" : ""}${n.replace(/^sp\s+/i, "").split(/\s[-–]\s/)[0].trim().toLowerCase()}`;
@@ -26132,7 +26132,7 @@ async function syncSoc(gameId) {
 	const used = /* @__PURE__ */ new Set();
 	const key = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 	const fix = (g) => {
-		const same = official.filter((x) => !used.has(x) && x.kind === g.kind && Math.abs(Date.parse(x.end) - Date.parse(g.end)) <= HOUR$24);
+		const same = official.filter((x) => !used.has(x) && x.kind === g.kind && Math.abs(Date.parse(x.end) - Date.parse(g.end)) <= HOUR$25);
 		const g0 = g.featured[0]?.name;
 		const hit = same.find((x) => key(x.title) === key(g.title) || key(g.title).includes(key(x.title)) || key(x.title).includes(key(g.title))) ?? (g.kind !== "banner" ? void 0 : g0 ? same.find((x) => x.featured.some((f) => who(f.name, true) === who(g0, false))) : same.find((x) => !x.featured.length));
 		if (!hit) return g;
@@ -26177,12 +26177,12 @@ async function syncSoc(gameId) {
 * Los eventos (que no son banners) no están en esta fuente.
 */
 var SITE$4 = "https://www.prydwen.gg";
-var DAY$51 = 864e5;
-var HOUR$23 = 36e5;
+var DAY$52 = 864e5;
+var HOUR$24 = 36e5;
 /** NIKKE: los banners cierran a las 04:59:59 hora de Corea (UTC+9) del día de fin; Prydwen solo da un mediodía aproximado. */
 var nikkeEnd = (iso) => {
-	const kst = /* @__PURE__ */ new Date(+new Date(iso) + 9 * HOUR$23);
-	return (/* @__PURE__ */ new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate(), 4, 59, 59) - 9 * HOUR$23)).toISOString();
+	const kst = /* @__PURE__ */ new Date(+new Date(iso) + 9 * HOUR$24);
+	return (/* @__PURE__ */ new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate(), 4, 59, 59) - 9 * HOUR$24)).toISOString();
 };
 var PRYDWEN$2 = {
 	wuwa: {
@@ -26232,7 +26232,7 @@ async function syncPrydwen(gameId, key) {
 	const res = await fetch(viaProxy(`${SITE$4}/${cfg.slug}/banners`));
 	if (!res.ok) throw new Error(`prydwen ${cfg.slug} → HTTP ${res.status}`);
 	const doc = new DOMParser().parseFromString(await res.text(), "text/html");
-	const from = Date.now() - 3 * DAY$51;
+	const from = Date.now() - 3 * DAY$52;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	const iconBase = cfg.icons && [...doc.querySelectorAll("img[src*=\"/characters/\"]")].map((i) => /^(https:\/\/cdn\.prydwen\.gg\/images\/[a-z0-9-]+\/characters\/)[a-z0-9_]+_icon\.webp$/.exec(i.getAttribute("src") ?? "")?.[1]).find(Boolean);
@@ -26302,8 +26302,8 @@ var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 * 1 lista + hasta 3 avisos del foro, 1 página de Prydwen (10 s de Crawl-delay) y 1 de PocketGamer por ciclo.
 */
 var FORUM$2 = "https://forum.netmarble.com/api/game/monster2/official/forum/stardive_gl";
-var HOUR$22 = 36e5;
-var DAY$50 = 24 * HOUR$22;
+var HOUR$23 = 36e5;
+var DAY$51 = 24 * HOUR$23;
 /** "11/10 (Tue) 23:59 (UTC)" → ms (año: el del aviso, o el siguiente si la fecha queda muy atrás). */
 function md$2(s, posted) {
 	const m = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?(?:\s*\([A-Za-z]{3}\))?(?:\s+(\d{1,2}):(\d{2}))?/.exec(s);
@@ -26311,7 +26311,7 @@ function md$2(s, posted) {
 	const y0 = m[3] ? +m[3] : new Date(posted).getUTCFullYear();
 	const at = (y) => Date.UTC(y, +m[1] - 1, +m[2], m[4] ? +m[4] : 23, m[5] ? +m[5] : 59, m[4] ? 0 : 59);
 	return {
-		at: !m[3] && at(y0) < posted - 60 * DAY$50 ? at(y0 + 1) : at(y0),
+		at: !m[3] && at(y0) < posted - 60 * DAY$51 ? at(y0 + 1) : at(y0),
 		time: !!m[4]
 	};
 }
@@ -26326,9 +26326,9 @@ function mongilPeriod(line, posted, launch) {
 	if (!s) return null;
 	const day = Date.UTC(new Date(s.at).getUTCFullYear(), new Date(s.at).getUTCMonth(), new Date(s.at).getUTCDate());
 	return [
-		after ? launch && launch >= day && launch <= day + 2 * DAY$50 ? launch : day + DAY$50 + 3.5 * HOUR$22 : s.time ? s.at : day,
+		after ? launch && launch >= day && launch <= day + 2 * DAY$51 ? launch : day + DAY$51 + 3.5 * HOUR$23 : s.time ? s.at : day,
 		end.at + (end.time ? 59e3 : 0),
-		after && !(launch && launch >= day && launch <= day + 2 * DAY$50)
+		after && !(launch && launch >= day && launch <= day + 2 * DAY$51)
 	];
 }
 var isEnglish$1 = (t) => !/[฀-๿぀-ヿ㐀-鿿가-힯]/.test(t);
@@ -26342,7 +26342,7 @@ function mongilNotice(gameId, a, launch) {
 		const title = block[0].replace(/^🌠?\s*Event\s+\d+\.\s*/u, "").trim();
 		const periodLine = block.find((l) => /\(UTC\)/i.test(l) && /\d{1,2}\/\d{1,2}/.test(l));
 		const r = periodLine && mongilPeriod(periodLine.replace(/^-\s*/, "").replace(/^[^:]*Available Period:\s*/i, ""), a.regDate, launch);
-		if (!title || !r || r[1] < Date.now() - 3 * DAY$50) return;
+		if (!title || !r || r[1] < Date.now() - 3 * DAY$51) return;
 		const image = block.map((l) => /^⟪img:(.+)⟫$/.exec(l)?.[1]).find(Boolean);
 		const how = block.findIndex((l) => /how to participate/i.test(l));
 		const description = how >= 0 ? block.slice(how + 1).filter((l) => /^-/.test(l)).slice(0, 2).map((l) => l.replace(/^-\s*/, "")).join(" ") || void 0 : void 0;
@@ -26386,7 +26386,7 @@ async function syncMongilNews(gameId, launch) {
 	const res = await fetch(viaProxy(`${FORUM$2}/article/list?menuSeq=6&start=1&rows=12`));
 	if (!res.ok) throw new Error(`netmarble MONGIL → HTTP ${res.status}`);
 	const list = (await res.json())?.articleList ?? [];
-	const recent = list.filter((a) => isEnglish$1(a.title) && Date.now() - a.regDate < 45 * DAY$50).slice(0, 3);
+	const recent = list.filter((a) => isEnglish$1(a.title) && Date.now() - a.regDate < 45 * DAY$51).slice(0, 3);
 	const events = [];
 	for (const a of recent) {
 		const d = await fetch(viaProxy(`${FORUM$2}/article/${a.id}?menuSeq=6`)).then((r) => r.ok ? r.json() : null).catch(() => null);
@@ -26475,10 +26475,10 @@ async function syncMongil(gameId) {
 * Por ciclo (caché de 6 h): /gacha/, /events/, la página del evento en curso, /tower/, el blog y hasta 2 avisos de regalos (6–7 páginas).
 */
 var BASE$10 = "https://www.kaiden.gg";
-var HOUR$21 = 36e5;
-var DAY$49 = 24 * HOUR$21;
+var HOUR$22 = 36e5;
+var DAY$50 = 24 * HOUR$22;
 var TZ$6 = 9;
-var MONTHS$22 = [
+var MONTHS$23 = [
 	"jan",
 	"feb",
 	"mar",
@@ -26502,7 +26502,7 @@ async function page$4(path) {
 /** "Nov 12, 2026, 18:00 JST", "November 19, 2026, 11:59:59" (JST) → ms. Los cierres a las :59 se llevan al último segundo del minuto. */
 function jst$1(s) {
 	const m = /([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
-	const mo = m ? MONTHS$22.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
+	const mo = m ? MONTHS$23.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
 	if (!m || mo < 0) return null;
 	const min = m[5] ? +m[5] : 59;
 	const sec = m[6] ? +m[6] : m[4] ? min === 59 ? 59 : 0 : 59;
@@ -26570,7 +26570,7 @@ function parseBanners(gameId, doc, now = Date.now()) {
 				continue;
 			}
 			const r = spans.map(jstRange).find(Boolean);
-			if (!r || r[1] < now - 30 * DAY$49) continue;
+			if (!r || r[1] < now - 30 * DAY$50) continue;
 			dated.push({
 				id: `${gameId}:banner:kaiden:${title}`,
 				gameId,
@@ -26652,7 +26652,7 @@ function parseTower(gameId, doc, now = Date.now()) {
 	for (const card of doc.querySelectorAll("div.ks-panel")) {
 		if (!card.querySelector("h3 a[href*=\"/tower/transient-chamber\"]")) continue;
 		const r = jstRange(([...card.querySelectorAll("dd")].map(text$12).find((t) => /^Open\s/i.test(t)) ?? "").replace(/^Open\s+/i, ""));
-		if (!r || r[1] < now - DAY$49 || out.some((e) => Date.parse(e.start) === r[0])) continue;
+		if (!r || r[1] < now - DAY$50 || out.some((e) => Date.parse(e.start) === r[0])) continue;
 		const items = [...card.querySelectorAll("[data-floating-tooltip-title]")].map((b) => ({
 			name: b.getAttribute("data-floating-tooltip-title") ?? "",
 			amount: Number((b.getAttribute("data-floating-tooltip-subtitle") ?? "").replace(/[^\d]/g, "")),
@@ -26687,8 +26687,8 @@ function parseGifts(gameId, doc, now = Date.now()) {
 			const td = [...tr.querySelectorAll("td")].map(text$12);
 			if (td.length < 3) continue;
 			const end = jst$1(td[ci]);
-			if (!end || end < now - DAY$49) continue;
-			const start = Number.isFinite(posted) ? Math.min(posted, end - HOUR$21) : end - 7 * DAY$49;
+			if (!end || end < now - DAY$50) continue;
+			const start = Number.isFinite(posted) ? Math.min(posted, end - HOUR$22) : end - 7 * DAY$50;
 			const lines = td[ri].split(/,\s+(?=[A-Za-z])/);
 			const r = pullsIn("suikoden", lines);
 			const items = lines.map((l) => /^(.+?)\s*[×x]\s*([\d,]+)$/.exec(l)).filter(Boolean).map((m) => ({
@@ -26786,7 +26786,7 @@ async function syncSuikoden(gameId) {
 		learnIcons(t.value);
 		events.push(...parseTower(gameId, t.value, now));
 	}
-	if (e.status === "fulfilled") for (const c of parseEventList(e.value).filter((c) => c.end > now - 30 * DAY$49)) {
+	if (e.status === "fulfilled") for (const c of parseEventList(e.value).filter((c) => c.end > now - 30 * DAY$50)) {
 		const d = c.start <= now && c.end > now ? await page$4(c.href).catch(() => null) : null;
 		if (d) learnIcons(d);
 		const info = d ? parseEventPage(d) : null;
@@ -26804,11 +26804,11 @@ async function syncSuikoden(gameId) {
 			pulls: info?.pulls ?? 0,
 			source: "api"
 		});
-		const last = banners.filter((b) => Date.parse(b.end) === c.end || Math.abs(Date.parse(b.end) - c.end) < HOUR$21).sort((x, y) => Date.parse(y.start) - Date.parse(x.start))[0];
+		const last = banners.filter((b) => Date.parse(b.end) === c.end || Math.abs(Date.parse(b.end) - c.end) < HOUR$22).sort((x, y) => Date.parse(y.start) - Date.parse(x.start))[0];
 		if (info?.nextEpisode && last && info.nextEpisode > Date.parse(last.start)) {
 			const series = last.title.replace(/\s+\d+$/, "");
 			const n = (Number(/\s(\d+)$/.exec(last.title)?.[1]) || 1) + 1;
-			const start = info.nextEpisode + 6 * HOUR$21;
+			const start = info.nextEpisode + 6 * HOUR$22;
 			banners.push({
 				id: `${gameId}:banner:kaiden:next:${series} ${n}`,
 				gameId,
@@ -26831,8 +26831,8 @@ async function syncSuikoden(gameId) {
 	for (const u of unscheduled) {
 		const series = u.title.replace(/\s+\d+$/, "");
 		const prev = banners.filter((b) => b.title.startsWith(series)).sort((x, y) => Date.parse(y.start) - Date.parse(x.start))[0];
-		const len = prev ? Date.parse(prev.end) - Date.parse(prev.start) : 14 * DAY$49;
-		const start = lastEnd + 6 * HOUR$21 + 1e3;
+		const len = prev ? Date.parse(prev.end) - Date.parse(prev.start) : 14 * DAY$50;
+		const start = lastEnd + 6 * HOUR$22 + 1e3;
 		banners.push({
 			id: `${gameId}:banner:kaiden:tba:${u.title}`,
 			gameId,
@@ -26889,8 +26889,8 @@ async function syncSuikoden(gameId) {
 * Por ciclo: 2 páginas del feed (caché de 3 h), hasta 5 de aventureros (24 h) y 1 de PocketGamer.
 */
 var BASE$9 = "https://wizardry.info/en/daphne";
-var HOUR$20 = 36e5;
-var DAY$48 = 24 * HOUR$20;
+var HOUR$21 = 36e5;
+var DAY$49 = 24 * HOUR$21;
 var TZ$5 = 9;
 /** Iconos de la tienda oficial (webstore.wizardry.info, 14 nov 2026): "オルグの貴石100個" y "稀なる遺骸" (×1). */
 var DAPHNE_ICONS = /* @__PURE__ */ new Map([["gems of org", "https://wizardry-static.synapse-lm.com/items/DJlaeJ5YRzq4/2a7373e3eb9b4886cb79fe9acd4a19a5b65d736b405bdc245858c4fea511fb75.png"], ["unique remains", "https://wizardry-static.synapse-lm.com/items/57YzAd1Wxavd/22d08e555a8233a14a814851293fcdb57676c6221e64c0681d5504e9bbe5f9d7.png"]]);
@@ -27014,14 +27014,14 @@ var postTitle = (t) => t.replace(/^\[(?:updated|announcement)\]\s*/i, "").replac
 /** Eventos y banners de un aviso. */
 function daphnePost(gameId, post, adventurers, now = Date.now()) {
 	const blocks = blocksOf$4(post.html);
-	const year = new Date(post.posted + TZ$5 * HOUR$20).getUTCFullYear();
+	const year = new Date(post.posted + TZ$5 * HOUR$21).getUTCFullYear();
 	const firstImg = blocks.find((b) => "img" in b)?.img;
 	const out = [];
 	const kind = /\/news\/adventures\//.test(post.link) ? "banner" : /\/news\/event\//.test(post.link) ? "event" : "news";
 	if (kind === "banner") {
 		const i = blocks.findIndex((b) => "h" in b && /^featured period$/i.test(b.t));
 		const range = i >= 0 ? blocks.slice(i + 1, i + 4).map((b) => "p" in b ? daphneRange(b.p, year) : null).find(Boolean) : null;
-		if (!range || range[1] < now - 3 * DAY$48) return [];
+		if (!range || range[1] < now - 3 * DAY$49) return [];
 		const title = bannerTitle$1(post.title);
 		const only = blocks.findIndex((b) => "p" in b && /legendary adventurers listed below will appear/i.test(b.p));
 		const listed = [];
@@ -27054,7 +27054,7 @@ function daphnePost(gameId, post, adventurers, now = Date.now()) {
 		if (!("p" in b)) return;
 		const range = daphneRange(b.p, year);
 		if (!range) return;
-		if ((range[0] + TZ$5 * HOUR$20) % DAY$48 === 0 && post.posted > range[0] && post.posted - range[0] < DAY$48) range[0] = post.posted;
+		if ((range[0] + TZ$5 * HOUR$21) % DAY$49 === 0 && post.posted > range[0] && post.posted - range[0] < DAY$49) range[0] = post.posted;
 		const prev = heads.filter((h) => h < k);
 		const label = prev.length ? blocks[prev[prev.length - 1]] : void 0;
 		if (label && SKIP_LABEL.test(label.t)) return;
@@ -27074,7 +27074,7 @@ function daphnePost(gameId, post, adventurers, now = Date.now()) {
 		const title = (owner ? owner.t : kind === "event" ? postTitle(post.title) : "").replace(/^\[(?:urgent|daily|announcement)[^\]]*\]\s*/i, "").trim();
 		if (!title || SKIP_OWNER.test(title) || /\barrives?$|\bbegins$/i.test(title) || seen.has(title.toLowerCase())) return;
 		seen.add(title.toLowerCase());
-		if (range[1] < now - 3 * DAY$48) return;
+		if (range[1] < now - 3 * DAY$49) return;
 		const from = ownerAt >= 0 ? ownerAt + 1 : 0;
 		const lvl = owner?.h ?? 2;
 		const stop = blocks.findIndex((x, j) => j > from && "h" in x && x.h <= lvl && !LABEL$4.test(x.t));
@@ -27168,8 +27168,8 @@ var SERVER_TIME = { dna: "UTC-5" };
 var TWEAKS = { limbus: (s) => s.replace(/\(KST\)/g, "(UTC+9)").replace(/After the ([A-Z][a-z]{2,8}\.? \d{1,2}(?:st|nd|rd|th)?,? \d{4}) (\([A-Za-z]{3}\) )?Scheduled Update/g, "$1 $212:00").replace(/\s*&\s*3★ Guaranteed? Decaextraction Ticket(?! x)/g, ", Guaranteed 3★ Decaextraction Ticket x1") };
 /** Rótulos de una lista que el lector puede tomar por nombre ("Content: Lunacy x1300 …"): el evento se llama como el aviso. */
 var LABEL$3 = /^(?:contents?|rewards?|claim period|period|details?)\s*:/i;
-var API$10 = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/";
-var DAY$47 = 864e5;
+var API$11 = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/";
+var DAY$48 = 864e5;
 /** Las imágenes de los avisos van como "{STEAM_CLAN_IMAGE}/123/abc.png". */
 var CLAN_IMG$5 = "https://clan.akamai.steamstatic.com/images";
 /** BBCode de Steam → texto por líneas; las cabeceras ([h1]–[h3], [b] en su propia línea) pasan a "**…**", que el lector toma como título. */
@@ -27184,9 +27184,9 @@ async function syncSteamNews(gameId) {
 		patches: [],
 		codes: []
 	};
-	const res = await fetch(viaProxy(`${API$10}?appid=${app}&count=15&maxlength=0&format=json`));
+	const res = await fetch(viaProxy(`${API$11}?appid=${app}&count=15&maxlength=0&format=json`));
 	if (!res.ok) throw new Error(`steam ${gameId} → HTTP ${res.status}`);
-	const messages = ((await res.json())?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && Date.now() - n.date * 1e3 < 45 * DAY$47).map((n) => {
+	const messages = ((await res.json())?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && Date.now() - n.date * 1e3 < 45 * DAY$48).map((n) => {
 		const img = /\{STEAM_CLAN_IMAGE\}(\S+?\.(?:png|jpe?g|gif|webp))/i.exec(n.contents)?.[1];
 		return {
 			id: n.gid,
@@ -27220,8 +27220,8 @@ async function syncSteamNews(gameId) {
 var STEAM$7 = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=4126040&count=15&maxlength=0&format=json`;
 var G8$2 = "https://game8.co/games/Aniimo/archives/622475";
 var CLAN_IMG$4 = "https://clan.akamai.steamstatic.com/images";
-var HOUR$19 = 36e5;
-var DAY$46 = 24 * HOUR$19;
+var HOUR$20 = 36e5;
+var DAY$47 = 24 * HOUR$20;
 /** Servidor en que van `start`/`end` (servers.ts, `base`). */
 var BASE$8 = "na";
 var REGION = {
@@ -27235,7 +27235,7 @@ var G8_START_UTC = 8;
 var ANIIMO_ICONS = /* @__PURE__ */ new Map([["glimmer", "https://img.game8.co/4622704/d376c11890317af3680c75d5276f4e89.png/show"]]);
 var clean$11 = (s) => s.replace(/[\s ]+/g, " ").trim();
 var iso$23 = (t) => new Date(t).toISOString();
-var MONTHS$21 = [
+var MONTHS$22 = [
 	"january",
 	"february",
 	"march",
@@ -27271,12 +27271,12 @@ var MINOR$14 = /set off together|top-up|test rewards|polaris liason|boundless tw
 /** "2026/11/20 04:00" o "2026/12/9 19:59" en la zona `off` → ms. */
 function at$4(s, off) {
 	const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})$/.exec(s.trim());
-	return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - off * HOUR$19 : null;
+	return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - off * HOUR$20 : null;
 }
 /** Momento de una actualización nombrada ("After the November 26 version update"): mismo día, a la hora UTC de la última conocida. */
 function namedUpdate(s, year, updateHourUtc) {
 	const m = /after the (\w+) (\d{1,2})(?:st|nd|rd|th)? version update/i.exec(s);
-	const mo = m ? MONTHS$21.indexOf(m[1].toLowerCase()) : -1;
+	const mo = m ? MONTHS$22.indexOf(m[1].toLowerCase()) : -1;
 	return mo < 0 ? null : Date.UTC(year, mo, +m[2], updateHourUtc);
 }
 /**
@@ -27298,8 +27298,8 @@ function regionLine(line, update, updateHourUtc) {
 	let end = at$4(m[3], off);
 	const hm = /^(\d{1,2}):(\d{2})$/.exec(m[3].trim());
 	if (end == null && hm) {
-		const d = new Date(start + off * HOUR$19);
-		end = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), +hm[1], +hm[2]) - off * HOUR$19;
+		const d = new Date(start + off * HOUR$20);
+		end = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), +hm[1], +hm[2]) - off * HOUR$20;
 	}
 	if (end == null) return null;
 	if (new Date(end).getUTCMinutes() === 59) end += 59e3;
@@ -27406,7 +27406,7 @@ function aniimoPost(gameId, post) {
 	const patches = [];
 	for (const s of sectionsOf$1(lines)) {
 		if (s.lines.some((l) => /"lightweave"/i.test(l))) {
-			if (update < posted - DAY$46) continue;
+			if (update < posted - DAY$47) continue;
 			events.push({
 				id: `${gameId}:banner:lightweave:${nameKey$2(s.title)}`,
 				gameId,
@@ -27415,7 +27415,7 @@ function aniimoPost(gameId, post) {
 				description: describe(s.lines.filter((l) => !/lightweave/i.test(l))),
 				image,
 				start: iso$23(update),
-				end: iso$23(update + 28 * DAY$46),
+				end: iso$23(update + 28 * DAY$47),
 				items: [],
 				pulls: 0,
 				source: "api",
@@ -27427,7 +27427,7 @@ function aniimoPost(gameId, post) {
 				}],
 				servers: Object.fromEntries(Object.values(REGION).map((r) => [r, {
 					start: iso$23(update),
-					end: iso$23(update + 28 * DAY$46)
+					end: iso$23(update + 28 * DAY$47)
 				}]))
 			});
 			continue;
@@ -27503,14 +27503,14 @@ function holoInterlink(gameId, now = Date.now()) {
 	return [0, 1].map((k) => {
 		const regions = {};
 		for (const [id, off] of Object.entries(offs)) {
-			const local = new Date(now + off * HOUR$19);
+			const local = new Date(now + off * HOUR$20);
 			const back = (local.getUTCDay() - 4 + 7) % 7;
-			let start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - back, 4) - off * HOUR$19;
-			if (now >= start + 4 * DAY$46) start += 7 * DAY$46;
-			start += k * 7 * DAY$46;
+			let start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - back, 4) - off * HOUR$20;
+			if (now >= start + 4 * DAY$47) start += 7 * DAY$47;
+			start += k * 7 * DAY$47;
 			regions[id] = {
 				start,
-				end: start + 4 * DAY$46 - 1e3
+				end: start + 4 * DAY$47 - 1e3
 			};
 		}
 		return event(gameId, "challenge", "Holo-Battle Interlink", regions, {
@@ -27629,9 +27629,9 @@ function mergeAniimo(gameId, official, rows, now = Date.now(), updates = []) {
 			};
 			continue;
 		}
-		if (g.end < now - 3 * DAY$46) continue;
+		if (g.end < now - 3 * DAY$47) continue;
 		const kind = CHALLENGE$11.test(g.title) ? "challenge" : "event";
-		const upd = updates.find((u) => u > g.start - 6 * HOUR$19 && u < g.start + 18 * HOUR$19 && u < g.end);
+		const upd = updates.find((u) => u > g.start - 6 * HOUR$20 && u < g.start + 18 * HOUR$20 && u < g.end);
 		events.push({
 			id: `${gameId}:${kind}:g8:${k}:${iso$23(g.start).slice(0, 10)}`,
 			gameId,
@@ -27668,7 +27668,7 @@ async function syncAniimo(gameId, now = Date.now()) {
 	if (st.status === "rejected" && g8.status === "rejected") throw st.reason;
 	if (st.status === "rejected") console.warn("[aniimo] steam:", st.reason?.message);
 	if (g8.status === "rejected") console.warn("[aniimo] game8:", g8.reason?.message);
-	const posts = st.status === "fulfilled" ? (JSON.parse(st.value)?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && now - n.date * 1e3 < 75 * DAY$46) : [];
+	const posts = st.status === "fulfilled" ? (JSON.parse(st.value)?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && now - n.date * 1e3 < 75 * DAY$47) : [];
 	posts.sort((a, b) => b.date - a.date);
 	const byKey = /* @__PURE__ */ new Map();
 	const patches = /* @__PURE__ */ new Map();
@@ -27676,12 +27676,12 @@ async function syncAniimo(gameId, now = Date.now()) {
 		const r = aniimoPost(gameId, p);
 		for (const e of r.events) {
 			const k = `${e.kind}:${nameKey$2(e.title)}:${e.start.slice(0, 10)}`;
-			const twin = [...byKey.values()].find((x) => x.kind === e.kind && nameKey$2(x.title) === nameKey$2(e.title) && Math.abs(+new Date(x.end) - +new Date(e.end)) < HOUR$19);
+			const twin = [...byKey.values()].find((x) => x.kind === e.kind && nameKey$2(x.title) === nameKey$2(e.title) && Math.abs(+new Date(x.end) - +new Date(e.end)) < HOUR$20);
 			if (!byKey.has(k) && !twin) byKey.set(k, e);
 		}
 		for (const pt of r.patches) if (!patches.has(pt.id)) patches.set(pt.id, pt);
 	}
-	const official = [...byKey.values()].filter((e) => +new Date(e.end) > now - 3 * DAY$46);
+	const official = [...byKey.values()].filter((e) => +new Date(e.end) > now - 3 * DAY$47);
 	const lw = official.filter((e) => e.kind === "banner").sort((a, b) => +new Date(a.start) - +new Date(b.start));
 	lw.forEach((e, i) => {
 		if (!lw[i + 1] || +new Date(lw[i + 1].start) >= +new Date(e.end)) return;
@@ -27715,13 +27715,13 @@ async function syncAniimo(gameId, now = Date.now()) {
 }
 var STEAM$6 = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=3609080&count=50&maxlength=0&format=json`;
 var CLAN_IMG$3 = "https://clan.akamai.steamstatic.com/images";
-var HOUR$18 = 36e5;
-var DAY$45 = 24 * HOUR$18;
+var HOUR$19 = 36e5;
+var DAY$46 = 24 * HOUR$19;
 /** Fin habitual del mantenimiento de los jueves (01:00–03:00 UTC) cuando el aviso no lo da. */
 var MAINT_END_UTC = 3;
 /** Cierre de eventos y banners: 19:00 UTC (04:00 KST). */
 var CLOSE_UTC = 19;
-var MONTHS$20 = [
+var MONTHS$21 = [
 	"january",
 	"february",
 	"march",
@@ -27758,12 +27758,12 @@ var nameKey$1 = (s) => s.toLowerCase().replace(/[‘’'"“”]/g, "").replace(
 function dateAt$1(s, year, posted) {
 	const m = /([A-Z][a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?(?:,?\s*(\d{1,2}):(\d{2}))?/.exec(s);
 	if (!m) return null;
-	const mo = MONTHS$20.findIndex((x) => x.startsWith(m[1].toLowerCase().slice(0, 3)));
+	const mo = MONTHS$21.findIndex((x) => x.startsWith(m[1].toLowerCase().slice(0, 3)));
 	if (mo < 0) return null;
 	let y = m[3] ? +m[3] : year;
 	const time = m[4] != null;
 	let t = Date.UTC(y, mo, +m[2], time ? +m[4] : 0, time ? +m[5] : 0);
-	if (!m[3] && t < posted - 120 * DAY$45) t = Date.UTC(++y, mo, +m[2], time ? +m[4] : 0, time ? +m[5] : 0);
+	if (!m[3] && t < posted - 120 * DAY$46) t = Date.UTC(++y, mo, +m[2], time ? +m[4] : 0, time ? +m[5] : 0);
 	return {
 		t,
 		time
@@ -27785,12 +27785,12 @@ function periodOf$2(s, year, posted, maint) {
 		const day = da ? da.t : posted;
 		start = maint(Date.UTC(new Date(day).getUTCFullYear(), new Date(day).getUTCMonth(), new Date(day).getUTCDate()));
 	} else if (da) {
-		start = da.time ? da.t : da.t + MAINT_END_UTC * HOUR$18;
+		start = da.time ? da.t : da.t + MAINT_END_UTC * HOUR$19;
 		approx = !da.time;
 	}
 	const db = dateAt$1(b, year, posted);
 	if (start == null || !db) return null;
-	let end = db.time ? db.t : db.t + CLOSE_UTC * HOUR$18;
+	let end = db.time ? db.t : db.t + CLOSE_UTC * HOUR$19;
 	if (new Date(end).getUTCMinutes() === 59) end += 59e3;
 	if (end <= start) end = Date.UTC(new Date(end).getUTCFullYear() + 1, new Date(end).getUTCMonth(), new Date(end).getUTCDate(), new Date(end).getUTCHours(), new Date(end).getUTCMinutes());
 	return {
@@ -27815,7 +27815,7 @@ function maintenanceOf(lines, year, posted) {
 		const m = /^[▣■]?\s*\**\s*(?:maintenance|schedule)\s*:?\**\s*:?\s*([A-Z][a-z]+\.?\s+\d{1,2}),?\s*(\d{1,2}):(\d{2})\s*[–—~-]\s*(?:(\d{1,2}):(\d{2})\s+)*?(\d{1,2}):(\d{2})\s*\(?UTC/i.exec(l);
 		if (!m) continue;
 		const d = dateAt$1(m[1], year, posted);
-		if (d) return d.t + +m[6] * HOUR$18 + +m[7] * 6e4;
+		if (d) return d.t + +m[6] * HOUR$19 + +m[7] * 6e4;
 	}
 	return null;
 }
@@ -27883,7 +27883,7 @@ function starPost(post, ends = /* @__PURE__ */ new Map()) {
 	const posted = post.date * 1e3;
 	const year = new Date(posted).getUTCFullYear();
 	const own = maintenanceOf(lines, year, posted);
-	const maint = (day) => own != null && Math.abs(own - day) < DAY$45 ? own : ends.get(day) ?? day + MAINT_END_UTC * HOUR$18;
+	const maint = (day) => own != null && Math.abs(own - day) < DAY$46 ? own : ends.get(day) ?? day + MAINT_END_UTC * HOUR$19;
 	const raws = [];
 	const images = /* @__PURE__ */ new Map();
 	const header = lines.map(imgUrl).find(Boolean);
@@ -27994,8 +27994,8 @@ function announced(gameId, post, images, now) {
 	for (const m of text.matchAll(/【([^】]+)】 event is scheduled to run from ([A-Z][a-z]+ \d{1,2}) to ([A-Z][a-z]+ \d{1,2})/g)) {
 		const a = dateAt$1(m[2], year, posted), b = dateAt$1(m[3], year, posted);
 		if (!a || !b) continue;
-		const start = a.t + MAINT_END_UTC * HOUR$18;
-		const end = b.t - DAY$45 + CLOSE_UTC * HOUR$18;
+		const start = a.t + MAINT_END_UTC * HOUR$19;
+		const end = b.t - DAY$46 + CLOSE_UTC * HOUR$19;
 		if (end < now) continue;
 		out.push({
 			id: `${gameId}:event:announced:${nameKey$1(m[1])}`,
@@ -28013,7 +28013,7 @@ function announced(gameId, post, images, now) {
 			description: "⟦d.ssAnnounced⟧"
 		});
 		for (const w of text.matchAll(new RegExp(`【([^】]+)】 will be available through Observation starting in Week (\\d+) of 【${m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}】`, "g"))) {
-			const s = start + (+w[2] - 1) * 7 * DAY$45;
+			const s = start + (+w[2] - 1) * 7 * DAY$46;
 			const e = Date.UTC(new Date(s).getUTCFullYear(), new Date(s).getUTCMonth(), new Date(s).getUTCDate() + 21, CLOSE_UTC);
 			out.push({
 				id: `${gameId}:banner:announced:${nameKey$1(w[1])}`,
@@ -28053,9 +28053,9 @@ function nextSeasons(gameId, seasons, now) {
 		const n = last && /Season (\d+)/.exec(last.title);
 		if (!last || !n) continue;
 		let s = +new Date(last.start), e = +new Date(last.end), k = +n[1];
-		while (s < now + 21 * DAY$45) {
-			s += every * DAY$45;
-			e += every * DAY$45;
+		while (s < now + 21 * DAY$46) {
+			s += every * DAY$46;
+			e += every * DAY$46;
 			k++;
 			if (e < now) continue;
 			const start = Date.UTC(new Date(s).getUTCFullYear(), new Date(s).getUTCMonth(), new Date(s).getUTCDate() - (new Date(s).getUTCHours() < CLOSE_UTC ? 1 : 0), CLOSE_UTC);
@@ -28088,7 +28088,7 @@ async function syncStarSavior(gameId, now = Date.now()) {
 	if (st.status === "rejected") console.warn("[starsavior] steam:", st.reason?.message);
 	if (pr.status === "rejected") console.warn("[starsavior] prydwen:", pr.reason?.message);
 	if (pg.status === "rejected") console.warn("[starsavior] códigos:", pg.reason?.message);
-	const posts = st.status === "fulfilled" ? (JSON.parse(st.value)?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && now - n.date * 1e3 < 75 * DAY$45) : [];
+	const posts = st.status === "fulfilled" ? (JSON.parse(st.value)?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && now - n.date * 1e3 < 75 * DAY$46) : [];
 	posts.sort((a, b) => b.date - a.date);
 	const images = /* @__PURE__ */ new Map();
 	const byKey = /* @__PURE__ */ new Map();
@@ -28142,10 +28142,10 @@ async function syncStarSavior(gameId, now = Date.now()) {
 	}
 	for (const p of posts.filter((p) => /broadcast summary|developer talk|dev notes/i.test(p.title))) for (const [k, v] of portraitsOf(linesOf(p.contents))) if (!images.has(k)) images.set(k, v);
 	const seasons = [...byKey.values()].filter((e) => /prism season/i.test(e.title));
-	let official = [...byKey.values()].filter((e) => +new Date(e.end) > now - 3 * DAY$45);
+	let official = [...byKey.values()].filter((e) => +new Date(e.end) > now - 3 * DAY$46);
 	const steamBanners = official.filter((e) => e.kind === "banner");
 	const banners = (pr.status === "fulfilled" ? pr.value.events : []).map((b) => {
-		const twin = steamBanners.find((s) => Math.abs(+new Date(s.end) - +new Date(b.end)) < 2 * HOUR$18 && s.start.slice(0, 10) === b.start.slice(0, 10));
+		const twin = steamBanners.find((s) => Math.abs(+new Date(s.end) - +new Date(b.end)) < 2 * HOUR$19 && s.start.slice(0, 10) === b.start.slice(0, 10));
 		const featured = b.featured.map((f) => ({
 			...f,
 			icon: f.icon ?? portrait(images, f.name)
@@ -28160,7 +28160,7 @@ async function syncStarSavior(gameId, now = Date.now()) {
 			description: (b.description ?? "").includes("⟦d.weaponBanner⟧") ? "⟦d.ssArcana⟧" : "⟦d.ssSavior⟧"
 		};
 	});
-	const extra = steamBanners.filter((s) => !/featured/i.test(s.title) && !banners.some((b) => Math.abs(+new Date(s.end) - +new Date(b.end)) < 2 * HOUR$18 && s.start.slice(0, 10) === b.start.slice(0, 10) && /featured/i.test(s.title))).filter((s) => /select/i.test(s.title)).map((s) => ({
+	const extra = steamBanners.filter((s) => !/featured/i.test(s.title) && !banners.some((b) => Math.abs(+new Date(s.end) - +new Date(b.end)) < 2 * HOUR$19 && s.start.slice(0, 10) === b.start.slice(0, 10) && /featured/i.test(s.title))).filter((s) => /select/i.test(s.title)).map((s) => ({
 		...s,
 		title: "Select Observation",
 		description: "⟦d.ssSelect⟧"
@@ -28209,13 +28209,13 @@ var STEAM$5 = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=3
 var GG = "https://www.gacha.gg";
 var CODES$1 = "https://ucngame.com/codes/horizon-walker-codes/";
 var CLAN_IMG$2 = "https://clan.akamai.steamstatic.com/images";
-var HOUR$17 = 36e5;
-var DAY$44 = 24 * HOUR$17;
+var HOUR$18 = 36e5;
+var DAY$45 = 24 * HOUR$18;
 var KST$1 = 9;
 /** Fin del mantenimiento de los jueves (12:00 KST) y su inicio (09:00 KST). */
 var AFTER = 12;
 var BEFORE = 9;
-var MONTHS$19 = [
+var MONTHS$20 = [
 	"jan",
 	"feb",
 	"mar",
@@ -28251,19 +28251,19 @@ var hwKey = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCas
 /** Día KST («Nov 19, 2026», «November 5») → medianoche KST en ms (UTC). */
 function dayOf$2(s, year) {
 	const m = /([A-Z][a-z]{2,8})\.?\s+(\d{1,2})(?:,\s*(\d{4}))?/.exec(s);
-	const mo = m ? MONTHS$19.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
+	const mo = m ? MONTHS$20.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
 	if (!m || mo < 0) return null;
-	return Date.UTC(m[3] ? +m[3] : year, mo, +m[2]) - KST$1 * HOUR$17;
+	return Date.UTC(m[3] ? +m[3] : year, mo, +m[2]) - KST$1 * HOUR$18;
 }
 /** Un extremo del periodo: «Nov 19, 2026 (Thu) after maintenance», «Dec 3, 2026 (Thu) before maintenance», «Dec 17, 2026 (Thu) 10:00 KST». */
 function pointOf(s, year) {
 	const d = dayOf$2(s, year);
 	if (d == null) return null;
 	const hm = /(\d{1,2}):(\d{2})/.exec(s.replace(/\(\w{3}\)/, ""));
-	if (hm) return d + +hm[1] * HOUR$17 + +hm[2] * 6e4;
-	if (/before maint/i.test(s)) return d + BEFORE * HOUR$17;
-	if (/after maint/i.test(s)) return d + AFTER * HOUR$17;
-	return d + AFTER * HOUR$17;
+	if (hm) return d + +hm[1] * HOUR$18 + +hm[2] * 6e4;
+	if (/before maint/i.test(s)) return d + BEFORE * HOUR$18;
+	if (/after maint/i.test(s)) return d + AFTER * HOUR$18;
+	return d + AFTER * HOUR$18;
 }
 function periodOf$1(s, year) {
 	const [a, b] = s.split(/\s*~\s*/);
@@ -28292,7 +28292,7 @@ function hwPost(post) {
 	const titles = /* @__PURE__ */ new Map();
 	const day = lines.map((l) => /^◈\s*([A-Z][a-z]+ \d{1,2}) Maintenance/i.exec(l)?.[1]).find(Boolean);
 	const d = day ? dayOf$2(day, year) : null;
-	const update = d != null ? d + AFTER * HOUR$17 : null;
+	const update = d != null ? d + AFTER * HOUR$18 : null;
 	let headline;
 	for (const l of lines) {
 		for (const m of l.matchAll(/[【[]([^】\],]{3,60}),\s*([A-Z][A-Za-z' -]{1,25}?)(?: Pass)?[】\]]/g)) titles.set(hwKey(m[1]), clean$9(m[2]));
@@ -28322,8 +28322,8 @@ function hwPost(post) {
 			if (a != null && b != null) raws.push({
 				kind: "banner",
 				title: `FairyNet: ${clean$9(dash[1])}`,
-				start: a + AFTER * HOUR$17,
-				end: b + 10 * HOUR$17,
+				start: a + AFTER * HOUR$18,
+				end: b + 10 * HOUR$18,
 				image: sectionArt,
 				pool
 			});
@@ -28514,7 +28514,7 @@ async function syncHorizonWalker(gameId, now = Date.now()) {
 		["gacha.gg armas", wp],
 		["códigos", cd]
 	]) if (r.status === "rejected") console.warn(`[horizonwalker] ${k}:`, r.reason?.message);
-	const posts = (JSON.parse(st.value)?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && now - n.date * 1e3 < 75 * DAY$44).sort((a, b) => b.date - a.date);
+	const posts = (JSON.parse(st.value)?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && now - n.date * 1e3 < 75 * DAY$45).sort((a, b) => b.date - a.date);
 	const { shops, icons, until } = ev.status === "fulfilled" ? hwShops(dom(ev.value)) : {
 		shops: /* @__PURE__ */ new Map(),
 		icons: /* @__PURE__ */ new Map(),
@@ -28643,7 +28643,7 @@ async function syncHorizonWalker(gameId, now = Date.now()) {
 		if (r.update != null && !patches.some((p) => p.date === iso$21(r.update))) patches.push({
 			id: `${gameId}:patch:${iso$21(r.update).slice(0, 10)}`,
 			gameId,
-			version: new Date(r.update + KST$1 * HOUR$17).toLocaleDateString("en-US", {
+			version: new Date(r.update + KST$1 * HOUR$18).toLocaleDateString("en-US", {
 				month: "short",
 				day: "numeric",
 				timeZone: "UTC"
@@ -28654,16 +28654,16 @@ async function syncHorizonWalker(gameId, now = Date.now()) {
 			source: "api"
 		});
 	}
-	const events = [...byKey.values()].filter((e) => +new Date(e.end) > now - 3 * DAY$44);
+	const events = [...byKey.values()].filter((e) => +new Date(e.end) > now - 3 * DAY$45);
 	const list = patches.sort((a, b) => +new Date(a.date) - +new Date(b.date));
 	const last = list[list.length - 1];
 	if (last) {
-		let t = +new Date(last.date) + 14 * DAY$44;
-		while (t < now) t += 14 * DAY$44;
+		let t = +new Date(last.date) + 14 * DAY$45;
+		while (t < now) t += 14 * DAY$45;
 		list.push({
 			id: `${gameId}:patch:${iso$21(t).slice(0, 10)}`,
 			gameId,
-			version: new Date(t + KST$1 * HOUR$17).toLocaleDateString("en-US", {
+			version: new Date(t + KST$1 * HOUR$18).toLocaleDateString("en-US", {
 				month: "short",
 				day: "numeric",
 				timeZone: "UTC"
@@ -28688,10 +28688,10 @@ var HORIZONWALKER_ICONS = HW_ICONS;
 var STEAM$4 = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=3061570&count=20&maxlength=0&format=json`;
 var PRYDWEN$1 = "https://www.prydwen.gg/persona-5x/characters";
 var CLAN_IMG$1 = "https://clan.akamai.steamstatic.com/images";
-var HOUR$16 = 36e5;
-var DAY$43 = 24 * HOUR$16;
-var CYCLE = 14 * DAY$43;
-var MONTHS$18 = [
+var HOUR$17 = 36e5;
+var DAY$44 = 24 * HOUR$17;
+var CYCLE = 14 * DAY$44;
+var MONTHS$19 = [
 	"jan",
 	"feb",
 	"mar",
@@ -28711,7 +28711,7 @@ var iso$20 = (t) => new Date(t).toISOString();
 /** "Dec 10, 2026 at 1:59 AM (UTC)" / "Nov 26, 2026" → ms (UTC; sin hora, las 00:00). */
 function p5xDate(s) {
 	const m = /([A-Z][a-z]{2,8})\.?\s+(\d{1,2}),?\s+(\d{4})(?:\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)?)?(?:\s*\(UTC([+-]\d{1,2})?\))?/.exec(s);
-	const mo = m ? MONTHS$18.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
+	const mo = m ? MONTHS$19.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
 	if (!m || mo < 0) return NaN;
 	let h = m[4] ? +m[4] : 0;
 	if (m[6] === "PM" && h < 12) h += 12;
@@ -28853,7 +28853,7 @@ function p5xPost(gameId, post) {
 				source: "api",
 				official: true,
 				precision: it.range.start === posted ? "approx" : void 0,
-				...MINOR$12.test(it.name) || MINOR$12.test(s.title) || it.range.end - it.range.start > 60 * DAY$43 ? { minor: true } : {}
+				...MINOR$12.test(it.name) || MINOR$12.test(s.title) || it.range.end - it.range.start > 60 * DAY$44 ? { minor: true } : {}
 			});
 		}
 	}
@@ -28933,8 +28933,8 @@ function p5xNotice(news, html) {
 }
 /** "1:59 AM on Dec 10, 2026" / "2:30 AM on Nov 19" / "Nov 26, 2026 2:00 AM" / "Nov 12, 2026" (UTC) → ms; sin año, el de `year`. */
 function p5xWhen(s, year) {
-	const md = [...s.matchAll(/([A-Z][a-z]{2,8})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/g)].find((m) => MONTHS$18.includes(m[1].slice(0, 3).toLowerCase()));
-	const mo = md ? MONTHS$18.indexOf(md[1].slice(0, 3).toLowerCase()) : -1;
+	const md = [...s.matchAll(/([A-Z][a-z]{2,8})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/g)].find((m) => MONTHS$19.includes(m[1].slice(0, 3).toLowerCase()));
+	const mo = md ? MONTHS$19.indexOf(md[1].slice(0, 3).toLowerCase()) : -1;
 	if (!md || mo < 0) return null;
 	const hm = /(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(s);
 	let h = hm ? +hm[1] % 12 : 0;
@@ -28961,12 +28961,12 @@ function p5xMaintenance(notices) {
 		if (!a) continue;
 		const day = iso$20(a.t).slice(0, 10);
 		let end = p5xWhen(/[A-Z][a-z]{2,8}\.? \d/.test(period[2]) ? period[2] : `${period[1].replace(/,?\s+\d{1,2}:\d{2}\s*[AP]M$/i, "")} ${period[2]}`, +day.slice(0, 4))?.t ?? NaN;
-		if (end <= a.t) end += DAY$43;
+		if (end <= a.t) end += DAY$44;
 		let planned = true;
 		const real = /(?:resumed|ended|completed)\s+(?:at|as of)\s+(\d{1,2}:\d{2}\s*[AP]M)/i.exec(text) ?? /extended[^.\n]{0,80}?until\s+(\d{1,2}:\d{2}\s*[AP]M)/i.exec(text);
 		if (real) {
 			let t = p5xWhen(`${period[1].replace(/,?\s+\d{1,2}:\d{2}\s*[AP]M$/i, "")} ${real[1]}`, +day.slice(0, 4))?.t ?? NaN;
-			if (t <= a.t) t += DAY$43;
+			if (t <= a.t) t += DAY$44;
 			if (!isNaN(t)) {
 				end = t;
 				planned = false;
@@ -28988,7 +28988,7 @@ function maintOn(maint, t) {
 		-1,
 		1
 	]) {
-		const m = maint.get(iso$20(t + d * DAY$43).slice(0, 10));
+		const m = maint.get(iso$20(t + d * DAY$44).slice(0, 10));
 		if (m) return m.end;
 	}
 }
@@ -29118,7 +29118,7 @@ function p5xOfficialEvents(gameId, n, maint) {
 			pulls,
 			featured: [],
 			description: summarize(sec.slice(1), { title }),
-			...MINOR$12.test(name) || r.end - r.start > 60 * DAY$43 ? { minor: true } : {}
+			...MINOR$12.test(name) || r.end - r.start > 60 * DAY$44 ? { minor: true } : {}
 		});
 	}
 	return out;
@@ -29128,7 +29128,7 @@ async function syncOfficial(now) {
 	const year = new Date(now).getUTCFullYear();
 	const res = await fetch(viaProxy(`${SITE$3}/news/data/news${year}.txt`));
 	if (!res.ok) throw new Error(`persona5x.com → HTTP ${res.status}`);
-	const want = p5xNewsList(await res.text()).filter((n) => now - Date.parse(`${n.day}T00:00:00Z`) < 35 * DAY$43 && (n.category === "events" || n.category === "update" && /maintenance announcement|update information/i.test(n.text))).slice(0, 18);
+	const want = p5xNewsList(await res.text()).filter((n) => now - Date.parse(`${n.day}T00:00:00Z`) < 35 * DAY$44 && (n.category === "events" || n.category === "update" && /maintenance announcement|update information/i.test(n.text))).slice(0, 18);
 	const notices = [];
 	for (const n of want) {
 		const r = await fetch(viaProxy(`${SITE$3}/news/details/${n.link}`)).catch(() => null);
@@ -29150,11 +29150,11 @@ async function syncPersona5x(gameId, now = Date.now()) {
 		patches: synced.patches,
 		codes: []
 	};
-	const official = off.notices.filter((n) => n.news.category === "events").flatMap((n) => p5xOfficialEvents(gameId, n, off.maint)).filter((e) => Date.parse(e.end) > now - 3 * DAY$43);
+	const official = off.notices.filter((n) => n.news.category === "events").flatMap((n) => p5xOfficialEvents(gameId, n, off.maint)).filter((e) => Date.parse(e.end) > now - 3 * DAY$44);
 	const events = [];
 	const used = /* @__PURE__ */ new Set();
 	for (const o of official) {
-		const twin = synced.events.find((s) => !used.has(s) && s.kind === o.kind && (o.featured.length ? s.featured.some((f) => o.featured.some((g) => key$10(g.name) === key$10(f.name))) : key$10(s.title).includes(key$10(o.title)) || key$10(o.title).includes(key$10(s.title))) && Math.abs(Date.parse(s.end) - Date.parse(o.end)) <= DAY$43);
+		const twin = synced.events.find((s) => !used.has(s) && s.kind === o.kind && (o.featured.length ? s.featured.some((f) => o.featured.some((g) => key$10(g.name) === key$10(f.name))) : key$10(s.title).includes(key$10(o.title)) || key$10(o.title).includes(key$10(s.title))) && Math.abs(Date.parse(s.end) - Date.parse(o.end)) <= DAY$44);
 		if (twin) used.add(twin);
 		events.push({
 			...o,
@@ -29194,7 +29194,7 @@ async function syncPersona5x(gameId, now = Date.now()) {
 	const known = patches.map((p) => Date.parse(p.date));
 	return {
 		events,
-		patches: [...patches, ...synced.patches.filter((p) => !known.some((t) => Math.abs(t - Date.parse(p.date)) < 2 * DAY$43) && !(p.estimated && known.some((t) => t > now)))],
+		patches: [...patches, ...synced.patches.filter((p) => !known.some((t) => Math.abs(t - Date.parse(p.date)) < 2 * DAY$44) && !(p.estimated && known.some((t) => t > now)))],
 		codes: [],
 		pcOnly: true
 	};
@@ -29204,20 +29204,20 @@ async function syncSteam(gameId, now, maint) {
 	if (st.status === "rejected") throw st.reason;
 	if (pr.status === "rejected") console.warn("[persona5x] retratos:", pr.reason?.message);
 	const portrait = pr.status === "fulfilled" ? p5xPortraits(pr.value) : () => void 0;
-	const posts = (st.value?.appnews?.newsitems ?? []).filter((p) => p.feedname === "steam_community_announcements" && now - p.date * 1e3 < 90 * DAY$43).sort((a, b) => b.date - a.date);
+	const posts = (st.value?.appnews?.newsitems ?? []).filter((p) => p.feedname === "steam_community_announcements" && now - p.date * 1e3 < 90 * DAY$44).sort((a, b) => b.date - a.date);
 	const events = [];
 	const patches = [];
 	for (const p of posts) {
 		const r = p5xPost(gameId, p);
 		const posted = p.date * 1e3;
 		const mEnd = maint ? maintOn(maint, posted) : void 0;
-		const at = mEnd !== void 0 && mEnd <= posted + HOUR$16 && posted - mEnd < DAY$43 ? mEnd : void 0;
+		const at = mEnd !== void 0 && mEnd <= posted + HOUR$17 && posted - mEnd < DAY$44 ? mEnd : void 0;
 		for (const e of r.events) {
 			if (at !== void 0 && Date.parse(e.start) === posted) {
 				e.start = iso$20(at);
 				delete e.precision;
 			}
-			if (!events.some((x) => x.id === e.id) && Date.parse(e.end) > now - 3 * DAY$43) events.push(e);
+			if (!events.some((x) => x.id === e.id) && Date.parse(e.end) > now - 3 * DAY$44) events.push(e);
 		}
 		if (r.patch && at !== void 0) r.patch.date = iso$20(at);
 		if (r.patch && !patches.some((x) => x.date.slice(0, 10) === r.patch.date.slice(0, 10))) patches.push(r.patch);
@@ -29225,9 +29225,9 @@ async function syncSteam(gameId, now, maint) {
 	const last = patches.map((p) => Date.parse(p.date)).sort((a, b) => b - a)[0];
 	if (last) {
 		let next = last + CYCLE;
-		while (next < now - DAY$43) next += CYCLE;
+		while (next < now - DAY$44) next += CYCLE;
 		for (const t of teased(posts)) {
-			if (t.at < last - 7 * DAY$43 || events.some((e) => e.kind === "banner" && e.featured.some((f) => key$10(f.name) === key$10(t.name)))) continue;
+			if (t.at < last - 7 * DAY$44 || events.some((e) => e.kind === "banner" && e.featured.some((f) => key$10(f.name) === key$10(t.name)))) continue;
 			events.push({
 				id: `${gameId}:banner:steam:teased:${key$10(t.name)}`,
 				gameId,
@@ -29235,7 +29235,7 @@ async function syncSteam(gameId, now, maint) {
 				title: t.name,
 				description: "⟦d.p5xTeased⟧",
 				start: iso$20(next),
-				end: iso$20(next + 28 * DAY$43 - 6e4),
+				end: iso$20(next + 28 * DAY$44 - 6e4),
 				items: [],
 				featured: [{
 					name: t.name,
@@ -29250,7 +29250,7 @@ async function syncSteam(gameId, now, maint) {
 	if (last) {
 		const bannersEnd = Math.max(0, ...events.filter((e) => e.kind === "banner" && e.precision !== "estimated").map((e) => Date.parse(e.end)));
 		let t = last + CYCLE;
-		while (t < now || t < bannersEnd - DAY$43) t += CYCLE;
+		while (t < now || t < bannersEnd - DAY$44) t += CYCLE;
 		patches.push({
 			id: `${gameId}:patch:${iso$20(t).slice(0, 10)}`,
 			gameId,
@@ -29292,10 +29292,10 @@ async function syncSteam(gameId, now, maint) {
 * Los avisos de reclutamiento no: los banners ya llegan de la wiki con hora exacta. Por ciclo: 3 listas (las dos primeras páginas de "Events" y la
 * de "Updates", caché 3 h) y los avisos de las últimas 5 semanas (como mucho 19, caché 24 h: solo se piden los nuevos).
 */
-var API$9 = "https://forum.nexon.com/api/v1";
+var API$10 = "https://forum.nexon.com/api/v1";
 var ALIAS = "bluearchive-en";
-var HOUR$15 = 36e5;
-var DAY$42 = 24 * HOUR$15;
+var HOUR$16 = 36e5;
+var DAY$43 = 24 * HOUR$16;
 var iso$19 = (t) => new Date(t).toISOString();
 var key$9 = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 var lines$4 = (html) => html.replace(/<img[^>]*src="([^"]+)"[^>]*>/gi, "\n@@IMG $1\n").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|tr|td|h\d)>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&#39;|&rsquo;/g, "'").split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim()).filter(Boolean);
@@ -29313,7 +29313,7 @@ function dayOf$1(md, ref) {
 	const m = /(\d{1,2})\/(\d{1,2})/.exec(md);
 	const y = new Date(ref).getUTCFullYear();
 	const t = Date.UTC(y, +m[1] - 1, +m[2]);
-	return t < ref - 200 * DAY$42 ? Date.UTC(y + 1, +m[1] - 1, +m[2]) : t;
+	return t < ref - 200 * DAY$43 ? Date.UTC(y + 1, +m[1] - 1, +m[2]) : t;
 }
 /** Fin real de cada mantenimiento (día UTC → ms). */
 function baMaintenance(threads) {
@@ -29328,7 +29328,7 @@ function baMaintenance(threads) {
 			const last = times.length ? hm(times[times.length - 1][0]) : null;
 			if (!start || !last) continue;
 			let end = day + (last[0] * 60 + last[1]) * 6e4;
-			if (end <= day + (start[0] * 60 + start[1]) * 6e4) end += DAY$42;
+			if (end <= day + (start[0] * 60 + start[1]) * 6e4) end += DAY$43;
 			out.set(iso$19(day).slice(0, 10), end);
 			break;
 		}
@@ -29365,7 +29365,7 @@ function baForumEvents(gameId, t, maint, banner) {
 		if (/after maintenance/i.test(r[2])) {
 			start = maint.get(iso$19(sd).slice(0, 10));
 			if (start === void 0) {
-				start = sd + 2 * HOUR$15;
+				start = sd + 2 * HOUR$16;
 				exact = false;
 			}
 		} else {
@@ -29454,12 +29454,12 @@ async function list$1(board, page = 1) {
 		qs.set("blockStartNo", "1");
 		qs.set("blockStartKey", "253402300799,9223372036854775807");
 	}
-	const r = await fetch(viaProxy(`${API$9}/board/${board}/threads?${qs}`));
+	const r = await fetch(viaProxy(`${API$10}/board/${board}/threads?${qs}`));
 	if (!r.ok) throw new Error(`foro de Nexon ${board} → HTTP ${r.status}`);
 	return (await r.json())?.threads ?? [];
 }
 async function thread(id) {
-	const r = await fetch(viaProxy(`${API$9}/thread/${id}?alias=${ALIAS}`)).catch(() => null);
+	const r = await fetch(viaProxy(`${API$10}/thread/${id}?alias=${ALIAS}`)).catch(() => null);
 	return r?.ok ? await r.json() : null;
 }
 /** Eventos del foro (solo con OFFICIAL_SITES=1 en el proxy; si no, falla y Blue Archive sigue con la wiki y Discord). */
@@ -29469,7 +29469,7 @@ async function syncBaForum(gameId, now = Date.now()) {
 		list$1(3217),
 		list$1(3218, 2).catch(() => [])
 	]);
-	const recent = (t) => now - t.createDate * 1e3 < 35 * DAY$42;
+	const recent = (t) => now - t.createDate * 1e3 < 35 * DAY$43;
 	const wantUpd = updates.filter((t) => recent(t) && /maintenance notice/i.test(t.title)).slice(0, 4);
 	const wantEv = events.filter((t) => recent(t) && !/recruitment notice|ending soon|community contest|coupon/i.test(t.title)).slice(0, 12);
 	const full = async (ts) => (await Promise.all(ts.map((t) => thread(t.threadId)))).filter((t) => !!t);
@@ -29477,7 +29477,7 @@ async function syncBaForum(gameId, now = Date.now()) {
 	const posts = await full(wantEv);
 	const firstImgs = posts.map((p) => /<img[^>]*src="([^"]+)"/i.exec(p.content ?? "")?.[1]).filter(Boolean);
 	const banner = firstImgs.find((u, i) => firstImgs.indexOf(u) !== i);
-	const out = posts.flatMap((p) => baForumEvents(gameId, p, maint, banner)).filter((e) => Date.parse(e.end) > now - 3 * DAY$42);
+	const out = posts.flatMap((p) => baForumEvents(gameId, p, maint, banner)).filter((e) => Date.parse(e.end) > now - 3 * DAY$43);
 	const ids = /* @__PURE__ */ new Set();
 	const codes = (await full([...events, ...older].filter((t) => recent(t) && /coupon/i.test(t.title) && !ids.has(t.threadId) && !!ids.add(t.threadId)).slice(0, 3))).flatMap((t) => baCoupons(t, now)).filter((c, i, all) => all.findIndex((x) => x.code === c.code) === i);
 	if (!out.length && !codes.length) throw new Error("foro de Nexon: sin eventos vigentes");
@@ -29498,9 +29498,9 @@ async function syncBaForum(gameId, now = Date.now()) {
 * La wiki (wiki.ts) ya da los eventos y banners con hora exacta y mejores nombres: esto los completa (recompensas con cifra y tiradas, imagen,
 * descripción, destacados con estrellas) y añade lo que la wiki no tiene (logins, tienda de trajes). 1 lista + hasta 5 avisos (caché 3 h).
 */
-var API$8 = "https://www.arknights.global/api/resource/news";
-var DAY$41 = 864e5;
-var MONTHS$17 = [
+var API$9 = "https://www.arknights.global/api/resource/news";
+var DAY$42 = 864e5;
+var MONTHS$18 = [
 	"january",
 	"february",
 	"march",
@@ -29519,7 +29519,7 @@ var key$8 = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 /** "November 23, 2026, 08:00" / "November 16, 08:00" (sin año: el del aviso) en UTC-7 → ms. */
 function when$4(s, year, off) {
 	const m = /([A-Z][a-z]+)\s+(\d{1,2})(?:,\s*(\d{4}))?,?\s+(\d{1,2}):(\d{2})/.exec(s);
-	const mo = m ? MONTHS$17.indexOf(m[1].toLowerCase()) : -1;
+	const mo = m ? MONTHS$18.indexOf(m[1].toLowerCase()) : -1;
 	if (!m || mo < 0) return NaN;
 	const min = +m[5];
 	return Date.UTC(m[3] ? +m[3] : year, mo, +m[2], +m[4] - off, min, min === 59 ? 59 : 0) + (min === 59 ? 999 : 0);
@@ -29618,14 +29618,14 @@ function akNotice(gameId, html, posted) {
 	return out;
 }
 async function syncArknightsNews(gameId, now = Date.now()) {
-	const res = await fetch(viaProxy(`${API$8}/list?index=1&size=10&type=latest`));
+	const res = await fetch(viaProxy(`${API$9}/list?index=1&size=10&type=latest`));
 	if (!res.ok) throw new Error(`arknights.global → HTTP ${res.status}`);
-	const want = ((await res.json())?.data?.rows ?? []).filter((n) => n.type === "event" && now - n.publishTime < 40 * DAY$41 && !/FAQ|CONTEST|CREATION/i.test(n.title)).slice(0, 5);
+	const want = ((await res.json())?.data?.rows ?? []).filter((n) => n.type === "event" && now - n.publishTime < 40 * DAY$42 && !/FAQ|CONTEST|CREATION/i.test(n.title)).slice(0, 5);
 	const out = [];
 	for (const n of want) {
-		const d = await fetch(viaProxy(`${API$8}/detail?id=${n.id}`)).then((r) => r.ok ? r.json() : null).catch(() => null);
+		const d = await fetch(viaProxy(`${API$9}/detail?id=${n.id}`)).then((r) => r.ok ? r.json() : null).catch(() => null);
 		const html = d?.data?.content ?? d?.data?.news?.content ?? "";
-		for (const e of html ? akNotice(gameId, html, n.publishTime) : []) if (Date.parse(e.end) > now - 3 * DAY$41 && !out.some((o) => o.id === e.id)) out.push(e);
+		for (const e of html ? akNotice(gameId, html, n.publishTime) : []) if (Date.parse(e.end) > now - 3 * DAY$42 && !out.some((o) => o.id === e.id)) out.push(e);
 	}
 	if (!out.length) throw new Error("arknights.global: sin eventos vigentes");
 	return {
@@ -29657,7 +29657,7 @@ var words$2 = (s) => new Set(s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w
 function withArknightsNews(wiki, news) {
 	const events = wiki.events.map((e) => ({ ...e }));
 	for (const n of news) {
-		const near = (e) => e.kind === n.kind && Math.abs(Date.parse(e.start) - Date.parse(n.start)) <= DAY$41 && Math.abs(Date.parse(e.end) - Date.parse(n.end)) <= 8 * DAY$41;
+		const near = (e) => e.kind === n.kind && Math.abs(Date.parse(e.start) - Date.parse(n.start)) <= DAY$42 && Math.abs(Date.parse(e.end) - Date.parse(n.end)) <= 8 * DAY$42;
 		const login = (t) => /sign-?in|login|log-in/i.test(t);
 		const twin = events.find((e) => near(e) && (n.kind === "banner" ? e.featured.some((f) => n.featured.some((g) => key$8(g.name) === key$8(f.name))) || key$8(e.title) === key$8(n.title) : login(e.title) && login(n.title) || [...words$2(n.title)].some((w) => words$2(e.title).has(w)) || e.items.filter((i) => n.items.some((x) => key$8(x.name) === key$8(i.name))).length >= 3));
 		if (!twin) {
@@ -29696,7 +29696,7 @@ function withArknightsNews(wiki, news) {
 * Los nombres de las variables cambian en cada compilación de su web: las tablas se buscan por su contenido. 2 peticiones (HTML y JS, caché 12 h).
 */
 var BASE$7 = "https://imivi.github.io/arknights-pulls-calculator/";
-var DAY$40 = 864e5;
+var DAY$41 = 864e5;
 /** Fuentes propias de un evento (las demás son ingresos fijos que pullPlan.ts ya suma). */
 var EVENT_SOURCES = /* @__PURE__ */ new Set([
 	"event_stages",
@@ -29793,11 +29793,11 @@ async function withImivi(s, gameId, now = Date.now()) {
 	});
 	if (!list.length) return s;
 	const ours = s.events.filter((e) => e.kind === "event" && !e.minor);
-	const sameStart = (x) => ours.find((e) => Math.abs(Date.parse(e.start) - x.start) <= 2 * DAY$40 && Date.parse(e.end) - Date.parse(e.start) >= 7 * DAY$40);
+	const sameStart = (x) => ours.find((e) => Math.abs(Date.parse(e.start) - x.start) <= 2 * DAY$41 && Date.parse(e.end) - Date.parse(e.start) >= 7 * DAY$41);
 	const filled = /* @__PURE__ */ new Map();
 	const extra = [];
 	for (const x of list) {
-		const end = x.start + x.days * DAY$40 - 216e5 - 1e3;
+		const end = x.start + x.days * DAY$41 - 216e5 - 1e3;
 		if (end < now) continue;
 		const match = sameStart(x);
 		if (match) {
@@ -30247,8 +30247,8 @@ async function syncMakeDrama(gameId, now = Date.now()) {
 *  - **Códigos**: FEH no tiene códigos de canje (Nintendo reparte Orbes con bonificaciones de inicio de sesión y misiones): no hay lista.
 *  - Tiradas: 5 Orbes la primera de cada sesión de 5 y 4 las siguientes (20 por sesión completa): 4 Orbes por tirada (RULES de pulls.ts).
 */
-var API$7 = "https://feheroes.fandom.com/api.php";
-var DAY$39 = 864e5;
+var API$8 = "https://feheroes.fandom.com/api.php";
+var DAY$40 = 864e5;
 /** Tablas de eventos: nombre en la app (si la página no lo trae) y clave de descripción. `rewards`: tabla de recompensas con las mismas fechas. */
 var EVENTS = [
 	{
@@ -30399,7 +30399,7 @@ async function parse$1(text) {
 		disablelimitreport: "1",
 		text
 	});
-	const res = await fetch(viaProxy(`${API$7}?${qs}`));
+	const res = await fetch(viaProxy(`${API$8}?${qs}`));
 	if (!res.ok) throw new Error(`feheroes parse → HTTP ${res.status}`);
 	const json = await res.json();
 	if (json.error) throw new Error(`feheroes: ${json.error.info ?? json.error.code}`);
@@ -30420,7 +30420,7 @@ async function thumbs(files, width) {
 			titles: uniq.slice(i, i + 50).map((f) => `File:${f}`).join("|")
 		});
 		try {
-			const json = await (await fetch(viaProxy(`${API$7}?${qs}`))).json();
+			const json = await (await fetch(viaProxy(`${API$8}?${qs}`))).json();
 			for (const p of json?.query?.pages ?? []) {
 				const u = p?.imageinfo?.[0]?.thumburl ?? p?.imageinfo?.[0]?.url;
 				if (u) out.set(String(p.title).replace(/^File:/, ""), u);
@@ -30449,8 +30449,8 @@ var BANNER_DESC = {
 	"New Heroes Revival": "⟦d.fehRevival⟧"
 };
 async function syncFeh(gameId, now = Date.now()) {
-	const since = iso$16(now - 3 * DAY$39).slice(0, 10);
-	const vSince = iso$16(now - 70 * DAY$39).slice(0, 10);
+	const since = iso$16(now - 3 * DAY$40).slice(0, 10);
+	const vSince = iso$16(now - 70 * DAY$40).slice(0, 10);
 	const t = fehTables(await parse$1([
 		q("banners", {
 			tables: "SummoningEvents=E,SummoningEventFocuses=F,Units=U",
@@ -30493,7 +30493,7 @@ async function syncFeh(gameId, now = Date.now()) {
 			limit: "10"
 		})
 	].join("\n")));
-	const rSince = iso$16(now - 45 * DAY$39).slice(0, 10);
+	const rSince = iso$16(now - 45 * DAY$40).slice(0, 10);
 	const rewardText = [...EVENTS.filter((e) => e.rewards).map((e) => q(`r:${e.table}`, {
 		tables: `${e.rewards}=R,Items=I`,
 		"join on": "R.Item=I._pageName",
@@ -30537,7 +30537,7 @@ async function syncFeh(gameId, now = Date.now()) {
 	const events = [];
 	const add = (kind, id, title, s, x, extra = {}) => {
 		const start = utc$1(s), end = endOf(x);
-		if (!(end > start) || end < now - 3 * DAY$39) return;
+		if (!(end > start) || end < now - 3 * DAY$40) return;
 		events.push({
 			id: `${gameId}:${kind}:${key$7(id)}:${iso$16(start).slice(0, 10)}`,
 			gameId,
@@ -30612,9 +30612,9 @@ async function syncFeh(gameId, now = Date.now()) {
 		if (!last) continue;
 		let s = last.s;
 		const len = last.e - last.s;
-		while (s + len < now) s += 7 * DAY$39;
+		while (s + len < now) s += 7 * DAY$40;
 		for (const k of [0, 1]) {
-			const a = s + k * 7 * DAY$39;
+			const a = s + k * 7 * DAY$40;
 			const top = id === "arena" ? [{
 				name: "Orb",
 				amount: 5
@@ -30684,8 +30684,8 @@ async function syncFeh(gameId, now = Date.now()) {
 * 2 listas + hasta 5 avisos por ciclo (caché de 3 h; los avisos no cambian).
 */
 var FORUM$1 = "https://forum.netmarble.com/api/game/sololv/official/forum/slv_en";
-var HOUR$14 = 36e5;
-var DAY$38 = 24 * HOUR$14;
+var HOUR$15 = 36e5;
+var DAY$39 = 24 * HOUR$15;
 /** Cada aviso dice para qué idiomas es (`managerLanguageCds`): el inglés va con los demás ("en_US", "zh_TW"…) y el francés aparte ("fr_FR"). */
 var isEnglish = (a) => a.managerLanguageCds ? a.managerLanguageCds.includes("en_US") : !/&[a-z]+;/i.test(a.title.replace(/&(?:amp|#39|quot);/g, ""));
 var clean$7 = (s) => s.replace(/&amp;/g, "&").replace(/&#39;|&rsquo;|’/g, "'").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
@@ -30696,7 +30696,7 @@ function md$1(s, posted) {
 	const y0 = m[3] ? +m[3] : new Date(posted).getUTCFullYear();
 	const at = (y) => Date.UTC(y, +m[1] - 1, +m[2], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0);
 	return {
-		at: !m[3] && at(y0) < posted - 60 * DAY$38 ? at(y0 + 1) : at(y0),
+		at: !m[3] && at(y0) < posted - 60 * DAY$39 ? at(y0 + 1) : at(y0),
 		time: !!m[4]
 	};
 }
@@ -30708,11 +30708,11 @@ function slaPeriod(line, posted, maint) {
 	if (parts.length < 2) return null;
 	const s = md$1(parts[0], posted), e = md$1(parts[1], posted);
 	if (!s || !e) return null;
-	const end = e.time ? e.at : e.at + DAY$38 - 6e4;
+	const end = e.time ? e.at : e.at + DAY$39 - 6e4;
 	if (/after\s+(?:the\s+)?maintenance/i.test(parts[0])) {
 		const real = maint.get(dayOf(s.at));
 		return [
-			real ?? s.at + 8 * HOUR$14,
+			real ?? s.at + 8 * HOUR$15,
 			end,
 			!real
 		];
@@ -30827,7 +30827,7 @@ function slaNotice(gameId, a, maint) {
 	const now = Date.now();
 	const seen = /* @__PURE__ */ new Set();
 	const debut = drafts.find((d) => d.banner && title.toLowerCase().includes(d.title.toLowerCase()))?.title;
-	return drafts.filter((d) => d.title && d.period[1] > now - 3 * DAY$38 && !seen.has(d.title) && seen.add(d.title)).map((d) => {
+	return drafts.filter((d) => d.title && d.period[1] > now - 3 * DAY$39 && !seen.has(d.title) && seen.add(d.title)).map((d) => {
 		const [start, end, approx] = d.period;
 		const r = d.banner ? {
 			items: [],
@@ -30872,7 +30872,7 @@ async function syncSlaNews(gameId) {
 		const d = await article(a.id, 32);
 		if (d) for (const [k, v] of slaMaintenance(d)) maint.set(k, v);
 	}
-	const recent = events.filter((a) => isEnglish(a) && Date.now() - a.regDate < 45 * DAY$38 && !/winner/i.test(a.title)).slice(0, 4);
+	const recent = events.filter((a) => isEnglish(a) && Date.now() - a.regDate < 45 * DAY$39 && !/winner/i.test(a.title)).slice(0, 4);
 	const out = [];
 	for (const a of recent) {
 		const d = await article(a.id, 34);
@@ -30963,9 +30963,9 @@ async function syncSla(gameId) {
 */
 var OFFICIAL = "https://pokemonmasters-game.com";
 var SEREBII$1 = "https://www.serebii.net/pokemonmasters";
-var HOUR$13 = 36e5;
-var DAY$37 = 24 * HOUR$13;
-var MONTHS$16 = [
+var HOUR$14 = 36e5;
+var DAY$38 = 24 * HOUR$14;
+var MONTHS$17 = [
 	"january",
 	"february",
 	"march",
@@ -30991,10 +30991,10 @@ function ptOffset(y, m, d) {
 function ptTime(s) {
 	const m = /([A-Z][a-z]+)\s+(\d{1,2}),\s*(\d{4})\s+at\s+(\d{1,2}):(\d{2})\s*([ap])\.?m\.?/i.exec(s.replace(/&nbsp;| /g, " "));
 	if (!m) return null;
-	const mo = MONTHS$16.indexOf(m[1].toLowerCase());
+	const mo = MONTHS$17.indexOf(m[1].toLowerCase());
 	if (mo < 0) return null;
 	const h = +m[4] % 12 + (/p/i.test(m[6]) ? 12 : 0);
-	return Date.UTC(+m[3], mo, +m[2], h, +m[5]) - ptOffset(+m[3], mo, +m[2]) * HOUR$13;
+	return Date.UTC(+m[3], mo, +m[2], h, +m[5]) - ptOffset(+m[3], mo, +m[2]) * HOUR$14;
 }
 /** "November 28th - December 31st 2026" / "November 25th 2026 - November 26th 2026" (Serebii, días en UTC) → [inicio 06:00, fin 05:59]. */
 function serebiiRange(s) {
@@ -31003,11 +31003,11 @@ function serebiiRange(s) {
 	const re = /([A-Z][a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?/;
 	const a = re.exec(parts[0]), b = re.exec(parts[1]);
 	if (!a || !b || !b[3]) return null;
-	const ma = MONTHS$16.indexOf(a[1].toLowerCase()), mb = MONTHS$16.indexOf(b[1].toLowerCase());
+	const ma = MONTHS$17.indexOf(a[1].toLowerCase()), mb = MONTHS$17.indexOf(b[1].toLowerCase());
 	if (ma < 0 || mb < 0) return null;
 	const yb = +b[3];
 	let ya = a[3] ? +a[3] : yb;
-	if (ya > yb || Date.UTC(ya, ma, +a[2]) > Date.UTC(yb, mb, +b[2]) || Date.UTC(ya, ma, +a[2]) < Date.UTC(yb, mb, +b[2]) - 200 * DAY$37) ya = ma > mb ? yb - 1 : yb;
+	if (ya > yb || Date.UTC(ya, ma, +a[2]) > Date.UTC(yb, mb, +b[2]) || Date.UTC(ya, ma, +a[2]) < Date.UTC(yb, mb, +b[2]) - 200 * DAY$38) ya = ma > mb ? yb - 1 : yb;
 	return [Date.UTC(ya, ma, +a[2], 6), Date.UTC(yb, mb, +b[2], 5, 59)];
 }
 /** Lista de avisos oficiales: tipo, título, imagen y "Date/Time" (solo los que lo traen). */
@@ -31090,7 +31090,7 @@ async function syncPmex(gameId) {
 		console.warn("[pmex] avisos:", err.message);
 	}
 	let details = 0;
-	for (const it of official.filter((i) => i.end > now - DAY$37)) {
+	for (const it of official.filter((i) => i.end > now - DAY$38)) {
 		const kind = /\/BSearch_/.test(it.href) ? "banner" : "event";
 		let featured = [], items = [], pulls = 0;
 		if (details < 6 && /^\/en-US\/announcements\/(Event|BSearch|Campaign)_/.test(it.href)) {
@@ -31114,12 +31114,12 @@ async function syncPmex(gameId) {
 			official: true
 		});
 	}
-	const known = (title, start) => events.find((e) => Math.abs(Date.parse(e.start) - start) < 2 * DAY$37 && (norm$1(e.title).includes(norm$1(title)) || norm$1(title).includes(norm$1(e.title))));
+	const known = (title, start) => events.find((e) => Math.abs(Date.parse(e.start) - start) < 2 * DAY$38 && (norm$1(e.title).includes(norm$1(title)) || norm$1(title).includes(norm$1(e.title))));
 	try {
 		const ev = await get$5(`${SEREBII$1}/events.shtml`);
 		for (const m of ev.matchAll(/<tr><td class="fooinfo"><a href="([^"]+)"><img src="([^"]+)"[^>]*alt="([^"]+)"[\s\S]*?<\/td><td class="fooinfo">[\s\S]*?<\/td><td class="fooinfo">([^<]+)<\/td>/g)) {
 			const r = serebiiRange(m[4].replace(/\s*\d{2}:\d{2}\s*UTC/i, ""));
-			if (!r || r[1] < now - DAY$37 || r[0] > now + 30 * DAY$37) continue;
+			if (!r || r[1] < now - DAY$38 || r[0] > now + 30 * DAY$38) continue;
 			const title = m[3].replace(/&amp;/g, "&").trim();
 			const o = known(title, r[0]);
 			if (o) {
@@ -31144,7 +31144,7 @@ async function syncPmex(gameId) {
 		let pages = 0;
 		for (const m of sc.matchAll(/<td class="fooinfo"><a href="(scout\/[^"]+)"><u>([^<]+)<\/u><\/a><\/td>\s*<td class="fooinfo"><a[^>]*>([^<]+)<\/a>/g)) {
 			const r = serebiiRange(m[3]);
-			if (!r || r[1] < now || r[0] > now + 30 * DAY$37) continue;
+			if (!r || r[1] < now || r[0] > now + 30 * DAY$38) continue;
 			const title = m[2].replace(/&amp;/g, "&").trim();
 			const o = known(title, r[0]);
 			if (!o && /monthly|pok[eé] fair scout$/i.test(title)) continue;
@@ -31212,11 +31212,11 @@ async function syncPmex(gameId) {
 *  - Sin códigos de canje con fuente: Konami solo da códigos sueltos en campañas de otras marcas.
 * 2 peticiones por ciclo (caché de 3 h).
 */
-var API$6 = "https://www.masterduelmeta.com/api/v1";
+var API$7 = "https://www.masterduelmeta.com/api/v1";
 var IMG$1 = "https://s3.duellinksmeta.com";
-var HOUR$12 = 36e5;
-var DAY$36 = 24 * HOUR$12;
-var MONTHS$15 = [
+var HOUR$13 = 36e5;
+var DAY$37 = 24 * HOUR$13;
+var MONTHS$16 = [
 	"jan",
 	"feb",
 	"mar",
@@ -31269,13 +31269,13 @@ var ZONES$1 = {
 function when$3(s, posted, def, tz) {
 	const m = /([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?(?:,?\s*(?:at\s+)?(\d{1,2}):(\d{2})\s*(?:\(?\s*([A-Z]{2,4})\)?)?)?/.exec(s);
 	if (!m) return null;
-	const mo = MONTHS$15.indexOf(m[1].toLowerCase());
+	const mo = MONTHS$16.indexOf(m[1].toLowerCase());
 	if (mo < 0) return null;
 	const y = m[3] ? +m[3] : new Date(posted).getUTCFullYear();
 	const zone = ZONES$1[(m[6] ?? tz ?? "UTC").toUpperCase()] ?? 0;
-	const at = (yy) => m[4] ? Date.UTC(yy, mo, +m[2], +m[4], +m[5]) - zone * HOUR$12 : Date.UTC(yy, mo, +m[2], def, def === 3 ? 59 : 0);
+	const at = (yy) => m[4] ? Date.UTC(yy, mo, +m[2], +m[4], +m[5]) - zone * HOUR$13 : Date.UTC(yy, mo, +m[2], def, def === 3 ? 59 : 0);
 	return {
-		at: !m[3] && at(y) < posted - 60 * DAY$36 ? at(y + 1) : at(y),
+		at: !m[3] && at(y) < posted - 60 * DAY$37 ? at(y + 1) : at(y),
 		time: !!m[4]
 	};
 }
@@ -31305,18 +31305,18 @@ function mdmEvent(gameId, a, all = [], packs = []) {
 	let start = s?.at ?? null;
 	let end = e.at;
 	const cd = a.countdownDate ? Date.parse(a.countdownDate) : NaN;
-	if (Number.isFinite(cd) && (!start || !s?.time && Math.abs(cd - start) < 2 * DAY$36)) start = cd;
+	if (Number.isFinite(cd) && (!start || !s?.time && Math.abs(cd - start) < 2 * DAY$37)) start = cd;
 	if (start && !s?.time && /post-?maintenance|after (?:the )?maintenance/i.test(line)) {
-		const rel = packs.map((p) => Date.parse(p.release ?? "")).find((t) => Math.abs(t - start) < 18 * HOUR$12);
+		const rel = packs.map((p) => Date.parse(p.release ?? "")).find((t) => Math.abs(t - start) < 18 * HOUR$13);
 		if (rel) start = rel;
 	}
 	if (!e.time) {
 		const key = words$1(a.title);
-		const other = all.find((o) => o !== a && o.countdownDate && Math.abs(Date.parse(o.countdownDate) - end) < DAY$36 && words$1(o.title).some((w) => key.includes(w)));
+		const other = all.find((o) => o !== a && o.countdownDate && Math.abs(Date.parse(o.countdownDate) - end) < DAY$37 && words$1(o.title).some((w) => key.includes(w)));
 		if (other) end = Date.parse(other.countdownDate);
 	}
-	if (!start) start = packs.map((p) => Date.parse(p.release ?? "")).filter((t) => t <= posted && posted - t < 12 * HOUR$12).sort((x, y) => x - y)[0] ?? posted;
-	if (end < Date.now() - DAY$36) return null;
+	if (!start) start = packs.map((p) => Date.parse(p.release ?? "")).filter((t) => t <= posted && posted - t < 12 * HOUR$13).sort((x, y) => x - y)[0] ?? posted;
+	if (end < Date.now() - DAY$37) return null;
 	const rw = lines.findIndex((l) => /^rewards?$/i.test(l));
 	const items = (rw >= 0 ? lines.slice(rw + 1, rw + 8) : []).map((l) => /^(\d[\d,]*)x?\s+(.+)$/i.exec(l)).filter((m) => !!m).map((m) => ({
 		name: m[2].trim(),
@@ -31361,9 +31361,9 @@ function mdmSets(gameId, sets) {
 	const dated = sets.filter((s) => s.release && /selection|secret|bonus|structure/i.test(s.type)).sort((a, b) => Date.parse(a.release) - Date.parse(b.release));
 	return dated.flatMap((s, i) => {
 		const start = Date.parse(s.release);
-		const next = dated.slice(i + 1).find((x) => x.type === s.type && Date.parse(x.release) > start + HOUR$12);
-		const end = s.expires ? Date.parse(s.expires) : next ? Date.parse(next.release) : start + 30 * DAY$36;
-		if (end < now - DAY$36 || start < now - 60 * DAY$36 || start > now + 30 * DAY$36) return [];
+		const next = dated.slice(i + 1).find((x) => x.type === s.type && Date.parse(x.release) > start + HOUR$13);
+		const end = s.expires ? Date.parse(s.expires) : next ? Date.parse(next.release) : start + 30 * DAY$37;
+		if (end < now - DAY$37 || start < now - 60 * DAY$37 || start > now + 30 * DAY$37) return [];
 		return [{
 			id: `${gameId}:banner:mdm:${s._id}`,
 			gameId,
@@ -31382,10 +31382,10 @@ function mdmSets(gameId, sets) {
 	});
 }
 async function syncMasterDuel(gameId) {
-	const [s, a] = await Promise.allSettled([fetch(viaProxy(`${API$6}/sets?sort=-release&limit=20`)).then((r) => {
+	const [s, a] = await Promise.allSettled([fetch(viaProxy(`${API$7}/sets?sort=-release&limit=20`)).then((r) => {
 		if (!r.ok) throw new Error(`mdm sets → HTTP ${r.status}`);
 		return r.json();
-	}), fetch(viaProxy(`${API$6}/articles?sort=-date&limit=30`)).then((r) => {
+	}), fetch(viaProxy(`${API$7}/articles?sort=-date&limit=30`)).then((r) => {
 		if (!r.ok) throw new Error(`mdm articles → HTTP ${r.status}`);
 		return r.json();
 	})]);
@@ -31408,7 +31408,7 @@ async function syncMasterDuel(gameId) {
 * Las horas son las del juego (exactas). Sin códigos de canje: el juego no los tiene. Sin recompensas: la base de datos no las publica.
 */
 var BASE$6 = "https://dblegends.net";
-var DAY$35 = 864e5;
+var DAY$36 = 864e5;
 /** El JSON de `<script id="<id>" type="application/json">`. */
 function dblJson(html, id) {
 	const a = html.indexOf(`<script id="${id}"`);
@@ -31420,7 +31420,7 @@ function dblJson(html, id) {
 		return [];
 	}
 }
-var decode$5 = (s) => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, "\"");
+var decode$6 = (s) => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, "\"");
 /** Destacados de /banner/<id>: la sección "Featured Units", cada unidad con su nombre y su primer retrato. */
 function dblFeatured(html) {
 	const i = html.search(/<h2 class="bv-h">Featured Units/);
@@ -31429,7 +31429,7 @@ function dblFeatured(html) {
 	const block = html.slice(i, end > i ? end : i + 2e5);
 	const out = [];
 	for (const m of block.matchAll(/<div class="gunit(?! si)[^"]*"[^>]*>\s*<a href="character\/\d+"[^>]*data-charaname="([^"]+)"[^>]*data-rarity="([A-Z]+)"[\s\S]*?<img[^>]*src="(\/assets\/card_icons\/[^"]+)"/g)) {
-		const name = decode$5(m[1]);
+		const name = decode$6(m[1]);
 		if (!out.some((f) => f.name === name)) out.push({
 			name,
 			icon: `${BASE$6}${m[3]}`,
@@ -31446,7 +31446,7 @@ var get$4 = async (path) => {
 };
 async function syncDbLegends(gameId) {
 	const now = Date.now();
-	const live = (r) => !r.perm && r.end * 1e3 > now - DAY$35 && r.begin * 1e3 < now + 30 * DAY$35 && r.end - r.begin < 10368e3;
+	const live = (r) => !r.perm && r.end * 1e3 > now - DAY$36 && r.begin * 1e3 < now + 30 * DAY$36 && r.end - r.begin < 10368e3;
 	const [s, e] = await Promise.allSettled([get$4("/summons"), get$4("/events")]);
 	if (s.status === "rejected" && e.status === "rejected") throw s.reason;
 	const events = [];
@@ -31463,7 +31463,7 @@ async function syncDbLegends(gameId) {
 				id: `${gameId}:banner:${r.id}`,
 				gameId,
 				kind: "banner",
-				title: decode$5(r.name),
+				title: decode$6(r.name),
 				image: `${BASE$6}/assets/gasha/${r.img}.webp`,
 				start: (/* @__PURE__ */ new Date(r.begin * 1e3)).toISOString(),
 				end: (/* @__PURE__ */ new Date(r.end * 1e3)).toISOString(),
@@ -31480,7 +31480,7 @@ async function syncDbLegends(gameId) {
 		id: `${gameId}:event:${r.id}`,
 		gameId,
 		kind: "event",
-		title: decode$5(r.name),
+		title: decode$6(r.name),
 		image: `${BASE$6}/assets/events/${r.img}.webp`,
 		start: (/* @__PURE__ */ new Date(r.begin * 1e3)).toISOString(),
 		end: (/* @__PURE__ */ new Date(r.end * 1e3)).toISOString(),
@@ -31513,10 +31513,10 @@ async function syncDbLegends(gameId) {
 *    se pueda sumar con seguridad. Códigos: el juego no tiene códigos de canje públicos.
 */
 var BASE$5 = "https://gbf.wiki";
-var DAY$34 = 864e5;
+var DAY$35 = 864e5;
 /** JST = UTC+9: las gachas cambian a las 19:00 JST (10:00 UTC). */
 var DRAW_START_UTC_HOUR = 10;
-var decode$4 = (s) => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, "\"").replace(/&#95;/g, "_").replace(/&#160;|&nbsp;/g, " ");
+var decode$5 = (s) => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, "\"").replace(/&#95;/g, "_").replace(/&#160;|&nbsp;/g, " ");
 var iso$15 = (ms) => new Date(ms).toISOString();
 async function page$3(path) {
 	const res = await fetch(viaProxy(`${BASE$5}${path}`));
@@ -31536,7 +31536,7 @@ function linkOf(chunk) {
 	if (!a || /^\/(?:File|Category|Template|Special):/i.test(a[1])) return null;
 	const img = /<a href="(https:\/\/gbf\.wiki\/images\/[^"]+\.(?:png|jpe?g|webp))" class="mw-file-source"/.exec(chunk);
 	return {
-		title: decode$4(a[2]),
+		title: decode$5(a[2]),
 		path: a[1],
 		image: img?.[1]
 	};
@@ -31600,7 +31600,7 @@ function gbfDraw(html) {
 	const image = /<a href="(https:\/\/gbf\.wiki\/images\/[^"]+)" class="mw-file-source"/.exec(card)?.[1];
 	const featured = [];
 	for (const m of card.matchAll(/<a href="(https:\/\/gbf\.wiki\/images\/[^"]*\/Npc_s_[^"]+)" class="mw-file-source"[^>]*>(?:<!--[^>]*-->)?<\/a><\/span><span class="tooltiptext"[^>]*>([^<]+)<\/span>/g)) {
-		const name = decode$4(m[2]).trim();
+		const name = decode$5(m[2]).trim();
 		if (!featured.some((f) => f.name === name)) featured.push({
 			name,
 			icon: m[1],
@@ -31652,7 +31652,7 @@ function gbfTimeline(html) {
 			year = +m[2];
 			continue;
 		}
-		const name = decode$4(m[6]).replace(/_/g, " ").trim();
+		const name = decode$5(m[6]).replace(/_/g, " ").trim();
 		if (!year || /launch|card game|\bcd\b|merch/i.test(name)) continue;
 		const mo = +m[3] - 1;
 		const y = month >= 0 && mo > month + 6 ? year - 1 : month >= 0 && mo < month - 6 ? year + 1 : year;
@@ -31684,7 +31684,7 @@ function section$1(html, id) {
 	const j = html.slice(i + id.length).search(/<div class="mw-heading mw-heading[23]"/);
 	return html.slice(i, j > 0 ? i + id.length + j : i + 3e4);
 }
-var plain$1 = (s) => decode$4(s.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+var plain$1 = (s) => decode$5(s.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 var count = (text, item) => [...text.matchAll(new RegExp(`${item} ×([\\d,]+)`, "g"))].reduce((n, m) => n + +m[1].replace(/,/g, ""), 0);
 /**
 * Recompensas que se pueden sumar sin suponer nada, de la página del evento:
@@ -31696,7 +31696,7 @@ var count = (text, item) => [...text.matchAll(new RegExp(`${item} ×([\\d,]+)`, 
 function gbfRewards(html, start, end) {
 	const daily = section$1(html, "Daily_Mission");
 	const dt = [...new Set([...daily.matchAll(/data-time="(\d{9,11})"/g)].map((m) => +m[1] * 1e3))];
-	const days = dt.length >= 2 ? Math.round((dt[1] - dt[0]) / DAY$34) : Math.round((end - start) / DAY$34);
+	const days = dt.length >= 2 ? Math.round((dt[1] - dt[0]) / DAY$35) : Math.round((end - start) / DAY$35);
 	const dailyText = plain$1(daily);
 	const missions = plain$1(section$1(html, "Event_Missions"));
 	const crystals = count(dailyText, "Crystal") * days + count(missions, "Crystal");
@@ -31715,8 +31715,8 @@ function gbfRewards(html, start, end) {
 	for (const li of section$1(html, "Notable_Rewards").split("<li>").slice(1).filter((x) => x.startsWith("<b>"))) {
 		const icon = /<a href="(https:\/\/gbf\.wiki\/images\/[^"]+)" class="mw-file-source"/.exec(li)?.[1];
 		const name = /title="([^"]*?SSR Ticket)(?: \(page does not exist\))?"/.exec(li)?.[1];
-		if (name && !out.some((o) => o.name === decode$4(name))) out.push({
-			name: decode$4(name),
+		if (name && !out.some((o) => o.name === decode$5(name))) out.push({
+			name: decode$5(name),
 			amount: 1,
 			icon
 		});
@@ -31733,14 +31733,14 @@ function gbfIntro(html) {
 async function syncGranblue(gameId) {
 	const html = await page$3("/Main_Page");
 	const now = Date.now();
-	const live = (r) => r.end > now - DAY$34;
+	const live = (r) => r.end > now - DAY$35;
 	const rows = [...gbfCurrent(html).filter(live).map((r) => ({
 		...r,
 		own: true
 	})), ...gbfUpcoming(html).filter(live).map((r) => ({
 		...r,
 		own: false
-	}))].filter((r, i, a) => a.findIndex((o) => o.title === r.title && Math.abs(o.start - r.start) < DAY$34) === i);
+	}))].filter((r, i, a) => a.findIndex((o) => o.title === r.title && Math.abs(o.start - r.start) < DAY$35) === i);
 	if (!rows.length && !html.includes("card-current-events")) throw new Error("gbf.wiki: la portada no trae \"Current Events\"");
 	const events = [];
 	let pages = 0;
@@ -31776,8 +31776,8 @@ async function syncGranblue(gameId) {
 	}
 	const announced = await page$3("/User:Umikin/Timeline").then(gbfTimeline).catch(() => []);
 	for (const a of announced) {
-		if (a.start < now - DAY$34 || a.start > now + 120 * DAY$34) continue;
-		if (events.some((e) => Math.abs(Date.parse(e.start) - a.start) < 2 * DAY$34)) continue;
+		if (a.start < now - DAY$35 || a.start > now + 120 * DAY$35) continue;
+		if (events.some((e) => Math.abs(Date.parse(e.start) - a.start) < 2 * DAY$35)) continue;
 		events.push({
 			id: `${gameId}:event:gbf:next:${a.title}`,
 			gameId,
@@ -31785,7 +31785,7 @@ async function syncGranblue(gameId) {
 			title: a.title,
 			description: a.collab ? "⟦d.gbfCollab⟧" : void 0,
 			start: iso$15(a.start),
-			end: iso$15(a.start + 14 * DAY$34 - 1e3),
+			end: iso$15(a.start + 14 * DAY$35 - 1e3),
 			items: [],
 			featured: [],
 			pulls: 0,
@@ -31795,7 +31795,7 @@ async function syncGranblue(gameId) {
 		});
 	}
 	for (const r of gbfCurrent(html)) {
-		if (!r.redeemEnd || r.redeemEnd < now - DAY$34 || r.redeemEnd <= r.end) continue;
+		if (!r.redeemEnd || r.redeemEnd < now - DAY$35 || r.redeemEnd <= r.end) continue;
 		events.push({
 			id: `${gameId}:event:gbf:redeem:${r.title}:${iso$15(r.end).slice(0, 10)}`,
 			gameId,
@@ -31820,7 +31820,7 @@ async function syncGranblue(gameId) {
 		kind: "banner",
 		title: `${season.name} Characters (seasonal)`,
 		description: "⟦d.gbfSeasonal⟧",
-		start: iso$15(gbfNewCharacterDays(html).find((d) => d < now) ?? now - DAY$34),
+		start: iso$15(gbfNewCharacterDays(html).find((d) => d < now) ?? now - DAY$35),
 		end: iso$15(season.end),
 		items: [],
 		featured: [],
@@ -31828,8 +31828,8 @@ async function syncGranblue(gameId) {
 		source: "api",
 		precision: "approx"
 	});
-	if (draw && draw.end > now - DAY$34) {
-		const start = gbfNewCharacterDays(html).find((d) => d < draw.end && draw.end - d <= 21 * DAY$34) ?? draw.end + 1e3 - 7 * DAY$34;
+	if (draw && draw.end > now - DAY$35) {
+		const start = gbfNewCharacterDays(html).find((d) => d < draw.end && draw.end - d <= 21 * DAY$35) ?? draw.end + 1e3 - 7 * DAY$35;
 		const lead = draw.featured[0]?.name;
 		events.push({
 			id: `${gameId}:banner:gbf:premium:${iso$15(draw.end).slice(0, 10)}`,
@@ -31873,8 +31873,8 @@ async function syncGranblue(gameId) {
 * Sin banners ni eventos próximos: la wiki solo lista lo vigente y lo pasado.
 */
 var HOST = "https://loveanddeepspace.wiki.gg";
-var HOUR$11 = 36e5;
-var DAY$33 = 24 * HOUR$11;
+var HOUR$12 = 36e5;
+var DAY$34 = 24 * HOUR$12;
 var MAX_PAGES = 10;
 var REGIONS = {
 	Asia: "asia",
@@ -31888,7 +31888,7 @@ var OFFSETS = {
 	eu: 2,
 	na: -7
 };
-var MONTHS$14 = [
+var MONTHS$15 = [
 	"january",
 	"february",
 	"march",
@@ -31902,7 +31902,7 @@ var MONTHS$14 = [
 	"november",
 	"december"
 ];
-var decode$3 = (s) => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, "\"").replace(/&#8212;/g, "—").replace(/&#x20;|&#160;|&nbsp;/g, " ").replace(/&#x2022;|&#8226;/g, "•");
+var decode$4 = (s) => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, "\"").replace(/&#8212;/g, "—").replace(/&#x20;|&#160;|&nbsp;/g, " ").replace(/&#x2022;|&#8226;/g, "•");
 var abs = (src) => `${HOST}${src.replace(/\?[0-9a-f]+$/, "")}`;
 var iso$14 = (ms) => new Date(ms).toISOString();
 var utc = (s) => {
@@ -31918,14 +31918,14 @@ async function page$2(path) {
 function ladsBlocks(html) {
 	const out = [];
 	for (const p of html.split("<p style=\"width:100%;font-family: var(--wiki-content-heading-font-family)").slice(1)) {
-		const title = decode$3(p.slice(p.indexOf(">") + 1, p.indexOf("</p>")).replace(/<[^>]+>/g, "")).trim();
+		const title = decode$4(p.slice(p.indexOf(">") + 1, p.indexOf("</p>")).replace(/<[^>]+>/g, "")).trim();
 		const ends = {};
 		for (const m of p.matchAll(/>(Asia|Europe|America) &#8212; [^<]*<\/p>[\s\S]*?data-jst-time="([^"]+)"/g)) ends[REGIONS[m[1]]] = utc(m[2]);
 		if (!title || !Object.keys(ends).length) continue;
 		const head = /class="lads-dynamic-image"><a href="([^"]+)"[^>]*><img alt="[^"]*" src="([^"]+)"/.exec(p);
 		const featured = [];
 		for (const m of p.matchAll(/class="icon image"><img alt="[^"]*" src="([^"]+)"[\s\S]*?Memory_Rarity_(\d)[\s\S]*?class="link-container"><a href="[^"]+" title="([^"]+)"/g)) {
-			const name = decode$3(m[3]);
+			const name = decode$4(m[3]);
 			if (!featured.some((f) => f.name === name)) featured.push({
 				name,
 				icon: abs(m[1]),
@@ -31945,7 +31945,7 @@ function ladsBlocks(html) {
 }
 /** Periodo en hora del servidor de la página: el que sigue al título del bloque (reposiciones en la página del original) o el primero. */
 function ladsPeriod(html, title) {
-	const text = decode$3(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
+	const text = decode$4(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
 	const re = /(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}) \(Server Time\) — (\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}) \(Server Time\)/;
 	const at = text.indexOf(`${title} `);
 	const m = (at >= 0 ? re.exec(text.slice(at, at + 600)) : null) ?? re.exec(text);
@@ -31955,7 +31955,7 @@ function ladsPeriod(html, title) {
 function ladsDayRewards(html) {
 	const out = /* @__PURE__ */ new Map();
 	for (const m of html.matchAll(/<img alt="([^"]+?) icon\.png" src="([^"]+)"[^>]*>[\s\S]{0,400}?>\s*([\d,]+)\s*<[\s\S]{0,400}?frame front\.png"[^>]*>[\s\S]{0,200}?>\s*([^<>]{2,60}?)\s*</g)) {
-		const name = decode$3(m[4]).trim(), amount = +m[3].replace(/,/g, "");
+		const name = decode$4(m[4]).trim(), amount = +m[3].replace(/,/g, "");
 		if (!amount || /^\d|\[DAY\]|DAY/.test(name)) continue;
 		const cur = out.get(name);
 		out.set(name, {
@@ -31969,10 +31969,10 @@ function ladsDayRewards(html) {
 /** "DEEPSPACE6 ( 2026-06-28 19:30 (UTC+8) — 2026-07-23 23:59 (UTC+8) ) 10 Empyrean Wish AWOOOOOO ( … )" → códigos vigentes. */
 function ladsCodes(html, now = Date.now()) {
 	const i = html.indexOf("mw-parser-output");
-	const text = decode$3(html.slice(i).replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ")).replace(/&#91;\s*\d+\s*&#93;/g, " ").replace(/\s+/g, " ");
+	const text = decode$4(html.slice(i).replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ")).replace(/&#91;\s*\d+\s*&#93;/g, " ").replace(/\s+/g, " ");
 	const out = [];
 	for (const m of text.matchAll(/\b([A-Z0-9]{4,24})\s+(?:\[\s*\d+\s*\]\s+)?\(\s*(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}) \(UTC([+-]\d{1,2})\)\s*—\s*(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}) \(UTC[+-]\d{1,2}\)\s*\)\s*(.*?)(?=\s+[A-Z0-9]{4,24}\s+(?:\[\s*\d+\s*\]\s+)?\(\s*\d{4}-|\s+(?:References|View or edit)\b|$)/g)) {
-		if (utc(m[4]) - +m[3] * HOUR$11 + 59e3 < now || out.some((c) => c.code === m[1])) continue;
+		if (utc(m[4]) - +m[3] * HOUR$12 + 59e3 < now || out.some((c) => c.code === m[1])) continue;
 		const rewards = [...m[5].matchAll(/(\d[\d,]*)\s+([A-Za-z][^\d]*?)(?=\s+\d|$)/g)].map((r) => `${r[2].trim()} ×${r[1]}`).slice(0, 8);
 		out.push({
 			code: m[1],
@@ -31985,7 +31985,7 @@ function ladsCodes(html, now = Date.now()) {
 function ladsIntro(html) {
 	const raw = /lads-callout-content[^>]*>\s*<p>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? /Dear Deepspace Hunter,<\/p>\s*<p class="text">([\s\S]*?)(?:<br|<\/p>)/.exec(html)?.[1];
 	if (!raw) return void 0;
-	const t = decode$3(raw.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+	const t = decode$4(raw.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
 	if (/\bwill (?:end|be closed)\b|\bis ending\b/i.test(t)) return void 0;
 	return t.length > 320 ? `${t.slice(0, t.lastIndexOf(" ", 317))}…` : t || void 0;
 }
@@ -31993,7 +31993,7 @@ function ladsIntro(html) {
 function ladsContestSeasons(html) {
 	const day = (s) => {
 		const m = /([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/.exec(s);
-		const mo = m ? MONTHS$14.findIndex((x) => x.startsWith(m[1].toLowerCase().slice(0, 3))) : -1;
+		const mo = m ? MONTHS$15.findIndex((x) => x.startsWith(m[1].toLowerCase().slice(0, 3))) : -1;
 		return m && mo >= 0 ? [
 			+m[3],
 			mo,
@@ -32031,17 +32031,17 @@ async function syncLads(gameId) {
 	let pages = 0;
 	for (const b of blocks) {
 		const baseEnd = b.ends[BASE$4] ?? Object.values(b.ends)[0];
-		if (baseEnd < now - DAY$33) continue;
+		if (baseEnd < now - DAY$34) continue;
 		const html = b.path && pages < MAX_PAGES ? (pages++, await page$2(b.path).catch(() => "")) : "";
 		const period = html ? ladsPeriod(html, b.title) : null;
 		const kind = BANNER.test(b.label) ? "banner" : CHALLENGE$7.test(b.label) ? "challenge" : "event";
 		const servers = {};
 		for (const [r, end] of Object.entries(b.ends)) {
 			if (!period) continue;
-			const off = Math.round((period[1] + 6e4 - end) / HOUR$11);
+			const off = Math.round((period[1] + 6e4 - end) / HOUR$12);
 			offsets[r] = off;
 			servers[r] = {
-				start: iso$14(period[0] - off * HOUR$11),
+				start: iso$14(period[0] - off * HOUR$12),
 				end: iso$14(end - 1e3)
 			};
 		}
@@ -32062,7 +32062,7 @@ async function syncLads(gameId) {
 			title: b.title,
 			image: b.image,
 			description: [`⟦d.ladsType|${b.label.replace(/-/g, " ")}⟧`, html ? ladsIntro(html) : void 0].filter(Boolean).join("\n"),
-			start: own?.start ?? iso$14(baseEnd - 14 * DAY$33),
+			start: own?.start ?? iso$14(baseEnd - 14 * DAY$34),
 			end: own?.end ?? iso$14(baseEnd - 1e3),
 			...own ? { servers } : { precision: "approx" },
 			items,
@@ -32081,14 +32081,14 @@ async function syncLads(gameId) {
 			s,
 			startUtc: Date.UTC(s.start[0], s.start[1], s.start[2], 5),
 			endUtc: Date.UTC(s.end[0], s.end[1], s.end[2], 4, 59, 59)
-		})).filter((x) => x.endUtc - zone[BASE$4] * HOUR$11 > now && x.endUtc > x.startUtc).sort((a, b) => a.startUtc - b.startUtc);
+		})).filter((x) => x.endUtc - zone[BASE$4] * HOUR$12 > now && x.endUtc > x.startUtc).sort((a, b) => a.startUtc - b.startUtc);
 		for (const [i, { s, startUtc, endUtc }] of seasons.slice(0, 3).entries()) {
 			const next = seasons[i + 1]?.startUtc;
 			const stop = next && next < endUtc ? next - 1e3 : endUtc;
 			const servers = {};
 			for (const r of Object.values(REGIONS)) servers[r] = {
-				start: iso$14(startUtc - zone[r] * HOUR$11),
-				end: iso$14(stop - zone[r] * HOUR$11)
+				start: iso$14(startUtc - zone[r] * HOUR$12),
+				end: iso$14(stop - zone[r] * HOUR$12)
 			};
 			events.push({
 				id: `${gameId}:challenge:lads:hunter-contest:${s.year}-${s.season}`,
@@ -32137,8 +32137,8 @@ var G8$1 = "https://game8.jp/azurpromilia/";
 var G8_GACHA = `${G8$1}845667`;
 var G8_SCHEDULE = `${G8$1}847880`;
 var G8_CODES = `${G8$1}845666`;
-var HOUR$10 = 36e5;
-var DAY$32 = 24 * HOUR$10;
+var HOUR$11 = 36e5;
+var DAY$33 = 24 * HOUR$11;
 var TZ$4 = 9;
 /** Inicio por defecto de lo que no trae hora: el fin del mantenimiento de los miércoles/jueves (12/17 05:00 en la wiki). */
 var DEFAULT_START = "05:00";
@@ -32455,7 +32455,7 @@ function mergeAzurPromilia(gameId, wiki, current, scheduled, next, animaTitles, 
 	}));
 	const banners = () => events.filter((e) => e.kind === "banner");
 	const yearOf = (month) => {
-		const y = new Date(now + TZ$4 * HOUR$10).getUTCFullYear();
+		const y = new Date(now + TZ$4 * HOUR$11).getUTCFullYear();
 		return [
 			y - 1,
 			y,
@@ -32471,8 +32471,8 @@ function mergeAzurPromilia(gameId, wiki, current, scheduled, next, animaTitles, 
 			start: b.start,
 			exact: true
 		};
-		const day = iso$13(b.start + TZ$4 * HOUR$10).slice(0, 10);
-		const same = banners().find((e) => iso$13(+new Date(e.start) + TZ$4 * HOUR$10).slice(0, 10) === day && e.precision !== "approx");
+		const day = iso$13(b.start + TZ$4 * HOUR$11).slice(0, 10);
+		const same = banners().find((e) => iso$13(+new Date(e.start) + TZ$4 * HOUR$11).slice(0, 10) === day && e.precision !== "approx");
 		return same ? {
 			start: +new Date(same.start),
 			exact: true
@@ -32484,7 +32484,7 @@ function mergeAzurPromilia(gameId, wiki, current, scheduled, next, animaTitles, 
 	for (const b of [...current, ...scheduled]) {
 		if (b.start == null || b.end == null) continue;
 		const anima = b.anima || animaTitles.has(b.title);
-		const twin = banners().find((e) => (sameWho(e.featured, b.featured) || e.title === b.title) && Math.min(span$2(e).end, b.end) > Math.max(span$2(e).start, b.start) - DAY$32);
+		const twin = banners().find((e) => (sameWho(e.featured, b.featured) || e.title === b.title) && Math.min(span$2(e).end, b.end) > Math.max(span$2(e).start, b.start) - DAY$33);
 		if (twin) {
 			twin.image ??= b.image;
 			twin.featured = twin.featured.map((f) => ({
@@ -32494,7 +32494,7 @@ function mergeAzurPromilia(gameId, wiki, current, scheduled, next, animaTitles, 
 			for (const f of b.featured) if (!twin.featured.some((x) => x.name === f.name)) twin.featured.push(f);
 			continue;
 		}
-		if (b.end < now - 3 * DAY$32) continue;
+		if (b.end < now - 3 * DAY$33) continue;
 		const s = startOf(b);
 		events.push({
 			id: `${gameId}:banner:ap:${b.title}:${iso$13(s.start).slice(0, 10)}`,
@@ -32517,11 +32517,11 @@ function mergeAzurPromilia(gameId, wiki, current, scheduled, next, animaTitles, 
 	}
 	for (const n of next) {
 		const day = Date.UTC(yearOf(n.month), n.month - 1, n.day);
-		const sameDay = (e) => Math.abs(+new Date(e.start) + TZ$4 * HOUR$10 - day) < DAY$32;
+		const sameDay = (e) => Math.abs(+new Date(e.start) + TZ$4 * HOUR$11 - day) < DAY$33;
 		if (banners().find((e) => e.title === n.title || n.who && e.featured.some((f) => f.name === n.who) && sameDay(e))) continue;
 		const pair = banners().find((e) => sameDay(e) && e.precision !== "estimated");
 		const start = pair ? +new Date(pair.start) : jst(yearOf(n.month), n.month, n.day, DEFAULT_START);
-		const end = pair ? +new Date(pair.end) : start + 21 * DAY$32 - 1e3;
+		const end = pair ? +new Date(pair.end) : start + 21 * DAY$33 - 1e3;
 		events.push({
 			id: `${gameId}:banner:ap:${n.title}:${iso$13(start).slice(0, 10)}`,
 			gameId,
@@ -32545,19 +32545,19 @@ function mergeAzurPromilia(gameId, wiki, current, scheduled, next, animaTitles, 
 		...f,
 		icon: f.icon ?? faces.get(f.name)
 	}));
-	return events.filter((e) => +new Date(e.end) > now - 3 * DAY$32);
+	return events.filter((e) => +new Date(e.end) > now - 3 * DAY$33);
 }
 /**
 * 危機討伐 (jefes de crisis): las 5 晶鍵石 que abren sus cofres se recargan cada lunes a las 05:00 JST, el reinicio semanal (Game8 "デイリー作業":
 * «毎週月曜に5個自動回復», «ウィークリー … 月曜日の午前5時更新»). La semana en curso y la siguiente (esta, estimada).
 */
 function weeklyCrisis(gameId, now = Date.now()) {
-	const local = new Date(now + TZ$4 * HOUR$10);
+	const local = new Date(now + TZ$4 * HOUR$11);
 	const back = (local.getUTCDay() + 6) % 7;
 	let start = jst(local.getUTCFullYear(), local.getUTCMonth() + 1, local.getUTCDate() - back, "05:00");
-	if (start > now) start -= 7 * DAY$32;
+	if (start > now) start -= 7 * DAY$33;
 	return [0, 1].map((k) => {
-		const s = start + k * 7 * DAY$32;
+		const s = start + k * 7 * DAY$33;
 		return {
 			id: `${gameId}:challenge:cycle:crisis:${iso$13(s).slice(0, 10)}`,
 			gameId,
@@ -32570,7 +32570,7 @@ function weeklyCrisis(gameId, now = Date.now()) {
 			},
 			description: "⟦d.apCrisis⟧",
 			start: iso$13(s),
-			end: iso$13(s + 7 * DAY$32 - 1e3),
+			end: iso$13(s + 7 * DAY$33 - 1e3),
 			items: [],
 			featured: [],
 			pulls: 0,
@@ -32630,8 +32630,8 @@ async function syncAzurPromilia(gameId, now = Date.now()) {
 var STEAM$3 = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=2084970&count=20&maxlength=0&format=json`;
 var PRYDWEN = "https://www.prydwen.gg/etheria-restart/characters";
 var CLAN_IMG = "https://clan.akamai.steamstatic.com/images";
-var HOUR$9 = 36e5;
-var DAY$31 = 24 * HOUR$9;
+var HOUR$10 = 36e5;
+var DAY$32 = 24 * HOUR$10;
 /** Zonas de los servidores (ver arriba). `global` es la base (la de los avisos). */
 var ZONES = {
 	global: -5,
@@ -32669,7 +32669,7 @@ function period(line, posted) {
 	const at = (y, mo, dd, h, mi) => {
 		const mk = (yy) => Date.UTC(yy, +mo - 1, +dd, +h - off, +mi) + (+mi === 59 ? 59e3 : 0);
 		if (y) return mk(+y);
-		return mk(y0) < posted - 60 * DAY$31 ? mk(y0 + 1) : mk(y0);
+		return mk(y0) < posted - 60 * DAY$32 ? mk(y0 + 1) : mk(y0);
 	};
 	const start = at(m[1], m[2], m[3], m[4], m[5]);
 	let end = at(m[6], m[7], m[8], m[9], m[10]);
@@ -32683,7 +32683,7 @@ function period(line, posted) {
 /** Horas de cada servidor: lo de UTC-5 es el mismo instante; lo de SVT, la misma hora local (se desplaza la diferencia con Global). */
 function serversOf(s) {
 	return Object.fromEntries(Object.entries(ZONES).map(([id, off]) => {
-		const shift = s.svt ? (ZONES.global - off) * HOUR$9 : 0;
+		const shift = s.svt ? (ZONES.global - off) * HOUR$10 : 0;
 		return [id, {
 			start: iso$12(s.start + shift),
 			end: iso$12(s.end + shift)
@@ -32726,7 +32726,7 @@ function etheriaPost(gameId, post, faces) {
 		version: ver,
 		notes: "",
 		source: "api",
-		date: iso$12(Date.UTC(+mt[1], +mt[2] - 1, +mt[3], +mt[4] - +mt[6], +mt[5]) + +mt[7] * HOUR$9)
+		date: iso$12(Date.UTC(+mt[1], +mt[2] - 1, +mt[3], +mt[4] - +mt[6], +mt[5]) + +mt[7] * HOUR$10)
 	} : void 0;
 	const face = (n, variant) => ({
 		name: variant ? `${n} (${variant})` : n,
@@ -32822,7 +32822,7 @@ async function get$2(url) {
 }
 /** Notas de parche de la web oficial (las de los últimos 90 días, como mucho 4: lista + 1 consulta por aviso, caché de 12 h). */
 async function officialPosts(now) {
-	const list = (JSON.parse(await get$2(NEWS))?.data?.list ?? []).filter((a) => /patch notes?\s*\|/i.test(clean$5(a.title)) && /^https:\/\/website\.xdcdn\.net\//.test(a.content_url) && now - Date.parse(a.time) < 90 * DAY$31).slice(0, 4);
+	const list = (JSON.parse(await get$2(NEWS))?.data?.list ?? []).filter((a) => /patch notes?\s*\|/i.test(clean$5(a.title)) && /^https:\/\/website\.xdcdn\.net\//.test(a.content_url) && now - Date.parse(a.time) < 90 * DAY$32).slice(0, 4);
 	const out = [];
 	for (const a of list) {
 		const j = await get$2(a.content_url).then((t) => JSON.parse(t)).catch(() => null);
@@ -32853,7 +32853,7 @@ async function syncEtheria(gameId, now = Date.now()) {
 		["códigos", cd]
 	]) if (r.status === "rejected") console.warn(`[etheria] ${name}:`, r.reason?.message);
 	const faces = pr.status === "fulfilled" ? prydwenFaces(pr.value) : /* @__PURE__ */ new Map();
-	const steam = st.status === "fulfilled" ? (JSON.parse(st.value)?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && now - n.date * 1e3 < 90 * DAY$31) : [];
+	const steam = st.status === "fulfilled" ? (JSON.parse(st.value)?.appnews?.newsitems ?? []).filter((n) => n.feedname === "steam_community_announcements" && now - n.date * 1e3 < 90 * DAY$32) : [];
 	const official = web.status === "fulfilled" ? web.value : [];
 	const has = new Set(official.map((p) => key$6(p.title)));
 	const posts = [...official, ...steam.filter((p) => !has.has(key$6(p.title)))].sort((a, b) => b.date - a.date);
@@ -32867,10 +32867,10 @@ async function syncEtheria(gameId, now = Date.now()) {
 		}
 		if (r.patch && !patches.has(r.patch.id)) patches.set(r.patch.id, r.patch);
 	}
-	const events = [...byKey.values()].filter((e) => +new Date(e.end) > now - 3 * DAY$31);
+	const events = [...byKey.values()].filter((e) => +new Date(e.end) > now - 3 * DAY$32);
 	const list = [...patches.values()].sort((a, b) => +new Date(a.date) - +new Date(b.date));
 	const last = list[list.length - 1];
-	const cur = last && events.filter((e) => e.kind === "banner" && Math.abs(+new Date(e.start) - +new Date(last.date)) < 6 * HOUR$9).map((e) => +new Date(e.end)).sort((a, b) => b - a)[0];
+	const cur = last && events.filter((e) => e.kind === "banner" && Math.abs(+new Date(e.start) - +new Date(last.date)) < 6 * HOUR$10).map((e) => +new Date(e.end)).sort((a, b) => b - a)[0];
 	const n = last && /^SS(\d+)\.(\d+)$/.exec(last.version);
 	if (last && n && cur && cur > now) {
 		last.end = iso$12(cur + 1e3);
@@ -32878,7 +32878,7 @@ async function syncEtheria(gameId, now = Date.now()) {
 			id: `${gameId}:patch:SS${n[1]}.${+n[2] + 1}`,
 			gameId,
 			version: `SS${n[1]}.${+n[2] + 1}`,
-			date: iso$12(cur + 1e3 + 2 * HOUR$9),
+			date: iso$12(cur + 1e3 + 2 * HOUR$10),
 			notes: "",
 			source: "api",
 			estimated: true
@@ -32911,9 +32911,9 @@ async function syncEtheria(gameId, now = Date.now()) {
 var SITE$2 = "https://7origin.netmarble.com/api";
 var LIST$1 = (start) => `${SITE$2}/data-list?forumId=7dso_en&start=${start}&rows=12&name=Recent&tab=Recent&parentMenuSeq=1`;
 var ARTICLE$1 = (id, menu) => `${SITE$2}/data-article?forumId=7dso_en&id=${id}&menuSeq=${menu}`;
-var HOUR$8 = 36e5;
-var DAY$30 = 24 * HOUR$8;
-var MONTHS$13 = [
+var HOUR$9 = 36e5;
+var DAY$31 = 24 * HOUR$9;
+var MONTHS$14 = [
 	"january",
 	"february",
 	"march",
@@ -32933,26 +32933,26 @@ var MAINT_END = 9;
 var clean$4 = (s) => s.replace(/[\s ]+/g, " ").trim();
 var iso$11 = (t) => new Date(t).toISOString();
 var key$5 = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
-var decode$2 = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, "\"").replace(/&nbsp;/g, " ").replace(/&lsquo;|&rsquo;|&#39;|&apos;/g, "'").replace(/&ldquo;|&rdquo;|&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(+n)).replace(/&amp;/g, "&");
+var decode$3 = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, "\"").replace(/&nbsp;/g, " ").replace(/&lsquo;|&rsquo;|&#39;|&apos;/g, "'").replace(/&ldquo;|&rdquo;|&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(+n)).replace(/&amp;/g, "&");
 /** HTML del aviso → líneas; cada imagen queda como «[IMG url]» en su sitio. */
 function noteLines$1(html) {
-	return decode$2(html.replace(/<img[^>]*src="([^"]+)"[^>]*>/gi, "\n[IMG $1]\n").replace(/<br\s*\/?>|<\/(?:p|div|li|h\d|tr|td)>/gi, "\n").replace(/<[^>]+>/g, "")).split("\n").map(clean$4).filter(Boolean);
+	return decode$3(html.replace(/<img[^>]*src="([^"]+)"[^>]*>/gi, "\n[IMG $1]\n").replace(/<br\s*\/?>|<\/(?:p|div|li|h\d|tr|td)>/gi, "\n").replace(/<[^>]+>/g, "")).split("\n").map(clean$4).filter(Boolean);
 }
 /** Título limpio: sin «(Updated on …)» y sin la mitad repetida («The Ultimate Fishing Tournament - The Ultimate Fishing Tournament»). */
 function cleanTitle$1(t) {
-	const s = clean$4(decode$2(t)).replace(/\s*\((?:Updated|Added)[^)]*\)\s*$/i, "").replace(/\s*\[(?:Completed?|Updated)\]\s*$/i, "");
+	const s = clean$4(decode$3(t)).replace(/\s*\((?:Updated|Added)[^)]*\)\s*$/i, "").replace(/\s*\[(?:Completed?|Updated)\]\s*$/i, "");
 	const m = /^(.+?)\s+-\s+(.+)$/.exec(s);
 	return m && key$5(m[1]) === key$5(m[2]) ? m[1] : s;
 }
 /** «November 19 (Thu)» (+ hora opcional «07:00» / «06:59:59») → ms UTC; el año, el del aviso (o el siguiente si queda muy atrás). */
 function dateAt(s, posted, hm) {
 	const m = /([A-Z][a-z]+)\s+(\d{1,2})(?:,\s*(\d{4}))?/.exec(s);
-	const mo = m ? MONTHS$13.indexOf(m[1].toLowerCase()) : -1;
+	const mo = m ? MONTHS$14.indexOf(m[1].toLowerCase()) : -1;
 	if (!m || mo < 0) return null;
 	const [h, mi, se] = (hm ?? "00:00").split(":").map(Number);
 	const mk = (y) => Date.UTC(y, mo, +m[2], h, mi, se || (mi === 59 ? 59 : 0));
 	const y0 = m[3] ? +m[3] : new Date(posted).getUTCFullYear();
-	return !m[3] && mk(y0) < posted - 60 * DAY$30 ? mk(y0 + 1) : mk(y0);
+	return !m[3] && mk(y0) < posted - 60 * DAY$31 ? mk(y0 + 1) : mk(y0);
 }
 var dayKey$1 = (t) => iso$11(t).slice(0, 10);
 /**
@@ -32976,7 +32976,7 @@ function point$1(s, posted, maint, versions, side) {
 			version: ver
 		};
 		return {
-			at: day + (after ? MAINT_END : MAINT_START) * HOUR$8,
+			at: day + (after ? MAINT_END : MAINT_START) * HOUR$9,
 			approx: true,
 			version: ver
 		};
@@ -33114,7 +33114,7 @@ function maintOf$1(a) {
 }
 /** Aviso de versión: número, nombre, temporada de ranking, jefe de ranking, sectores de Timespace Junction y códigos. */
 function versionNote(gameId, a, ctx, now) {
-	const title = clean$4(decode$2(a.title));
+	const title = clean$4(decode$3(a.title));
 	const v = /Version\s+(\d+\.\d+)/i.exec(title)?.[1];
 	const name = /「([^」]+)」/.exec(title)?.[1];
 	const lines = noteLines$1(a.content);
@@ -33127,7 +33127,7 @@ function versionNote(gameId, a, ctx, now) {
 		gameId,
 		version: v,
 		name,
-		date: iso$11(m?.end ?? day + MAINT_END * HOUR$8),
+		date: iso$11(m?.end ?? day + MAINT_END * HOUR$9),
 		notes: "",
 		source: "api"
 	} : void 0;
@@ -33176,7 +33176,7 @@ function versionNote(gameId, a, ctx, now) {
 		}] : [];
 	}).sort((x, y) => x.at - y.at);
 	sectors.forEach((s, i) => {
-		const end = sectors[i + 1]?.at ?? seasonEnd ?? s.at + 7 * DAY$30;
+		const end = sectors[i + 1]?.at ?? seasonEnd ?? s.at + 7 * DAY$31;
 		add(`Timespace Junction: Sector ${s.n}`, {
 			start: s.at,
 			end: end - 1e3,
@@ -33208,24 +33208,24 @@ function versionNote(gameId, a, ctx, now) {
 		codes
 	};
 }
-async function getJson$6(url) {
+async function getJson$7(url) {
 	const res = await fetch(viaProxy(url));
 	if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
 	return res.json();
 }
 async function sync7dso(gameId, now = Date.now()) {
-	const list = (await Promise.all([0, 12].map((s) => getJson$6(LIST$1(s)).catch(() => null)))).flatMap((p) => p?.resultData?.articleList ?? []);
+	const list = (await Promise.all([0, 12].map((s) => getJson$7(LIST$1(s)).catch(() => null)))).flatMap((p) => p?.resultData?.articleList ?? []);
 	if (!list.length) throw new Error("7dso: lista de avisos vacía");
-	const recent = list.filter((a) => now - a.regDate < 45 * DAY$30);
+	const recent = list.filter((a) => now - a.regDate < 45 * DAY$31);
 	const faces = /* @__PURE__ */ new Map();
 	for (const a of recent) {
-		const h = /Hero\s+'?\[(?:SSR|SR)\]\s*([^'\]]+?)'?\s+Details/i.exec(decode$2(a.title));
+		const h = /Hero\s+'?\[(?:SSR|SR)\]\s*([^'\]]+?)'?\s+Details/i.exec(decode$3(a.title));
 		if (h && a.thumbnailUrl) faces.set(key$5(h[1]), a.thumbnailUrl);
 	}
-	const want = recent.filter((a) => a.menuSeq === 8 && !/known issues|hero\s+'?\[/i.test(decode$2(a.title)) || a.menuSeq === 2 && /maintenance schedule/i.test(a.title)).slice(0, 16);
+	const want = recent.filter((a) => a.menuSeq === 8 && !/known issues|hero\s+'?\[/i.test(decode$3(a.title)) || a.menuSeq === 2 && /maintenance schedule/i.test(a.title)).slice(0, 16);
 	const articles = [];
 	for (const a of want) {
-		const d = await getJson$6(ARTICLE$1(a.id, a.menuSeq)).catch(() => null);
+		const d = await getJson$7(ARTICLE$1(a.id, a.menuSeq)).catch(() => null);
 		if (d?.resultData?.article?.content) articles.push({
 			...a,
 			...d.resultData.article
@@ -33266,12 +33266,12 @@ async function sync7dso(gameId, now = Date.now()) {
 		const next = (Math.round((+last.version + .1) * 10) / 10).toFixed(1);
 		const day = versions.get(next);
 		if (day != null && day > +new Date(last.date)) {
-			last.end = iso$11(day + MAINT_START * HOUR$8);
+			last.end = iso$11(day + MAINT_START * HOUR$9);
 			patches.push({
 				id: `${gameId}:patch:${next}`,
 				gameId,
 				version: next,
-				date: iso$11(day + MAINT_END * HOUR$8),
+				date: iso$11(day + MAINT_END * HOUR$9),
 				notes: "",
 				source: "api",
 				estimated: true
@@ -33284,7 +33284,7 @@ async function sync7dso(gameId, now = Date.now()) {
 			const k = `${e.kind}:${key$5(e.title)}:${e.start}`;
 			if (seen.has(k)) return false;
 			seen.add(k);
-			return +new Date(e.end) > now - 3 * DAY$30;
+			return +new Date(e.end) > now - 3 * DAY$31;
 		}),
 		patches,
 		codes
@@ -33309,7 +33309,7 @@ async function sync7dso(gameId, now = Date.now()) {
 */
 var DB = "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-en-diff/main";
 var ASSET$2 = "https://asset3.pjsekai.moe";
-var DAY$29 = 864e5;
+var DAY$30 = 864e5;
 var iso$10 = (t) => new Date(t).toISOString();
 var TYPE$1 = {
 	marathon: "Marathon",
@@ -33335,7 +33335,7 @@ function pjskEvents(gameId, events, gachas, cards, charas, eventCards, now = Dat
 	});
 	const out = [];
 	for (const e of events) {
-		if (/test event/i.test(e.name) || e.aggregateAt < now - 3 * DAY$29) continue;
+		if (/test event/i.test(e.name) || e.aggregateAt < now - 3 * DAY$30) continue;
 		const featured = eventCards.filter((x) => x.eventId === e.id).map((x) => card.get(x.cardId)).filter((c) => !!c).map(face);
 		out.push({
 			id: `${gameId}:event:pjsk:${e.id}`,
@@ -33354,7 +33354,7 @@ function pjskEvents(gameId, events, gachas, cards, charas, eventCards, now = Dat
 		});
 	}
 	for (const g of gachas) {
-		if (g.endAt < now - 3 * DAY$29 || new Date(g.endAt).getUTCFullYear() > 2090 || SKIP$1.test(g.name)) continue;
+		if (g.endAt < now - 3 * DAY$30 || new Date(g.endAt).getUTCFullYear() > 2090 || SKIP$1.test(g.name)) continue;
 		const picks = g.pickups.map((id) => card.get(id)).filter((c) => !!c);
 		const featured = g.pickups.length > 8 ? [] : picks.map(face);
 		const art = picks.find((c) => /4|birthday/.test(c.cardRarityType)) ?? picks[0];
@@ -33377,18 +33377,18 @@ function pjskEvents(gameId, events, gachas, cards, charas, eventCards, now = Dat
 	}
 	return out;
 }
-async function getJson$5(file) {
+async function getJson$6(file) {
 	const res = await fetch(viaProxy(`${DB}/${file}.json`));
 	if (!res.ok) throw new Error(`sekai ${file} → HTTP ${res.status}`);
 	return res.json();
 }
 async function syncPjsk(gameId, now = Date.now()) {
 	const [events, gachas, cards, charas, eventCards] = await Promise.all([
-		getJson$5("events"),
-		getJson$5("gachas"),
-		getJson$5("cards"),
-		getJson$5("gameCharacters").catch(() => []),
-		getJson$5("eventCards").catch(() => [])
+		getJson$6("events"),
+		getJson$6("gachas"),
+		getJson$6("cards"),
+		getJson$6("gameCharacters").catch(() => []),
+		getJson$6("eventCards").catch(() => [])
 	]);
 	return {
 		events: pjskEvents(gameId, events, gachas, cards, charas, eventCards, now),
@@ -33409,10 +33409,10 @@ async function syncPjsk(gameId, now = Date.now()) {
 *  - Sin códigos (la versión EN no los usa) ni recompensas por evento (Bestdori las tiene en otra API por evento; pendiente).
 * 4 archivos por ciclo (caché de 6 h en el proxy).
 */
-var API$5 = "https://bestdori.com/api";
+var API$6 = "https://bestdori.com/api";
 var ASSET$1 = "https://bestdori.com/assets/en";
 var EN = 1;
-var DAY$28 = 864e5;
+var DAY$29 = 864e5;
 var iso$9 = (t) => new Date(t).toISOString();
 var TYPE = {
 	challenge: "Challenge Live",
@@ -33439,7 +33439,7 @@ function bandoriEvents(gameId, events, gachas, cards, charas, now = Date.now()) 
 	const out = [];
 	for (const [id, e] of Object.entries(events)) {
 		const s = Number(e.startAt?.[EN]), f = Number(e.endAt?.[EN]);
-		if (!s || !f || f < now - 3 * DAY$28) continue;
+		if (!s || !f || f < now - 3 * DAY$29) continue;
 		out.push({
 			id: `${gameId}:event:bestdori:${id}`,
 			gameId,
@@ -33458,7 +33458,7 @@ function bandoriEvents(gameId, events, gachas, cards, charas, now = Date.now()) 
 	}
 	for (const [id, g] of Object.entries(gachas)) {
 		const s = Number(g.publishedAt?.[EN]), f = Number(g.closedAt?.[EN]);
-		if (!s || !f || f < now - 3 * DAY$28 || new Date(f).getUTCFullYear() > 2090) continue;
+		if (!s || !f || f < now - 3 * DAY$29 || new Date(f).getUTCFullYear() > 2090) continue;
 		const name = g.gachaName[EN] ?? g.gachaName[0] ?? `Gacha ${id}`;
 		out.push({
 			id: `${gameId}:banner:bestdori:${id}`,
@@ -33479,17 +33479,17 @@ function bandoriEvents(gameId, events, gachas, cards, charas, now = Date.now()) 
 	}
 	return out;
 }
-async function getJson$4(path) {
-	const res = await fetch(viaProxy(`${API$5}/${path}`));
+async function getJson$5(path) {
+	const res = await fetch(viaProxy(`${API$6}/${path}`));
 	if (!res.ok) throw new Error(`bestdori ${path} → HTTP ${res.status}`);
 	return res.json();
 }
 async function syncBandori(gameId, now = Date.now()) {
 	const [events, gachas, cards, charas] = await Promise.all([
-		getJson$4("events/all.5.json"),
-		getJson$4("gacha/all.5.json"),
-		getJson$4("cards/all.5.json").catch(() => ({})),
-		getJson$4("characters/main.3.json").catch(() => ({}))
+		getJson$5("events/all.5.json"),
+		getJson$5("gacha/all.5.json"),
+		getJson$5("cards/all.5.json").catch(() => ({})),
+		getJson$5("characters/main.3.json").catch(() => ({}))
 	]);
 	return {
 		events: bandoriEvents(gameId, events, gachas, cards, charas, now),
@@ -33516,15 +33516,15 @@ var FORUM = "https://forum.netmarble.com/api/game/tskgb/official/forum/sk_rebirt
 var LIST = (menu) => `${FORUM}/article/list?rows=15&start=0&viewType=pv&menuSeq=${menu}&filterLanguageCd=en_US&sort=NEW`;
 var ARTICLE = (id, menu) => `${FORUM}/article/${id}?menuSeq=${menu}`;
 var GAMEWITH = "https://gamewith.net/sevenknights-rebirth/70396";
-var HOUR$7 = 36e5;
-var DAY$27 = 24 * HOUR$7;
+var HOUR$8 = 36e5;
+var DAY$28 = 24 * HOUR$8;
 var clean$3 = (s) => s.replace(/[\s ]+/g, " ").trim();
 var iso$8 = (t) => new Date(t).toISOString();
 var key$4 = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
-var decode$1 = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, "\"").replace(/&nbsp;/g, " ").replace(/&lsquo;|&rsquo;|&#39;/g, "'").replace(/&ldquo;|&rdquo;|&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+var decode$2 = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, "\"").replace(/&nbsp;/g, " ").replace(/&lsquo;|&rsquo;|&#39;/g, "'").replace(/&ldquo;|&rdquo;|&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 var dayKey = (t) => iso$8(t).slice(0, 10);
 function noteLines(html) {
-	return decode$1(html.replace(/<img[^>]*src="([^"]+)"[^>]*>/gi, "\n[IMG $1]\n").replace(/<br\s*\/?>|<\/(?:p|div|li|h\d|tr|td|th)>/gi, "\n").replace(/<[^>]+>/g, "")).split("\n").map(clean$3).filter(Boolean);
+	return decode$2(html.replace(/<img[^>]*src="([^"]+)"[^>]*>/gi, "\n[IMG $1]\n").replace(/<br\s*\/?>|<\/(?:p|div|li|h\d|tr|td|th)>/gi, "\n").replace(/<[^>]+>/g, "")).split("\n").map(clean$3).filter(Boolean);
 }
 /** «11/26 (Thu)», «2026/11/26 (Thu)», con hora opcional «21:00» → ms UTC (sin año: el del aviso, o el siguiente si queda muy atrás). */
 function md(s, posted, hm) {
@@ -33533,7 +33533,7 @@ function md(s, posted, hm) {
 	const [h, mi] = (hm ?? "00:00").split(":").map(Number);
 	const mk = (y) => Date.UTC(y, +m[2] - 1, +m[3], h, mi, mi === 59 ? 59 : 0);
 	const y0 = m[1] ? +m[1] : new Date(posted).getUTCFullYear();
-	return !m[1] && mk(y0) < posted - 60 * DAY$27 ? mk(y0 + 1) : mk(y0);
+	return !m[1] && mk(y0) < posted - 60 * DAY$28 ? mk(y0 + 1) : mk(y0);
 }
 function point(s, posted, maint, side) {
 	const day = md(s, posted);
@@ -33544,7 +33544,7 @@ function point(s, posted, maint, side) {
 			at: m.end,
 			approx: false
 		} : {
-			at: day + 3 * HOUR$7,
+			at: day + 3 * HOUR$8,
 			approx: true
 		};
 	}
@@ -33554,7 +33554,7 @@ function point(s, posted, maint, side) {
 			at: m.start,
 			approx: false
 		} : {
-			at: day - 3 * HOUR$7,
+			at: day - 3 * HOUR$8,
 			approx: true
 		};
 	}
@@ -33573,7 +33573,7 @@ function span(line, posted, maint) {
 	let b = point(parts[1], posted, maint, "end");
 	if (!a || !b) return null;
 	if (!/maintenance|\d{1,2}:\d{2}/i.test(parts[1])) b = {
-		at: b.at + DAY$27 - 1e3,
+		at: b.at + DAY$28 - 1e3,
 		approx: false
 	};
 	return b.at > a.at ? {
@@ -33664,28 +33664,28 @@ function maintOf(a) {
 function gamewithFaces(html) {
 	const out = /* @__PURE__ */ new Map();
 	for (const m of html.matchAll(/<img[^>]*src="(https:\/\/img\.gamewith\.net\/img\/[a-f0-9]{32}\.(?:png|jpg|webp))"[^>]*alt="([^"]{2,40})"/g)) {
-		const k = key$4(decode$1(m[2]));
+		const k = key$4(decode$2(m[2]));
 		if (k && !out.has(k)) out.set(k, m[1]);
 	}
 	return out;
 }
-async function getJson$3(url) {
+async function getJson$4(url) {
 	const res = await fetch(viaProxy(url));
 	if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
 	return res.json();
 }
 async function syncSk7(gameId, now = Date.now()) {
-	const [ev, no] = await Promise.all([15, 10].map((m) => getJson$3(LIST(m)).then((j) => (j.articleList ?? []).map((a) => ({
+	const [ev, no] = await Promise.all([15, 10].map((m) => getJson$4(LIST(m)).then((j) => (j.articleList ?? []).map((a) => ({
 		...a,
 		menuSeq: m
 	}))).catch(() => [])));
 	if (!ev.length) throw new Error("sk7: sin avisos de eventos");
-	const recent = (l) => l.filter((a) => now - a.regDate < 45 * DAY$27);
+	const recent = (l) => l.filter((a) => now - a.regDate < 45 * DAY$28);
 	const maintNotes = recent(no).filter((a) => /update maintenance|maintenance/i.test(a.title) && !/payment|xsolla/i.test(a.title)).slice(0, 4);
 	const evNotes = recent(ev).slice(0, 12);
 	const full = [];
 	for (const a of [...maintNotes, ...evNotes]) {
-		const d = await getJson$3(ARTICLE(a.id, a.menuSeq)).catch(() => null);
+		const d = await getJson$4(ARTICLE(a.id, a.menuSeq)).catch(() => null);
 		if (d?.article?.content) full.push({
 			...a,
 			content: d.article.content
@@ -33709,7 +33709,7 @@ async function syncSk7(gameId, now = Date.now()) {
 			const k = `${e.kind}:${key$4(e.title)}:${e.start}`;
 			if (seen.has(k)) return false;
 			seen.add(k);
-			return +new Date(e.end) > now - 3 * DAY$27;
+			return +new Date(e.end) > now - 3 * DAY$28;
 		}),
 		patches,
 		codes: []
@@ -33737,10 +33737,10 @@ var MORIMENS_STEAM_APP = 3052450;
 var KAIDEN = "https://www.kaiden.gg";
 var STEAM$2 = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${MORIMENS_STEAM_APP}&count=20&maxlength=0&format=json`;
 var CODES = "https://www.morimens.rest/codes";
-var DAY$26 = 864e5;
+var DAY$27 = 864e5;
 var iso$7 = (t) => new Date(t).toISOString();
 var key$3 = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
-var MONTHS$12 = [
+var MONTHS$13 = [
 	"january",
 	"february",
 	"march",
@@ -33754,12 +33754,12 @@ var MONTHS$12 = [
 	"november",
 	"december"
 ];
-var decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&#x([0-9a-f]+);/gi, (_m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_m, d) => String.fromCodePoint(+d));
-var text$6 = (html) => decode(html.replace(/<[^>]+>/g, " ")).replace(/[\s ]+/g, " ").trim();
+var decode$1 = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&#x([0-9a-f]+);/gi, (_m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_m, d) => String.fromCodePoint(+d));
+var text$6 = (html) => decode$1(html.replace(/<[^>]+>/g, " ")).replace(/[\s ]+/g, " ").trim();
 /** «November 30, 2026» → ese día a las 09:00 UTC+8 (01:00 UTC). */
 function kDay(s) {
 	const m = /([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/.exec(s);
-	const mo = m ? MONTHS$12.indexOf(m[1].toLowerCase()) : -1;
+	const mo = m ? MONTHS$13.indexOf(m[1].toLowerCase()) : -1;
 	return m && mo >= 0 ? Date.UTC(+m[3], mo, +m[2], 1) : null;
 }
 /** Fichas de una página de Kaiden. Cada una acaba donde empieza la siguiente fila (`<li class="ks-row`), que trae la vista previa de otra. */
@@ -33769,14 +33769,14 @@ function kaidenCards(html) {
 		const from = m.index ?? 0;
 		const ends = [html.indexOf("<li class=\"ks-row", from), html.indexOf("class=\"ks-row__panel", from + 40)].filter((x) => x > 0);
 		const blk = html.slice(from, ends.length ? Math.min(...ends) : from + 4e4);
-		const dd = new Map([...blk.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/g)].map((x) => [decode(x[1]).trim().toLowerCase(), decode(x[2]).trim()]));
+		const dd = new Map([...blk.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/g)].map((x) => [decode$1(x[1]).trim().toLowerCase(), decode$1(x[2]).trim()]));
 		const [a, b] = (dd.get("ran") ?? "").split(/\s+[—–-]\s+/);
 		const start = a ? kDay(a) : null, end = b ? kDay(b) : null;
 		if (start == null || end == null || end <= start) continue;
 		const image = /<img src="(\/img\/morimens\/(?:events|banners)\/[^"]+)"/.exec(blk)?.[1];
 		const faces = [];
 		for (const f of blk.matchAll(/<img src="(\/img\/morimens\/(awakeners|wheels)\/([^"/]+)(?:\/fullHead)?\.webp)"[^>]*?alt="([^"]*)"[^>]*>([\s\S]{0,400})/g)) {
-			const name = decode(f[4]).trim() || text$6(f[5]).split(/\s{2,}| (?=SR |SSR |Starting|Opens)/)[0]?.trim();
+			const name = decode$1(f[4]).trim() || text$6(f[5]).split(/\s{2,}| (?=SR |SSR |Starting|Opens)/)[0]?.trim();
 			if (!name || /circularHead/.test(f[1]) || faces.some((x) => key$3(x.name) === key$3(name))) continue;
 			faces.push({
 				name,
@@ -33788,7 +33788,7 @@ function kaidenCards(html) {
 		const lines = [...blk.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((x) => text$6(x[1])).filter(Boolean);
 		out.push({
 			id: m[1],
-			name: decode(m[2]).trim(),
+			name: decode$1(m[2]).trim(),
 			image: image ? `${KAIDEN}${image}` : void 0,
 			start,
 			end,
@@ -33805,7 +33805,7 @@ var CHALLENGE$3 = /astral sea|d-tide|phantasmal dive|traphase|trial|boss|crisis/
 var MINOR$4 = /when the galaxy shines|ex stellis|extraction|stars in full bloom|^faded legacy:|^astral reign:|before memories fade|homecoming stars|turntable|preorder/i;
 /** BBCode de Steam → líneas. */
 function steamLines(bb) {
-	return decode(bb.replace(/\[img[^\]]*\][\s\S]*?\[\/img\]/gi, "").replace(/\{STEAM_CLAN_IMAGE\}\S*/g, "").replace(/\\\[/g, "[").replace(/\\\]/g, "]").replace(/\[\/?(?:p|h\d|list|olist|\*|b|i|u|url[^\]]*)\]/gi, "\n")).split("\n").map((l) => l.replace(/[\s ]+/g, " ").trim()).filter(Boolean);
+	return decode$1(bb.replace(/\[img[^\]]*\][\s\S]*?\[\/img\]/gi, "").replace(/\{STEAM_CLAN_IMAGE\}\S*/g, "").replace(/\\\[/g, "[").replace(/\\\]/g, "]").replace(/\[\/?(?:p|h\d|list|olist|\*|b|i|u|url[^\]]*)\]/gi, "\n")).split("\n").map((l) => l.replace(/[\s ]+/g, " ").trim()).filter(Boolean);
 }
 /** Lo de pago dentro de un aviso: no son recompensas que se ganen jugando. */
 var PAID$1 = /premium archives|silver prime|usd|purchase|extract/i;
@@ -33840,7 +33840,7 @@ function linesFor(name, lines) {
 function morimensEvents(gameId, events, banners, notice, now = Date.now()) {
 	const out = [];
 	const add = (c, kind) => {
-		if (c.end < now - 3 * DAY$26) return;
+		if (c.end < now - 3 * DAY$27) return;
 		const items = rewardsIn$1(linesFor(c.name, notice));
 		const pulls = items.length ? pullsIn(gameId, items.map((i) => `${i.name} ×${i.amount}`)).pulls : 0;
 		const minor = MINOR$4.test(c.name) || /archives/i.test(c.kind ?? "");
@@ -33874,7 +33874,7 @@ function versionOf(gameId, post) {
 	if (!m) return null;
 	const y = new Date(posted).getUTCFullYear();
 	let at = Date.UTC(y, +m[1] - 1, +m[2], +m[5] - +m[7], +m[6]);
-	if (at < posted - 60 * DAY$26) at = Date.UTC(y + 1, +m[1] - 1, +m[2], +m[5] - +m[7], +m[6]);
+	if (at < posted - 60 * DAY$27) at = Date.UTC(y + 1, +m[1] - 1, +m[2], +m[5] - +m[7], +m[6]);
 	return {
 		id: `${gameId}:patch:${v}`,
 		gameId,
@@ -33891,8 +33891,8 @@ function morimensCodes(html) {
 	for (const r of t.matchAll(/<tr><td>([^<]+)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)) {
 		if (!/active|confirmed|working/i.test(r[3]) || /expired|conflicting/i.test(r[3])) continue;
 		out.push({
-			code: decode(r[1]).trim(),
-			rewards: decode(r[2]).split(/,\s*/).map((x) => x.trim()).filter(Boolean)
+			code: decode$1(r[1]).trim(),
+			rewards: decode$1(r[2]).split(/,\s*/).map((x) => x.trim()).filter(Boolean)
 		});
 	}
 	return out;
@@ -33914,8 +33914,8 @@ async function syncMorimens(gameId, now = Date.now()) {
 	const events = morimensEvents(gameId, kaidenCards(evHtml), kaidenCards(bnHtml), notice, now);
 	const patches = posts.map((p) => versionOf(gameId, p)).filter((p) => !!p).filter((p, i, a) => a.findIndex((x) => x.version === p.version) === i).sort((a, b) => +new Date(a.date) - +new Date(b.date));
 	const last = patches[patches.length - 1];
-	const main = events.filter((e) => e.kind === "banner" && !e.minor && e.featured.some((f) => !f.tag) && +new Date(e.end) - +new Date(e.start) > 14 * DAY$26).sort((a, b) => +new Date(b.end) - +new Date(a.end))[0];
-	if (last && main && +new Date(main.end) > +new Date(last.date) + 7 * DAY$26) {
+	const main = events.filter((e) => e.kind === "banner" && !e.minor && e.featured.some((f) => !f.tag) && +new Date(e.end) - +new Date(e.start) > 14 * DAY$27).sort((a, b) => +new Date(b.end) - +new Date(a.end))[0];
+	if (last && main && +new Date(main.end) > +new Date(last.date) + 7 * DAY$27) {
 		const [x, y, z] = last.version.split(".").map(Number);
 		last.end = main.end;
 		patches.push({
@@ -33971,11 +33971,11 @@ var MORIMENS_ICONS = new Map(Object.entries({
 var EXEDRA_STEAM_APP = 2987800;
 var WIKI$5 = "https://exedra.wiki";
 var STEAM$1 = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${EXEDRA_STEAM_APP}&count=20&maxlength=0&format=json`;
-var DAY$25 = 864e5;
+var DAY$26 = 864e5;
 var TZ$3 = 9;
 var DETAILS$1 = 8;
 var iso$6 = (t) => new Date(t).toISOString();
-var text$5 = (html) => decode(html.replace(/<[^>]+>/g, " ")).replace(/[\s ]+/g, " ").trim();
+var text$5 = (html) => decode$1(html.replace(/<[^>]+>/g, " ")).replace(/[\s ]+/g, " ").trim();
 /** «/w/images/thumb/c/c9/X.png/20px-X.png» → «https://exedra.wiki/w/images/c/c9/X.png» (el original). */
 var full = (src) => `${WIKI$5}${src.replace(/\/thumb(\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+)\/\d+px-[^/]+$/, "$1")}`;
 /** «2026-11-30 12:00» (UTC+9) → ms; años 2098/2099 = sin fin. */
@@ -33998,7 +33998,7 @@ function wikiRows(html) {
 		if (!name) continue;
 		const img = /<img src="([^"]+)"/.exec(td[0][2])?.[1];
 		const faces = td[5] ? [...td[5][2].matchAll(/<img src="([^"]+)"[\s\S]*?<\/span>\s*<a [^>]*>([^<]+)<\/a>/g)].map((f) => ({
-			name: decode(f[2]).trim(),
+			name: decode$1(f[2]).trim(),
 			icon: full(f[1]),
 			rarity: 5,
 			tag: "Kioku"
@@ -34039,9 +34039,9 @@ var MINOR_EVENT = /invite-a-friend|half qp|trading medal gift|camera|scratch/i;
 function exedraEvents(gameId, weaves, events, now = Date.now()) {
 	const out = [];
 	const add = (r, kind, minor) => {
-		const end = r.end ?? Math.max(r.start, now) + 30 * DAY$25;
-		if (end < now - 3 * DAY$25) return;
-		if (r.end == null && r.start < now - 45 * DAY$25) return;
+		const end = r.end ?? Math.max(r.start, now) + 30 * DAY$26;
+		if (end < now - 3 * DAY$26) return;
+		if (r.end == null && r.start < now - 45 * DAY$26) return;
 		const id = `${gameId}:${kind}:${(r.page ?? r.name).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 		if (out.some((e) => e.id === id)) return;
 		out.push({
@@ -34086,8 +34086,8 @@ function exedraPatches(gameId, news, now = Date.now()) {
 	for (let i = 0; i + 1 < out.length; i++) out[i].end = out[i + 1].date;
 	const last = out[out.length - 1];
 	if (last) {
-		let at = +new Date(last.date) + 14 * DAY$25;
-		while (at < now) at += 14 * DAY$25;
+		let at = +new Date(last.date) + 14 * DAY$26;
+		while (at < now) at += 14 * DAY$26;
 		const [x, y] = last.version.split(".").map(Number);
 		last.end = iso$6(at);
 		out.push({
@@ -34147,9 +34147,9 @@ async function syncExedra(gameId, now = Date.now()) {
 * actualización, como banner sin fin (quedan a la venta para siempre).
 */
 var WIKI$4 = "https://cookierun.wiki";
-var DAY$24 = 864e5;
+var DAY$25 = 864e5;
 var TZ$2 = 9;
-var MONTHS$11 = [
+var MONTHS$12 = [
 	"january",
 	"february",
 	"march",
@@ -34164,14 +34164,14 @@ var MONTHS$11 = [
 	"december"
 ];
 var iso$5 = (t) => new Date(t).toISOString();
-var text$4 = (html) => decode(html.replace(/<[^>]+>/g, " ")).replace(/[\s ]+/g, " ").trim();
+var text$4 = (html) => decode$1(html.replace(/<[^>]+>/g, " ")).replace(/[\s ]+/g, " ").trim();
 /** «//cdn.wikimg.net/…/thumb/9/95/X.png/17px-X.png» → original con https. */
 var img$1 = (src) => `https:${src.replace(/^https?:/, "")}`.replace(/\/thumb(\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+)\/\d+px-[^/]+$/, "$1");
 var title = (s) => s.replace(/^\(COMING SOON\)\s*/i, "").toLowerCase().replace(/(^|[\s:(&/-])([a-z])/g, (_m, a, b) => a + b.toUpperCase()).replace(/\b(Of|The|And|A|An|In|On|To|At|For|With)\b/g, (w, _x, i) => i ? w.toLowerCase() : w).replace(/: ([a-z])/g, (_m, c) => `: ${c.toUpperCase()}`);
 /** «November 27th, 2026» → ese día (medianoche GMT+9). */
 function releaseDay(s) {
 	const m = /([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,\s*(\d{4})/.exec(s);
-	const mo = m ? MONTHS$11.indexOf(m[1].toLowerCase()) : -1;
+	const mo = m ? MONTHS$12.indexOf(m[1].toLowerCase()) : -1;
 	return m && mo >= 0 ? Date.UTC(+m[3], mo, +m[2], -9) : null;
 }
 /** Secciones de List_of_Updates_(OvenBreak)/<año>. */
@@ -34214,7 +34214,7 @@ function sections(html, page) {
 	const tz = Number(/\((?:GMT|UTC)\s*([+-]\d{1,2})\)/.exec(html)?.[1] ?? TZ$2);
 	const year = new Date(page + TZ$2 * 36e5).getUTCFullYear(), pm = new Date(page + TZ$2 * 36e5).getUTCMonth();
 	const at = (mo, d, h, mi) => {
-		const m = MONTHS$11.indexOf(mo.toLowerCase());
+		const m = MONTHS$12.indexOf(mo.toLowerCase());
 		if (m < 0) return null;
 		const y = m < pm - 6 ? year + 1 : m > pm + 6 ? year - 1 : year;
 		return Date.UTC(y, m, +d, +h - tz, +mi);
@@ -34235,7 +34235,7 @@ function sections(html, page) {
 		const big = [...p.matchAll(/<img [^>]*src="([^"]+)"[^>]*data-file-width="(\d+)"/g)].find((m) => +m[2] >= 300)?.[1];
 		const faces = [];
 		for (const f of p.matchAll(/<img alt="([^"]+)" src="([^"]+(?:costume_head|standard)_[^"]+)"/g)) {
-			const n = decode(f[1]).trim();
+			const n = decode$1(f[1]).trim();
 			if (n !== "Icon" && !faces.some((x) => x.name === n)) faces.push({
 				name: n,
 				icon: img$1(f[2]),
@@ -34260,7 +34260,7 @@ function ovenEvents(gameId, notes, ups, now = Date.now()) {
 	const events = [];
 	let main;
 	for (const n of notes) for (const s of sections(n.html, n.date)) {
-		if (s.end < now - 3 * DAY$24) continue;
+		if (s.end < now - 3 * DAY$25) continue;
 		const kind = /draw/i.test(s.name) ? "banner" : CHALLENGE$1.test(s.name) ? "challenge" : "event";
 		const id = `${gameId}:${kind}:${s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}:${new Date(s.start).toISOString().slice(0, 10)}`;
 		if (events.some((e) => e.id === id)) continue;
@@ -34282,7 +34282,7 @@ function ovenEvents(gameId, notes, ups, now = Date.now()) {
 		events.push(e);
 		if (/^title event/i.test(s.name) && (!main || s.start > +new Date(main.start))) main = e;
 	}
-	const last = ups.filter((u) => u.date <= now + 7 * DAY$24 && u.cookies.length).sort((a, b) => b.date - a.date)[0];
+	const last = ups.filter((u) => u.date <= now + 7 * DAY$25 && u.cookies.length).sort((a, b) => b.date - a.date)[0];
 	if (last) {
 		const first = notes.filter((n) => n.date === last.date).flatMap((n) => sections(n.html, n.date)).map((s) => s.start);
 		const start = first.length ? Math.min(...first) : last.date + 144e5;
@@ -34293,7 +34293,7 @@ function ovenEvents(gameId, notes, ups, now = Date.now()) {
 			title: `New: ${last.cookies.map((c) => c.name).join(" & ")}`,
 			image: last.image,
 			start: iso$5(start),
-			end: iso$5(Math.max(start, now) + 30 * DAY$24),
+			end: iso$5(Math.max(start, now) + 30 * DAY$25),
 			open: true,
 			description: "Unlock with Crystals",
 			items: [],
@@ -34356,7 +34356,7 @@ async function syncOvenBreak(gameId, now = Date.now()) {
 	const pages = [...new Set(ups.flatMap((u) => u.notes))].map((page) => ({
 		page,
 		date: noteDate(page) ?? 0
-	})).filter((p) => p.date && p.date <= now + 3 * DAY$24).sort((a, b) => b.date - a.date).slice(0, 2);
+	})).filter((p) => p.date && p.date <= now + 3 * DAY$25).sort((a, b) => b.date - a.date).slice(0, 2);
 	const notes = [];
 	for (const p of pages) try {
 		notes.push({
@@ -34396,8 +34396,8 @@ async function syncOvenBreak(gameId, now = Date.now()) {
 * Por ciclo: 1 lista + hasta 8 avisos de HoYoLAB (caché de 6 h, 3 s entre peticiones).
 */
 var HOYOLAB$1 = "https://bbs-api-os.hoyolab.com/community/post/wapi";
-var HOUR$6 = 36e5;
-var DAY$23 = 24 * HOUR$6;
+var HOUR$7 = 36e5;
+var DAY$24 = 24 * HOUR$7;
 /** Hora de los avisos ("Server Time") = servidor de Asia. */
 var TZ$1 = 8;
 /** Salida del juego: 4 dic 2026 09:00 (UTC+8), a la vez en todo el mundo (FAQ oficial). */
@@ -34410,7 +34410,7 @@ var OTHERS = [
 	"tw"
 ];
 var iso$4 = (t) => new Date(t).toISOString();
-var MONTHS$10 = [
+var MONTHS$11 = [
 	"january",
 	"february",
 	"march",
@@ -34449,7 +34449,7 @@ function when$2(s, tz) {
 	const a = /(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
 	if (a) return Date.UTC(+a[1], +a[2] - 1, +a[3], (a[4] ? +a[4] : 0) - tz, a[5] ? +a[5] : 0, a[6] ? +a[6] : 0);
 	const b = /([A-Z][a-z]+)\s+(\d{1,2}),\s*(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s);
-	const mo = b ? MONTHS$10.indexOf(b[1].toLowerCase()) : -1;
+	const mo = b ? MONTHS$11.indexOf(b[1].toLowerCase()) : -1;
 	return b && mo >= 0 ? Date.UTC(+b[3], mo, +b[2], (b[4] ? +b[4] : 0) - tz, b[5] ? +b[5] : 0) : null;
 }
 /**
@@ -34520,8 +34520,8 @@ function petitEvents(gameId, posts, now = Date.now()) {
 		const p = periodOf(lines);
 		if (!p) continue;
 		const open = p.end == null;
-		const end = p.end ?? Math.ceil((Math.max(p.start, now) + 30 * DAY$23) / DAY$23) * DAY$23;
-		if (end < now - 3 * DAY$23 || open && p.start < now - 45 * DAY$23) continue;
+		const end = p.end ?? Math.ceil((Math.max(p.start, now) + 30 * DAY$24) / DAY$24) * DAY$24;
+		if (end < now - 3 * DAY$24 || open && p.start < now - 45 * DAY$24) continue;
 		const art = images[0] ?? image;
 		const fixed = p.fixed ? { servers: Object.fromEntries(OTHERS.map((s) => [s, {
 			start: iso$4(p.start),
@@ -34631,7 +34631,7 @@ function petitPatches(gameId, posts, events) {
 			id: `${gameId}:patch:${v}`,
 			gameId,
 			version: v,
-			date: iso$4(at + hours * HOUR$6),
+			date: iso$4(at + hours * HOUR$7),
 			notes: "",
 			source: "api"
 		});
@@ -34640,9 +34640,9 @@ function petitPatches(gameId, posts, events) {
 	for (let i = 0; i + 1 < out.length; i++) out[i].end = out[i + 1].date;
 	const last = out[out.length - 1];
 	const longest = events.filter((e) => e.kind === "banner" && !e.open).map((e) => Date.parse(e.end)).sort((a, b) => b - a)[0];
-	if (longest && longest > Date.parse(last.date) + 14 * DAY$23) {
+	if (longest && longest > Date.parse(last.date) + 14 * DAY$24) {
 		const [x, y] = last.version.split(".").map(Number);
-		const at = Math.ceil(longest / HOUR$6) * HOUR$6 + 5 * HOUR$6;
+		const at = Math.ceil(longest / HOUR$7) * HOUR$7 + 5 * HOUR$7;
 		last.end = iso$4(at);
 		out.push({
 			id: `${gameId}:patch:${x}.${y + 1}`,
@@ -34658,16 +34658,16 @@ function petitPatches(gameId, posts, events) {
 }
 /** Avisos que se leen enteros: banners, eventos y versiones de los últimos 100 días (como mucho `DETAILS`, los más nuevos). */
 var WANT = /starsea call|event details|event now live|is now live|version \d|update|maintenance/i;
-async function getJson$2(url) {
+async function getJson$3(url) {
 	const res = await fetch(viaProxy(url));
 	if (!res.ok) throw new Error(`hoyolab Petit Planet → HTTP ${res.status}`);
 	return res.json();
 }
 async function syncPetitPlanet(gameId, now = Date.now()) {
-	const want = ((await getJson$2(`${HOYOLAB$1}/getNewsList?gids=10&page_size=20&type=1`)).data?.list ?? []).filter((x) => WANT.test(x.post.subject) && !SKIP.test(x.post.subject) && x.post.created_at * 1e3 > now - 100 * DAY$23).sort((a, b) => b.post.created_at - a.post.created_at).slice(0, DETAILS);
+	const want = ((await getJson$3(`${HOYOLAB$1}/getNewsList?gids=10&page_size=20&type=1`)).data?.list ?? []).filter((x) => WANT.test(x.post.subject) && !SKIP.test(x.post.subject) && x.post.created_at * 1e3 > now - 100 * DAY$24).sort((a, b) => b.post.created_at - a.post.created_at).slice(0, DETAILS);
 	const posts = [];
 	for (const x of want) try {
-		const p = (await getJson$2(`${HOYOLAB$1}/getPostFull?post_id=${x.post.post_id}`)).data?.post?.post;
+		const p = (await getJson$3(`${HOYOLAB$1}/getPostFull?post_id=${x.post.post_id}`)).data?.post?.post;
 		if (!p?.structured_content) continue;
 		posts.push({
 			post: p,
@@ -34714,10 +34714,10 @@ var PETIT_ICONS = new Map(Object.entries({
 *  - Icono de las Gems: ni Yugipedia ni duellinksmeta lo publican (6 dic 2026); los objetos van sin icono (docs/fuentes-y-proxy.md).
 * 2 peticiones por ciclo (caché de 3 h).
 */
-var API$4 = "https://www.duellinksmeta.com/api/v1";
+var API$5 = "https://www.duellinksmeta.com/api/v1";
 var IMG = "https://s3.duellinksmeta.com";
-var HOUR$5 = 36e5;
-var DAY$22 = 24 * HOUR$5;
+var HOUR$6 = 36e5;
+var DAY$23 = 24 * HOUR$6;
 /** Reinicio diario de Duel Links: 05:00 UTC (14:00 JST); los eventos cierran a las 04:59 UTC. */
 var RESET_UTC = 5;
 var img = (p) => !p ? void 0 : /^https?:/.test(p) ? p : `${IMG}${p.startsWith("/") ? "" : "/"}${p}`;
@@ -34735,9 +34735,9 @@ function dlSets(gameId, sets, now = Date.now()) {
 	const dated = sets.filter((s) => s.release && Number.isFinite(Date.parse(s.release))).sort((a, b) => Date.parse(a.release) - Date.parse(b.release));
 	return dated.flatMap((s, i) => {
 		const start = Date.parse(s.release);
-		const next = dated.slice(i + 1).find((x) => x.type === s.type && !!x.rush === !!s.rush && Date.parse(x.release) > start + HOUR$5);
-		const end = next ? Date.parse(next.release) : Math.max(start, now) + 30 * DAY$22;
-		if (end < now - DAY$22 || start < now - 75 * DAY$22 || start > now + 30 * DAY$22) return [];
+		const next = dated.slice(i + 1).find((x) => x.type === s.type && !!x.rush === !!s.rush && Date.parse(x.release) > start + HOUR$6);
+		const end = next ? Date.parse(next.release) : Math.max(start, now) + 30 * DAY$23;
+		if (end < now - DAY$23 || start < now - 75 * DAY$23 || start > now + 30 * DAY$23) return [];
 		const face = card(s.icon?._id);
 		const featured = s.icon?.name ? [{
 			name: s.icon.name,
@@ -34799,10 +34799,10 @@ function dlEvent(gameId, a, all, sets, now = Date.now()) {
 	if (/how to unlock|^advance notice|maintenance|forbidden|limited list|meta snapshot|tier list/i.test(a.title)) return null;
 	const end = Date.parse(a.countdownDate);
 	const posted = Date.parse(a.date);
-	if (!Number.isFinite(end) || end < now - DAY$22 || end <= posted) return null;
-	const anchors = [...all.filter((o) => /advance notice/i.test(o.title) && o.countdownDate).map((o) => Date.parse(o.countdownDate)), ...sets.map((s) => Date.parse(s.release ?? ""))].filter((t) => Number.isFinite(t) && t <= posted + HOUR$5 && posted - t < 12 * HOUR$5).sort((x, y) => y - x);
+	if (!Number.isFinite(end) || end < now - DAY$23 || end <= posted) return null;
+	const anchors = [...all.filter((o) => /advance notice/i.test(o.title) && o.countdownDate).map((o) => Date.parse(o.countdownDate)), ...sets.map((s) => Date.parse(s.release ?? ""))].filter((t) => Number.isFinite(t) && t <= posted + HOUR$6 && posted - t < 12 * HOUR$6).sort((x, y) => y - x);
 	const day = Date.UTC(new Date(posted).getUTCFullYear(), new Date(posted).getUTCMonth(), new Date(posted).getUTCDate(), RESET_UTC);
-	const start = anchors[0] ?? (day <= posted ? day : day - DAY$22);
+	const start = anchors[0] ?? (day <= posted ? day : day - DAY$23);
 	const lines = mdmText(a.parsedMarkdown?.htmlTree).split("\n");
 	const items = dlRewards(lines);
 	const pulls = items.length ? pullsIn(gameId, items.map((i) => `${i.name} x${i.amount}`)).pulls : 0;
@@ -34826,7 +34826,7 @@ function dlEvent(gameId, a, all, sets, now = Date.now()) {
 	};
 }
 async function syncDuelLinks(gameId, now = Date.now()) {
-	const get = (path) => fetch(viaProxy(`${API$4}/${path}`)).then((r) => {
+	const get = (path) => fetch(viaProxy(`${API$5}/${path}`)).then((r) => {
 		if (!r.ok) throw new Error(`duellinksmeta ${path} → HTTP ${r.status}`);
 		return r.json();
 	});
@@ -34934,9 +34934,9 @@ function md5(text) {
 var WIKI$3 = "https://toweroffantasy.fandom.com/api.php";
 var STEAM = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=2064650&count=20&maxlength=0&format=json";
 var FILES = "https://static.wikia.nocookie.net/toweroffantasy/images";
-var HOUR$4 = 36e5;
-var DAY$21 = 24 * HOUR$4;
-var MONTHS$9 = [
+var HOUR$5 = 36e5;
+var DAY$22 = 24 * HOUR$5;
+var MONTHS$10 = [
 	"january",
 	"february",
 	"march",
@@ -35043,9 +35043,9 @@ function tofEvents(gameId, pages, now = Date.now()) {
 		if (start == null || /indefinite/i.test(`${a.type} ${a.type2}`)) continue;
 		const open = !a.time_end || /^(none|unknown)$/i.test(a.time_end);
 		const endT = open ? null : tofTime(a.time_end, "end");
-		if (open && start < now - 30 * DAY$21) continue;
-		const end = endT ?? Math.max(start, now) + 30 * DAY$21;
-		if (end < now - DAY$21 || start > now + 60 * DAY$21 || end <= start) continue;
+		if (open && start < now - 30 * DAY$22) continue;
+		const end = endT ?? Math.max(start, now) + 30 * DAY$22;
+		if (end < now - DAY$22 || start > now + 60 * DAY$22 || end <= start) continue;
 		const name = (a.name || p.title.replace(/\/.*$/, "")).replace(/\s*\(Event\)$/, "").trim();
 		const intro = /'''[^']+'''\s+is\s+(?:a|an)\s+([^.]+)\./.exec(text)?.[1];
 		const gacha = GACHAPON.test(text.slice(0, 1500));
@@ -35082,7 +35082,7 @@ function tofBanners(gameId, pages, weapons, now = Date.now()) {
 		if (!a || !/weapon/i.test(a.type ?? "")) continue;
 		const start = tofTime(a.time_start, "start");
 		const end = tofTime(a.time_end, "end");
-		if (start == null || end == null || end < now - DAY$21 || start > now + 60 * DAY$21) continue;
+		if (start == null || end == null || end < now - DAY$22 || start > now + 60 * DAY$22) continue;
 		const weapon = /\{\{\s*Special Order Pool\s*\|\s*\^\s*([^|\n}]+)/i.exec(text)?.[1]?.trim();
 		const w = weapon ? weapons.get(weapon.toLowerCase()) : void 0;
 		const sim = w?.simulacrum;
@@ -35118,12 +35118,12 @@ function tofPatches(gameId, news, events) {
 		const m = /^Ver\.?\s*(\d+\.\d+)\s*["“]?([^"”]*)["”]?\s*Update Announcement/i.exec(n.title.trim());
 		if (!m || out.some((p) => p.version === m[1])) continue;
 		const t = /Update Time.*?([A-Z][a-z]+)\s+(\d{1,2}),?\s*\d{1,2}:\d{2}\s*-\s*(\d{1,2}):(\d{2})\s*\(UTC\+0\)/i.exec(n.contents.replace(/\[[^\]]+\]/g, " "));
-		const mo = t ? MONTHS$9.indexOf(t[1].toLowerCase()) : -1;
+		const mo = t ? MONTHS$10.indexOf(t[1].toLowerCase()) : -1;
 		if (!t || mo < 0) continue;
 		const posted = n.date * 1e3;
 		const y = new Date(posted).getUTCFullYear();
 		let at = Date.UTC(y, mo, +t[2], +t[3], +t[4]);
-		if (at < posted - 60 * DAY$21) at = Date.UTC(y + 1, mo, +t[2], +t[3], +t[4]);
+		if (at < posted - 60 * DAY$22) at = Date.UTC(y + 1, mo, +t[2], +t[3], +t[4]);
 		out.push({
 			id: `${gameId}:patch:${m[1]}`,
 			gameId,
@@ -35138,9 +35138,9 @@ function tofPatches(gameId, news, events) {
 	out.splice(0, Math.max(0, out.length - 4));
 	for (let i = 0; i + 1 < out.length; i++) out[i].end = out[i + 1].date;
 	const last = out[out.length - 1];
-	const close = events.filter((e) => /^Season Updates/i.test(e.title) && !e.open && Date.parse(e.start) >= Date.parse(last?.date ?? "") - DAY$21).map((e) => Date.parse(e.end)).sort((a, b) => b - a)[0];
+	const close = events.filter((e) => /^Season Updates/i.test(e.title) && !e.open && Date.parse(e.start) >= Date.parse(last?.date ?? "") - DAY$22).map((e) => Date.parse(e.end)).sort((a, b) => b - a)[0];
 	if (last && close && close > Date.parse(last.date)) {
-		const at = close + 13 * HOUR$4;
+		const at = close + 13 * HOUR$5;
 		const [x, y] = last.version.split(".").map(Number);
 		last.end = iso$2(at);
 		out.push({
@@ -35183,7 +35183,7 @@ async function syncTof(gameId, now = Date.now()) {
 		generator("Weapon_Special_Orders", 12).catch(() => []),
 		fetch(viaProxy(STEAM)).then((r) => r.ok ? r.json() : null).then((j) => (j?.appnews?.newsitems ?? []).filter((n) => n.feedname !== void 0 ? n.feedname === "steam_community_announcements" : true)).catch(() => [])
 	]);
-	const names = [...new Set(so.filter((p) => (tofTime(templateArgs(content(p), "Special Order")?.time_end, "end") ?? 0) > now - DAY$21).map((p) => /\{\{\s*Special Order Pool\s*\|\s*\^\s*([^|\n}]+)/i.exec(content(p))?.[1]?.trim()).filter((x) => !!x))].slice(0, 20);
+	const names = [...new Set(so.filter((p) => (tofTime(templateArgs(content(p), "Special Order")?.time_end, "end") ?? 0) > now - DAY$22).map((p) => /\{\{\s*Special Order Pool\s*\|\s*\^\s*([^|\n}]+)/i.exec(content(p))?.[1]?.trim()).filter((x) => !!x))].slice(0, 20);
 	const weapons = /* @__PURE__ */ new Map();
 	if (names.length) {
 		const j = await wiki({
@@ -35226,8 +35226,8 @@ async function syncTof(gameId, now = Date.now()) {
 */
 var G8_TOP = "https://game8.co/games/Pokemon-TCG-Pocket";
 var G8 = "https://game8.co/games/Pokemon-TCG-Pocket/archives/483037";
-var DAY$20 = 864e5;
-var MONTHS$8 = [
+var DAY$21 = 864e5;
+var MONTHS$9 = [
 	"january",
 	"february",
 	"march",
@@ -35245,7 +35245,7 @@ var MONTHS$8 = [
 function date(s, year) {
 	const m = /([A-Z][a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?/.exec(s);
 	if (!m) return null;
-	const mo = MONTHS$8.findIndex((x) => x.startsWith(m[1].toLowerCase().slice(0, 3)));
+	const mo = MONTHS$9.findIndex((x) => x.startsWith(m[1].toLowerCase().slice(0, 3)));
 	const y = m[3] ? +m[3] : year;
 	return mo < 0 || !y ? null : Date.UTC(y, mo, +m[2], 6);
 }
@@ -35265,7 +35265,7 @@ function game8PocketEvents(gameId, html) {
 		const yEnd = +(/\d{4}/.exec(r[2])?.[0] ?? 0);
 		let start = date(r[1], yEnd);
 		if (start && end && start > end) start = date(r[1], yEnd - 1);
-		if (!start || !end || end < Date.now() - DAY$20) continue;
+		if (!start || !end || end < Date.now() - DAY$21) continue;
 		const link = /href="(\/games\/Pokemon-TCG-Pocket\/archives\/\d+)"/.exec(m[2])?.[1];
 		out.push({
 			id: `${gameId}:event:g8:${link?.split("/").pop() ?? title}`,
@@ -35280,7 +35280,7 @@ function game8PocketEvents(gameId, html) {
 			featured: [],
 			pulls: 0,
 			source: "api",
-			minor: end - start > 90 * DAY$20 || /collection missions|deck gift/i.test(title) ? true : void 0
+			minor: end - start > 90 * DAY$21 || /collection missions|deck gift/i.test(title) ? true : void 0
 		});
 	}
 	return out;
@@ -35388,8 +35388,8 @@ async function syncPocket(gameId) {
 	const now = Date.now();
 	list.forEach((x, i) => {
 		const after = list[i + 1];
-		const end = after ? after.release : x.release + 45 * DAY$20;
-		if (end < now - DAY$20 || x.release > now + 60 * DAY$20) return;
+		const end = after ? after.release : x.release + 45 * DAY$21;
+		if (end < now - DAY$21 || x.release > now + 60 * DAY$21) return;
 		events.push({
 			id: `${gameId}:banner:g8:${x.code}`,
 			gameId,
@@ -35410,7 +35410,7 @@ async function syncPocket(gameId) {
 	if (top.status === "rejected") console.warn("[ptcgp] game8 (portada):", top.reason?.message);
 	if (g8.status === "fulfilled") {
 		const evs = game8PocketEvents(gameId, g8.value);
-		await withSerebiiRewards(evs.filter((e) => !e.minor || Date.parse(e.start) > now - 30 * DAY$20));
+		await withSerebiiRewards(evs.filter((e) => !e.minor || Date.parse(e.start) > now - 30 * DAY$21));
 		events.push(...evs);
 	} else console.warn("[ptcgp] game8 (eventos):", g8.reason?.message);
 	return {
@@ -35593,8 +35593,8 @@ async function syncSwordMaster(gameId, now = Date.now()) {
 * 1 lista + hasta 4 avisos por ciclo (caché de 6 h en el proxy; los eventos largos, como los de planos, duran 4 semanas).
 */
 var SITE$1 = "https://azurlane.yo-star.com/news/";
-var HOUR$3 = 36e5;
-var DAY$19 = 24 * HOUR$3;
+var HOUR$4 = 36e5;
+var DAY$20 = 24 * HOUR$4;
 var TZ = -7;
 var text$3 = (s) => s.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&#8211;|&#8212;/g, "–").replace(/&#8217;|&#8216;/g, "'").replace(/&#8220;|&#8221;/g, "\"").replace(/&amp;/g, "&").replace(/&nbsp;|&#160;/g, " ").replace(/&#\d+;/g, "");
 /** "between 11/12 – 11/26, 11:59 P.M. (UTC-7)" → [inicio, fin]; el inicio, a la hora en que acaba el mantenimiento del aviso. */
@@ -35604,8 +35604,8 @@ function azurPeriod(s, year, maintEnd) {
 	const h = m[7] ? +m[7] % 12 + (/p/i.test(m[9]) ? 12 : 0) : 23;
 	const mi = m[8] ? +m[8] : 59;
 	const sy = m[3] ? +m[3] : year;
-	const day = Date.UTC(sy, +m[1] - 1, +m[2]) - TZ * HOUR$3;
-	const start = maintEnd && maintEnd >= day && maintEnd < day + DAY$19 ? maintEnd : day;
+	const day = Date.UTC(sy, +m[1] - 1, +m[2]) - TZ * HOUR$4;
+	const start = maintEnd && maintEnd >= day && maintEnd < day + DAY$20 ? maintEnd : day;
 	let ey = m[6] ? +m[6] : sy;
 	if (!m[6] && +m[4] < +m[1]) ey++;
 	const end = Date.UTC(ey, +m[4] - 1, +m[5], h - TZ, mi, 59);
@@ -35664,7 +35664,7 @@ function azurMaintEnds(messages) {
 		const t = [m.content ?? "", ...(m.embeds ?? []).map((e) => e.description ?? "")].join("\n");
 		if (!/maintenance has (?:ended|been completed)|servers are now up/i.test(t)) continue;
 		const at = Date.parse(m.timestamp);
-		const day = new Date(at + TZ * HOUR$3).toISOString().slice(0, 10);
+		const day = new Date(at + TZ * HOUR$4).toISOString().slice(0, 10);
 		if (!out.has(day) || at < out.get(day)) out.set(day, at);
 	}
 	return out;
@@ -35696,7 +35696,7 @@ function azurNotice(gameId, html, posted, ends) {
 		const label = blk.label;
 		const when = blk.when;
 		const r = azurPeriod(when, year, maintEnd);
-		if (!r || r[1] < Date.now() - 3 * DAY$19) continue;
+		if (!r || r[1] < Date.now() - 3 * DAY$20) continue;
 		const content = blk.lines;
 		const start = new Date(r[0]).toISOString(), end = new Date(r[1]).toISOString();
 		if (/^new events?$|^rerun events?$/i.test(label)) {
@@ -35766,7 +35766,7 @@ async function syncAzurLane(gameId) {
 	const urls = [...new Set([...list.matchAll(/https:\/\/azurlane\.yo-star\.com\/news\/(20\d\d)\/(\d\d)\/(\d\d)\/maintenance-notice[a-z0-9-]*\//g)].map((m) => m[0]))].map((u) => ({
 		u,
 		at: Date.UTC(+/\/(20\d\d)\//.exec(u)[1], +/\/20\d\d\/(\d\d)\//.exec(u)[1] - 1, +/\/20\d\d\/\d\d\/(\d\d)\//.exec(u)[1])
-	})).filter((x) => Date.now() - x.at < 40 * DAY$19).sort((a, b) => b.at - a.at).slice(0, 4);
+	})).filter((x) => Date.now() - x.at < 40 * DAY$20).sort((a, b) => b.at - a.at).slice(0, 4);
 	if (!urls.length) throw new Error("yostar Azur Lane: sin avisos de mantenimiento recientes");
 	const events = [];
 	const ends = discordChannel(gameId) ? azurMaintEnds(await discordMessages(gameId).catch(() => [])) : void 0;
@@ -35800,7 +35800,7 @@ function azurPolish(s) {
 		minor: true
 	} : e);
 	const web = fixed.filter((e) => e.minor && e.id.includes(":yostar:"));
-	const dup = (e) => e.minor && e.id.includes(":dc:") && web.some((w) => Math.abs(Date.parse(w.start) - Date.parse(e.start)) <= DAY$19 && Math.abs(Date.parse(w.end) - Date.parse(e.end)) <= HOUR$3);
+	const dup = (e) => e.minor && e.id.includes(":dc:") && web.some((w) => Math.abs(Date.parse(w.start) - Date.parse(e.start)) <= DAY$20 && Math.abs(Date.parse(w.end) - Date.parse(e.end)) <= HOUR$4);
 	const ships = /* @__PURE__ */ new Map();
 	for (const e of fixed) {
 		if (!e.id.includes(":yostar:")) continue;
@@ -35831,7 +35831,7 @@ function azurPolish(s) {
 * 21:00 PDT / 20:00 PST, y eso ya viene en el dato.
 */
 var BASE$3 = "https://api.atlasacademy.io/export/NA";
-var DAY$18 = 864e5;
+var DAY$19 = 864e5;
 /** Arte del banner de invocación (mismo CDN de Atlas Academy; comprobado el 9 nov 2026 con los banners vigentes). */
 var summonArt = (imageId) => imageId ? `https://static.atlasacademy.io/NA/SummonBanners/img_summon_${imageId}.png` : void 0;
 /** Máximo de fichas de evento que se piden por ciclo (solo para su arte). */
@@ -35930,7 +35930,7 @@ async function eventRewards(region, info, svt) {
 		pulls
 	};
 }
-async function getJson$1(file) {
+async function getJson$2(file) {
 	const res = await fetch(viaProxy(`${BASE$3}/${file}.json`));
 	if (!res.ok) throw new Error(`atlasacademy ${file} → HTTP ${res.status}`);
 	return res.json();
@@ -35943,11 +35943,11 @@ var clean$2 = (s) => s.replace(/\[[0-9A-Fa-f]{6}\]|\[-\]/g, "").replace(/\s+/g, 
 var iso$1 = (s) => (/* @__PURE__ */ new Date(s * 1e3)).toISOString();
 async function syncFgo(gameId) {
 	const [evs, gachas, servants] = await Promise.all([
-		getJson$1("basic_event"),
-		getJson$1("nice_gacha"),
-		getJson$1("basic_servant").catch(() => [])
+		getJson$2("basic_event"),
+		getJson$2("nice_gacha"),
+		getJson$2("basic_servant").catch(() => [])
 	]);
-	const from = Date.now() / 1e3 - 3 * DAY$18 / 1e3, to = Date.now() / 1e3 + 120 * DAY$18 / 1e3;
+	const from = Date.now() / 1e3 - 3 * DAY$19 / 1e3, to = Date.now() / 1e3 + 120 * DAY$19 / 1e3;
 	const inWindow = (s, e) => e > s && e < LIMIT && e > from && s < to;
 	const svt = new Map(servants.map((s) => [s.id, s]));
 	const seen = /* @__PURE__ */ new Set();
@@ -36110,7 +36110,7 @@ function servantByGpName(name, byName, svt, all = []) {
 	return all.find((s) => svtKey(s.name) === m[1] && s.className?.toLowerCase() === m[2].replace(/\s/g, "")) ?? byName.get(m[2]);
 }
 async function fromJp(gameId, naEvents, svt) {
-	const now = Date.now(), to = now + 120 * DAY$18;
+	const now = Date.now(), to = now + 120 * DAY$19;
 	const [jpRes, gpRes] = await Promise.allSettled([fetch(viaProxy("https://api.atlasacademy.io/export/JP/basic_event_lang_en.json")).then((r) => {
 		if (!r.ok) throw new Error(`atlas JP → HTTP ${r.status}`);
 		return r.json();
@@ -36137,19 +36137,19 @@ async function fromJp(gameId, naEvents, svt) {
 	})), ...jp.filter((e) => e.type === "eventQuest" && na.has(e.id) && !/revival|rerun|recollection/i.test(e.name)).map((e) => ({
 		at: pstDay(na.get(e.id).startedAt),
 		lag: pstDay(na.get(e.id).startedAt) - jstDay(e.startedAt)
-	}))].filter((p) => p.lag > 300 * DAY$18).sort((a, b) => b.at - a.at).filter((p, _, all) => all[0].at - p.at <= 30 * DAY$18).slice(0, 5);
+	}))].filter((p) => p.lag > 300 * DAY$19).sort((a, b) => b.at - a.at).filter((p, _, all) => all[0].at - p.at <= 30 * DAY$19).slice(0, 5);
 	const lag = median(pairs.map((p) => p.lag));
 	if (isNaN(lag)) return [];
-	const days = Math.round(lag / DAY$18);
+	const days = Math.round(lag / DAY$19);
 	const reached = Math.max(...pairs.map((p) => p.at - p.lag));
-	const open = (jpDay) => jpDay + lag + DAY$18 + 144e5;
-	const close = (jpDay) => jpDay + lag + DAY$18 + 144e5 - 6e4;
+	const open = (jpDay) => jpDay + lag + DAY$19 + 144e5;
+	const close = (jpDay) => jpDay + lag + DAY$19 + 144e5 - 6e4;
 	const out = [];
 	for (const e of jp) {
 		if (e.type !== "eventQuest" || na.has(e.id) || jstDay(e.startedAt) <= reached) continue;
 		const s = open(jstDay(e.startedAt)), en = close(jstDay(e.endedAt));
 		const title = clean$2(e.name);
-		if (!title || /^recollection quest$/i.test(title) || en < now || s > to || en - s > 60 * DAY$18 || en <= s) continue;
+		if (!title || /^recollection quest$/i.test(title) || en < now || s > to || en - s > 60 * DAY$19 || en <= s) continue;
 		const jpOnly = JP_TEXT.test(title);
 		const boost = /攻撃威力|アップ！?$/.test(title);
 		const hint = jpOnly && !boost ? list.find((b) => day(b.jp_start_date) === jstDay(e.startedAt) && !/lucky bag|weekly/i.test(b.name))?.name.replace(/^\[JP\]\s*/, "").trim() : void 0;
@@ -36178,7 +36178,7 @@ async function fromJp(gameId, naEvents, svt) {
 	for (const b of list) {
 		const js = day(b.jp_start_date), je = day(b.jp_end_date);
 		if (b.na_start_date || isNaN(js) || js <= reached || /lucky bag/i.test(b.name)) continue;
-		const s = open(js), en = close(isNaN(je) ? js + 14 * DAY$18 : je);
+		const s = open(js), en = close(isNaN(je) ? js + 14 * DAY$19 : je);
 		if (en < now || s > to || en <= s) continue;
 		const names = (b.servant_profile_future_banner ?? []).map((x) => x?.banner_servant?.name?.trim()).filter((n) => !!n);
 		const featured = [...new Set(names)].slice(0, 3).map((name) => {
@@ -36215,7 +36215,7 @@ async function fromJp(gameId, naEvents, svt) {
 * Blue Archive (Global). Las páginas las edita la comunidad, así que el
 * formato puede cambiar y las fechas pueden retrasarse respecto al juego.
 */
-var DAY$17 = 864e5;
+var DAY$18 = 864e5;
 async function parsePage(base, page) {
 	const qs = new URLSearchParams({
 		action: "parse",
@@ -36233,7 +36233,7 @@ async function parsePage(base, page) {
 	if (!html) throw new Error(`${new URL(base).hostname}: ${json?.error?.info ?? "respuesta vacía"}`);
 	return new DOMParser().parseFromString(html, "text/html");
 }
-var inWindow = (s, e) => e > s && e > Date.now() - 3 * DAY$17 && s < Date.now() + 120 * DAY$17;
+var inWindow = (s, e) => e > s && e > Date.now() - 3 * DAY$18 && s < Date.now() + 120 * DAY$18;
 var wikiImg = (src, from, to) => src ? `https:${src.replace(from, to)}` : void 0;
 /** Banners de reclutamiento del servidor Global: los de un mismo periodo se agrupan en una sola barra. */
 async function blueArchiveBanners(gameId) {
@@ -36241,7 +36241,7 @@ async function blueArchiveBanners(gameId) {
 	const groups = /* @__PURE__ */ new Map();
 	for (const row of doc.querySelectorAll("tr[data-server=\"gl\"]")) {
 		const dates = [...row.querySelectorAll(".datetime")].map((d) => +new Date(d.getAttribute("data-datetime") ?? ""));
-		if (dates.length < 2 || dates.some(isNaN) || !inWindow(dates[0], dates[1]) || dates[1] - dates[0] > 120 * DAY$17) continue;
+		if (dates.length < 2 || dates.some(isNaN) || !inWindow(dates[0], dates[1]) || dates[1] - dates[0] > 120 * DAY$18) continue;
 		const name = row.querySelector("td:nth-child(2) a")?.textContent?.trim();
 		if (!name) continue;
 		const key = `${dates[0]}-${dates[1]}`;
@@ -36354,7 +36354,7 @@ var RAID_ITEMS = {
 /** "Decagrammaton: Hod (Grand Assault)" → "Hod". */
 var raidBoss = (name) => name.replace(/\s*\([^)]*\)\s*$/, "").split(": ").pop().trim();
 /** Fecha (AAAA-MM-DD) de hace 3 días: filtro de las consultas; cambia una vez al día para que la caché del proxy sirva. */
-var sinceDay = () => (/* @__PURE__ */ new Date(Date.now() - 3 * DAY$17)).toISOString().slice(0, 10);
+var sinceDay = () => (/* @__PURE__ */ new Date(Date.now() - 3 * DAY$18)).toISOString().slice(0, 10);
 /**
 * Eventos, ejercicios conjuntos y raids (Total Assault, Grand Assault, Final Restriction Release) del servidor Global
 * desde las tablas Bucket `events` y `raids` de bluearchive.wiki (horas exactas con zona). 3 peticiones.
@@ -36367,7 +36367,7 @@ async function blueArchiveBucket(gameId) {
 	for (const r of evs) {
 		const s = +new Date(String(r.start_date ?? "")), e = +new Date(String(r.end_date ?? ""));
 		const title = String(r.name_en ?? "").trim();
-		if (!title || isNaN(s) || isNaN(e) || skip.has(String(r.category)) || !inWindow(s, e) || e - s > 120 * DAY$17) continue;
+		if (!title || isNaN(s) || isNaN(e) || skip.has(String(r.category)) || !inWindow(s, e) || e - s > 120 * DAY$18) continue;
 		const id = Number(r.id), orig = Number(r.original_id);
 		rows.push({
 			id: `${gameId}:event:${r.id ?? title}:${s}`,
@@ -36627,7 +36627,7 @@ async function withGrayRavens(events, version, trials = /* @__PURE__ */ new Set(
 * Los avisos no traen arte por evento: se usa la imagen de cabecera del aviso (index.ts la sustituye por la de Reverie si coincide).
 */
 var CDN = "https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en";
-var DAY$16 = 864e5;
+var DAY$17 = 864e5;
 var AMERICA$2 = -5;
 var ASIA = 8;
 /** "2026-10-22 10:00" en la zona `offset` → ms UTC. */
@@ -36651,7 +36651,7 @@ async function syncKuro(gameId) {
 	const menu = await res.json();
 	if (!Array.isArray(menu)) throw new Error("kuro: lista inesperada");
 	const now = Date.now();
-	const notes = menu.filter((a) => /^Patch Notes for (?:Wuthering Waves )?Version/i.test(a.articleTitle) && at$3(a.startTime, ASIA) <= now + DAY$16).sort((a, b) => b.startTime.localeCompare(a.startTime))[0];
+	const notes = menu.filter((a) => /^Patch Notes for (?:Wuthering Waves )?Version/i.test(a.articleTitle) && at$3(a.startTime, ASIA) <= now + DAY$17).sort((a, b) => b.startTime.localeCompare(a.startTime))[0];
 	if (!notes) throw new Error("kuro: sin notas de parche");
 	const art = await fetch(viaProxy(`${CDN}/article/${notes.articleId}.json`));
 	if (!art.ok) throw new Error(`kuro article ${notes.articleId} → HTTP ${art.status}`);
@@ -36660,7 +36660,7 @@ async function syncKuro(gameId) {
 	const text = lines$2(html);
 	const maint = text.map((l) => /Maintenance Time:.*?-\s*(\d{4}-\d{2}-\d{2}\s+\d{1,2}:\d{2})\s*\(UTC([+-]\d+)\)/i.exec(l)).find(Boolean);
 	const versionStart = maint ? at$3(maint[1], +maint[2]) : NaN;
-	const from = now - 3 * DAY$16, to = now + 120 * DAY$16;
+	const from = now - 3 * DAY$17, to = now + 120 * DAY$17;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	let current = null, currentAt = -1;
@@ -36681,7 +36681,7 @@ async function syncKuro(gameId) {
 		const end = at$3(d[2], offset) + 59e3;
 		const title = current;
 		current = null;
-		if (isNaN(start) || isNaN(end) || end <= start || end < from || start > to || end - start > 150 * DAY$16) continue;
+		if (isNaN(start) || isNaN(end) || end <= start || end < from || start > to || end - start > 150 * DAY$17) continue;
 		const id = `${gameId}:event:kuro:${title}:${new Date(start).toISOString().slice(0, 10)}`;
 		if (seen.has(id)) continue;
 		seen.add(id);
@@ -36714,7 +36714,7 @@ async function syncKuro(gameId) {
 		marks[k].ev.description = summarize(text.slice(Math.max(a, marks[k].title) + 1, b), { title: marks[k].ev.title });
 	});
 	for (const ev of out.filter((e) => !e.items.length && !e.minor)) {
-		const pv = menu.find((a) => /^Event Preview\s*\|/i.test(a.articleTitle) && a.articleTitle.includes(`[${ev.title}]`) && now - at$3(a.startTime, ASIA) < 60 * DAY$16);
+		const pv = menu.find((a) => /^Event Preview\s*\|/i.test(a.articleTitle) && a.articleTitle.includes(`[${ev.title}]`) && now - at$3(a.startTime, ASIA) < 60 * DAY$17);
 		if (!pv) continue;
 		const r = await fetch(viaProxy(`${CDN}/article/${pv.articleId}.json`)).catch(() => null);
 		if (!r?.ok) continue;
@@ -36934,7 +36934,7 @@ async function wuwaChallengeRewards() {
 */
 function wuwaMatrix(gameId, patches, info, now = Date.now()) {
 	const out = [];
-	const live = patches.filter((p) => p.end && +new Date(p.end) > now - 3 * DAY$16).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
+	const live = patches.filter((p) => p.end && +new Date(p.end) > now - 3 * DAY$17).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
 	for (const p of live) {
 		const inCycle = !!info && info.versions.includes(p.version);
 		const phase = inCycle ? info.versions.indexOf(p.version) + 1 : 0;
@@ -36960,11 +36960,11 @@ function wuwaChallenges(gameId, now = Date.now(), rewards = {}) {
 	const out = [];
 	for (const c of CYCLES) {
 		const r = c.title === "Tower of Adversity" ? rewards.tower : rewards.wastes;
-		const anchor = +new Date(c.anchor), len = c.days * DAY$16, limit = +new Date(c.validUntil);
+		const anchor = +new Date(c.anchor), len = c.days * DAY$17, limit = +new Date(c.validUntil);
 		const k = Math.floor((now - anchor) / len);
 		for (const n of [k, k + 1]) {
 			const start = anchor + n * len, end = start + len - 1e3;
-			if (start > limit || end < now - 3 * DAY$16) continue;
+			if (start > limit || end < now - 3 * DAY$17) continue;
 			out.push({
 				id: `${gameId}:challenge:${c.title}:${new Date(start).toISOString().slice(0, 10)}`,
 				gameId,
@@ -37023,14 +37023,14 @@ async function syncPgr(gameId) {
 	if (!res.ok) throw new Error(`pgr ArticleMenu → HTTP ${res.status}`);
 	const menu = await res.json();
 	const now = Date.now();
-	const notes = menu.filter((a) => /UPDATE NOTE/i.test(a.articleTitle) && pgrAt(a.startTime.replace(/-/g, "/")) <= now + DAY$16).sort((a, b) => b.startTime.localeCompare(a.startTime))[0];
+	const notes = menu.filter((a) => /UPDATE NOTE/i.test(a.articleTitle) && pgrAt(a.startTime.replace(/-/g, "/")) <= now + DAY$17).sort((a, b) => b.startTime.localeCompare(a.startTime))[0];
 	if (!notes) throw new Error("pgr: sin notas de versión");
 	const art = await fetch(viaProxy(`${PGR_CDN}/article/${notes.articleId}.json`));
 	if (!art.ok) throw new Error(`pgr article ${notes.articleId} → HTTP ${art.status}`);
 	const text = lines$2((await art.json()).articleContent ?? "");
 	const mt = text.map((l) => /maintenance.*?(\d{4}\/\d{1,2}\/\d{1,2},?\s*\d{1,2}:\d{2})\s*[–-]\s*(\d{4}\/\d{1,2}\/\d{1,2},?\s*\d{1,2}:\d{2})\s*\(UTC\)/i.exec(l)).find(Boolean);
 	const versionStart = mt ? pgrAt(mt[2]) : NaN;
-	const from = now - 3 * DAY$16, to = now + 120 * DAY$16;
+	const from = now - 3 * DAY$17, to = now + 120 * DAY$17;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	const titles = [], marks = [];
@@ -37062,7 +37062,7 @@ async function syncPgr(gameId) {
 		const end = pgrAt(range[3].replace(/at\s*/i, ""));
 		const name = (/\[([^\]]+)\]/.exec(title)?.[1] ?? title).replace(/:\s*Character Trial Stage$/i, "").trim();
 		const banner = /available via|Research Pool/i.test(l) || /Research$/i.test(title);
-		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$16) {
+		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$17) {
 			title = null;
 			continue;
 		}
@@ -37130,9 +37130,9 @@ async function syncPgr(gameId) {
 *    de HoYoLAB (hoyolab.ts más abajo): empiezan con la versión y el aviso no da su cierre (rotan cada 14 días con reposiciones que solo se anuncian
 *    con imágenes), así que van como `open` (sin fin mostrado). El canal de Discord (#glb-current-supplies) los completa cuando publique.
 */
-var API$3 = "https://honkaiimpact3.fandom.com/api.php";
+var API$4 = "https://honkaiimpact3.fandom.com/api.php";
 var HOYOLAB = "https://bbs-api-os.hoyolab.com/community/post/wapi";
-var DAY$15 = 864e5;
+var DAY$16 = 864e5;
 /** Hora del servidor de América (UTC-5): la de la wiki y la de los avisos globales ("12:00, NOV 13"). */
 var SERVER$1 = -5;
 var at$2 = (s) => {
@@ -37228,10 +37228,10 @@ async function syncHonkai3(gameId) {
 		formatversion: "2",
 		origin: "*"
 	});
-	const res = await fetch(viaProxy(`${API$3}?${qs}`));
+	const res = await fetch(viaProxy(`${API$4}?${qs}`));
 	if (!res.ok) throw new Error(`honkaiimpact3.fandom.com → HTTP ${res.status}`);
 	const pages = (await res.json())?.query?.pages ?? [];
-	const now = Date.now(), from = now - 3 * DAY$15, to = now + 120 * DAY$15;
+	const now = Date.now(), from = now - 3 * DAY$16, to = now + 120 * DAY$16;
 	const out = [];
 	for (const p of pages) {
 		const text = p.revisions?.[0]?.slots?.main?.content ?? "";
@@ -37239,7 +37239,7 @@ async function syncHonkai3(gameId) {
 		if (!entry) continue;
 		const field = (k) => new RegExp(`\\|\\s*${k}\\s*=\\s*([^|\\n}]+)`, "i").exec(entry)?.[1]?.trim() ?? "";
 		const start = at$2(field("start")), end = at$2(field("end"));
-		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$15) continue;
+		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$16) continue;
 		const title = p.title.replace(/\s*\((v[\d.]+|event)\)$/i, "").trim();
 		if (OUTFIT_SUPPLY.test(text)) {
 			const o = /\{\{\s*currency\s*\|\s*([^|}]+?)\s*\}\}'s outfit \{\{\s*currency\s*\|\s*([^|}]+?)\s*\}\}/i.exec(text);
@@ -37291,7 +37291,7 @@ async function syncHonkai3(gameId) {
 		codes: []
 	};
 }
-var MONTHS$7 = [
+var MONTHS$8 = [
 	"JAN",
 	"FEB",
 	"MAR",
@@ -37321,7 +37321,7 @@ function hi3Supplies(gameId, subject, html, posted) {
 	const per = /\((JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+(\d{1,2})\s*~\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+(\d{1,2})\)/i.exec(text);
 	if (!per) return [];
 	const y = posted.getUTCFullYear();
-	const m1 = MONTHS$7.indexOf(per[1].toUpperCase()), m2 = MONTHS$7.indexOf(per[3].toUpperCase());
+	const m1 = MONTHS$8.indexOf(per[1].toUpperCase()), m2 = MONTHS$8.indexOf(per[3].toUpperCase());
 	const y1 = m1 < posted.getUTCMonth() - 6 ? y + 1 : y;
 	const start = Date.UTC(y1, m1, +per[2], 10);
 	const end = Date.UTC(m2 < m1 ? y1 + 1 : y1, m2, +per[4], 9);
@@ -37402,7 +37402,7 @@ async function syncHi3Official(gameId) {
 * 2 consultas por juego (caché de 12 h en el proxy).
 */
 var SERVER = 8;
-var DAY$14 = 864e5;
+var DAY$15 = 864e5;
 /** Tipos que son desafíos rotativos (endgame). */
 var CHALLENGE = /Spiral Abyss|Stygian Onslaught|Imaginarium Theater|Memory of Chaos|Pure Fiction|Apocalyptic Shadow|Anomaly Arbitration|Shiyu Defense|Deadly Assault|Annihilation/i;
 var at$1 = (s) => {
@@ -37485,7 +37485,7 @@ async function syncHoyoWiki(gameId, host, pullGame) {
 	const html = (await res.json())?.parse?.text?.["*"];
 	if (!html) throw new Error(`${host}: Event List vacío`);
 	const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><body>${html}</body></html>`, "text/html");
-	const now = Date.now(), from = now - 3 * DAY$14, to = now + 120 * DAY$14;
+	const now = Date.now(), from = now - 3 * DAY$15, to = now + 120 * DAY$15;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	const pageOf = /* @__PURE__ */ new Map();
@@ -37495,9 +37495,9 @@ async function syncHoyoWiki(gameId, host, pullGame) {
 		if (tds.length < 2 || !times.length) continue;
 		const open = times.length < 2 || /^20[5-9]\d-/.test(times[1] ?? "");
 		const start = at$1(times[0] ?? "");
-		if (open && !(start > now - 30 * DAY$14)) continue;
-		const end = open ? Math.max(start, now) + 42 * DAY$14 : at$1(times[1] ?? "");
-		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$14) continue;
+		if (open && !(start > now - 30 * DAY$15)) continue;
+		const end = open ? Math.max(start, now) + 42 * DAY$15 : at$1(times[1] ?? "");
+		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$15) continue;
 		const anchors = [...tds[0].querySelectorAll("a")];
 		const links = anchors.map((a) => a.textContent?.trim() ?? "").filter(Boolean);
 		const page = anchors.map((a) => a.getAttribute("title") ?? "").filter(Boolean).pop() ?? "";
@@ -37639,7 +37639,7 @@ async function syncWishList(gameId, host) {
 var DATA = "https://limbus-assets.eldritchtools.com/data";
 var WIKI$2 = "https://limbuscompany.wiki.gg/api.php";
 var ASSETS = "https://limbus-assets.eldritchtools.com/assets/banners";
-var DAY$13 = 864e5;
+var DAY$14 = 864e5;
 /** Días que se extiende la barra de un contenido sin fecha de fin, contados desde hoy. */
 var OPEN_DAYS = 45;
 /** "2026-10-29" -> 03:00 UTC (12:00 KST, fin de la actualización) para un inicio, 00:59:59 UTC (09:59 KST) para un fin; sin fecha ("????-??-??", "Permanent") → NaN. */
@@ -37676,12 +37676,12 @@ function featuredOf(id, ids) {
 		icon: ego ? `${ASSET}/egos/${id}_awaken_profile.webp` : `${ASSET}/identities/${id}_normal_profile.webp`
 	};
 }
-async function getJson(file) {
+async function getJson$1(file) {
 	const res = await fetch(viaProxy(`${DATA}/${file}.json`));
 	if (!res.ok) throw new Error(`limbus ${file} → HTTP ${res.status}`);
 	return res.json();
 }
-var MONTHS$6 = [
+var MONTHS$7 = [
 	"january",
 	"february",
 	"march",
@@ -37698,7 +37698,7 @@ var MONTHS$6 = [
 /** "September 17, 2026" o "October 15th, 2026" -> "2026-09-17". */
 function isoDay(text) {
 	const m = /([A-Za-z]+) (\d{1,2})(?:st|nd|rd|th)?, (\d{4})/.exec(text);
-	const mi = m ? MONTHS$6.indexOf(m[1].toLowerCase()) : -1;
+	const mi = m ? MONTHS$7.indexOf(m[1].toLowerCase()) : -1;
 	return m && mi >= 0 ? `${m[3]}-${String(mi + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}` : void 0;
 }
 /** Texto plano de una página de la wiki de Limbus. */
@@ -37763,20 +37763,20 @@ async function wikiTimers(timers) {
 }
 async function syncLimbus(gameId) {
 	const [timers, identities, egos] = await Promise.all([
-		getJson("timers"),
-		getJson("identities_mini").catch(() => ({})),
-		getJson("egos_mini").catch(() => ({}))
+		getJson$1("timers"),
+		getJson$1("identities_mini").catch(() => ({})),
+		getJson$1("egos_mini").catch(() => ({}))
 	]);
 	const extra = await wikiTimers(timers).catch(() => []);
 	const events = [];
-	const from = Date.now() - 3 * DAY$13;
+	const from = Date.now() - 3 * DAY$14;
 	const add = (t, kind) => {
 		if (!t?.name) return;
 		const s = day(t.startDate, "start");
 		let e = day(t.endDate, "end");
 		const open = isNaN(e) && !isNaN(s) && !!t.endDate;
-		if (open) e = Math.max(s + 30 * DAY$13, Date.now() + OPEN_DAYS * DAY$13);
-		if (isNaN(s) || isNaN(e) || e <= s || e < from || open && s > Date.now() + 120 * DAY$13) return;
+		if (open) e = Math.max(s + 30 * DAY$14, Date.now() + OPEN_DAYS * DAY$14);
+		if (isNaN(s) || isNaN(e) || e <= s || e < from || open && s > Date.now() + 120 * DAY$14) return;
 		const featured = (t.bannerConds?.ids ?? []).map((id) => featuredOf(id, id.startsWith("2") ? egos : identities)).filter((f) => !!f).slice(0, 6);
 		events.push({
 			id: `${gameId}:${kind}:${t.src ?? t.name}:${s}`,
@@ -37811,7 +37811,7 @@ async function syncLimbus(gameId) {
 * B2F Skein Nest Gregor Identity"). Una consulta, solo si hace falta. Sin retrato hasta que Eldritch Tools publique sus ids.
 */
 async function withAnnounced(events) {
-	const need = events.filter((e) => e.kind === "banner" && !e.featured.length && +new Date(e.start) > Date.now() - DAY$13);
+	const need = events.filter((e) => e.kind === "banner" && !e.featured.length && +new Date(e.start) > Date.now() - DAY$14);
 	const qs = new URLSearchParams({
 		action: "parse",
 		page: "Extraction/Banner_History",
@@ -37829,7 +37829,7 @@ async function withAnnounced(events) {
 	for (const line of block.split("\n")) {
 		const d = /^\*\s*([A-Za-z]+) (\d{1,2})(?:st|nd|rd|th)?\s*:/.exec(line);
 		if (d) {
-			const mi = MONTHS$6.indexOf(d[1].toLowerCase());
+			const mi = MONTHS$7.indexOf(d[1].toLowerCase());
 			cur = mi >= 0 ? `${String(mi + 1).padStart(2, "0")}-${d[2].padStart(2, "0")}` : "";
 			continue;
 		}
@@ -37865,8 +37865,8 @@ async function withAnnounced(events) {
 	} : e);
 	let next = Math.max(Date.now(), ...out.filter((e) => e.kind === "banner").map((e) => +new Date(e.end) + 1e3 - 6e4));
 	for (const u of undated.slice(0, 4)) {
-		const start = /* @__PURE__ */ new Date(next - next % DAY$13 + 108e5 + (next % DAY$13 > 108e5 ? DAY$13 : 0));
-		const end = /* @__PURE__ */ new Date(+start + 14 * DAY$13 - 72e5 - 1e3);
+		const start = /* @__PURE__ */ new Date(next - next % DAY$14 + 108e5 + (next % DAY$14 > 108e5 ? DAY$14 : 0));
+		const end = /* @__PURE__ */ new Date(+start + 14 * DAY$14 - 72e5 - 1e3);
 		out.push({
 			id: `limbus:banner:roadmap:${u.title}`,
 			gameId: "limbus",
@@ -37893,8 +37893,8 @@ async function withAnnounced(events) {
 */
 var LOOT = "https://lootandwaifus.com";
 var WIKI$1 = "nikke-goddess-of-victory-international.fandom.com";
-var DAY$12 = 864e5;
-var MONTHS$5 = [
+var DAY$13 = 864e5;
+var MONTHS$6 = [
 	"jan",
 	"feb",
 	"mar",
@@ -37915,7 +37915,7 @@ function cellText(cell) {
 	c.querySelectorAll("br").forEach((b) => b.replaceWith(" "));
 	return text$2(c);
 }
-var monthOf = (s) => MONTHS$5.indexOf(s.slice(0, 3).toLowerCase());
+var monthOf = (s) => MONTHS$6.indexOf(s.slice(0, 3).toLowerCase());
 /** Los banners globales empiezan y terminan a estas horas UTC (las que muestra el propio sitio). */
 var BANNER_START_H = 6;
 var BANNER_END = {
@@ -37927,7 +37927,7 @@ async function loadBanners(gameId) {
 	const res = await fetch(viaProxy(`${LOOT}/nikke-banner-history/`));
 	if (!res.ok) throw new Error(`lootandwaifus → HTTP ${res.status}`);
 	const doc = new DOMParser().parseFromString(await res.text(), "text/html");
-	const from = Date.now() - 3 * DAY$12, to = Date.now() + 120 * DAY$12;
+	const from = Date.now() - 3 * DAY$13, to = Date.now() + 120 * DAY$13;
 	const out = [];
 	doc.querySelectorAll(".bh-list[data-server=\"GLOBAL\"] .bh-row").forEach((row) => {
 		const name = text$2(row.querySelector("h3"));
@@ -37991,7 +37991,7 @@ async function loadEvents(gameId) {
 		return !!head && /Start/.test(text$2(head)) && /End/.test(text$2(head));
 	});
 	if (!table) throw new Error("no se encontró la tabla de eventos");
-	const from = Date.now() - 3 * DAY$12, to = Date.now() + 120 * DAY$12;
+	const from = Date.now() - 3 * DAY$13, to = Date.now() + 120 * DAY$13;
 	const out = [];
 	let last = null;
 	for (const row of [...table.querySelectorAll("tr")].slice(1)) {
@@ -38061,10 +38061,10 @@ async function syncNikke(gameId) {
 * "5.7 Trail Marker Event" + imagen + "* Event duration: From the end of the October 29, 2026 maintenance to 4:59:59, November 19, 2026 (UTC+9)".
 * "the end of the … maintenance" = "Expected maintenance duration: October 29, 2026, 00:00:00 – 7:00:00 (UTC+9)" del mismo aviso.
 */
-var API$2 = "https://nikke.gg/wp-json/wp/v2/posts";
-var HOUR$2 = 36e5;
-var DAY$11 = 24 * HOUR$2;
-var MONTHS$4 = [
+var API$3 = "https://nikke.gg/wp-json/wp/v2/posts";
+var HOUR$3 = 36e5;
+var DAY$12 = 24 * HOUR$3;
+var MONTHS$5 = [
 	"january",
 	"february",
 	"march",
@@ -38082,7 +38082,7 @@ var MONTHS$4 = [
 function when$1(s, off) {
 	const d = /([A-Z][a-z]+) (\d{1,2}), (\d{4})/.exec(s);
 	const t = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s.replace(d?.[0] ?? "", ""));
-	const mo = d ? MONTHS$4.indexOf(d[1].toLowerCase()) : -1;
+	const mo = d ? MONTHS$5.indexOf(d[1].toLowerCase()) : -1;
 	if (!d || mo < 0) return NaN;
 	return Date.UTC(+d[3], mo, +d[2], (t ? +t[1] : 0) - off, t ? +t[2] : 0, t?.[3] ? +t[3] : 0);
 }
@@ -38113,7 +38113,7 @@ function parseNotes(gameId, html, out, seen) {
 	const maintEnd = maint ? when$1(`${maint[1]}, ${maint[2]}`, +maint[3]) : NaN;
 	let section = "", title = "", img, sectionImg, used = false;
 	const selective = [];
-	const now = Date.now(), from = now - 3 * DAY$11, to = now + 120 * DAY$11;
+	const now = Date.now(), from = now - 3 * DAY$12, to = now + 120 * DAY$12;
 	const titles = [], marks = [];
 	let titleAt = -1;
 	for (let i = startAt; i < ls.length; i++) {
@@ -38148,7 +38148,7 @@ function parseNotes(gameId, html, out, seen) {
 		const off = +m[4];
 		const start = /end of (the )?.*maintenance/i.test(m[2]) ? maintEnd : when$1(m[2], off);
 		const end = when$1(m[3], off) + (/:\d{2}:59/.test(m[3]) ? 999 : 0);
-		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$11) continue;
+		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$12) continue;
 		if (/Selective Recruitment/i.test(section)) {
 			(selective.find((s) => s.start === start && s.end === end) ?? (selective.push({
 				title: section,
@@ -38245,7 +38245,7 @@ function parseDevNote(gameId, html, nextUpdate, out, seen) {
 			const off = +range[3];
 			const start = when$1(`${range[1]}, 5:00:00`, off);
 			const end = when$1(`${range[2]}, 4:59:59`, off) + 999;
-			if (!name || isNaN(start) || !(end > start) || end < now || end - start > 60 * DAY$11) continue;
+			if (!name || isNaN(start) || !(end > start) || end < now || end - start > 60 * DAY$12) continue;
 			const kind = /raid|operation|arena/i.test(name) ? "challenge" : "event";
 			const id = `${gameId}:${kind}:ngg:dev:${name}`;
 			if (seen.has(id)) continue;
@@ -38280,7 +38280,7 @@ function parseDevNote(gameId, html, nextUpdate, out, seen) {
 				kind: "event",
 				title: name,
 				start: new Date(nextUpdate).toISOString(),
-				end: (/* @__PURE__ */ new Date(nextUpdate + 14 * DAY$11 - HOUR$2)).toISOString(),
+				end: (/* @__PURE__ */ new Date(nextUpdate + 14 * DAY$12 - HOUR$3)).toISOString(),
 				description: "⟦d.nkTeased⟧",
 				items: [],
 				featured: [],
@@ -38296,7 +38296,7 @@ function parseDevNote(gameId, html, nextUpdate, out, seen) {
 function nextUpdateAfter(events) {
 	const end = events.filter((e) => e.kind === "banner").map((e) => Date.parse(e.end)).sort((a, b) => b - a)[0];
 	if (!end) return void 0;
-	const d = new Date(end + KST * HOUR$2);
+	const d = new Date(end + KST * HOUR$3);
 	return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 6);
 }
 async function syncNikkeGg(gameId) {
@@ -38305,7 +38305,7 @@ async function syncNikkeGg(gameId) {
 		per_page: "20",
 		_fields: "id,date,title"
 	});
-	const res = await fetch(viaProxy(`${API$2}?${qs}`));
+	const res = await fetch(viaProxy(`${API$3}?${qs}`));
 	if (!res.ok) throw new Error(`nikke.gg → HTTP ${res.status}`);
 	const list = await res.json();
 	if (!Array.isArray(list)) throw new Error("nikke.gg: lista inesperada");
@@ -38316,14 +38316,14 @@ async function syncNikkeGg(gameId) {
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	for (const p of notes) {
-		const r = await fetch(viaProxy(`${API$2}/${p.id}?${new URLSearchParams({ _fields: "id,date,title,content" })}`));
+		const r = await fetch(viaProxy(`${API$3}/${p.id}?${new URLSearchParams({ _fields: "id,date,title,content" })}`));
 		if (!r.ok) continue;
 		const post = await r.json();
 		if (post.content?.rendered) parseNotes(gameId, post.content.rendered, out, seen);
 	}
-	const note = list.find((p) => /developer'?s?(?:&#8217;s)? note/i.test(p.title.rendered) && Date.now() - Date.parse(p.date) < 45 * DAY$11);
+	const note = list.find((p) => /developer'?s?(?:&#8217;s)? note/i.test(p.title.rendered) && Date.now() - Date.parse(p.date) < 45 * DAY$12);
 	if (note) {
-		const r = await fetch(viaProxy(`${API$2}/${note.id}?${new URLSearchParams({ _fields: "id,date,title,content" })}`)).catch(() => null);
+		const r = await fetch(viaProxy(`${API$3}/${note.id}?${new URLSearchParams({ _fields: "id,date,title,content" })}`)).catch(() => null);
 		const post = r?.ok ? await r.json() : null;
 		if (post?.content?.rendered) parseDevNote(gameId, post.content.rendered, nextUpdateAfter(out), out, seen);
 	}
@@ -38344,10 +38344,10 @@ async function syncNikkeGg(gameId) {
 * "(after update)" = fin del mantenimiento de ese día ("Maintenance Window: September 30, 2026, 06:00 – 11:00 (UTC+8)").
 * "server time" = servidor de América (UTC-5), el mismo criterio que usaba gachafocus (Gold Clash 26 oct 10:00Z).
 */
-var API$1 = "https://neverness.gg/wp-json/wp/v2/posts";
-var DAY$10 = 864e5;
+var API$2 = "https://neverness.gg/wp-json/wp/v2/posts";
+var DAY$11 = 864e5;
 var AMERICA$1 = -5;
-var MONTHS$3 = [
+var MONTHS$4 = [
 	"january",
 	"february",
 	"march",
@@ -38368,11 +38368,11 @@ function lines(html) {
 /** "October 26, 05:00" / "September 30, 2026, 06:00" en UTC+off; sin año, el del aviso (o el siguiente si cae antes). */
 function when(s, off, year, after) {
 	const m = /([A-Z][a-z]+) (\d{1,2})(?:, (\d{4}))?(?:,? (\d{1,2}):(\d{2}))?/.exec(s);
-	const mo = m && m[1].length >= 3 ? MONTHS$3.findIndex((x) => x.startsWith(m[1].toLowerCase().slice(0, 3))) : -1;
+	const mo = m && m[1].length >= 3 ? MONTHS$4.findIndex((x) => x.startsWith(m[1].toLowerCase().slice(0, 3))) : -1;
 	if (!m || mo < 0) return NaN;
 	let y = m[3] ? +m[3] : year;
 	let t = Date.UTC(y, mo, +m[2], (m[4] ? +m[4] : 0) - off, m[5] ? +m[5] : 0);
-	if (!m[3] && after !== void 0 && t < after - 30 * DAY$10) t = Date.UTC(++y, mo, +m[2], (m[4] ? +m[4] : 0) - off, m[5] ? +m[5] : 0);
+	if (!m[3] && after !== void 0 && t < after - 30 * DAY$11) t = Date.UTC(++y, mo, +m[2], (m[4] ? +m[4] : 0) - off, m[5] ? +m[5] : 0);
 	return t;
 }
 function parse(gameId, post, out, seen) {
@@ -38380,7 +38380,7 @@ function parse(gameId, post, out, seen) {
 	const year = new Date(post.date).getUTCFullYear();
 	const mw = ls.map((l) => /(?:Maintenance (?:Window|Period)|● Duration):\s*([A-Z][a-z]+ \d{1,2}, \d{4}), \d{1,2}:\d{2}\s*[–-]\s*(\d{1,2}):(\d{2})\s*\(UTC([+-]\d+)\)/.exec(l)).find(Boolean);
 	const maintEnd = mw ? when(`${mw[1]}, ${mw[2]}:${mw[3]}`, +mw[4], year) : NaN;
-	const now = Date.now(), from = now - 3 * DAY$10, to = now + 120 * DAY$10;
+	const now = Date.now(), from = now - 3 * DAY$11, to = now + 120 * DAY$11;
 	let head = null;
 	for (const [i, l] of ls.entries()) {
 		if (l.startsWith("●")) {
@@ -38399,7 +38399,7 @@ function parse(gameId, post, out, seen) {
 		const off = m[5] ? +m[5] : AMERICA$1;
 		const start = /after update/i.test(m[2]) ? maintEnd : when(m[2], off, year);
 		const end = when(m[3], off, year, start) + 59e3;
-		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$10) continue;
+		if (isNaN(start) || isNaN(end) || !(end > start) || end < from || start > to || end - start > 150 * DAY$11) continue;
 		if (/Limited S-Class (Character|Arc)/i.test(h)) continue;
 		const title = (/"([^"]+)"/.exec(h)?.[1] ?? h).trim();
 		const kind = "event";
@@ -38451,7 +38451,7 @@ function rewardsAt(ls, i) {
 	};
 }
 async function syncNevernessGg(gameId) {
-	const res = await fetch(viaProxy(`${API$1}?${new URLSearchParams({
+	const res = await fetch(viaProxy(`${API$2}?${new URLSearchParams({
 		categories: "1",
 		per_page: "20",
 		_fields: "id,date,title"
@@ -38464,7 +38464,7 @@ async function syncNevernessGg(gameId) {
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	for (const p of picked) {
-		const r = await fetch(viaProxy(`${API$1}/${p.id}?${new URLSearchParams({ _fields: "id,date,title,content" })}`));
+		const r = await fetch(viaProxy(`${API$2}/${p.id}?${new URLSearchParams({ _fields: "id,date,title,content" })}`));
 		if (r.ok) parse(gameId, await r.json(), out, seen);
 	}
 	if (!out.length) throw new Error("neverness.gg: sin eventos vigentes");
@@ -38481,8 +38481,8 @@ async function syncNevernessGg(gameId) {
 * Por eso las horas se completan con las que usa cada juego y se marcan como aproximadas; si gachafocus responde, manda él.
 */
 var SITE = "https://game8.co/games";
-var DAY$9 = 864e5;
-var MONTHS$2 = [
+var DAY$10 = 864e5;
+var MONTHS$3 = [
 	"january",
 	"february",
 	"march",
@@ -38526,7 +38526,7 @@ var LABEL$1 = /^(start date|end date|event duration|event|date|duration|name)$/i
 function range(s) {
 	if (/permanent|indefinite|tba|until/i.test(s)) return null;
 	const found = [...s.matchAll(DATE)].map((m) => ({
-		m: MONTHS$2.indexOf(m[1].toLowerCase()),
+		m: MONTHS$3.indexOf(m[1].toLowerCase()),
 		d: +m[2],
 		y: m[3] ? +m[3] : NaN
 	})).filter((x) => x.m >= 0);
@@ -38558,7 +38558,7 @@ async function game8List(gameId, key) {
 	const res = await fetch(viaProxy(`${SITE}/${cfg.path}`));
 	if (!res.ok) throw new Error(`game8 ${cfg.path} → HTTP ${res.status}`);
 	const doc = new DOMParser().parseFromString(await res.text(), "text/html");
-	const from = Date.now() - 3 * DAY$9, to = Date.now() + 120 * DAY$9;
+	const from = Date.now() - 3 * DAY$10, to = Date.now() + 120 * DAY$10;
 	const toMs = (d, h, mi) => Date.UTC(d.y, d.m, d.d, h - cfg.utc, mi);
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
@@ -38573,7 +38573,7 @@ async function game8List(gameId, key) {
 			...r[1],
 			d: r[1].d + cfg.end[2]
 		}, cfg.end[0], cfg.end[1]) + (cfg.end[1] === 59 ? 59e3 : 0);
-		if (!(end > start) || end < from || start > to || end - start > 150 * DAY$9) return;
+		if (!(end > start) || end < from || start > to || end - start > 150 * DAY$10) return;
 		const id = `${gameId}:event:g8:${name}:${new Date(start).toISOString().slice(0, 10)}`;
 		if (seen.has(id)) return;
 		seen.add(id);
@@ -38655,7 +38655,7 @@ async function withGame8Extras(s, gameId, key, game) {
 	for (const g of list.events) {
 		if (+new Date(g.end) < now) continue;
 		const k = norm(g.title);
-		const twin = events.find((e) => e.kind !== "banner" && Math.abs(+new Date(e.start) - +new Date(g.start)) <= 2 * DAY$9 && (norm(e.title).includes(k) || k.includes(norm(e.title)) || norm(e.title.replace(/^\[([^\]]+)\].*$/, "$1")) === k));
+		const twin = events.find((e) => e.kind !== "banner" && Math.abs(+new Date(e.start) - +new Date(g.start)) <= 2 * DAY$10 && (norm(e.title).includes(k) || k.includes(norm(e.title)) || norm(e.title.replace(/^\[([^\]]+)\].*$/, "$1")) === k));
 		const url = list.links.get(g.id);
 		if (!twin) {
 			events.push(g);
@@ -38688,10 +38688,10 @@ async function game8Recurring(gameId, path, recurring, existing) {
 	const doc = new DOMParser().parseFromString(await res.text(), "text/html");
 	const words = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2).slice(0, 3).join(" ");
 	const have = new Set(existing.map((e) => words(e.title)));
-	const from = Date.now() - 3 * DAY$9;
+	const from = Date.now() - 3 * DAY$10;
 	const day = (s) => {
 		const m = /([A-Z][a-z]+)\.? (\d{1,2}),? (\d{4})/.exec(s);
-		const mo = m ? MONTHS$2.indexOf(m[1].toLowerCase()) : -1;
+		const mo = m ? MONTHS$3.indexOf(m[1].toLowerCase()) : -1;
 		return m && mo >= 0 ? Date.UTC(+m[3], mo, +m[2]) : NaN;
 	};
 	const out = [];
@@ -38735,9 +38735,9 @@ async function game8Recurring(gameId, path, recurring, existing) {
 *    versión 3.7, 11:00 UTC+8).
 * Los cierres vienen redondeados al minuto de reinicio (04:00 en vez de 03:59:59).
 */
-var API = "https://gachalife-production.up.railway.app/events";
-var DAY$8 = 864e5;
-var HOUR$1 = 36e5;
+var API$1 = "https://gachalife-production.up.railway.app/events";
+var DAY$9 = 864e5;
+var HOUR$2 = 36e5;
 var REVERIE = { wuwa: {
 	path: "wuwa",
 	server: -5
@@ -38746,21 +38746,21 @@ function at(naive, kind, serverOffset) {
 	const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(naive);
 	if (!m) return NaN;
 	const utc = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], m[6] ? +m[6] : 0);
-	return kind === "server" ? utc - serverOffset * HOUR$1 : utc;
+	return kind === "server" ? utc - serverOffset * HOUR$2 : utc;
 }
 async function syncReverie(gameId, key) {
 	const cfg = REVERIE[key];
-	const res = await fetch(viaProxy(`${API}/${cfg.path}`));
+	const res = await fetch(viaProxy(`${API$1}/${cfg.path}`));
 	if (!res.ok) throw new Error(`reverie ${cfg.path} → HTTP ${res.status}`);
 	const rows = (await res.json()).events;
 	if (!Array.isArray(rows)) throw new Error("reverie: respuesta inesperada");
-	const from = Date.now() - 3 * DAY$8, to = Date.now() + 120 * DAY$8;
+	const from = Date.now() - 3 * DAY$9, to = Date.now() + 120 * DAY$9;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	for (const r of rows) {
 		if (r.type !== "event" || !r.title) continue;
 		const start = at(r.start, r.start_time_type, cfg.server), end = at(r.end, r.end_time_type, cfg.server);
-		if (isNaN(start) || isNaN(end) || end <= start || end < from || start > to || end - start > 150 * DAY$8) continue;
+		if (isNaN(start) || isNaN(end) || end <= start || end < from || start > to || end - start > 150 * DAY$9) continue;
 		const id = `${gameId}:event:rv:${r.id}`;
 		if (seen.has(id)) continue;
 		seen.add(id);
@@ -38793,8 +38793,8 @@ async function syncReverie(gameId, key) {
 * así que las horas son exactas; está editada por la comunidad y puede ir con algo de retraso.
 */
 var WIKI = "reverse1999.fandom.com";
-var DAY$7 = 864e5;
-var MONTHS$1 = [
+var DAY$8 = 864e5;
+var MONTHS$2 = [
 	"january",
 	"february",
 	"march",
@@ -38820,7 +38820,7 @@ function rows(text) {
 		const before = text.slice(Math.max(0, m.index - 200), m.index).split("|").map((x) => x.trim()).filter((x) => x && !LABEL.test(x) && !x.startsWith("File:"));
 		const name = before[before.length - 1];
 		const [, sm, sd, sy, sh, smi, em, ed, ey, eh, emi, off] = m;
-		const sMonth = MONTHS$1.indexOf(sm.toLowerCase()), eMonth = MONTHS$1.indexOf(em.toLowerCase());
+		const sMonth = MONTHS$2.indexOf(sm.toLowerCase()), eMonth = MONTHS$2.indexOf(em.toLowerCase());
 		if (sMonth < 0 || eMonth < 0 || !name) continue;
 		const startYear = sy ? +sy : sMonth > eMonth ? +ey - 1 : +ey;
 		const at = (y, mo, d, h, mi) => Date.UTC(y, mo, d, h, mi) - Number(off) * 36e5;
@@ -38853,11 +38853,11 @@ async function page(title) {
 async function syncReverse1999(gameId) {
 	const [events, summons] = await Promise.allSettled([page("Events"), page("Summons")]);
 	if (events.status === "rejected" && summons.status === "rejected") throw events.reason;
-	const from = Date.now() - 3 * DAY$7, to = Date.now() + 120 * DAY$7;
+	const from = Date.now() - 3 * DAY$8, to = Date.now() + 120 * DAY$8;
 	const seen = /* @__PURE__ */ new Set();
 	const out = [];
 	const add = (kind, r) => {
-		if (r.end <= r.start || r.end < from || r.start > to || r.end - r.start > 120 * DAY$7) return;
+		if (r.end <= r.start || r.end < from || r.start > to || r.end - r.start > 120 * DAY$8) return;
 		const id = `${gameId}:${kind}:${r.name}:${new Date(r.start).toISOString()}`;
 		if (seen.has(id)) return;
 		seen.add(id);
@@ -38890,13 +38890,13 @@ async function syncReverse1999(gameId) {
 * pide por `/wiki/` (el robots.txt de Miraheze solo bloquea `/w/`, donde vive su API). Los eventos no están aquí.
 */
 var PAGE = "https://stellasora.miraheze.org/wiki/Stella_Sora_Wiki";
-var DAY$6 = 864e5;
+var DAY$7 = 864e5;
 var text = (el) => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 async function syncStellaSora(gameId) {
 	const res = await fetch(viaProxy(PAGE));
 	if (!res.ok) throw new Error(`stellasora wiki → HTTP ${res.status}`);
 	const doc = new DOMParser().parseFromString(await res.text(), "text/html");
-	const from = Date.now() - 3 * DAY$6;
+	const from = Date.now() - 3 * DAY$7;
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	doc.querySelectorAll(".stellasora-home-banner").forEach((card) => {
@@ -38943,7 +38943,7 @@ async function syncStellaSoraNews(gameId) {
 	const res = await fetch(viaProxy(`${WEB}?index=1&size=12&type=`));
 	if (!res.ok) throw new Error(`stellasora.global → HTTP ${res.status}`);
 	const list = (await res.json())?.data?.rows ?? [];
-	const wanted = list.filter((n) => Date.now() - n.publishTime < 40 * DAY$6 && /version|maintenance|recruitment|event|rerun/i.test(n.title) && !/contest|faq/i.test(n.title)).sort((a, b) => b.publishTime - a.publishTime).slice(0, 6);
+	const wanted = list.filter((n) => Date.now() - n.publishTime < 40 * DAY$7 && /version|maintenance|recruitment|event|rerun/i.test(n.title) && !/contest|faq/i.test(n.title)).sort((a, b) => b.publishTime - a.publishTime).slice(0, 6);
 	const messages = [];
 	const sections = [];
 	const pools = /* @__PURE__ */ new Map();
@@ -38984,8 +38984,8 @@ async function syncStellaSoraNews(gameId) {
 	}
 	const nk = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, "");
 	for (const [name, pool] of pools) {
-		if (pool.start === void 0 || pool.end === void 0 || pool.end < Date.now() - 3 * DAY$6) continue;
-		const i = out.findIndex((e) => nk(e.title) === nk(name) && Math.abs(Date.parse(e.start) - pool.start) <= DAY$6);
+		if (pool.start === void 0 || pool.end === void 0 || pool.end < Date.now() - 3 * DAY$7) continue;
+		const i = out.findIndex((e) => nk(e.title) === nk(name) && Math.abs(Date.parse(e.start) - pool.start) <= DAY$7);
 		const title = out[i]?.title ?? pool.name ?? name;
 		const b = {
 			...out[i] ?? {
@@ -39162,7 +39162,7 @@ function withSections(events, sections, pools) {
 		}
 		return out;
 	});
-	const near = (a, b) => Math.abs(Date.parse(a.start) - Date.parse(b.start)) <= DAY$6;
+	const near = (a, b) => Math.abs(Date.parse(a.start) - Date.parse(b.start)) <= DAY$7;
 	const banners = done.filter((e) => e.kind === "banner");
 	const keep = (e) => {
 		if (e.kind !== "banner") return !banners.some((b) => near(b, e) && b.title.toLowerCase() === e.title.toLowerCase());
@@ -39199,7 +39199,7 @@ function ssPolish(s) {
 * No es una API documentada: el archivo puede cambiar de forma sin aviso.
 */
 var BASE$1 = "https://uma.moe";
-var DAY$5 = 864e5;
+var DAY$6 = 864e5;
 var BANNERS = /* @__PURE__ */ new Set([
 	"paid_banner",
 	"character_banner",
@@ -39349,8 +39349,8 @@ async function syncUma(gameId) {
 	const faces = new Map([...lk.chars.values()].filter((c) => c.thumb).map((c) => [nameKey(c.name), c.thumb]));
 	if (!res.ok) throw new Error(`uma.moe → HTTP ${res.status}`);
 	const json = await res.json();
-	const from = Date.now() - 3 * DAY$5;
-	const to = Date.now() + 120 * DAY$5;
+	const from = Date.now() - 3 * DAY$6;
+	const to = Date.now() + 120 * DAY$6;
 	const events = [];
 	for (const r of json.events ?? []) {
 		if (!r.global_release_date || !r.estimated_end_date) continue;
@@ -39447,7 +39447,7 @@ function withRaceNames(events) {
 	});
 }
 // src/sources/versions.ts
-var DAY$4 = 864e5;
+var DAY$5 = 864e5;
 /** Wikis con una plantilla que lista las versiones y su fecha de lanzamiento. */
 var CFG = {
 	genshin: {
@@ -39501,7 +39501,7 @@ var CFG = {
 		]
 	}
 };
-var MONTHS = [
+var MONTHS$1 = [
 	"jan",
 	"feb",
 	"mar",
@@ -39519,7 +39519,7 @@ function parseDate(s) {
 	const iso = /(\d{4})-(\d{2})-(\d{2})/.exec(s);
 	if (iso) return new Date(Date.UTC(+iso[1], +iso[2] - 1, +iso[3])).toISOString();
 	const long = /([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/.exec(s);
-	if (long && MONTHS.includes(long[1].slice(0, 3).toLowerCase())) return new Date(Date.UTC(+long[3], MONTHS.indexOf(long[1].slice(0, 3).toLowerCase()), +long[2])).toISOString();
+	if (long && MONTHS$1.includes(long[1].slice(0, 3).toLowerCase())) return new Date(Date.UTC(+long[3], MONTHS$1.indexOf(long[1].slice(0, 3).toLowerCase()), +long[2])).toISOString();
 	return null;
 }
 var TTL = 864e5;
@@ -39612,13 +39612,13 @@ function withNextEstimate(gameId, list, cycleDays) {
 	const m = /^(\d+)\.(\d+)$/.exec(last.version);
 	if (!m) return list;
 	const next = `${m[1]}.${+m[2] + 1}`;
-	const date = last.end ?? (/* @__PURE__ */ new Date(+new Date(last.date) + cycleDays * DAY$4)).toISOString();
+	const date = last.end ?? (/* @__PURE__ */ new Date(+new Date(last.date) + cycleDays * DAY$5)).toISOString();
 	return [...list, {
 		id: `${gameId}:patch:${next}`,
 		gameId,
 		version: next,
 		date,
-		end: (/* @__PURE__ */ new Date(+new Date(date) + cycleDays * DAY$4)).toISOString(),
+		end: (/* @__PURE__ */ new Date(+new Date(date) + cycleDays * DAY$5)).toISOString(),
 		notes: "Estimado: según la duración típica de las versiones.",
 		source: "api",
 		estimated: true
@@ -39635,7 +39635,7 @@ function finalize(patches, cycleDays) {
 		};
 		if (!p.end && cycleDays) return {
 			...p,
-			end: (/* @__PURE__ */ new Date(+new Date(p.date) + cycleDays * DAY$4)).toISOString()
+			end: (/* @__PURE__ */ new Date(+new Date(p.date) + cycleDays * DAY$5)).toISOString()
 		};
 		return p;
 	});
@@ -39652,14 +39652,14 @@ function alignPatches(patches, events, launchUtcHour, cycleDays, spanning = fals
 	const starts = events.filter((e) => e.kind === "banner" && !e.precision).map((e) => +new Date(e.start)).filter((n) => !isNaN(n));
 	const aligned = patches.map((p) => {
 		const d = +new Date(p.date);
-		const near = starts.filter((s) => s >= d - DAY$4 && s <= d + 2 * DAY$4);
+		const near = starts.filter((s) => s >= d - DAY$5 && s <= d + 2 * DAY$5);
 		if (!near.length) {
-			if (launchUtcHour === void 0 || d % DAY$4 !== 0) return p;
+			if (launchUtcHour === void 0 || d % DAY$5 !== 0) return p;
 			const h = launchUtcHour * 36e5;
 			return {
 				...p,
 				date: new Date(d + h).toISOString(),
-				end: p.end && +new Date(p.end) % DAY$4 === 0 ? new Date(+new Date(p.end) + h).toISOString() : p.end
+				end: p.end && +new Date(p.end) % DAY$5 === 0 ? new Date(+new Date(p.end) + h).toISOString() : p.end
 			};
 		}
 		const s = Math.min(...near);
@@ -39675,7 +39675,7 @@ function alignPatches(patches, events, launchUtcHour, cycleDays, spanning = fals
 	const sorted = aligned.map((p) => {
 		if (!p.estimated) return p;
 		const d = +new Date(p.date);
-		const lastEnd = Math.max(0, ...banners.filter((e) => +new Date(e.start) < d && +new Date(e.end) - +new Date(e.start) < 60 * DAY$4).map((e) => +new Date(e.end)));
+		const lastEnd = Math.max(0, ...banners.filter((e) => +new Date(e.start) < d && +new Date(e.end) - +new Date(e.start) < 60 * DAY$5).map((e) => +new Date(e.end)));
 		if (lastEnd <= d) return p;
 		const s = Math.ceil(lastEnd / 1e3) * 1e3;
 		return {
@@ -39687,13 +39687,13 @@ function alignPatches(patches, events, launchUtcHour, cycleDays, spanning = fals
 	if (cycleDays) for (let i = 1; i < sorted.length; i++) {
 		const p = sorted[i], prev = sorted[i - 1];
 		if (!p.estimated) continue;
-		const min = +new Date(prev.date) + .8 * cycleDays * DAY$4;
+		const min = +new Date(prev.date) + .8 * cycleDays * DAY$5;
 		if (+new Date(p.date) >= min) continue;
-		const s = +new Date(prev.date) + cycleDays * DAY$4;
+		const s = +new Date(prev.date) + cycleDays * DAY$5;
 		sorted[i] = {
 			...p,
 			date: new Date(s).toISOString(),
-			end: new Date(s + cycleDays * DAY$4).toISOString()
+			end: new Date(s + cycleDays * DAY$5).toISOString()
 		};
 	}
 	return sorted.map((p, i) => sorted[i + 1] ? {
@@ -39712,7 +39712,7 @@ function alignPatches(patches, events, launchUtcHour, cycleDays, spanning = fals
 * La wiki da bien el fin (10:59:59 UTC) pero su inicio es un valor fijo (17:00 UTC) que no coincide con el real (11:00, 12:00 o 15:00).
 */
 var BASE = "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/en/gamedata/excel";
-var DAY$3 = 864e5;
+var DAY$4 = 864e5;
 /** Tipos que no son eventos para el jugador o que solo duplican otro (la entrada genérica "Exclusive Event"). */
 var SKIP_TYPES = /* @__PURE__ */ new Set([
 	"CHECKIN_ACCESS",
@@ -39742,7 +39742,7 @@ async function withClientData(gameId, wiki) {
 		get("gacha_table.json").catch(() => ({ gachaPoolClient: [] })),
 		get("character_table.json").catch(() => ({}))
 	]);
-	const now = Date.now(), from = now - 3 * DAY$3, to = now + 120 * DAY$3;
+	const now = Date.now(), from = now - 3 * DAY$4, to = now + 120 * DAY$4;
 	const events = wiki.events.map((e) => ({ ...e }));
 	const used = /* @__PURE__ */ new Set();
 	const extra = [];
@@ -39760,9 +39760,9 @@ async function withClientData(gameId, wiki) {
 	};
 	for (const a of Object.values(acts.basicInfo ?? {})) {
 		const s = a.startTime * 1e3, e = a.endTime * 1e3;
-		if (SKIP_TYPES.has(a.type) || !a.name || !(e > s) || e < from || s > to || e - s > 150 * DAY$3) continue;
+		if (SKIP_TYPES.has(a.type) || !a.name || !(e > s) || e < from || s > to || e - s > 150 * DAY$4) continue;
 		const k = key$1(a.name);
-		const i = events.findIndex((w, j) => !used.has(j) && w.kind === "event" && key$1(w.title) === k && Math.abs(+new Date(w.start) - s) <= 3 * DAY$3);
+		const i = events.findIndex((w, j) => !used.has(j) && w.kind === "event" && key$1(w.title) === k && Math.abs(+new Date(w.start) - s) <= 3 * DAY$4);
 		if (i >= 0) {
 			used.add(i);
 			const r = events[i].items.length ? null : rewardsOf(a.id);
@@ -39797,7 +39797,7 @@ async function withClientData(gameId, wiki) {
 	for (let i = 0; i < events.length; i++) {
 		const b = events[i];
 		if (b.kind !== "banner") continue;
-		const p = pools.find((p) => Math.abs(p.openTime * 1e3 - +new Date(b.start)) <= DAY$3 && Math.abs(p.endTime * 1e3 - +new Date(b.end)) <= DAY$3);
+		const p = pools.find((p) => Math.abs(p.openTime * 1e3 - +new Date(b.start)) <= DAY$4 && Math.abs(p.endTime * 1e3 - +new Date(b.end)) <= DAY$4);
 		if (p) events[i] = {
 			...b,
 			start: iso(p.openTime),
@@ -39809,7 +39809,7 @@ async function withClientData(gameId, wiki) {
 	for (const p of gacha.gachaPoolClient ?? []) {
 		const label = p.gachaRuleType === "DOUBLE" ? "Standard Headhunting" : p.gachaRuleType === "CLASSIC_DOUBLE" ? "Kernel Headhunting" : null;
 		const s = p.openTime * 1e3, e = p.endTime * 1e3;
-		if (!label || !(e > s) || e < from || s > to || e - s > 60 * DAY$3) continue;
+		if (!label || !(e > s) || e < from || s > to || e - s > 60 * DAY$4) continue;
 		const m = p.dynMeta;
 		const featured = [...[m?.main6RarityCharId, m?.sub6RarityCharId].filter((x) => !!x).map((id) => ({
 			name: names[id] ?? id,
@@ -39853,7 +39853,7 @@ async function akAnnihilation(gameId, now = Date.now()) {
 		s: r.startTs * 1e3,
 		e: r.endTs * 1e3
 	})).sort((a, b) => a.s - b.s);
-	const WEEK = 7 * DAY$3;
+	const WEEK = 7 * DAY$4;
 	const d = new Date(now);
 	let week = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - (d.getUTCDay() + 6) % 7, 11);
 	if (week > now) week -= WEEK;
@@ -39892,7 +39892,7 @@ async function akAnnihilation(gameId, now = Date.now()) {
 * Fuentes basadas en las tablas Cargo de wikis wiki.gg (API de MediaWiki abierta, con CORS).
 * Los datos son editados por la comunidad: pueden retrasarse respecto al juego.
 */
-var DAY$2 = 864e5;
+var DAY$3 = 864e5;
 async function cargo(wiki, params) {
 	const qs = new URLSearchParams({
 		action: "cargoquery",
@@ -39943,7 +39943,7 @@ async function fileMap(host, names) {
 	}
 	return out;
 }
-var sinceDate = () => (/* @__PURE__ */ new Date(Date.now() - 3 * DAY$2)).toISOString().slice(0, 10);
+var sinceDate = () => (/* @__PURE__ */ new Date(Date.now() - 3 * DAY$3)).toISOString().slice(0, 10);
 function make(gameId, kind, id, title, start, end, extra = {}) {
 	if (!start || !end || +new Date(end) <= +new Date(start)) return null;
 	return {
@@ -40144,7 +40144,7 @@ async function withRotationArt(s) {
 	};
 	const [std, ker] = await Promise.all([list("EN Standard Pool"), list("EN Kernel ")]);
 	const kernel = ker.filter((f) => !/Locating/i.test(f.name));
-	const pick = (files, start) => files.filter((f) => f.at >= start - 10 * DAY$2 && f.at <= start + DAY$2).sort((a, b) => b.at - a.at)[0]?.name;
+	const pick = (files, start) => files.filter((f) => f.at >= start - 10 * DAY$3 && f.at <= start + DAY$3).sort((a, b) => b.at - a.at)[0]?.name;
 	const chosen = new Map(need.map((e) => [e.id, pick(/^Kernel/.test(e.title) ? kernel : std, +new Date(e.start))]));
 	const files = await fileMap("arknights.wiki.gg", [...chosen.values()]);
 	return {
@@ -40362,6 +40362,197 @@ async function syncEndfield(gameId) {
 		codes: []
 	};
 }
+// src/sources/gryphline.ts
+/**
+* Arknights: Endfield — avisos oficiales de Gryphline (9 dic 2026), respaldo de endfield.wiki.gg.
+*
+* La web oficial (endfield.gryphline.com/en-us/news; robots.txt: `Allow: /`) pide sus avisos a una API JSON sin claves:
+*  - lista: web-news.gryphline.com/api/bulletin?lang=en-us&code=arknights_endfield_official&page=1&pageSize=20&tabs[]=notices
+*  - aviso: web-news.gryphline.com/api/bulletin/<cid>?lang=en-us&code=arknights_endfield_official  (HTML en `data.data`)
+* Se usan 2 peticiones por ciclo: la lista y las "Version Update Notes" de la versión en curso, que traen en un solo aviso todos los banners
+* de operador y de arma de la versión y todos sus eventos, con hora de servidor (América/Europa: UTC-5).
+*
+* Por qué (9 dic 2026): la API de wiki.gg cayó (502 y tiempos de espera; la portada seguía saliendo de la caché de Cloudflare) y Endfield
+* se quedaba con la copia anterior. La wiki sigue mandando (recompensas, horas de Asia, imágenes): esto solo añade lo que ella no tenga
+* (`withEndfieldNews` en index.ts) o la sustituye si no responde.
+*
+* Lo que el aviso no fecha se deja fuera, no se inventa: los banners de arma que "terminan tras 3 Chartered Headhunting" y lo que solo da
+* inicio ("Availability: Dec. 2, 2026 at 12:00"). Lo que acaba "Before version update and maintenance" lleva un fin estimado (`precision:
+* 'estimated'`): el inicio de la versión más su ciclo, menos las 6 h de mantenimiento.
+*/
+var API = "https://web-news.gryphline.com/api/bulletin";
+var CODE = "arknights_endfield_official";
+/** Hora de servidor de América/Europa (la que usa la app para Endfield; la wiki la da como AMEU). */
+var SERVER_UTC = -5;
+var HOUR$1 = 36e5;
+var DAY$2 = 24 * HOUR$1;
+var MONTHS = [
+	"jan",
+	"feb",
+	"mar",
+	"apr",
+	"may",
+	"jun",
+	"jul",
+	"aug",
+	"sep",
+	"oct",
+	"nov",
+	"dec"
+];
+var decode = (s) => s.replace(/&nbsp;/g, " ").replace(/&#x27;|&#39;|&apos;|&rsquo;|&lsquo;/g, "'").replace(/&quot;|&ldquo;|&rdquo;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(+n)).replace(/&amp;/g, "&");
+/** HTML del aviso → líneas de texto. */
+function noticeLines(html) {
+	return decode(html.replace(/<br\s*\/?>|<\/(?:p|div|li|h\d|tr)>/gi, "\n").replace(/<[^>]+>/g, "")).split("\n").map((l) => l.replace(/[ \t ]+/g, " ").trim()).filter(Boolean);
+}
+/** "Dec. 16, 2026 at 11:59" (hora de servidor, UTC-5) → ms UTC. "11:59" es el último minuto: hasta 11:59:59.999, como la wiki. */
+function efDate(s, utc = SERVER_UTC) {
+	const m = /\b([A-Z][a-z]{2,8})\.?\s+(\d{1,2}),\s*(\d{4})(?:\s+at\s+(\d{1,2}):(\d{2}))?/.exec(s);
+	const mo = m ? MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
+	if (!m || mo < 0) return NaN;
+	const min = m[5] ? +m[5] : 0;
+	return Date.UTC(+m[3], mo, +m[2], (m[4] ? +m[4] : 0) - utc, min, min === 59 ? 59 : 0) + (min === 59 ? 999 : 0);
+}
+/** Inicio de la versión: fin del mantenimiento de América/Europa ("Americas / Europe Server: Nov. 24, 2026 at 17:00 – Nov. 24, 2026 at 23:00 (UTC-5)"). */
+function versionStart(lines) {
+	for (const l of lines) {
+		const m = /^Americas\s*\/\s*Europe Server:\s*(.+?)\s+[–-]\s+(.+?)\s*\(UTC([+-]\d{1,2})\)/.exec(l);
+		if (m) return efDate(m[2], +m[3]);
+	}
+	return NaN;
+}
+/**
+* Texto de un plazo → inicio y fin. Formas de los avisos de Endfield:
+*  "After [X] version update – Dec. 16, 2026 at 11:59 (server time)", "Opens after [X] version update – …",
+*  "Dec. 16, 2026 at 12:00 (server time) – Before version update and maintenance", "Throughout the [X] version",
+*  "Dec. 2, 2026 at 12:00 – Dec. 23, 2026 at 04:00 (server time)".
+* null si no hay fin con fecha (p. ej. "…; ends after 3 [Chartered Headhunting] banners") o falta el inicio.
+*/
+function efSpan(text, vStart, cycleDays) {
+	const t = text.replace(/\(server time\)/gi, "").trim();
+	const vEnd = vStart + cycleDays * DAY$2 - 6 * HOUR$1;
+	if (/^throughout the\b.*\bversion$/i.test(t)) return Number.isFinite(vStart) ? {
+		start: vStart,
+		end: vEnd,
+		estimated: true
+	} : null;
+	if (/ends after/i.test(t)) return null;
+	const parts = t.split(/\s+[–—-]\s+/);
+	if (parts.length !== 2) return null;
+	const start = /^(?:opens\s+)?after\b.*\bversion update$/i.test(parts[0]) ? vStart : efDate(parts[0]);
+	const estimated = /^before version update/i.test(parts[1]);
+	const end = estimated ? vEnd : efDate(parts[1]);
+	return Number.isFinite(start) && Number.isFinite(end) && end > start ? {
+		start,
+		end,
+		estimated
+	} : null;
+}
+/** Claves de plazo de los avisos (no "Event Update Time" ni "Update Time": son un cambio dentro del evento, sin fin). */
+var TIME_KEY = /^·\s*(?:Availability|Event Time|Season Update)\s*:\s*(.*)$/i;
+/**
+* "Version Update Notes" → banners y eventos. Recorre las líneas: cada "N. [Nombre] …", "○[Nombre]" o "[Nombre] … event" abre un elemento,
+* y sus líneas "· Availability:/Event Time:/Season Update:" le dan el plazo (si el plazo va en varias líneas por servidor, las de América/Europa).
+*/
+function efVersionNotes(gameId, html, cycleDays) {
+	const lines = noticeLines(html);
+	const vStart = versionStart(lines);
+	const entries = [];
+	let cur = null;
+	let parent;
+	for (let i = 0; i < lines.length; i++) {
+		const l = lines[i];
+		if (/^[■▼]/.test(l)) {
+			cur = null;
+			parent = void 0;
+			continue;
+		}
+		const h = /^(?:(\d+)\.\s*|(○)\s*)?\[([^\]]+)\]\s*(.*)$/.exec(l);
+		if (h) {
+			cur = {
+				title: h[3].trim(),
+				rest: h[4],
+				spans: [],
+				parent: h[2] ? parent : void 0
+			};
+			if (h[1]) parent = cur.title;
+			entries.push(cur);
+			continue;
+		}
+		if (!cur) continue;
+		const f = /Rate-UP 6★ (?:operator|weapon)s?\s+((?:\[[^\]]+\](?:\s*(?:,|and|&)\s*)?)+)/i.exec(l);
+		if (f && !cur.featured) cur.featured = [...f[1].matchAll(/\[([^\]]+)\]/g)].map((x) => x[1].trim());
+		const k = TIME_KEY.exec(l);
+		if (!k) continue;
+		if (k[1]) {
+			const s = efSpan(k[1], vStart, cycleDays);
+			if (s) cur.spans.push(s);
+			continue;
+		}
+		let ameu = false;
+		for (let j = i + 1; j < lines.length && !/^[·■▼○]|^\d+\.\s*\[/.test(lines[j]); j++) {
+			if (/server:\s*$/i.test(lines[j])) {
+				ameu = /americas|europe/i.test(lines[j]);
+				continue;
+			}
+			const s = ameu ? efSpan(lines[j], vStart, cycleDays) : null;
+			if (s) cur.spans.push(s);
+		}
+	}
+	const out = [];
+	for (const e of entries) for (const [n, s] of e.spans.entries()) {
+		const isIssue = /\bIssue$/i.test(e.title) || /^(?:Arsenal|RE-Factor) Issue\b/i.test(e.rest);
+		const isHH = !isIssue && /Headhunting/i.test(e.rest);
+		let kind = "event", title = e.title, description, featured = [];
+		if (isIssue || isHH) {
+			if (!e.featured?.length) continue;
+			kind = "banner";
+			featured = e.featured.slice(0, 3).map((name) => ({
+				name: isIssue ? name.replace(/\s*\([^)]*\)\s*$/, "") : name,
+				rarity: 6
+			}));
+			title = featured.map((f) => f.name).join(" / ");
+			description = isIssue ? `⟦d.weaponBanner⟧ · ${e.title.replace(/\s+Issue$/i, "")}` : `⟦d.efBanner|${e.title}⟧`;
+		} else {
+			const type = e.parent ?? /^(.+?)\s+Event\b/i.exec(e.rest)?.[1] ?? (/challenge/i.test(e.rest) ? "Challenge" : "");
+			if (/challenge/i.test(type) || /challenge event/i.test(e.rest)) kind = "challenge";
+			description = type ? `⟦d.efType|${/^limited-time challenge$/i.test(type) ? "Challenge" : type}⟧` : "";
+		}
+		out.push({
+			id: `${gameId}:${kind}:gl:${title}:${new Date(s.start).toISOString()}${n ? `:${n}` : ""}`,
+			gameId,
+			kind,
+			title,
+			start: new Date(s.start).toISOString(),
+			end: new Date(s.end).toISOString(),
+			items: [],
+			featured,
+			pulls: 0,
+			description: description || void 0,
+			official: true,
+			source: "api",
+			...s.estimated ? { precision: "estimated" } : {}
+		});
+	}
+	return out;
+}
+async function getJson(url) {
+	const res = await fetch(viaProxy(url));
+	if (!res.ok) throw new Error(`gryphline → HTTP ${res.status}`);
+	const j = await res.json();
+	if (j.code !== 0 || !j.data) throw new Error(`gryphline: ${j.msg || "respuesta sin datos"}`);
+	return j.data;
+}
+/** Banners y eventos de la versión en curso desde sus "Version Update Notes" (2 peticiones). Falla si no hay notas recientes. */
+async function syncEndfieldNews(gameId, cycleDays = 42) {
+	const notes = (await getJson(`${API}?lang=en-us&code=${CODE}&page=1&pageSize=20&tabs%5B%5D=notices`)).list.filter((b) => /Version Update Notes\s*$/i.test(b.title)).sort((a, b) => b.displayTime - a.displayTime)[0];
+	if (!notes || Date.now() - notes.displayTime * 1e3 > 2 * cycleDays * DAY$2) throw new Error("gryphline: sin notas de versión recientes");
+	const d = await getJson(`${API}/${notes.cid}?lang=en-us&code=${CODE}`);
+	const now = Date.now();
+	const events = efVersionNotes(gameId, d.data ?? "", cycleDays).filter((e) => Date.parse(e.end) > now - 3 * DAY$2);
+	if (!events.length) throw new Error("gryphline: las notas de versión no traen nada vigente");
+	return events;
+}
 // src/sources/index.ts
 var HOUR = 36e5;
 var DAY$1 = 24 * HOUR;
@@ -40542,6 +40733,35 @@ async function officialFirst(official, community, communityArt = false) {
 		patches: [...o.value.patches, ...c.value.patches],
 		codes,
 		...o.value.pcOnly || c.value.pcOnly ? { pcOnly: true } : {}
+	};
+}
+/**
+* Endfield (9 dic 2026): la wiki (endfield.wiki.gg) + las notas de versión oficiales de Gryphline (gryphline.ts) como respaldo.
+* La wiki manda: de lo oficial solo entra lo que ella no tenga. Para no duplicar, un elemento oficial es el mismo que uno de la wiki si los dos
+* son banner (o los dos no), sus periodos se solapan (o empiezan a menos de 1 día) y: en banners, comparten destacado; en lo demás, el nombre
+* coincide o uno contiene al otro, o es casi igual ("Workers' Guards: Roll Call" del aviso y "Workers' Guard: Roll Call" de la wiki). No se exige
+* el mismo fin: "Monumental Revelation: Tyranny" acaba el 9 dic en la wiki (fin de la fase) y el 23 dic en el aviso (fin del evento).
+* Si la wiki no responde, quedan los oficiales; el recolector arrastra lo vigente de la copia anterior que no tenga gemelo (`carryOver`).
+*/
+function withEndfieldNews(wiki, news) {
+	if (!wiki) return {
+		events: news,
+		patches: [],
+		codes: []
+	};
+	const events = wiki.events.map((e) => ({ ...e }));
+	const overlap = (a, b) => Date.parse(a.start) < Date.parse(b.end) && Date.parse(b.start) < Date.parse(a.end) || Math.abs(Date.parse(a.start) - Date.parse(b.start)) <= DAY$1;
+	for (const n of news) {
+		const twin = events.find((e) => e.kind === "banner" === (n.kind === "banner") && overlap(e, n) && (n.kind === "banner" ? n.featured.some((f) => e.featured.some((g) => key(g.name) === key(f.name))) || key(e.title) === key(n.title) : key(e.title) === key(n.title) || key(e.title).includes(key(n.title)) || key(n.title).includes(key(e.title)) || similar(e.title, n.title)));
+		if (twin) {
+			twin.description ??= n.description;
+			continue;
+		}
+		events.push(n);
+	}
+	return {
+		...wiki,
+		events
 	};
 }
 /**
@@ -41008,7 +41228,12 @@ async function syncSourceRaw(game) {
 			return [];
 		})))).then((s) => withImivi(s, id));
 		case "endfield": {
-			const s = await withGachafocus(id, "endfield", syncEndfield(id));
+			const [w, n] = await Promise.allSettled([syncEndfield(id), syncEndfieldNews(id, game.patchCycleDays)]);
+			if (w.status === "rejected" && n.status === "rejected") throw w.reason;
+			if (w.status === "rejected") console.warn(`[endfield] wiki: ${w.reason?.message ?? w.reason}; se usan las notas de versión oficiales`);
+			if (n.status === "rejected") console.warn(`[endfield] avisos oficiales: ${n.reason?.message ?? n.reason}`);
+			const merged = withEndfieldNews(w.status === "fulfilled" ? w.value : null, n.status === "fulfilled" ? n.value : []);
+			const s = await withGachafocus(id, "endfield", Promise.resolve(merged));
 			return {
 				...s,
 				patches: finalize(s.patches, game.patchCycleDays)
@@ -41148,18 +41373,42 @@ var tkey = (t) => t.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, "");
 * Cada evento arrastrado guarda `seen` (cuándo lo dio una fuente por última vez); a las 24 h sin confirmarse se suelta.
 */
 function carryOver(prev, next, now = Date.now()) {
-	next = carryCodes(prev, next, now);
+	next = carryPatches(prev, carryCodes(prev, next, now), now);
 	if (!prev?.events?.length) return next;
-	const matches = (o) => next.events.some((n) => n.id === o.id || n.kind === "banner" === (o.kind === "banner") && (tkey(n.title) === tkey(o.title) || tkey(n.title).includes(tkey(o.title)) || tkey(o.title).includes(tkey(n.title))) && Math.abs(Date.parse(n.end) - Date.parse(o.end)) <= 2 * DAY);
-	const kept = prev.events.filter((o) => Date.parse(o.end) > now && now - (o.seen ?? prev.updated) < DAY && !matches(o)).map((o) => ({
+	const overlap = (a, b) => Date.parse(a.start) < Date.parse(b.end) && Date.parse(b.start) < Date.parse(a.end);
+	const same = (n, o) => n.id === o.id || n.kind === "banner" === (o.kind === "banner") && (tkey(n.title) === tkey(o.title) || tkey(n.title).includes(tkey(o.title)) || tkey(o.title).includes(tkey(n.title)) || similar(n.title, o.title) || n.kind === "banner" && n.featured.some((f) => o.featured.some((g) => tkey(g.name) === tkey(f.name)))) && (Math.abs(Date.parse(n.end) - Date.parse(o.end)) <= 2 * DAY || overlap(n, o));
+	const fresh = (o) => now - (o.seen ?? prev.updated) < DAY;
+	const events = next.events.map((n) => {
+		const o = prev.events.find((p) => fresh(p) && same(n, p));
+		if (!o) return n;
+		const exact = n.precision === "estimated" && !o.precision;
+		return {
+			...n,
+			image: n.image ?? o.image,
+			items: n.items.length ? n.items : o.items,
+			pulls: n.pulls || o.pulls,
+			servers: n.servers ?? o.servers,
+			description: o.description && (!n.description || o.description.startsWith(n.description)) ? o.description : n.description,
+			featured: n.featured.map((f) => f.icon ? f : {
+				...f,
+				icon: o.featured.find((g) => tkey(g.name) === tkey(f.name))?.icon
+			}),
+			...exact ? {
+				start: o.start,
+				end: o.end,
+				precision: void 0
+			} : {}
+		};
+	});
+	const kept = prev.events.filter((o) => Date.parse(o.end) > now && fresh(o) && !next.events.some((n) => same(n, o))).map((o) => ({
 		...o,
 		seen: o.seen ?? prev.updated
 	}));
 	if (kept.length) console.warn(`[collector] ${next.id}: una fuente no respondió; se mantienen ${kept.length} elementos vigentes de la copia anterior`);
-	return kept.length ? {
+	return {
 		...next,
-		events: [...next.events, ...kept]
-	} : next;
+		events: kept.length ? [...events, ...kept] : events
+	};
 }
 /**
 * Códigos: si este ciclo no trae ninguno y la copia anterior sí, se conservan (sin los que ya pasaron su "Until …") hasta 3 días desde que una
@@ -41177,6 +41426,21 @@ function carryCodes(prev, next, now) {
 		...next,
 		codes,
 		codesSeen: seen
+	};
+}
+/**
+* Versiones: si este ciclo no trae ninguna (la fuente que las da falló, p. ej. la wiki de Endfield, y la de respaldo no las publica), se conservan
+* las de la copia anterior en vez de dejar el juego sin calendario de versiones.
+*/
+function carryPatches(prev, next, now) {
+	if (next.patches.length || !prev?.patches?.length) return next;
+	const seen = prev.patchesSeen ?? prev.updated;
+	if (now - seen > CODES_KEEP) return next;
+	console.warn(`[collector] ${next.id}: sin versiones en este ciclo; se mantienen ${prev.patches.length} de la copia anterior`);
+	return {
+		...next,
+		patches: prev.patches,
+		patchesSeen: seen
 	};
 }
 /** Prepara el entorno de Node para ejecutar el código de las fuentes, pensado para el navegador. */

@@ -1,6 +1,6 @@
 import { DOMParser } from 'linkedom'
 import { CATALOG } from './catalog'
-import { staleMs, syncSource } from './sources'
+import { similar, staleMs, syncSource } from './sources'
 import { notExpired } from './sources/codes'
 import type { Game, GameEvent, Patch, PromoCode } from './types'
 
@@ -18,6 +18,8 @@ export interface Snapshot {
   codes: PromoCode[]
   /** Si los códigos vienen de una copia anterior (su fuente no respondió): cuándo los dio una fuente por última vez (ms). */
   codesSeen?: number
+  /** Lo mismo para las versiones (`carryPatches`): cuándo las dio una fuente por última vez (ms); se sueltan a los 3 días. */
+  patchesSeen?: number
   /**
    * La hizo la tarea del PC con una fuente que solo se consulta desde allí (OFFICIAL_SITES=1: webs oficiales, 25 nov 2026). Durante 24 h el servidor
    * no la rehace con sus fuentes (que no la tienen: saldría peor) ni GitHub Actions la sustituye en la rama `data`. Pasado ese día, todo vuelve solo.
@@ -35,16 +37,33 @@ const tkey = (t: string) => t.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, '')
  * Cada evento arrastrado guarda `seen` (cuándo lo dio una fuente por última vez); a las 24 h sin confirmarse se suelta.
  */
 export function carryOver(prev: Snapshot | null | undefined, next: Snapshot, now = Date.now()): Snapshot {
-  next = carryCodes(prev, next, now)
+  next = carryPatches(prev, carryCodes(prev, next, now), now)
   if (!prev?.events?.length) return next
-  const matches = (o: GameEvent) => next.events.some(n => n.id === o.id || ((n.kind === 'banner') === (o.kind === 'banner')
-    && (tkey(n.title) === tkey(o.title) || tkey(n.title).includes(tkey(o.title)) || tkey(o.title).includes(tkey(n.title)))
-    && Math.abs(Date.parse(n.end) - Date.parse(o.end)) <= 2 * DAY))
+  // 9 dic 2026 (Endfield sin wiki.gg, con las notas de versión oficiales): el mismo evento puede llegar con el nombre algo distinto ("Workers' Guards:
+  // Roll Call" / "Workers' Guard: Roll Call") o con otro fin (la wiki da el de la fase, el aviso el del evento). También es el mismo si el nombre es
+  // casi igual (`similar`) o si los periodos se solapan; si no, se arrastraba el de la wiki junto al oficial y salía dos veces.
+  const overlap = (a: GameEvent, b: GameEvent) => Date.parse(a.start) < Date.parse(b.end) && Date.parse(b.start) < Date.parse(a.end)
+  const same = (n: GameEvent, o: GameEvent) => n.id === o.id || ((n.kind === 'banner') === (o.kind === 'banner')
+    && (tkey(n.title) === tkey(o.title) || tkey(n.title).includes(tkey(o.title)) || tkey(o.title).includes(tkey(n.title)) || similar(n.title, o.title)
+      || (n.kind === 'banner' && n.featured.some(f => o.featured.some(g => tkey(g.name) === tkey(f.name)))))
+    && (Math.abs(Date.parse(n.end) - Date.parse(o.end)) <= 2 * DAY || overlap(n, o)))
+  const fresh = (o: GameEvent) => now - (o.seen ?? prev.updated) < DAY
+  // Lo que llega de la fuente de respaldo (Endfield: el aviso oficial, sin recompensas, imagen ni retratos y con el fin "antes de la próxima versión"
+  // estimado) se completa con lo que la copia anterior ya sabía del mismo evento (la wiki, de hace menos de 24 h). Solo se rellena lo que falta.
+  const events = next.events.map(n => {
+    const o = prev.events.find(p => fresh(p) && same(n, p))
+    if (!o) return n
+    const exact = n.precision === 'estimated' && !o.precision
+    return { ...n, image: n.image ?? o.image, items: n.items.length ? n.items : o.items, pulls: n.pulls || o.pulls, servers: n.servers ?? o.servers,
+      description: o.description && (!n.description || o.description.startsWith(n.description)) ? o.description : n.description,
+      featured: n.featured.map(f => (f.icon ? f : { ...f, icon: o.featured.find(g => tkey(g.name) === tkey(f.name))?.icon })),
+      ...(exact ? { start: o.start, end: o.end, precision: undefined } : {}) }
+  })
   const kept = prev.events
-    .filter(o => Date.parse(o.end) > now && now - (o.seen ?? prev.updated) < DAY && !matches(o))
+    .filter(o => Date.parse(o.end) > now && fresh(o) && !next.events.some(n => same(n, o)))
     .map(o => ({ ...o, seen: o.seen ?? prev.updated }))
   if (kept.length) console.warn(`[collector] ${next.id}: una fuente no respondió; se mantienen ${kept.length} elementos vigentes de la copia anterior`)
-  return kept.length ? { ...next, events: [...next.events, ...kept] } : next
+  return { ...next, events: kept.length ? [...events, ...kept] : events }
 }
 
 /**
@@ -60,6 +79,18 @@ function carryCodes(prev: Snapshot | null | undefined, next: Snapshot, now: numb
   if (!codes.length) return next
   console.warn(`[collector] ${next.id}: sin códigos en este ciclo; se mantienen ${codes.length} de la copia anterior`)
   return { ...next, codes, codesSeen: seen }
+}
+
+/**
+ * Versiones: si este ciclo no trae ninguna (la fuente que las da falló, p. ej. la wiki de Endfield, y la de respaldo no las publica), se conservan
+ * las de la copia anterior en vez de dejar el juego sin calendario de versiones.
+ */
+function carryPatches(prev: Snapshot | null | undefined, next: Snapshot, now: number): Snapshot {
+  if (next.patches.length || !prev?.patches?.length) return next
+  const seen = prev.patchesSeen ?? prev.updated
+  if (now - seen > CODES_KEEP) return next
+  console.warn(`[collector] ${next.id}: sin versiones en este ciclo; se mantienen ${prev.patches.length} de la copia anterior`)
+  return { ...next, patches: prev.patches, patchesSeen: seen }
 }
 
 /** Trae la URL de una fuente (a través del proxy del servidor, con su caché y sus límites). */

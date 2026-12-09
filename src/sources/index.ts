@@ -72,6 +72,7 @@ import { SS_ICONS, ssPolish, syncStellaSora, syncStellaSoraNews } from './stella
 import { syncUma } from './uma'
 import { alignPatches, buildPatches, fetchHistory, finalize } from './versions'
 import { syncArknights, syncEndfield } from './wiki'
+import { syncEndfieldNews } from './gryphline'
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -118,7 +119,7 @@ function edits(a: string, b: string): number {
  * Nombres casi iguales: comparten al menos el 70 % de las palabras (o la misma raíz de 6 letras, o una errata de hasta 2 letras en palabras de 6 o
  * más: "Quiry: Blind Rudolph" de las notas oficiales de NIKKE y "Quiry: Blind Rudolf" de Prydwen, 30 nov 2026). Solo se usa con el mismo periodo.
  */
-function similar(a: string, b: string): boolean {
+export function similar(a: string, b: string): boolean {
   const A = wordsOf(a), B = wordsOf(b)
   if (!A.length || !B.length) return false
   const hit = A.filter(w => B.some(x => x === w || (w.length >= 6 && x.slice(0, 6) === w.slice(0, 6)) || (w.length >= 6 && x.length >= 6 && edits(w, x) <= 2))).length
@@ -232,6 +233,29 @@ async function officialFirst(official: Promise<GameSync>, community: Promise<Gam
   // Códigos: los de la fuente oficial primero; sin repetir el mismo código (p. ej. el de Discord y el de la wiki).
   const codes = [...o.value.codes, ...c.value.codes].filter((x, i, all) => all.findIndex(y => y.code.toUpperCase() === x.code.toUpperCase()) === i)
   return { events: [...events, ...extra], patches: [...o.value.patches, ...c.value.patches], codes, ...(o.value.pcOnly || c.value.pcOnly ? { pcOnly: true } : {}) }
+}
+
+/**
+ * Endfield (9 dic 2026): la wiki (endfield.wiki.gg) + las notas de versión oficiales de Gryphline (gryphline.ts) como respaldo.
+ * La wiki manda: de lo oficial solo entra lo que ella no tenga. Para no duplicar, un elemento oficial es el mismo que uno de la wiki si los dos
+ * son banner (o los dos no), sus periodos se solapan (o empiezan a menos de 1 día) y: en banners, comparten destacado; en lo demás, el nombre
+ * coincide o uno contiene al otro, o es casi igual ("Workers' Guards: Roll Call" del aviso y "Workers' Guard: Roll Call" de la wiki). No se exige
+ * el mismo fin: "Monumental Revelation: Tyranny" acaba el 9 dic en la wiki (fin de la fase) y el 23 dic en el aviso (fin del evento).
+ * Si la wiki no responde, quedan los oficiales; el recolector arrastra lo vigente de la copia anterior que no tenga gemelo (`carryOver`).
+ */
+export function withEndfieldNews(wiki: GameSync | null, news: GameEvent[]): GameSync {
+  if (!wiki) return { events: news, patches: [], codes: [] }
+  const events = wiki.events.map(e => ({ ...e }))
+  const overlap = (a: GameEvent, b: GameEvent) => (Date.parse(a.start) < Date.parse(b.end) && Date.parse(b.start) < Date.parse(a.end))
+    || Math.abs(Date.parse(a.start) - Date.parse(b.start)) <= DAY
+  for (const n of news) {
+    const twin = events.find(e => (e.kind === 'banner') === (n.kind === 'banner') && overlap(e, n) && (n.kind === 'banner'
+      ? n.featured.some(f => e.featured.some(g => key(g.name) === key(f.name))) || key(e.title) === key(n.title)
+      : key(e.title) === key(n.title) || key(e.title).includes(key(n.title)) || key(n.title).includes(key(e.title)) || similar(e.title, n.title)))
+    if (twin) { twin.description ??= n.description; continue }
+    events.push(n)
+  }
+  return { ...wiki, events }
 }
 
 /**
@@ -599,8 +623,14 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'arknights': return withGachafocus(id, 'arknights', syncArknights(id).then(async w => withArknightsNews(w, await syncArknightsNews(id).then(s => s.events)
       .catch(err => { console.warn('[arknights] avisos oficiales:', (err as Error)?.message); return [] as GameEvent[] }))))
       .then(s => withImivi(s, id))
+    // Endfield: la wiki + las notas de versión oficiales (gryphline.ts), que la sustituyen si su API no responde (9 dic 2026: 502 de wiki.gg).
     case 'endfield': {
-      const s = await withGachafocus(id, 'endfield', syncEndfield(id))
+      const [w, n] = await Promise.allSettled([syncEndfield(id), syncEndfieldNews(id, game.patchCycleDays)])
+      if (w.status === 'rejected' && n.status === 'rejected') throw w.reason
+      if (w.status === 'rejected') console.warn(`[endfield] wiki: ${(w.reason as Error)?.message ?? w.reason}; se usan las notas de versión oficiales`)
+      if (n.status === 'rejected') console.warn(`[endfield] avisos oficiales: ${(n.reason as Error)?.message ?? n.reason}`)
+      const merged = withEndfieldNews(w.status === 'fulfilled' ? w.value : null, n.status === 'fulfilled' ? n.value : [])
+      const s = await withGachafocus(id, 'endfield', Promise.resolve(merged))
       return { ...s, patches: finalize(s.patches, game.patchCycleDays) }
     }
     case 'uma': return withGachafocus(id, 'uma', syncUma(id))
