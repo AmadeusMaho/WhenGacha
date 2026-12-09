@@ -820,3 +820,59 @@ repositorio llegó a 20,5 MB. De eso, `public/skins/` eran 14 MB y 484 de los 71
 - La copia de las imágenes está en tu disco y en R2. Las que ya existían antes de este cambio siguen también en el historial de git.
 
 **Calidad:** como ya no cuentan para el límite, las imágenes van a buena calidad. Los 219 pósters de fondos animados que se habían recomprimido a calidad 55 (commit `137921a`) volvieron a su versión anterior, la que había en `fondos-skins/r2/` y en git. No recomprimas imágenes para ahorrar espacio.
+
+## Skin Azur Lane (9 dic 2026)
+
+- **`azurlane.css`**: la interfaz clásica del puerto. Azul marino y acero, placas de cristal azul con filo celeste y el brillo diagonal de los
+  botones del juego (`btn_big_*`), el dorado de "BATTLE · ANCHOR AWEIGH" para lo elegido y rombos azules como marcas.
+  - **Placas en una sola capa**: el brillo diagonal va dentro del degradado con cortes duros (`--al-blue-g`, `--al-gold-g`…). Como capa aparte
+    encima, el texto blanco quedaba sobre un tono más claro y `skin-contrast.js` daba 1,8:1. El tono más claro del azul (#3a73c8) da 4,7:1.
+  - **Pestañas**: placas azules con la esquina cortada; la elegida, dorada con el » del juego (`arrow.webp`).
+  - **Títulos**: rombo azul y línea celeste que se desvanece. **Cabeceras de la ventana del evento**: placa azul con el canto inclinado.
+  - **Destacados**: ficha de nave del astillero (fondo de rareza dorado con rayas, fila de estrellas, franja marina con el nombre).
+  - **Ventana del evento**: la cinta dorada "LTD." colgando a la izquierda (a la derecha chocaba con el botón de cerrar).
+  - **Esquina de la línea de tiempo**: la placa "BATTLE · ANCHOR AWEIGH" (en móvil, el rombo).
+- **Recursos** (`public/skins/azurlane/`, © Manjuu / Yongshi / Yostar): del cliente EN, descargado del CDN oficial con **azlassets 5.4.0**
+  (`pip install azlassets`; github.com/nobbyfix/AzurLane-AssetDownloader). Filtro de descarga: `ui/`, `bg/`, `commonbg/`, `loadingbg/`, `frame/`,
+  `shiprarity/`, `iconframe/`, `font/`, `mainuibanner/`, `helpbg/` (unos 2,5 GB). Las piezas de interfaz salen en atlas: los sprites sueltos se
+  sacaron con UnityPy (objetos `Sprite`; hace falta `UnityPy.config.FALLBACK_UNITY_VERSION = "2022.3.62f3"`, como en azlassets). Lista en la
+  cabecera del CSS.
+  - Fondos fijos mientras `FONDOS.azurlane` esté vacío: pantallas de inicio de sesión (la clásica, 7.º aniversario, `bg_7`, la carrera y la boda);
+    en "Mis gachas", la de Enterprise, quieta. Se dejaron fuera las pantallas con más fanservice: la web es pública.
+  - Fuentes: Roboto Condensed y Noto Sans (OFL). El cliente trae BankGthd (Bank Gothic, de pago): no se usa.
+- **Reproductor** (`.tv-azurlane` en skins.css): la **consola del puente de mando**. Placa de acero marino con remaches y filo celeste, el vídeo
+  en una pantalla con marco de cristal azul, el **radar** arriba a la izquierda (la aguja barre solo mientras suena y el eco parpadea con el
+  volumen), el título en una pantalla celeste con el ancla, los botones como rombos azules del puerto y los modos como placas (la elegida, dorada).
+  **Música**: Populares = canciones y MV oficiales más vistos (Weigh Anchor!, Eleventh-hour, What You're Made Of…); Todas = recopilaciones de
+  jugadores (no hay álbumes "- Topic" del juego), todas con oEmbed 200.
+- **Revisión**: `skin-contrast.js` en Línea, Cuadrícula, Filtros, ventana del evento (con retratos), menú de skins con el reproductor, Mis gachas,
+  Parches y Tiradas, escritorio y 375 px: sin avisos.
+- **2.ª ronda, el mismo día** (dueño: "un poco básica, más assets y que se distinga de las otras"):
+  - **La secretaria** (`AlSecretary.tsx`, estilos en `skins.css`, "Azur Lane: la secretaria del puerto"): una de las cuatro clásicas (Belfast,
+    Javelin, Laffey, Enterprise; ilustraciones `painting/<nombre>` + `_tex` del CDN, reconstruidas con su malla por azlassets) saluda según la hora
+    en un bocadillo como los del juego y suelta otra frase al tocarla. Frases propias, no las voces del juego. ⇄ cambia de secretaria y – la
+    recoge (se recuerda). Con ≥ 1600 px va de cuerpo entero en el margen izquierdo (la web mide 1280: no tapa nada); más estrecho, un retrato
+    redondo abajo a la izquierda; en móvil no sale. Va en un **portal al `<body>`**: dentro de la cabecera `position: fixed` no se colocaba en la ventana.
+    - Las ilustraciones no se bajan con `azl download` y un filtro `painting/…` (filtra bien pero no descarga nada): se bajaron directamente de
+      `https://blhxusstatic.yo-star.com/android/resource/<md5>`, con los md5 de su lista de hashes de PAINTING, y luego `azl extract EN -f painting/<nombre>_tex`.
+  - **Pestañas con los iconos del menú del puerto** (mainui_atlas: MISSIONS, DOCK, LAB y BUILD), recortados de sus placas.
+  - **Insignia Premium** con el holográfico de la rareza UR (antes dorada).
+  - **"Hoy"** con el pin naranja del mapa de operaciones; **Banners** con el cubo dorado de BUILD (en el juego, los banners son "construcción").
+  - **Termina pronto**: el ancla "Expire Soon" asomando; **completado**: el sello "Clear!" (y sin la opacidad de la base, que apagaba el texto).
+  - **Juegos como flotas**: los avatares en el hexágono de las insignias FLEET del muelle.
+  - **El mar**: una franja de agua que ondula abajo del todo; el ancla negra del puerto como marca de agua en la esquina de la línea de tiempo;
+    Belfast asomando en la ventana de apoyo.
+  - Contraste: los rombos ⇄/– y los modos del reproductor pasaron a degradados con cortes duros (el celeste claro de arriba daba 1,35:1); el
+    bocadillo oculto lleva `visibility: hidden` (si no, el script medía su texto transparente). Revisado otra vez en las cuatro pestañas, con el
+    reproductor abierto y la secretaria hablando, a 2136, 1280 y 375 px: sin avisos.
+- **3.ª ronda** (dueño: frases originales en inglés, sin traducir; "me gusta el escáner, lo demás muy básico"):
+  - Las frases de la secretaria (`LINES` en `AlSecretary.tsx`) van **siempre en inglés**, como el cliente del juego, en cualquier idioma de la web
+    (`lang="en"` en el bocadillo): las líneas originales de la wiki (Login, Idle, Touch, Headpat y misiones) que aportó el dueño; sin Special Touch,
+    afinidad ni juramento. El bocadillo dura según la frase (≈ 70 ms por letra, mínimo 6 s).
+  - **Reproductor, 2.ª versión** (`.tv-azurlane`): el radar más grande (bisel de latón graduado, anillos, aguja que barre y tres ecos que se encienden
+    SOLO cuando la aguja los alcanza y se apagan durante el resto de la vuelta: cada eco anima su propia intensidad `--al-p1…3`, registrada con
+    `@property`, con un retraso negativo calculado desde su ángulo; medido en el navegador: valor 1 justo al pasar la aguja); la pestaña "COMMAND RADIO" con piloto (ámbar en espera, verde parpadeante sonando); esquinas doradas de mira **detrás** del marco
+    del vídeo; el medidor **SIGNAL** de segmentos que sigue la música (usa `.tv-grille`, que los demás compactos ocultan: hace falta `min-height: 0`,
+    `flex: none` y `justify-self: stretch` o queda con ancho 0); los modos como interruptor de dos posiciones; franja de peligro dorada abajo.
+    El título va a todo el ancho junto al radar y los rombos bajan a la fila del medidor.
+- **Pendiente del dueño**: fondos animados con Wallpaureka (id `azurlane` ya en `SKIN_NAMES`) y `npm run skins:sync` antes del push.

@@ -223,6 +223,13 @@ export const SKINS: SkinDef[] = [
   { id: 'exedra', game: 'exedra', name: 'Magia Exedra', short: 'Exedra', fonts: 'family=Zen+Old+Mincho:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700&family=UnifrakturMaguntia',
     live: FONDOS.exedra?.length ? cdn('exedra') : stills('exedra', ['sky', 'glass', 'sayaka', 'mami', 'homura', 'kyubey']),
     tabLive: { mine: { poster: '/skins/exedra/still-flowers.webp', fixed: true } } },
+  // azurlane.css (9 dic 2026): skin "Azur Lane", la interfaz clásica del puerto (azul marino y acero, placas de cristal azul con filo celeste, el dorado de
+  // "BATTLE · ANCHOR AWEIGH"). Piezas del cliente EN, descargadas del CDN oficial con azlassets (github.com/nobbyfix/AzurLane-AssetDownloader), en
+  // public/skins/azurlane/ (ver la cabecera del CSS). Fondos animados con Wallpaureka (FONDOS.azurlane); mientras esté vacío, pantallas de inicio de sesión
+  // del juego y, en "Mis gachas", la de Enterprise, quieta.
+  { id: 'azurlane', game: 'azurlane', name: 'Azur Lane', fonts: 'family=Roboto+Condensed:wght@500;700;800&family=Noto+Sans:wght@400;500;600;700',
+    live: FONDOS.azurlane?.length ? cdn('azurlane') : stills('azurlane', ['login', '7th', 'night', 'race', 'wedding']),
+    tabLive: { mine: { poster: '/skins/azurlane/still-enterprise.webp', fixed: true } } },
 ]
 
 const KEY = 'whengacha:skin'
@@ -289,7 +296,7 @@ const SKIN_CSS: Record<string, () => Promise<unknown>> = {
   nikke: () => import('./nikke.css'), uma: () => import('./uma.css'), arknights: () => import('./arknights.css'),
   bluearchive: () => import('./bluearchive.css'), pgr: () => import('./pgr.css'), fgo: () => import('./fgo.css'),
   persona5x: () => import('./persona5x.css'), endfield: () => import('./endfield.css'), reverse1999: () => import('./reverse1999.css'),
-  pjsk: () => import('./pjsk.css'), exedra: () => import('./exedra.css'),
+  pjsk: () => import('./pjsk.css'), exedra: () => import('./exedra.css'), azurlane: () => import('./azurlane.css'),
 }
 const cssLoads = new Map<string, Promise<void>>()
 /** Trae la hoja de una skin (una sola vez). Si falla la red, se resuelve igual: mejor la skin a medias que quedarse sin cambiar. */

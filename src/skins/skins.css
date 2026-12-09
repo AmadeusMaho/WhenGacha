@@ -1423,3 +1423,138 @@ html[data-ex-witch] .music-dock.tv-exedra[data-playing] .tv-grille { filter: dro
   transition: transform .75s cubic-bezier(.65, -.3, .3, 1.35), box-shadow .5s; }
 .ex-switch.witch .ex-sw-lens { transform: translateX(calc(100% + 8px)); box-shadow: inset 0 0 0 1.5px #ff4fa3, inset 0 0 0 3px rgba(10, 7, 9, .9), inset 0 0 18px rgba(255, 79, 163, .6); }
 @media (prefers-reduced-motion: reduce) { .ex-sw-lens, .ex-sw-ico { transition: none; } .ex-switch button.on .ex-sw-ico::before { animation: none; } }
+
+/* ===== Azur Lane (9 dic 2026, 2.ª versión el mismo día: dueño "me gusta el escáner, lo demás muy básico"): la CONSOLA DE MANDO del puerto.
+   - El RADAR (lo que gustó) más grande, sobresaliendo por la esquina: bisel de latón graduado, anillos, cruz, la aguja que barre solo mientras
+     suena y tres ecos que se encienden cuando la aguja pasa por encima (con el volumen).
+   - Pestaña "COMMAND RADIO" encima de la placa, con el piloto que pasa de ámbar (en espera) a verde parpadeante (sonando).
+   - Placa de acero marino con remaches, franja de peligro dorada abajo y filo celeste; la pantalla con esquinas doradas de mira (DETRÁS del
+     marco: asoman por fuera, nunca encima del vídeo).
+   - Medidor "SIGNAL" de segmentos bajo el vídeo, que sube y baja con la música (--tv-level).
+   - Los modos, un interruptor de dos posiciones como los "ON / OFF" del muelle (la elegida, dorada); los botones, rombos del puerto.
+   Capas: .tv-deco = radar (::before la aguja, ::after los ecos); ::before del aparato = pestaña; ::after = remaches y franja. --- */
+.music-dock.tv-azurlane { --tv-on: #ffd25a; --tv-icon: #fff; --tv-r: 4px; --tv-font: 'Roboto Condensed', 'Noto Sans', sans-serif;
+  --tv-body: linear-gradient(180deg, #1d3e72, #0d2142 55%, #0a1a35);
+  --tv-body-sh: inset 0 1px 0 rgba(190, 225, 255, .45), inset 0 0 0 1px rgba(111, 180, 255, .55), 0 0 0 1px #050d1d, 0 16px 40px rgba(0, 0, 0, .6);
+  --tv-bezel: #050c19; --tv-bezel-sh: inset 0 0 0 1px rgba(111, 180, 255, .7), 0 0 12px rgba(111, 180, 255, .35); --tv-bezel-r: 2px; --tv-screen-r: 1px;
+  --tv-btn: linear-gradient(135deg, #3a73c8, #2c64b9 55%, #1b4a93); --tv-btn-ink: #fff; --tv-btn-sh: 0 0 0 1px #fff, 0 0 8px rgba(111, 180, 255, .7); --tv-btn-r: 2px;
+  --tv-power: #fff; --tv-power-glow: transparent;
+  --tv-slot: #04101f; --tv-slot-ink: #9fd4ff; --tv-slot-sh: inset 0 0 0 1px rgba(111, 180, 255, .6), inset 0 2px 6px rgba(0, 0, 0, .9); --tv-slot-r: 2px; --tv-slot-ico: '⚓ ';
+  --tv-slot-glow: 0 0 6px rgba(111, 180, 255, .7);
+  grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1fr) 26px 26px 26px;
+  grid-template-areas: ". lcd lcd lcd lcd lcd" "scr scr scr scr scr scr" "gau gau gau nx ej pwr" "k1 k1 k1 k2 k2 k2";
+  row-gap: 8px; column-gap: 4px; padding: 12px 12px 16px; margin-top: 18px; }
+/* Pestaña "COMMAND RADIO" con el piloto. */
+.music-dock.tv-azurlane::before { content: 'COMMAND RADIO'; position: absolute; left: 74px; top: -17px; z-index: 0; padding: 2px 10px 2px 20px; pointer-events: none;
+  font: 800 9px/13px 'Roboto Condensed', sans-serif; letter-spacing: .14em; color: #ffd25a; border-radius: 3px 3px 0 0;
+  background: radial-gradient(circle at 10px 50%, #ffb020 0 3px, rgba(255, 176, 32, .35) 3.5px 5px, transparent 5.5px), linear-gradient(180deg, #1d3e72, #15315d);
+  box-shadow: inset 0 1px 0 rgba(190, 225, 255, .45), inset 1px 0 0 rgba(111, 180, 255, .55), inset -1px 0 0 rgba(111, 180, 255, .55); }
+.music-dock.tv-azurlane[data-playing]::before { background: radial-gradient(circle at 10px 50%, #6dff9c 0 3px, rgba(109, 255, 156, .4) 3.5px 5.5px, transparent 6px), linear-gradient(180deg, #1d3e72, #15315d);
+  animation: al-led 1.2s steps(2, jump-none) infinite; }
+@keyframes al-led { 50% { background: radial-gradient(circle at 10px 50%, #2f8f55 0 3px, transparent 3.5px), linear-gradient(180deg, #1d3e72, #15315d); } }
+/* Remaches en las esquinas y la franja de peligro dorada abajo. */
+.music-dock.tv-azurlane::after { content: ''; position: absolute; inset: 4px 4px 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, #cfe7ff 0 1.4px, #355f9a 1.6px 2.4px, transparent 2.6px) 0 0 / 6px 6px no-repeat,
+    radial-gradient(circle, #cfe7ff 0 1.4px, #355f9a 1.6px 2.4px, transparent 2.6px) 100% 0 / 6px 6px no-repeat,
+    radial-gradient(circle, #cfe7ff 0 1.4px, #355f9a 1.6px 2.4px, transparent 2.6px) 0 calc(100% - 9px) / 6px 6px no-repeat,
+    radial-gradient(circle, #cfe7ff 0 1.4px, #355f9a 1.6px 2.4px, transparent 2.6px) 100% calc(100% - 9px) / 6px 6px no-repeat,
+    repeating-linear-gradient(-45deg, #e8b23a 0 6px, #0a1a35 6px 12px) 0 100% / 100% 5px no-repeat; border-radius: 0 0 3px 3px; }
+/* La pantalla: esquinas doradas de mira detrás del marco (asoman 5 px por fuera). */
+.tv-azurlane .tv-bezel { padding: 3px; position: relative; }
+.tv-azurlane .tv-bezel::before { content: ''; position: absolute; inset: -5px; z-index: -1; pointer-events: none;
+  --b: linear-gradient(#ffd25a, #ffd25a);
+  background: var(--b) 0 0 / 14px 2px, var(--b) 0 0 / 2px 14px, var(--b) 100% 0 / 14px 2px, var(--b) 100% 0 / 2px 14px,
+    var(--b) 0 100% / 14px 2px, var(--b) 0 100% / 2px 14px, var(--b) 100% 100% / 14px 2px, var(--b) 100% 100% / 2px 14px;
+  background-repeat: no-repeat; filter: drop-shadow(0 0 3px rgba(255, 200, 70, .7)); }
+/* El radar: más grande, sobresale por la esquina de arriba a la izquierda. */
+.tv-azurlane .tv-deco { left: -12px; top: -26px; width: 70px; height: 70px; border-radius: 50%; z-index: 2; overflow: hidden;
+  background: repeating-conic-gradient(from 0deg, rgba(150, 255, 190, .55) 0 1.2deg, transparent 1.2deg 15deg) center / 100% 100%,
+    radial-gradient(circle, transparent 0 11px, rgba(120, 255, 170, .3) 11.5px 12.3px, transparent 12.6px 21px, rgba(120, 255, 170, .3) 21.5px 22.3px, transparent 22.6px 29px, #0a2a1e 29.5px),
+    linear-gradient(rgba(120, 255, 170, .28), rgba(120, 255, 170, .28)) 50% 0 / 1px 100% no-repeat, linear-gradient(rgba(120, 255, 170, .28), rgba(120, 255, 170, .28)) 0 50% / 100% 1px no-repeat,
+    radial-gradient(circle, #0e4632, #04170f 72%);
+  box-shadow: 0 0 0 2px #e9c46a, 0 0 0 3px #7a5a1c, 0 0 0 5px #1b4a93, 0 0 0 6px #cfe7ff, 0 0 16px rgba(111, 180, 255, .6), inset 0 0 12px rgba(0, 0, 0, .8); }
+/* La aguja: el borde brillante va DELANTE (a 75°) y la estela detrás, girando en el sentido de las agujas del reloj. */
+.tv-azurlane .tv-deco::before { content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(140, 255, 185, 0) 5deg, rgba(140, 255, 185, .75) 75deg, transparent 75.5deg);
+  animation: al-radar 3s linear infinite paused; }
+/* Tres ecos que se encienden SOLO cuando la aguja los alcanza y se apagan despacio hasta la siguiente vuelta. Cada uno tiene su propia
+   intensidad (--al-p1…3, registradas con @property para que se animen) y su animación con el retraso de su ángulo: el borde de la aguja
+   está en 75° + giro, así que alcanza un eco en el ángulo φ (desde arriba, en sentido horario) en t = ((φ − 75) mod 360) / 360 × 3 s.
+   Ecos: (66 %, 30 %) a 38,7° → t = 2,70 s; (74 %, 72 %) a 132,5° → 0,48 s; (30 %, 64 %) a 235° → 1,33 s. Con retrasos negativos
+   (t − 3 s) el ciclo ya va por su sitio desde el principio. Aguja y ecos se paran y siguen a la vez (animation-play-state), así no se desfasan. */
+.tv-azurlane .tv-deco::after { content: ''; position: absolute; inset: 0; opacity: calc(.45 + var(--tv-level, .6) * .55);
+  background: radial-gradient(circle at 66% 30%, rgb(212 255 226 / var(--al-p1)) 0 2.2px, rgb(125 255 173 / calc(var(--al-p1) * .55)) 2.6px 4.5px, transparent 5px),
+    radial-gradient(circle at 74% 72%, rgb(212 255 226 / var(--al-p2)) 0 1.8px, rgb(125 255 173 / calc(var(--al-p2) * .5)) 2.2px 4px, transparent 4.5px),
+    radial-gradient(circle at 30% 64%, rgb(212 255 226 / var(--al-p3)) 0 1.6px, rgb(125 255 173 / calc(var(--al-p3) * .45)) 2px 3.6px, transparent 4px);
+  animation: al-ping1 3s linear -.3s infinite paused, al-ping2 3s linear -2.52s infinite paused, al-ping3 3s linear -1.67s infinite paused; }
+.music-dock.tv-azurlane:not([data-playing]) .tv-deco::after { visibility: hidden; }
+.music-dock.tv-azurlane[data-playing] .tv-deco::before, .music-dock.tv-azurlane[data-playing] .tv-deco::after { animation-play-state: running; }
+@property --al-p1 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --al-p2 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --al-p3 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes al-ping1 { 0% { --al-p1: 1; } 8% { --al-p1: .85; } 70%, 100% { --al-p1: 0; } }
+@keyframes al-ping2 { 0% { --al-p2: 1; } 8% { --al-p2: .85; } 70%, 100% { --al-p2: 0; } }
+@keyframes al-ping3 { 0% { --al-p3: 1; } 8% { --al-p3: .85; } 70%, 100% { --al-p3: 0; } }
+@keyframes al-radar { to { transform: rotate(360deg); } }
+/* La pantalla del título: "CH" y el número de vídeo no se saben, así que solo el ancla y el título que se desplaza. */
+.tv-azurlane .tv-slot { height: 22px; font-size: .66rem; font-weight: 700; letter-spacing: .03em; text-transform: none; text-shadow: var(--tv-slot-glow);
+  background: repeating-linear-gradient(180deg, rgba(111, 180, 255, .06) 0 1px, transparent 1px 3px), #04101f; }
+/* Botones: rombos azules del puerto; el de apagar, rojo. */
+.tv-azurlane :is(.tv-power, .tv-eject) { width: 22px; height: 22px; margin: 0 2px; justify-self: center; transform: rotate(45deg) scale(.86); font-weight: 800; color: #fff; }
+.tv-azurlane :is(.tv-power, .tv-eject) > * { transform: rotate(-45deg); }
+.tv-azurlane :is(.tv-power, .tv-eject):hover { filter: brightness(1.2); }
+.tv-azurlane .tv-power { background: linear-gradient(135deg, #c83a37, #b52e2b 55%, #8f1f1c); }
+/* Medidor SIGNAL de segmentos (va en la rejilla del aparato, que los demás reproductores compactos ocultan). */
+.music-dock.tv-azurlane .tv-grille { display: block; grid-area: gau; justify-self: stretch; align-self: center; flex: none; min-height: 0; overflow: visible; position: relative; height: 12px; margin: 0 2px; border-radius: 1px;
+  background: repeating-linear-gradient(90deg, rgba(111, 180, 255, .18) 0 7px, transparent 7px 9px) 44px 3px / calc(100% - 46px) 6px no-repeat, #04101f;
+  box-shadow: inset 0 0 0 1px rgba(111, 180, 255, .5); }
+.tv-azurlane .tv-grille::before { content: 'SIGNAL'; position: absolute; left: 5px; top: 0; font: 800 8px/12px 'Roboto Condensed', sans-serif; letter-spacing: .1em; color: #9fd4ff; }
+.tv-azurlane .tv-grille::after { content: ''; position: absolute; left: 44px; top: 3px; height: 6px; width: 0; max-width: calc(100% - 46px);
+  background: repeating-linear-gradient(90deg, #ffd25a 0 7px, transparent 7px 9px); filter: drop-shadow(0 0 3px rgba(255, 200, 70, .8)); transition: width .12s linear; }
+.music-dock.tv-azurlane[data-playing] .tv-grille::after { width: calc((100% - 46px) * (.12 + var(--tv-level, .5) * .88)); }
+/* Modos: interruptor de dos posiciones (riel marino; la elegida, la placa dorada). */
+.tv-azurlane .tv-knob { justify-self: stretch; width: 100%; height: 24px; --tv-knob-size: 0px; border-radius: 0; margin: 0;
+  background: #081a36; box-shadow: inset 0 0 0 1px rgba(111, 180, 255, .55); color: #cfe7ff; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.tv-azurlane .tv-knob:nth-child(1) { border-radius: 12px 0 0 12px; margin-right: -4px; }
+.tv-azurlane .tv-knob:nth-child(2) { border-radius: 0 12px 12px 0; }
+.tv-azurlane .tv-knob::before { display: none; }
+.tv-azurlane .tv-knob span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.tv-azurlane .tv-knob.on { background: linear-gradient(160deg, #ffe58a 0 34%, #ffd45c 34% 62%, #f5ac2a 62%); box-shadow: inset 0 0 0 1px #fff3c4, 0 0 10px rgba(255, 200, 70, .55); z-index: 2; }
+.tv-azurlane .tv-knob.on :is(svg, span) { color: #2b1800; }
+.tv-azurlane .tv-knob:not(.on):hover { background: #10284f; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .tv-azurlane .tv-deco::before, .music-dock.tv-azurlane[data-playing]::before { animation: none; } .tv-azurlane .tv-deco::after { animation: none; --al-p1: .8; --al-p2: .6; --al-p3: .5; } }
+
+/* ===== Azur Lane: la secretaria del puerto (AlSecretary.tsx; solo con la skin azurlane puesta o en vista previa) =====
+   En pantallas ≥ 1600 px, de cuerpo entero en el margen izquierdo (la web mide 1280 como máximo, así no tapa nada); más estrechas, solo el
+   retrato redondo abajo a la izquierda con el bocadillo; en móvil, nada. El bocadillo es el de los diálogos del juego (marino con filo celeste
+   y el nombre en una pestaña dorada). */
+.al-sec { position: fixed; left: 0; bottom: 0; z-index: 880; pointer-events: none; font-family: 'Noto Sans', 'Segoe UI', sans-serif; }
+.al-sec-fig { display: none; }
+.al-sec-bar { position: fixed; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+.al-sec-chip { width: 54px; height: 54px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: #0b1b38 50% 8% / 210% auto no-repeat;
+  box-shadow: 0 0 0 2px #cfe7ff, 0 0 0 4px #1b4a93, 0 0 14px rgba(111, 180, 255, .6); transition: transform .15s; }
+.al-sec-chip:hover { transform: scale(1.06); }
+.al-sec-btn { width: 24px; height: 24px; border: 0; padding: 0; cursor: pointer; color: #fff; font: 800 13px/1 'Roboto Condensed', sans-serif; transform: rotate(45deg) scale(.82);
+  background: linear-gradient(135deg, #3a73c8, #2c64b9 55%, #1b4a93); box-shadow: 0 0 0 1px #fff, 0 0 8px rgba(111, 180, 255, .7); }
+.al-sec-btn:hover { filter: brightness(1.2); }
+.al-sec-say { position: fixed; left: 14px; bottom: 82px; max-width: 250px; margin: 0; padding: 14px 14px 10px; box-sizing: border-box; pointer-events: auto;
+  color: #f2f7ff; font-size: .82rem; line-height: 1.35; background: rgba(9, 22, 46, .95); border: 1px solid rgba(111, 180, 255, .6); border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(190, 225, 255, .35), 0 8px 20px rgba(0, 0, 0, .55); opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .25s, transform .25s, visibility .25s; }
+.al-sec-say b { position: absolute; left: 10px; top: -10px; padding: 1px 8px; font: 800 .7rem/1.4 'Roboto Condensed', sans-serif; letter-spacing: .05em; text-transform: uppercase;
+  color: #2b1800; background: #ffcf4d; border-radius: 2px; }
+.al-sec.talk .al-sec-say { opacity: 1; visibility: visible; transform: none; }
+.al-sec-say::after { content: ''; position: absolute; left: 22px; bottom: -7px; width: 12px; height: 12px; transform: rotate(45deg); background: rgba(9, 22, 46, .95);
+  border-right: 1px solid rgba(111, 180, 255, .6); border-bottom: 1px solid rgba(111, 180, 255, .6); }
+.al-sec.off .al-sec-chip { filter: grayscale(.6) brightness(.8); }
+@media (min-width: 1600px) {
+  .al-sec:not(.off) .al-sec-fig { display: block; position: fixed; left: 0; bottom: 0; width: calc((100vw - 1280px) / 2); height: min(82vh, 820px);
+    object-fit: contain; object-position: 50% 100%; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 0 18px rgba(80, 150, 255, .35));
+    animation: al-sec-in .6s cubic-bezier(.2, .8, .2, 1) both, al-sec-idle 6s ease-in-out .6s infinite; transform-origin: 50% 100%; }
+  .al-sec:not(.off) .al-sec-say { left: 24px; bottom: min(58vh, 560px); max-width: calc((100vw - 1280px) / 2 - 40px); }
+  .al-sec:not(.off) .al-sec-chip { display: none; }
+  .al-sec:not(.off) .al-sec-bar { left: auto; right: calc(100vw - (100vw - 1280px) / 2 + 12px); bottom: 14px; }
+}
+@keyframes al-sec-in { from { opacity: 0; transform: translateX(-30px); } }
+@keyframes al-sec-idle { 50% { transform: translateY(-4px); } }
+@media (max-width: 700px) { .al-sec { display: none; } }
+@media (prefers-reduced-motion: reduce) { .al-sec-fig { animation: none !important; } .al-sec-say { transition: none; } }

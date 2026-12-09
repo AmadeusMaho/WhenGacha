@@ -30,6 +30,24 @@ type Source = { lists: [string, number][]; ids?: string[] }
  *  es toda la saga Fate). Con `game`, `top` se llama "Todo Fate" (`topName`) y el selector muestra tres opciones. */
 type Music = { top: string[]; all: Source; first?: string; firstStart?: number; game?: string[]; topName?: Record<Lang, [short: string, long: string]> }
 const MUSIC: Record<string, Music> = {
+  azurlane: {
+    // Populares (9 dic 2026, vistas de YouTube; todas con oEmbed 200): canciones y MV oficiales del juego, de más a menos vistas. Weigh Anchor! (Raon Lee,
+    // 4,1 M), Eleventh-hour (EGOIST, 4.º aniversario CN, 3,6 M), What You're Made Of (Lindsey Stirling ft. Kiesza, 2.º aniversario, 3,5 M), 艦上 LOYALTY
+    // (Universe in Unison, 1,7 M), HOP HOP (Laffey II, 1,6 M), Phantom 9 (Enterprise, 1,4 M), Bismarck's Last Stand (Scherzo of Iron and Blood, 1,3 M),
+    // San Diego Super Stage (1,6 M), Ain't Backing Down (LIZ, 5.º aniversario, 1,2 M), Suite Azur Lane (Tokyo Active NEETs, 1,2 M), Under the Party
+    // Lights (AmaLee, 6.º aniversario), Wishness, Feelin' It All (Annie Sollange, 4.º aniversario), Crimson Echoes (jefe), Crosswave: Dawn of Freedom.
+    top: ['U7eVqrUaRgw', 'DR5FSueiJxI', '-OVO8ZJ-IpI', 'SpAUqSNR8Tk', '2PEuHAvTDbY', '0majDKJPay4', 'obnmqIb-eVg', 'uYQlQ0fB65M', 'Mqmrzbq9-uc', 'G_K8tQHj2XE',
+      'sW02T8Pwq5s', 'Y6mJ-ipmOes', 'rjGnIeSpAOM', '7_iQR8OaL28', '8Y5I3BZm-_Q'],
+    // Toda la banda sonora (9 dic 2026): no hay álbumes "- Topic" del juego; recopilaciones de jugadores (todas con oEmbed 200).
+    all: { lists: [
+      ['PLZUg8uU82oKucoiJj-9ZSQ_cYk60FKRx1', 549], // Azur Lane Soundtrack (cuenta como 200)
+      ['PLMKVq5rLBoRhAbqdHqvhelzpyXh9HWzVS', 207], // Azur Lane OST by HMS Enjoyer (cuenta como 200)
+      ['PL3A4q5pUR8uTTacG0WTUCrYyE-bVPjkkB', 192], // AzurLane OST
+      ['PLg4oVyyLbW53DKketv9cYH0pyyxEhqxJK', 64], // 碧藍航線 ost
+      ['PLf0wYm2JsvEZtgIZ73KUp-QeEmBLP1z-7', 35], // Azur Lane: Crosswave OST
+      ['PLhg1XmRh2tIKXMe9P5-OfoPYtGZwwlmFR', 25], // Azur Lane The Animation OST 2
+    ] },
+  },
   genshin: {
     // Populares (15 nov 2026, vistas de YouTube con yt-dlp): solo canciones sueltas (fuera álbumes y conciertos de una hora, tráilers y cortos).
     // La vaguelette (16.5 M), Nod-Krai Main Theme Live Performance (16 M), Flares of the Blazing Sun (10.1 M), Rex Incognito (7.3 M), Polumnia Omnia
@@ -577,7 +595,7 @@ function shuffled<T>(a: T[]): T[] {
  *  pantalla de un LIVE (el MV arriba, la pista de notas en perspectiva con las notas del juego cayendo y el COMBO que sube mientras suena), Magia
  *  Exedra un relicario en arco de capilla con la Soul Gem en volumen (GemSpin) que se enturbia en pausa (en modo bruja, el ojo con la Grief Seed).
  *  Las que no estén aquí usan la ventanita sencilla. */
-const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield', 'reverse1999', 'pjsk', 'exedra'])
+const MINI = new Set(['hsr', 'genshin', 'nikke', 'wuwa', 'arknights', 'uma', 'bluearchive', 'pgr', 'fgo', 'persona5x', 'endfield', 'reverse1999', 'pjsk', 'exedra', 'azurlane'])
 
 /** Texto de la cinta de runas del reproductor de Magia Exedra en modo bruja (con la fuente de runas se ve en runas). */
 const EX_RUNES = 'PUELLA MAGI · DIE HEXE · WALPURGISNACHT · '

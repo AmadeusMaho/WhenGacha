@@ -8,6 +8,7 @@ import { EXEDRA_WITCH, SKINS, applySkin, endPreview, preloadSkinCss, setSkin, st
 import SupportDialog from './SupportDialog'
 import SkinMusic from './SkinMusic'
 import GemSpin from './GemSpin'
+import AlSecretary from './AlSecretary'
 import './skins.css'
 import { setTiltEnabled, subscribeTilt, tiltEnabled } from './akTilt'
 import './nikkeShots'
@@ -219,6 +220,8 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
         cambiar el modo (SkinMusic, `first`), sin recargarse. */}
     {tryDef && <SkinMusic key={`try:${tryDef.id}`} skin={tryDef.id} name={tryDef.short ?? tryDef.name} lang={lang} preview
       first={tryDef.id === 'exedra' ? EX_TRY[ex][0] : undefined} start={tryDef.id === 'exedra' ? EX_TRY[ex][1] || undefined : undefined} />}
+    {/* Azur Lane: la secretaria del puerto en el margen izquierdo (AlSecretary.tsx), con la skin puesta o en vista previa. */}
+    {active === 'azurlane' && <AlSecretary lang={lang} />}
     <div className="skin" ref={box}>
       {/* Dorado como la insignia Premium (15 nov 2026): que el botón de las skins se vea entre los de la cabecera en todas las skins. */}
       <button className="btn sm lang-btn skin-btn" onClick={toggle} aria-haspopup="menu" aria-expanded={open} title={s.title} aria-label={s.title}>

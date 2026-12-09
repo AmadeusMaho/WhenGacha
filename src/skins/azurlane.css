@@ -1,0 +1,384 @@
+/* ===== Skin "Azur Lane" (9 dic 2026) =====
+   La interfaz clásica del puerto: azul marino profundo, placas de cristal azul acero con filo celeste y brillo diagonal (los btn_big del juego),
+   el dorado de "BATTLE · ANCHOR AWEIGH" para lo destacado y rombos como marcas (los botones redondos del puerto son rombos azules).
+   Colores: marino #0a1730; adorno celeste #6fb4ff; texto celeste sobre marino #9fd4ff (10:1); dorado #ffd25a (texto sobre marino, 11:1);
+   botón azul #2a62b8 → #1b4a93 con texto blanco (≥ 5.6:1); botón dorado #ffd45c → #f2a51e con texto #2b1800 (≥ 9:1).
+   public/skins/azurlane/ (cliente EN de Azur Lane, © Manjuu / Yongshi / Yostar; descargado del CDN oficial con azlassets 5.4.0,
+   github.com/nobbyfix/AzurLane-AssetDownloader, y los sprites sacados de sus atlas con UnityPy; ver README):
+   - btn-blue / btn-yellow / btn-red / btn-grey.webp = ui/commonui_atlas btn_big_* (placas del juego; los botones se dibujan con degradados
+     que las imitan, porque el azul de la placa con texto blanco no llegaba a 4.5:1; las placas quedan para adornos).
+   - arrow.webp (» dorado), star.webp, tip.webp (rombo rojo "!"), close.webp (aspa roja) = ui/commonui_atlas.
+   - ribbon-ltd.webp = ui/mainui_atlas btn_limit (cinta dorada "LTD."); battle.webp = mainui combat_btn_1920 ("BATTLE · ANCHOR AWEIGH").
+   - ur.webp / ssr.webp = shiprarity 6s y 15s (las letras de rareza UR y SR).
+   - still-*.webp = pantallas de inicio de sesión (loadingbg/login, login_qiye = Enterprise, login_2508147thus = 7.º aniversario, login_20250401us,
+     login_260924) y bg_7, a 1920 px: fondos de las pestañas mientras FONDOS.azurlane esté vacío.
+   Fuentes: Roboto Condensed (rótulos) y Noto Sans (texto), de Google Fonts (OFL). El cliente trae BankGthd (Bank Gothic, de pago): no se usa.
+   Solo aplica con <html data-skin="azurlane">. */
+
+html[data-skin="azurlane"] {
+  --al-navy: #0a1730;
+  --al-navy2: #10244a;
+  --al-panel: rgba(11, 26, 54, .9);
+  --al-panel2: rgba(15, 34, 70, .94);
+  --al-rim: #6fb4ff;      /* filo celeste (adorno) */
+  --al-rim2: rgba(111, 180, 255, .45);
+  --al-sky: #9fd4ff;      /* texto celeste sobre marino */
+  --al-gold: #ffd25a;     /* texto dorado sobre marino */
+  --al-gold-b: linear-gradient(180deg, #ffd45c, #f2a51e);
+  --al-blue-b: linear-gradient(180deg, #2f6cc6, #1b4a93);
+  /* Placas con el brillo diagonal de los btn_big del juego, en UNA capa con cortes duros (con el brillo como capa aparte, el texto quedaba
+     sobre un tono más claro y no llegaba a 4.5:1). Tono más claro del azul #3a73c8 con texto blanco = 4.7:1. */
+  --al-blue-g: linear-gradient(160deg, #3a73c8 0 34%, #2c64b9 34% 62%, #1f529f 62%);
+  --al-blue-g2: linear-gradient(160deg, #3f7bd2 0 34%, #3069c0 34% 62%, #2358a8 62%);
+  --al-gold-g: linear-gradient(160deg, #ffe58a 0 34%, #ffd45c 34% 62%, #f5ac2a 62%);
+  --al-red-g: linear-gradient(160deg, #c83a37 0 34%, #b52e2b 34% 62%, #9c2421 62%);
+  --al-bar-g: linear-gradient(160deg, #1f3c69 0 34%, #17345f 34% 62%, #0e2347 62%);
+  --al-head: 'Roboto Condensed', 'Noto Sans', 'Arial Narrow', sans-serif;
+  --bg: #071226;
+  --panel: var(--al-panel);
+  --panel2: var(--al-panel2);
+  --line: rgba(111, 180, 255, .22);
+  --text: #f2f7ff;
+  --muted: #c3d3ea;
+  --acc: var(--al-sky);
+  --acc2: var(--al-gold);
+  color-scheme: dark;
+}
+html[data-skin="azurlane"] body { background: var(--bg); font-family: 'Noto Sans', 'Segoe UI', system-ui, sans-serif; }
+html[data-skin="azurlane"] :is(h1, h2, h3, h4, b, strong) { font-weight: 700; }
+html[data-skin="azurlane"] :is(h2, .sec-title, .stats b, .plan-total b, .modal-title h2, .month b) { font-family: var(--al-head); font-weight: 800; letter-spacing: .02em; }
+html[data-skin="azurlane"] ::selection { background: #2a62b8; color: #fff; }
+html[data-skin="azurlane"] * { scrollbar-color: #3d78c9 #081428; }
+
+/* ===== Fondo: el mar de noche del puerto (degradado marino, la retícula del mapa de operaciones y un brillo de agua abajo) ===== */
+html[data-skin="azurlane"] .aurora { background: linear-gradient(180deg, #0b1e40, #06101f 70%); }
+html[data-skin="azurlane"] .aurora::after { display: block; content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 40% at 50% 105%, rgba(80, 160, 255, .28), transparent 70%),
+    linear-gradient(rgba(111, 180, 255, .07) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(111, 180, 255, .07) 1px, transparent 1px) 0 0 / 48px 48px; }
+html[data-skin="azurlane"] .skin-live { filter: brightness(.5) saturate(1.05); }
+/* Sobre el fondo de la pestaña: un velo marino desde abajo y la retícula del mapa, bajo el contenido. */
+html[data-skin="azurlane"] body:has(> .skin-live)::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 16, 34, .25), rgba(6, 16, 34, .75)),
+    linear-gradient(rgba(111, 180, 255, .05) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, rgba(111, 180, 255, .05) 1px, transparent 1px) 0 0 / 48px 48px; }
+html[data-skin="azurlane"] main { position: relative; }
+
+/* ===== Cabecera: la barra superior del puerto (marino con filo celeste y la línea dorada). El nombre en Roboto Condensed con un ancla. =====
+   En móvil (≤ 700 px) no se tocan tamaños ni rellenos de la marca, la insignia ni los botones (sobrio.css los ajusta para la fila de 94 px). */
+html[data-skin="azurlane"] .app > header { background: linear-gradient(180deg, rgba(16, 38, 78, .97), rgba(8, 22, 46, .97)); border-bottom: 1px solid var(--al-rim2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+html[data-skin="azurlane"] .app > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--al-gold) 20%, var(--al-gold) 40%, transparent 60%); }
+html[data-skin="azurlane"] .brand h1 { position: relative; font-family: var(--al-head); font-weight: 800; color: #fff; letter-spacing: .02em;
+  text-shadow: 0 0 8px rgba(111, 180, 255, .6); }
+html[data-skin="azurlane"] .brand h1::after { content: "⚓"; position: absolute; right: -.95em; top: -.35em; font-size: .62em; color: var(--al-gold); text-shadow: 0 0 6px rgba(255, 210, 90, .6); pointer-events: none; }
+html[data-skin="azurlane"] .brand .logo { box-shadow: 0 0 0 2px var(--al-rim), 0 0 10px rgba(111, 180, 255, .55); }
+/* Insignia Premium: placa dorada como la de "BATTLE" (texto oscuro), con el filo blanco. Solo color. */
+html[data-skin="azurlane"] .premium-badge { border-radius: 2px; background: var(--al-gold-b); color: #2b1800; border: 1px solid #fff3c4; text-shadow: none;
+  font-family: var(--al-head); font-weight: 800; box-shadow: 0 0 8px rgba(255, 200, 70, .55); }
+html[data-skin="azurlane"] .premium-badge::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); }
+
+/* Pestañas: placas azul acero del menú del puerto (DOCK, DEPOT…), con brillo diagonal y filo celeste; la elegida, dorada como "SHOP" con el » del juego. */
+html[data-skin="azurlane"] header nav { gap: 6px; padding: 0 4px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
+html[data-skin="azurlane"] header nav .nav-ind { display: none; }
+html[data-skin="azurlane"] header nav button { position: relative; border: 0 !important; border-radius: 2px !important; color: #fff !important;
+  background: var(--al-blue-g) !important; box-shadow: inset 0 0 0 1px rgba(170, 215, 255, .75), 0 2px 6px rgba(0, 0, 0, .45) !important;
+  padding: 7px 16px !important; font-family: var(--al-head); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); transition: filter .15s, transform .15s; }
+html[data-skin="azurlane"] header nav button:not(.on):hover { filter: brightness(1.15); transform: translateY(-1px); }
+html[data-skin="azurlane"] header nav button.on { background: var(--al-gold-g) !important; color: #2b1800 !important; text-shadow: none;
+  box-shadow: inset 0 0 0 1px #fff3c4, 0 0 12px rgba(255, 200, 70, .55) !important; padding-left: 30px !important; }
+html[data-skin="azurlane"] header nav button.on::before { content: ""; position: absolute; left: 8px; top: 50%; width: 16px; height: 15px; transform: translateY(-50%);
+  background: url(/skins/azurlane/arrow.webp) center / contain no-repeat; filter: brightness(.35) sepia(1) saturate(3) hue-rotate(-10deg); }
+html[data-skin="azurlane"] header nav button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 700px) {
+  html[data-skin="azurlane"] header nav { gap: 4px; padding: 2px 4px; }
+  html[data-skin="azurlane"] header nav button { padding: 6px 7px !important; font-size: .8rem; letter-spacing: .01em; }
+  html[data-skin="azurlane"] header nav button.on { padding-left: 20px !important; }
+  html[data-skin="azurlane"] header nav button.on::before { left: 5px; width: 11px; height: 11px; } }
+
+/* ===== Botones: placas de cristal azul acero con brillo diagonal (btn_big_blue); el principal, dorado (btn_big_yellow) ===== */
+html[data-skin="azurlane"] .btn { border-radius: 2px; border: 1px solid rgba(170, 215, 255, .7); background: var(--al-blue-g); color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4); text-shadow: 0 1px 2px rgba(0, 0, 0, .5); transition: filter .14s, transform .14s; }
+html[data-skin="azurlane"] .btn::after { display: none; }
+html[data-skin="azurlane"] .btn:hover:not(:disabled) { background: var(--al-blue-g2) !important; border-color: #cfe7ff; color: #fff; transform: translateY(-1px); }
+html[data-skin="azurlane"] .btn:active:not(:disabled) { transform: translateY(1px); filter: brightness(.92); }
+html[data-skin="azurlane"] :is(.btn.primary, .site-foot a.btn.donate), html[data-skin="azurlane"] :is(.btn.primary, .site-foot a.btn.donate):hover:not(:disabled) {
+  background: var(--al-gold-g) !important; color: #2b1800; border-color: #fff3c4; text-shadow: none; font-weight: 800; box-shadow: 0 0 10px rgba(255, 200, 70, .45); }
+html[data-skin="azurlane"] :is(.btn.primary, .site-foot a.btn.donate) .spark { color: #7a3d00; }
+html[data-skin="azurlane"] .btn:disabled { opacity: 1; background: linear-gradient(180deg, #4b5566, #364050); border-color: #7a8699; color: #e2e7ef; text-shadow: none; }
+html[data-skin="azurlane"] .btn.mark .spark { color: var(--al-gold); }
+html[data-skin="azurlane"] .btn :is(.goto-t, .goto-btn *) { color: #fff; }
+html[data-skin="azurlane"] :is(.btn, .chip, .ichip, .seg button, .bar, .pick):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html[data-skin="azurlane"] header .btn.on { background: var(--al-gold-g) !important; color: #2b1800; text-shadow: none; }
+html[data-skin="azurlane"] :is(select, input:not([type="checkbox"]):not([type="range"])) { border-radius: 2px; border: 1px solid var(--al-rim2); background: #081a36; color: #fff; }
+html[data-skin="azurlane"] :is(input, select):focus { border-color: var(--al-rim); box-shadow: 0 0 0 2px rgba(111, 180, 255, .35); outline: none; }
+html[data-skin="azurlane"] :is(input, textarea)::placeholder { color: #a9bcd8; opacity: 1; }
+html[data-skin="azurlane"] :is(input[type="checkbox"], input[type="range"]) { accent-color: #4f97ee; }
+
+/* ===== Chips y filtros: placas marinas con filo celeste; la elegida, celeste claro con texto marino ===== */
+html[data-skin="azurlane"] :is(.chip, .ichip, .seg, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip, .pick-search) {
+  border-radius: 2px; border: 1px solid var(--al-rim2); background: rgba(9, 24, 50, .92); color: #eef5ff; box-shadow: none; }
+html[data-skin="azurlane"] :is(.chip, .ichip, .soon-toggle, .fopt, .up-chip, .codes-chip, .jump-chip):hover { border-color: var(--al-rim); background: #14305e !important; }
+html[data-skin="azurlane"] .seg { padding: 2px; gap: 3px; }
+html[data-skin="azurlane"] .seg button { border-radius: 2px; color: #dbe7f7; }
+html[data-skin="azurlane"] :is(.chip.on, .seg button.on, .ichip.on:not(.banner):not(.event):not(.challenge), .fopt.on),
+html[data-skin="azurlane"] :is(.chip.on, .seg button.on):hover { background: linear-gradient(180deg, #d9eeff, #a9d4ff) !important; color: #0a1f44; border-color: #fff;
+  box-shadow: 0 0 8px rgba(111, 180, 255, .5); }
+html[data-skin="azurlane"] .codes-chip :is(.cc-txt, .cc-chev) { color: #eef5ff !important; }
+
+/* ===== Etiquetas ===== */
+html[data-skin="azurlane"] .tag { border-radius: 2px; border: 1px solid var(--al-rim2); background: #0a1d3d; color: #eef5ff; font-weight: 700; }
+html[data-skin="azurlane"] .tag.great { color: var(--al-gold); border-color: rgba(255, 210, 90, .6); }
+html[data-skin="azurlane"] .tag.good { color: #8ff0b4; }
+html[data-skin="azurlane"] .tag.mid { color: var(--al-gold); }
+html[data-skin="azurlane"] .tag.bad { color: #ff9a9a; }
+html[data-skin="azurlane"] .pill.hot { border-radius: 2px; background: var(--al-red-g); color: #fff; }
+html[data-skin="azurlane"] .pill.new { border-radius: 2px; background: var(--al-gold-b); color: #2b1800; }
+html[data-skin="azurlane"] .today-flag { border-radius: 2px; background: var(--al-gold-b); color: #2b1800; font-family: var(--al-head); font-weight: 800; letter-spacing: .04em;
+  box-shadow: 0 0 10px rgba(255, 200, 70, .6); }
+html[data-skin="azurlane"] .today-flag::after { border-top-color: #f2a51e; }
+html[data-skin="azurlane"] .soon-card em { border-radius: 2px; background: #0a1d3d; color: var(--al-gold); }
+html[data-skin="azurlane"] .soon-card.urgent em { background: var(--al-red-g); color: #fff; }
+
+/* ===== Títulos: Roboto Condensed en mayúsculas con el rombo azul delante y una línea celeste que se desvanece ===== */
+html[data-skin="azurlane"] h3 { color: #fff; font-family: var(--al-head); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+html[data-skin="azurlane"] h3::before { content: ""; flex: none; width: 13px; height: 13px; transform: rotate(45deg); margin: 0 3px;
+  background: linear-gradient(135deg, #bfe2ff, #3f86e0); box-shadow: 0 0 0 1px #fff, 0 0 8px rgba(111, 180, 255, .8); }
+html[data-skin="azurlane"] h3:not(:has(> button, > .btn, > a))::after { content: ""; flex: 1 1 0; min-width: 0; height: 1px; margin-left: 8px;
+  background: linear-gradient(90deg, var(--al-rim), rgba(111, 180, 255, .15) 70%, transparent); }
+html[data-skin="azurlane"] h3 small { color: var(--muted); font-family: 'Noto Sans', sans-serif; text-transform: none; letter-spacing: 0; font-weight: 500; }
+html[data-skin="azurlane"] h3:has(> .sec-ico)::before { display: none; }
+html[data-skin="azurlane"] h3 > .sec-ico { color: var(--al-sky); }
+html[data-skin="azurlane"] :is(.bcard, .ecard, .soon-card, .up-card) h3 { font-family: 'Noto Sans', sans-serif; font-weight: 700; text-transform: none; letter-spacing: 0; }
+html[data-skin="azurlane"] :is(.bcard, .ecard, .soon-card, .up-card) h3::before, html[data-skin="azurlane"] :is(.bcard, .ecard, .soon-card, .up-card) h3::after { display: none; }
+
+/* ===== Paneles: cristal marino con filo celeste fino, la esquina inferior derecha cortada (como las ventanas del juego) y un brillo arriba ===== */
+html[data-skin="azurlane"] :is(.tl, .gcard, .psec, .gsec, .up-card, .soon-card, .current, .next-patch, .modal, .support-dialog, .skin-panel, .lang-menu, .sheet, .consent, .ecard, .bcard) {
+  border-radius: 3px; border: 1px solid var(--al-rim2); background-color: var(--al-panel);
+  box-shadow: inset 0 1px 0 rgba(190, 225, 255, .35), 0 6px 18px rgba(0, 0, 0, .45); }
+html[data-skin="azurlane"] :is(.psec, .gsec, .current, .next-patch, .gcard, .up-card) { position: relative; }
+html[data-skin="azurlane"] :is(.gcard-body, .ecard-body, .modal-body, .grid.even .codes[open] > ul) { background: #0b1b38; }
+html[data-skin="azurlane"] :is(.gcard-hero, .ecard-img) { background-color: #0d2347; }
+html[data-skin="azurlane"] :is(.gcard-hero .fade, .ecard-img .fade) { background: linear-gradient(transparent 20%, rgba(11, 27, 56, .97)); }
+html[data-skin="azurlane"] .ecard.bnr .fade { background: linear-gradient(transparent 70%, rgba(11, 27, 56, .97)); }
+html[data-skin="azurlane"] :is(.modal-hero-fade, .modal-hero.bnr .modal-hero-fade, .modal-hero.wide-art .modal-hero-fade) { background: linear-gradient(transparent 35%, rgba(11, 27, 56, .98)); }
+html[data-skin="azurlane"] :is(.gcard, .ecard, .bcard, .up-card, .soon-card) { transition: transform .16s, box-shadow .16s, border-color .16s; }
+html[data-skin="azurlane"] :is(.gcard, .ecard, .bcard, .up-card, .soon-card):hover { transform: translateY(-2px); border-color: var(--al-rim);
+  box-shadow: inset 0 1px 0 rgba(190, 225, 255, .45), 0 0 0 1px rgba(111, 180, 255, .4), 0 10px 22px rgba(0, 0, 0, .5); }
+html[data-skin="azurlane"] .soon-card.urgent { box-shadow: inset 3px 0 0 #e0524f, 0 6px 18px rgba(0, 0, 0, .45); }
+html[data-skin="azurlane"] .gsec-head { background: linear-gradient(90deg, #163a74, #0d2447 70%); border-radius: 2px; box-shadow: inset 4px 0 0 var(--al-gold), inset 0 -1px 0 var(--al-rim2); }
+html[data-skin="azurlane"] .gsec-head h2 { text-transform: uppercase; }
+html[data-skin="azurlane"] .gsec-head .fold { border-radius: 2px; }
+html[data-skin="azurlane"] :is(.lang-menu, .skin-panel) { background-color: #0b1b38; }
+html[data-skin="azurlane"] :is(.lang-menu, .skin-panel) button { border-radius: 2px; }
+html[data-skin="azurlane"] :is(.lang-menu, .skin-panel) button.on { background: linear-gradient(90deg, #2a62b8, #17407f); color: #fff; box-shadow: inset 3px 0 0 var(--al-gold); }
+html[data-skin="azurlane"] :is(.lang-menu, .skin-panel) button.on :is(i, span, small) { color: #fff; }
+html[data-skin="azurlane"] :is(.lang-menu, .skin-panel) button:not(.on):hover { background: #163262; color: #fff; }
+html[data-skin="azurlane"] :is(.lang-menu, .skin-panel) button:not(.on):hover :is(i, span, small) { color: #fff; }
+html[data-skin="azurlane"] .skin-panel :is(.skin-try, .skin-lock) { color: var(--al-gold); border-color: rgba(255, 210, 90, .55); opacity: 1; }
+html[data-skin="azurlane"] .skin-panel .skin-title { color: #fff !important; font-family: var(--al-head); font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+  box-shadow: inset 0 -2px 0 var(--al-gold); }
+html[data-skin="azurlane"] :is(.support-dialog, .skin-panel, .consent, .modal-body, .psec, .gsec, .current, .next-patch, .gcard-body) :is(a:not(.btn), .linkbtn, .link-btn) { color: var(--al-sky) !important; }
+
+/* Filas de listas: placas marinas con el canto celeste; al pasar el ratón, el canto dorado. */
+html[data-skin="azurlane"] :is(.list li, .hist li) { margin: 0 0 4px; padding: 7px 10px; border-radius: 2px; background: rgba(14, 34, 70, .85); border: 0; box-shadow: inset 3px 0 0 var(--al-rim); }
+html[data-skin="azurlane"] :is(.list li, .hist li):hover { background: rgba(22, 50, 98, .9); box-shadow: inset 3px 0 0 var(--al-gold); }
+html[data-skin="azurlane"] .progress { border-radius: 1px; background: #081428; box-shadow: inset 0 0 0 1px var(--al-rim2); }
+html[data-skin="azurlane"] .progress i { border-radius: 1px; background: linear-gradient(90deg, #3f86e0, #9fd4ff) !important; box-shadow: 0 0 6px rgba(111, 180, 255, .7) !important; }
+html[data-skin="azurlane"] .stats > div { border-radius: 2px; background: rgba(14, 34, 70, .85); border: 1px solid var(--al-rim2); }
+html[data-skin="azurlane"] .stats b { color: #fff; }
+html[data-skin="azurlane"] .gsec-head .stats b { color: var(--al-gold); }
+html[data-skin="azurlane"] :is(.ev-loc, .gcard-head p) { color: var(--al-gold); }
+
+/* ===== Línea de tiempo: el mapa de operaciones (marino con retícula); barras de cristal con el canto del tipo (banner dorado, evento celeste, desafío rojo) ===== */
+html[data-skin="azurlane"] [style*="--c:"] { --c: #6fb4ff !important; --c2: #0d2246 !important; }
+html[data-skin="azurlane"] .tl.tl { background: rgba(7, 18, 38, .74); backdrop-filter: blur(2px); }
+html[data-skin="azurlane"] :is(.tl-corner, .tl-label, .tl-axis) { background: #0b1b38; }
+html[data-skin="azurlane"] .tl-axis { box-shadow: inset 0 -1px 0 var(--al-rim); }
+html[data-skin="azurlane"] .tl-lane { border-color: rgba(111, 180, 255, .1); }
+html[data-skin="azurlane"] .grid-line { background: rgba(111, 180, 255, .08); }
+html[data-skin="azurlane"] .grid-line.month-line { background: linear-gradient(180deg, var(--al-gold), rgba(111, 180, 255, .14) 50px); }
+html[data-skin="azurlane"] .tick { color: var(--muted); font-family: var(--al-head); }
+html[data-skin="azurlane"] .month b { color: #fff; text-transform: uppercase; }
+html[data-skin="azurlane"] .month { border-left: 2px solid var(--al-gold); }
+/* Esquina: la placa "BATTLE · ANCHOR AWEIGH" del puerto. */
+html[data-skin="azurlane"] .tl-corner { overflow: hidden; }
+html[data-skin="azurlane"] .tl-corner::before { content: ""; position: absolute; inset: 6px 10px; pointer-events: none; opacity: .9;
+  background: url(/skins/azurlane/battle.webp) center / contain no-repeat; }
+html[data-skin="azurlane"] .tl-label { box-shadow: inset 3px 0 0 var(--al-rim), inset -1px 0 0 var(--al-rim2); }
+html[data-skin="azurlane"] .tl-label-in strong { font-family: var(--al-head); font-weight: 800; letter-spacing: .02em; color: #fff; }
+html[data-skin="azurlane"] .tl-label-in small { color: var(--muted); }
+html[data-skin="azurlane"] .tl-label .avatar { border-radius: 3px; box-shadow: 0 0 0 1px #cfe7ff, 0 0 6px rgba(111, 180, 255, .6); }
+html[data-skin="azurlane"] .tl-label .fold { border-radius: 2px; background: #0a1d3d; border: 1px solid var(--al-rim2); }
+html[data-skin="azurlane"] .tl-label .fold:hover { background: #2a62b8; color: #fff; }
+html[data-skin="azurlane"] .bar { border-radius: 2px; border: 1px solid rgba(111, 180, 255, .45); background: var(--al-bar-g) !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%); }
+html[data-skin="azurlane"] .bar-clip { border-radius: 2px; }
+html[data-skin="azurlane"] .bar.banner { border-left: 4px solid var(--al-gold); }
+html[data-skin="azurlane"] .bar.event { border-left: 4px solid var(--al-rim); }
+html[data-skin="azurlane"] .bar.challenge { border-left: 4px solid #ff6b67; }
+html[data-skin="azurlane"] .bar:hover { border-color: #cfe7ff; filter: brightness(1.15); }
+html[data-skin="azurlane"] .bar.live { box-shadow: inset 0 0 0 1px rgba(255, 210, 90, .6), 0 0 8px rgba(111, 180, 255, .45); }
+html[data-skin="azurlane"] .bar-prog { background: linear-gradient(90deg, rgba(63, 134, 224, .75), rgba(159, 212, 255, .55)); opacity: .9; }
+html[data-skin="azurlane"] .bar.past { opacity: 1; filter: grayscale(.85) brightness(.62); }
+html[data-skin="azurlane"] .bar .bar-txt .when.upcoming { color: #dbe7f7 !important; }
+html[data-skin="azurlane"] .bar.live .bar-txt { position: relative; z-index: 2; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+html[data-skin="azurlane"] .now-line { background: var(--al-gold) !important; box-shadow: 0 0 0 1px #fff3c4, 0 0 10px rgba(255, 200, 70, .9); }
+html[data-skin="azurlane"] .sec-band { border-top: 0; background: linear-gradient(90deg, var(--al-rim), transparent 70%) 0 0 / 100% 1px no-repeat !important; }
+html[data-skin="azurlane"] .sec-band .sec-title { display: inline-block; padding: 3px 14px 3px 10px; color: #fff !important; text-transform: uppercase; font-size: .88rem;
+  background: var(--al-blue-g); box-shadow: inset 0 0 0 1px rgba(170, 215, 255, .7); clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+html[data-skin="azurlane"] .sec-band.banner .sec-title { background: var(--al-gold-g); color: #2b1800 !important; box-shadow: inset 0 0 0 1px #fff3c4; }
+html[data-skin="azurlane"] .sec-band.challenge .sec-title { background: var(--al-red-g); }
+html[data-skin="azurlane"] .patch-mark { opacity: 1; color: var(--al-gold); }
+html[data-skin="azurlane"] .month-band { background: rgba(111, 180, 255, .035); }
+html[data-skin="azurlane"] .lane-empty { color: #b9c9df; font-style: italic; }
+
+/* ===== Destacados (ventana del evento): ficha de nave del astillero. Retrato cuadrado sobre el fondo de rareza dorado (rayas diagonales y brillo),
+   marco blanco fino, una fila de estrellas arriba y la franja marina con el nombre. ===== */
+html[data-skin="azurlane"] .featured { gap: 12px 10px; padding: 4px 2px 6px; }
+html[data-skin="azurlane"] .portrait { position: relative; width: 88px; gap: 0; transition: transform .15s; }
+html[data-skin="azurlane"] .portrait:hover { transform: translateY(-3px); z-index: 1; }
+html[data-skin="azurlane"] .portrait img { width: 88px; height: 88px; border-radius: 3px 3px 0 0; border: 0; object-position: 50% 12%;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .18) 0 3px, transparent 3px 9px), radial-gradient(circle at 50% 30%, #fff2b8, transparent 60%),
+    linear-gradient(160deg, #ffd45c, #e08a12);
+  box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #8a5a10; }
+html[data-skin="azurlane"] .portrait:hover img { transform: none; }
+html[data-skin="azurlane"] .portrait::before { content: ""; position: absolute; left: 4px; top: 4px; width: 50px; height: 10px; z-index: 1; pointer-events: none;
+  background: url(/skins/azurlane/star.webp) 0 0 / 10px 10px repeat-x; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+html[data-skin="azurlane"] .portrait span { position: relative; z-index: 1; width: 100%; box-sizing: border-box; padding: 3px 4px; background: linear-gradient(180deg, #17345f, #0b1d3d);
+  color: #fff; font-weight: 700; font-size: .74rem; line-height: 1.15; border-radius: 0 0 3px 3px; box-shadow: 0 0 0 1px #8a5a10, inset 0 2px 0 var(--al-gold); }
+html[data-skin="azurlane"] .portrait small { margin-top: 4px; padding: 1px 5px; border-radius: 2px; background: #0a1d3d; color: #dbe7f7; font-size: .68rem; }
+/* Retratos de banner de "Mis gachas". */
+html[data-skin="azurlane"] .bport { border-radius: 3px; border: 1px solid #fff; box-shadow: 0 0 0 1px #8a5a10, 0 0 8px rgba(255, 200, 70, .45); }
+html[data-skin="azurlane"] .bport:hover { transform: translateY(-2px); }
+html[data-skin="azurlane"] .bport .p-time { border-radius: 2px; background: #0a1d3d; color: #fff; border: 0; box-shadow: inset 2px 0 0 var(--al-gold); backdrop-filter: none; }
+html[data-skin="azurlane"] .bport .p-time.hot { background: var(--al-red-g); color: #fff; }
+
+/* ===== Ventana del evento: barra azul del juego bajo el título, la cinta dorada "LTD." colgando a la derecha y las cabeceras de sección como placas azules ===== */
+html[data-skin="azurlane"] .modal { background: #0b1b38; box-shadow: 0 0 0 1px var(--al-rim2), 0 24px 60px rgba(0, 0, 0, .7); }
+html[data-skin="azurlane"] .modal-hero { position: relative; background: linear-gradient(160deg, #1d4a8c, #0b1b38 70%); }
+html[data-skin="azurlane"] .modal-hero::after { content: ""; position: absolute; left: 18px; top: 0; width: 34px; height: 58px; pointer-events: none;
+  background: url(/skins/azurlane/ribbon-ltd.webp) center top / contain no-repeat; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+html[data-skin="azurlane"] .modal-title h2 { text-transform: uppercase; text-shadow: 0 1px 3px #000, 0 0 12px rgba(0, 0, 0, .8); }
+html[data-skin="azurlane"] .modal-title small { color: #2b1800; background: var(--al-gold-b); padding: 1px 6px; border-radius: 2px; display: inline-block; }
+html[data-skin="azurlane"] .modal-body h3 { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 4px 22px 4px 8px; color: #fff;
+  background: var(--al-blue-g); box-shadow: inset 0 0 0 1px rgba(170, 215, 255, .7); text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+html[data-skin="azurlane"] .modal-body h3::before { background: #fff; box-shadow: none; width: 9px; height: 9px; }
+html[data-skin="azurlane"] .modal-body h3::after { display: none; }
+html[data-skin="azurlane"] .modal-body h3 small { color: #e6f1ff; }
+/* Aspa de cerrar: la del juego (cuadro rojo). */
+html[data-skin="azurlane"] .modal .close { border-radius: 2px; }
+
+/* Ventana de apoyo y pie. */
+html[data-skin="azurlane"] .support-dialog { background: linear-gradient(rgba(11, 27, 56, .9), rgba(11, 27, 56, .94)), url(/skins/azurlane/ur.webp) right -30px top -20px / 160px auto no-repeat, #0b1b38; }
+html[data-skin="azurlane"] .support-dialog h2 { font-family: var(--al-head); font-weight: 800; text-transform: uppercase; letter-spacing: .03em; box-shadow: inset 0 -2px 0 var(--al-gold); padding-bottom: 6px; }
+html[data-skin="azurlane"] .site-foot { position: relative; border-top: 0; box-shadow: inset 0 1px 0 var(--al-rim2); }
+html[data-skin="azurlane"] .site-foot::before { content: ""; position: absolute; left: 50%; top: -1px; width: 200px; height: 2px; transform: translateX(-50%); pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--al-gold), transparent); }
+
+/* ===== Textos con color fijo de la hoja base ===== */
+html[data-skin="azurlane"] :is(.code-until, .prec) { color: var(--al-gold); }
+html[data-skin="azurlane"] .link-btn { color: var(--al-sky); }
+html[data-skin="azurlane"] .stars { color: var(--al-gold); text-shadow: none; }
+html[data-skin="azurlane"] .cc-new { background: var(--al-gold-b); color: #2b1800; }
+html[data-skin="azurlane"] .plan .plan-total b { color: #fff; }
+html[data-skin="azurlane"] .plan :is(.plan-step, .plan-sum-n b) { color: var(--al-sky); border-color: var(--al-sky); }
+html[data-skin="azurlane"] .gcard-head :is(h2, span) { text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, .9); }
+html[data-skin="azurlane"] .gcard-hero { background-image: linear-gradient(135deg, #1d4a8c, #0b1b38 70%); }
+html[data-skin="azurlane"] .gcard-head h2 { font-family: var(--al-head); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+html[data-skin="azurlane"] .up-ver { color: var(--al-gold); }
+html[data-skin="azurlane"] .up-chip b { color: var(--al-gold) !important; }
+html[data-skin="azurlane"] .bcard.bcard { background-image: linear-gradient(160deg, #1d4a8c, #0b1b38 55%); }
+html[data-skin="azurlane"] .ecard-body small { color: var(--al-sky); }
+
+/* ===== Movimiento: al cambiar de pestaña, el contenido entra desde la derecha con un barrido celeste (las transiciones del puerto) ===== */
+html[data-skin="azurlane"] main { animation: al-in .38s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes al-in { from { opacity: 0; transform: translateX(14px); } }
+html[data-skin="azurlane"].has-vt main { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="azurlane"] main { animation: none; }
+  html[data-skin="azurlane"] :is(.btn, header nav button, .portrait, .gcard, .ecard, .bcard, .up-card, .soon-card, .bar) { transition: none; } }
+
+/* Catálogo de "Mis gachas": placas marinas; la elegida, con filo dorado y la ✓ en un rombo. */
+html[data-skin="azurlane"] .pick { border-radius: 3px; border: 1px solid var(--al-rim2); background-color: rgba(11, 26, 54, .9); }
+html[data-skin="azurlane"] .pick:not(:disabled):hover { border-color: var(--al-rim); transform: translateY(-2px); box-shadow: 0 0 10px rgba(111, 180, 255, .4); }
+html[data-skin="azurlane"] .pick.on { border-color: var(--al-gold); box-shadow: 0 0 0 1px var(--al-gold), 0 0 12px rgba(255, 200, 70, .35); }
+html[data-skin="azurlane"] .pick .check { border-radius: 2px; transform: rotate(45deg) scale(.85); background: #0a1d3d; box-shadow: inset 0 0 0 1px var(--al-rim); color: #fff; }
+html[data-skin="azurlane"] .pick .check > * { transform: rotate(-45deg); }
+html[data-skin="azurlane"] .pick.on .check { background: var(--al-gold-b); color: #2b1800; box-shadow: inset 0 0 0 1px #fff3c4; }
+html[data-skin="azurlane"] .pick .avatar { box-shadow: 0 0 0 1px #cfe7ff; }
+html[data-skin="azurlane"] .pick.wip .pick-txt { opacity: 1; color: #b9c9df; }
+/* Móvil: la columna de juegos mide ~50 px; en la esquina, el rombo azul en lugar de la placa BATTLE (no se leía). */
+@media (max-width: 700px) { html[data-skin="azurlane"] .tl-corner::before { inset: 50% auto auto 50%; width: 18px; height: 18px; transform: translate(-50%, -50%) rotate(45deg);
+  background: linear-gradient(135deg, #bfe2ff, #3f86e0); box-shadow: 0 0 0 1px #fff, 0 0 8px rgba(111, 180, 255, .8); } }
+
+/* ===================== 2.ª ronda (9 dic 2026, dueño: "un poco básica, más assets y que se distinga") ===================== */
+
+/* Pestañas con los iconos del menú del puerto (mainui_atlas): MISSIONS (portapapeles) = línea de tiempo, DOCK (ancla) = mis gachas,
+   LAB (átomo) = parches, BUILD (cubo) = tiradas. Recortados de sus placas (nav-*.webp). La elegida sigue con el » dorado delante. */
+html[data-skin="azurlane"] header nav button { padding-left: 34px !important; }
+html[data-skin="azurlane"] header nav button::after { content: ""; position: absolute; left: 8px; top: 50%; width: 22px; height: 20px; transform: translateY(-50%);
+  background: center / contain no-repeat; filter: drop-shadow(0 0 3px rgba(150, 210, 255, .8)); pointer-events: none; }
+html[data-skin="azurlane"] header nav button:nth-of-type(1)::after { background-image: url(/skins/azurlane/nav-timeline.webp); }
+html[data-skin="azurlane"] header nav button:nth-of-type(2)::after { background-image: url(/skins/azurlane/nav-mine.webp); }
+html[data-skin="azurlane"] header nav button:nth-of-type(3)::after { background-image: url(/skins/azurlane/nav-patches.webp); }
+html[data-skin="azurlane"] header nav button:nth-of-type(4)::after { background-image: url(/skins/azurlane/nav-pulls.webp); }
+html[data-skin="azurlane"] header nav button.on { padding-left: 50px !important; }
+html[data-skin="azurlane"] header nav button.on::after { left: 24px; filter: drop-shadow(0 0 2px rgba(80, 40, 0, .7)); }
+@media (max-width: 700px) {
+  html[data-skin="azurlane"] header nav button { padding-left: 22px !important; }
+  html[data-skin="azurlane"] header nav button::after { left: 4px; width: 15px; height: 14px; }
+  html[data-skin="azurlane"] header nav button.on { padding-left: 33px !important; }
+  html[data-skin="azurlane"] header nav button.on::after { left: 16px; } }
+
+/* Insignia Premium: el holográfico de la rareza UR (violeta, celeste y verde de las letras shiprarity 6s) en lugar del dorado. */
+html[data-skin="azurlane"] .premium-badge { background: linear-gradient(115deg, #f2d7ff, #c9b6ff 30%, #b5f1ff 60%, #c8ffd9); color: #2a1450; border-color: #fff;
+  box-shadow: 0 0 10px rgba(190, 160, 255, .7); }
+html[data-skin="azurlane"] .premium-badge::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .8), transparent); }
+
+/* "Hoy": el pin naranja del mapa de operaciones (levelmainscene destination_mark) encima del letrero. */
+html[data-skin="azurlane"] .today-flag::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 1px); width: 16px; height: 21px; transform: translateX(-50%);
+  background: url(/skins/azurlane/pin.webp) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); pointer-events: none; }
+
+/* Cabeceras de sección de la línea de tiempo: el banner es una "construcción" (el cubo dorado de BUILD); los eventos y desafíos, los rombos
+   de sub-capítulo del mapa. */
+html[data-skin="azurlane"] .sec-band.banner .sec-title { padding-left: 30px; position: relative; }
+html[data-skin="azurlane"] .sec-band.banner .sec-title::before { content: ""; position: absolute; left: 7px; top: 50%; width: 18px; height: 21px; transform: translateY(-52%);
+  background: url(/skins/azurlane/build.webp) center / contain no-repeat; filter: brightness(.55) sepia(1) saturate(2.5); }
+
+/* Lo que termina pronto: el ancla "Expire Soon" del juego asomando por la esquina de la tarjeta. */
+html[data-skin="azurlane"] .soon-card.urgent { position: relative; overflow: hidden; }
+html[data-skin="azurlane"] .soon-card.urgent::after { content: ""; position: absolute; right: -6px; bottom: -10px; width: 62px; height: 68px; pointer-events: none; opacity: .35;
+  background: url(/skins/azurlane/expire.webp) center top / 100% auto no-repeat; }
+
+/* Completado: el sello "Clear!" del mapa de operaciones (sin la opacidad de la base, que apagaba el texto por debajo de 4.5:1). */
+html[data-skin="azurlane"] :is(.ecard.done, .bcard.done) { opacity: 1; filter: saturate(.45); position: relative; }
+html[data-skin="azurlane"] :is(.ecard.done, .bcard.done)::after { content: ""; position: absolute; right: 10px; top: 10px; width: 74px; height: 47px; z-index: 3; pointer-events: none;
+  background: url(/skins/azurlane/clear.webp) center / contain no-repeat; transform: rotate(-8deg); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)) saturate(2.2); }
+html[data-skin="azurlane"] .bar.done::after { content: ""; position: absolute; right: 6px; top: 50%; width: 38px; height: 24px; z-index: 3; pointer-events: none;
+  background: url(/skins/azurlane/clear.webp) center / contain no-repeat; transform: translateY(-50%) rotate(-8deg); }
+
+/* Juegos como flotas: el avatar de cada juego en el hexágono de "FLEET" del muelle (dockyardui assult_*), con filo celeste. */
+html[data-skin="azurlane"] :is(.tl-label .avatar, .gcard-head .avatar, .pick .avatar) { border-radius: 0 !important;
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); box-shadow: none; filter: drop-shadow(0 0 0 #cfe7ff); }
+html[data-skin="azurlane"] :is(.tl-label, .gcard-head, .pick) :has(> .avatar) { position: relative; }
+
+/* El mar: una franja de agua que ondula abajo del todo, bajo el contenido (sobre el fondo de la pestaña). */
+html[data-skin="azurlane"] body::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 60px 8px at 50% 100%, rgba(160, 215, 255, .22), transparent 70%) 0 100% / 120px 40px repeat-x,
+    radial-gradient(ellipse 90px 10px at 50% 100%, rgba(120, 190, 255, .16), transparent 70%) 30px 80% / 180px 60px repeat-x,
+    linear-gradient(transparent, rgba(40, 110, 200, .22));
+  animation: al-sea 14s linear infinite; }
+@keyframes al-sea { to { background-position: 120px 100%, 210px 80%, 0 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-skin="azurlane"] body::before { animation: none; } }
+
+/* Esquina de la línea de tiempo: la placa BATTLE con el ancla negra del puerto detrás, como marca de agua. */
+html[data-skin="azurlane"] .tl-corner::after { content: ""; position: absolute; right: -8px; bottom: -14px; width: 54px; height: 64px; pointer-events: none; opacity: .18;
+  background: url(/skins/azurlane/anchor.webp) center / contain no-repeat; filter: invert(1); }
+@media (max-width: 700px) { html[data-skin="azurlane"] .tl-corner::after { display: none; } }
+
+/* Ventana de apoyo: Belfast (la secretaria por excelencia) asomando a la derecha. */
+html[data-skin="azurlane"] .support-dialog { background: linear-gradient(90deg, rgba(11, 27, 56, .97) 55%, rgba(11, 27, 56, .75)),
+  url(/skins/azurlane/sec-belfast.webp) right -40px top 10px / 210px auto no-repeat, #0b1b38; }
