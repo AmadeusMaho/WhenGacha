@@ -2105,3 +2105,26 @@ cada ~9 días; Master Duel: packs).
   - Sword Master Story: solo la ficha de Google Play (actualizada el 2 dic), sin fechas.
 - La caída de wiki.gg del 9 dic también tocó a PtN, Limbus, Arknights, SoC y GFL2 (el log lo deja como "una fuente no respondió"): todos
   conservaron lo anterior con `carryOver`; Arknights tiene además los avisos oficiales.
+
+### Búsqueda exhaustiva de lo que faltaba (9 dic 2026, segunda parte)
+
+- **Onmyoji: banner del shikigami nuevo (nuevo)**. "Events/Global" se editó por última vez el 27 nov y no tenía la convocatoria de **Sakuya**
+  (salida global el 9 dic). La wiki sí estaba al día en otras páginas: "Template:Home/New" (los shikigami nuevos: «New SSR Sakuya!») y la ficha de
+  cada uno (`|release = … *December 9th, 2026<sup>TW/JP/GL</sup>`). `newShikigami` (onmyoji.ts) crea "Memory Scrolls <nombre>" desde esa fecha con
+  el fin estimado a 3 semanas (`SCROLL_DAYS`, como Iwanaga Hime: 11 nov – 1 dic), solo si la tabla no tiene ya una convocatoria suya solapada.
+  Las páginas "<nombre>'s Memory Scrolls" tienen la fecha global en "N/A" hasta que alguien la rellena. 2 consultas más por ciclo.
+  Descartado: "Updates/Global" (solo enlaces a Facebook, parada desde abril), en.onmyojigame.com (sin noticias desde 2020) y Steam (desde 2024).
+- **BLEACH, sin fuente nueva** (buscado en inglés, japonés y chino):
+  - La versión china (《境·界 刀鸣》, avisos oficiales copiados en 17173/TapTap) trae banners, eventos y recompensas con fecha, y el aniversario
+    coincide con el global (20 nov 05:00 – 16 dic 04:59:59, Ichigo Full Hollowfication el 25 nov). **Pero el orden de personajes no**: Candice salió
+    el 15 jul en global (gacha.gg) y el 23 sep en China. No vale para el global.
+  - gacha.gg (/bleach-soul-resonance/banners) tiene el historial global, pero va atrasado (última actualización 28 oct; sin Ichigo FH).
+  - bleachsoulresonance.wiki.gg: desafío de Cloudflare (403 también en el navegador durante la caída de wiki.gg); según el buscador, sin
+    cambios desde enero de 2026.
+  - anigacha.com: solo un artículo por evento grande (aniversario), no una serie regular.
+  - X: el endpoint público de incrustación (syndication.twitter.com/srv/timeline-profile) devuelve tuits de 2023: no sirve.
+  - Discord oficial EU&NA (1420365880218488834): el canal `bleach` ya sigue #game-news y #codes. Lo que falta sigue siendo del dueño: reenviar al
+    canal los tuits de @BleachSRgame (como el "News Feed" de Stella Sora y Trickcal).
+- **Sword Master Story, sin fuente nueva**: prensa coreana solo hasta el 4.º aniversario (dic 2024); el CDN de notas (swordmaster-cdn.supermembers.net)
+  no tiene índice (403 o vacío en /next/, /next/notice/, /next/update_note/); Discord oficial (discord.gg/XhMYdjv) = canal `swordmaster`, ya seguido.
+- **RE Survival Unit**: sin cambios; su calendario es por mundo (ver 20 nov 2026).

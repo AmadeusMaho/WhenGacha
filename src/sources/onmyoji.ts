@@ -1,5 +1,6 @@
 import type { Featured, GameEvent } from '../types'
 import type { GameSync } from './ennead'
+import { viaProxy } from '../net'
 import { fileKey, fileUrls, wikitext } from './wikifiles'
 
 /**
@@ -95,5 +96,53 @@ export async function syncOnmyoji(gameId: string): Promise<GameSync> {
       minor: !banner && MINOR.test(title) ? true : undefined, source: 'api' as const, precision: 'approx' as const,
     }
   })
-  return { events, patches: [], codes: [] }
+  const fresh = await newShikigami(gameId, events, now).catch(err => { console.warn('[onmyoji] shikigami nuevos:', (err as Error)?.message ?? err); return [] as GameEvent[] })
+  return { events: [...events, ...fresh], patches: [], codes: [] }
+}
+
+/** "December 9th, 2026" → ms (inicio ≈ como los de la tabla: 05:00 EST). */
+function releaseAt(s: string): number | null {
+  const a = side(s)
+  return a?.y ? Date.UTC(a.y, a.m, a.d, START_HOUR - TZ) : null
+}
+
+/** Duración habitual de las Memory Scrolls de un shikigami nuevo: 3 semanas (Iwanaga Hime y SP Hyakuwa Hououka: 11 nov – 1 dic 2026). */
+const SCROLL_DAYS = 20
+
+/**
+ * Shikigami nuevos que la tabla "Events/Global" aún no tiene (9 dic 2026: la tabla se editó por última vez el 27 nov y Sakuya salió el 9 dic).
+ * La portada ("Template:Home/New", pestaña "Shikigami & Onmyoji") lista los nuevos ("New SSR Sakuya!", link=Sakuya) y la ficha de cada uno da su
+ * salida por servidor: `|release = … *December 9th, 2026<sup>TW/JP/GL</sup>`. Con esa fecha (de hace menos de 3 semanas o próxima) y sin una
+ * convocatoria suya en la tabla, sale su banner "Memory Scrolls <nombre>" con el fin estimado (`SCROLL_DAYS`). Cuando la tabla lo trae, ese manda.
+ * 2 consultas por ciclo (la portada y las fichas juntas).
+ */
+async function newShikigami(gameId: string, events: GameEvent[], now: number): Promise<GameEvent[]> {
+  const home = await wikitext(HOST, 'Template:Home/New')
+  const tab = /Shikigami\s*&\s*Onmyoji\s*=([\s\S]*?)(?:\|-\||<\/tabber>)/i.exec(home)?.[1] ?? ''
+  const fresh = [...tab.matchAll(/\|\s*linktext\s*=\s*New\s+(SSR|SP|SR|UR)\s+([^|!\n]+?)!?\s*\|\s*link\s*=\s*([^|\n]+)/gi)]
+    .map(m => ({ rarity: m[1].toUpperCase(), name: m[2].trim(), page: m[3].trim() }))
+  if (!fresh.length) return []
+  const qs = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: fresh.map(f => f.page).join('|'),
+    redirects: '1', format: 'json', formatversion: '2', origin: '*' })
+  const res = await fetch(viaProxy(`https://${HOST}/api.php?${qs}`))
+  if (!res.ok) throw new Error(`${HOST} → HTTP ${res.status}`)
+  const pages = ((await res.json())?.query?.pages ?? []) as { title: string; revisions?: { slots?: { main?: { content?: string } } }[] }[]
+  const key = (s: string) => s.toLowerCase().replace(/^sp\s+/, '').replace(/[^a-z0-9]/g, '')
+  const out: GameEvent[] = []
+  for (const f of fresh) {
+    const w = pages.find(p => p.title.toLowerCase() === f.page.replace(/_/g, ' ').toLowerCase())?.revisions?.[0]?.slots?.main?.content ?? ''
+    const when = /\*\s*([A-Za-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})\s*<sup>[^<]*\bGL\b[^<]*<\/sup>/i.exec(w)?.[1]
+    const start = when ? releaseAt(when) : null
+    if (start == null || start < now - SCROLL_DAYS * DAY || start > now + 30 * DAY) continue
+    const end = start + SCROLL_DAYS * DAY + (23 - START_HOUR) * HOUR + 59 * 60_000 + 59_000
+    const name = f.rarity === 'SP' ? `SP ${f.name}` : f.name
+    // Ya hay convocatoria suya en la tabla (cualquiera que se solape): no se duplica.
+    if (events.some(e => e.kind === 'banner' && +new Date(e.start) < end && +new Date(e.end) > start && e.featured.some(x => key(x.name) === key(name)))) continue
+    out.push({
+      id: `${gameId}:banner:new:${key(name)}:${new Date(start).toISOString().slice(0, 10)}`, gameId, kind: 'banner', title: `Memory Scrolls ${name}`,
+      description: '⟦d.onmyojiScrolls⟧', start: new Date(start).toISOString(), end: new Date(end).toISOString(), items: [],
+      featured: [{ name, rarity: 5, full: f.page.replace(/_/g, ' ') }], pulls: 0, source: 'api', precision: 'estimated',
+    })
+  }
+  return out
 }

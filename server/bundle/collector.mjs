@@ -21682,8 +21682,8 @@ async function withChallengeRewards(s, host, game, pages) {
 * Rotatorios con calendario fijo documentado (sin fuente con fechas): se calcula el ciclo en curso y el siguiente.
 * Cada regla cita su origen; si el juego cambia el calendario, hay que actualizarla aquí.
 */
-var HOUR$27 = 36e5;
-var DAY$66 = 24 * HOUR$27;
+var HOUR$28 = 36e5;
+var DAY$66 = 24 * HOUR$28;
 var ev = (gameId, title, start, end, description, approx, now) => ({
 	id: `${gameId}:challenge:cycle:${title}:${new Date(start).toISOString().slice(0, 10)}`,
 	gameId,
@@ -21703,7 +21703,7 @@ var ev = (gameId, title, start, end, description, approx, now) => ({
 * Hora del servidor: como el resto de HI3 en la app, la de América (UTC-5; servers.ts la desplaza a cada región) y marcado "≈".
 */
 function hi3MemorialArena(gameId, now = Date.now()) {
-	const off = -5 * HOUR$27;
+	const off = -5 * HOUR$28;
 	const local = new Date(now + off);
 	const back = (local.getUTCDay() - 2 + 7) % 7;
 	let start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - back, 4) - off;
@@ -21711,7 +21711,7 @@ function hi3MemorialArena(gameId, now = Date.now()) {
 	return [0, 1].map((k) => {
 		const s = start + k * 7 * DAY$66;
 		return {
-			...ev(gameId, "Memorial Arena", s, s + 6 * DAY$66 - 2 * HOUR$27 - 1e3, "⟦d.hi3Arena⟧ ⟦d.upTo|140 Crystals⟧", true, now),
+			...ev(gameId, "Memorial Arena", s, s + 6 * DAY$66 - 2 * HOUR$28 - 1e3, "⟦d.hi3Arena⟧ ⟦d.upTo|140 Crystals⟧", true, now),
 			items: [{
 				name: "Crystals",
 				amount: 140
@@ -21724,7 +21724,7 @@ function hi3MemorialArena(gameId, now = Date.now()) {
 * (wiki de Fandom, página "Artificial Somnambulism"). Las recompensas de Limbo Experiment se reinician con cada ciclo.
 */
 function r99Limbo(gameId, now = Date.now()) {
-	const off = 8 * HOUR$27;
+	const off = 8 * HOUR$28;
 	const at = (y, m, d) => Date.UTC(y, m, d, 5) - off;
 	const local = new Date(now + off);
 	const y = local.getUTCFullYear(), m = local.getUTCMonth();
@@ -21785,7 +21785,7 @@ function alExercise(gameId, now = Date.now()) {
 * diario del juego, 05:00 del servidor, con la hora de América (UTC-5), y se marca "≈".
 */
 function pgrPainCage(gameId, now = Date.now()) {
-	const off = -5 * HOUR$27;
+	const off = -5 * HOUR$28;
 	const local = new Date(now + off);
 	const back = (local.getUTCDay() - 1 + 7) % 7;
 	let start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - back, 5) - off;
@@ -21830,7 +21830,7 @@ function pgrWarZone(gameId, now = Date.now()) {
 	return [0, 1].map((k) => {
 		const s = start + k * 7 * DAY$66;
 		return {
-			...ev(gameId, "War Zone", s, s + 6 * DAY$66 + 13 * HOUR$27 - 1e3, "⟦d.pgrWarZone⟧ ⟦d.upTo|600 Black Cards⟧", false, now),
+			...ev(gameId, "War Zone", s, s + 6 * DAY$66 + 13 * HOUR$28 - 1e3, "⟦d.pgrWarZone⟧ ⟦d.upTo|600 Black Cards⟧", false, now),
 			items: [{
 				name: "Black Card",
 				amount: 600,
@@ -24236,8 +24236,8 @@ async function syncEpic7(gameId) {
 * en los tres, aviso oficial). La app usa el de América, el más cercano a su público: inicio 10:00 y fin 05:00 (UTC-5).
 */
 var SITE$5 = "https://game8.co/games/Duet-Night-Abyss/archives";
-var HOUR$26 = 36e5;
-var DAY$59 = 24 * HOUR$26;
+var HOUR$27 = 36e5;
+var DAY$59 = 24 * HOUR$27;
 var MONTHS$30 = [
 	"january",
 	"february",
@@ -24412,7 +24412,7 @@ async function banners$3(gameId) {
 	for (const b of parsed) {
 		if (b.s === void 0) continue;
 		const e = b.e ?? parsed.find((o) => o.e && o.s === b.s)?.e;
-		const end = e ?? b.s + 41 * DAY$59 - 5 * HOUR$26;
+		const end = e ?? b.s + 41 * DAY$59 - 5 * HOUR$27;
 		if (end < now - 3 * DAY$59) continue;
 		const skin = b.cells[0] ?? /\bskin for [^,.]+? called ([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim() ?? /'s skin,\s+([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim() ?? /Skin Drops\s+(.+?)(?=\s+\S+(?:\s+\S+)*\s+Banner and\b|$)/.exec(b.info)?.[1]?.trim();
 		const owner = /skin for ([A-Z][\w:' ]+?) called/.exec(b.info)?.[1] ?? /features ([A-Z][\w:' ]+?)'s skin/.exec(b.info)?.[1] ?? (skin ? / exclusive ([A-Z][\w' ]+?) skin\b/.exec(b.info.slice(b.info.indexOf(`features the ${skin} `) >>> 0))?.[1] : void 0);
@@ -24472,7 +24472,7 @@ function dnaTheatre(gameId, now = Date.now()) {
 			title: "Immersive Theatre",
 			description: "⟦d.dnaTheatre⟧",
 			start: new Date(s).toISOString(),
-			end: (/* @__PURE__ */ new Date(s + 28 * DAY$59 - 5 * HOUR$26 - 1e3)).toISOString(),
+			end: (/* @__PURE__ */ new Date(s + 28 * DAY$59 - 5 * HOUR$27 - 1e3)).toISOString(),
 			items: [{
 				name: "Secret Letter Clue",
 				amount: 280
@@ -25529,7 +25529,8 @@ async function wikitext$1(host, page) {
 }
 // src/sources/onmyoji.ts
 var HOST$2 = "onmyoji.fandom.com";
-var DAY$55 = 864e5;
+var HOUR$26 = 36e5;
+var DAY$55 = 24 * HOUR$26;
 var MONTHS$26 = [
 	"jan",
 	"feb",
@@ -25603,30 +25604,102 @@ async function syncOnmyoji(gameId) {
 	}
 	if (!rows.length && !/\{\|/.test(text)) throw new Error("onmyoji: no se encontró la tabla de eventos");
 	const images = await fileUrls(HOST$2, rows.map((x) => x.file), 480).catch(() => /* @__PURE__ */ new Map());
+	const events = rows.map(({ file, title, r }) => {
+		const banner = BANNER$3.test(title);
+		const featured = banner ? onmyojiFeatured(title) : [];
+		return {
+			id: `${gameId}:${banner ? "banner" : "event"}:wiki:${title}:${new Date(r[0]).toISOString().slice(0, 10)}`,
+			gameId,
+			kind: banner ? "banner" : "event",
+			title,
+			image: images.get(fileKey(file)),
+			description: banner ? /starry return/i.test(title) ? "⟦d.onmyojiReturn⟧" : "⟦d.onmyojiScrolls⟧" : void 0,
+			start: new Date(r[0]).toISOString(),
+			end: new Date(r[1]).toISOString(),
+			items: [],
+			featured,
+			pulls: 0,
+			minor: !banner && MINOR$17.test(title) ? true : void 0,
+			source: "api",
+			precision: "approx"
+		};
+	});
+	const fresh = await newShikigami(gameId, events, now).catch((err) => {
+		console.warn("[onmyoji] shikigami nuevos:", err?.message ?? err);
+		return [];
+	});
 	return {
-		events: rows.map(({ file, title, r }) => {
-			const banner = BANNER$3.test(title);
-			const featured = banner ? onmyojiFeatured(title) : [];
-			return {
-				id: `${gameId}:${banner ? "banner" : "event"}:wiki:${title}:${new Date(r[0]).toISOString().slice(0, 10)}`,
-				gameId,
-				kind: banner ? "banner" : "event",
-				title,
-				image: images.get(fileKey(file)),
-				description: banner ? /starry return/i.test(title) ? "⟦d.onmyojiReturn⟧" : "⟦d.onmyojiScrolls⟧" : void 0,
-				start: new Date(r[0]).toISOString(),
-				end: new Date(r[1]).toISOString(),
-				items: [],
-				featured,
-				pulls: 0,
-				minor: !banner && MINOR$17.test(title) ? true : void 0,
-				source: "api",
-				precision: "approx"
-			};
-		}),
+		events: [...events, ...fresh],
 		patches: [],
 		codes: []
 	};
+}
+/** "December 9th, 2026" → ms (inicio ≈ como los de la tabla: 05:00 EST). */
+function releaseAt(s) {
+	const a = side(s);
+	return a?.y ? Date.UTC(a.y, a.m, a.d, 10) : null;
+}
+/** Duración habitual de las Memory Scrolls de un shikigami nuevo: 3 semanas (Iwanaga Hime y SP Hyakuwa Hououka: 11 nov – 1 dic 2026). */
+var SCROLL_DAYS = 20;
+/**
+* Shikigami nuevos que la tabla "Events/Global" aún no tiene (9 dic 2026: la tabla se editó por última vez el 27 nov y Sakuya salió el 9 dic).
+* La portada ("Template:Home/New", pestaña "Shikigami & Onmyoji") lista los nuevos ("New SSR Sakuya!", link=Sakuya) y la ficha de cada uno da su
+* salida por servidor: `|release = … *December 9th, 2026<sup>TW/JP/GL</sup>`. Con esa fecha (de hace menos de 3 semanas o próxima) y sin una
+* convocatoria suya en la tabla, sale su banner "Memory Scrolls <nombre>" con el fin estimado (`SCROLL_DAYS`). Cuando la tabla lo trae, ese manda.
+* 2 consultas por ciclo (la portada y las fichas juntas).
+*/
+async function newShikigami(gameId, events, now) {
+	const home = await wikitext$1(HOST$2, "Template:Home/New");
+	const fresh = [...(/Shikigami\s*&\s*Onmyoji\s*=([\s\S]*?)(?:\|-\||<\/tabber>)/i.exec(home)?.[1] ?? "").matchAll(/\|\s*linktext\s*=\s*New\s+(SSR|SP|SR|UR)\s+([^|!\n]+?)!?\s*\|\s*link\s*=\s*([^|\n]+)/gi)].map((m) => ({
+		rarity: m[1].toUpperCase(),
+		name: m[2].trim(),
+		page: m[3].trim()
+	}));
+	if (!fresh.length) return [];
+	const qs = new URLSearchParams({
+		action: "query",
+		prop: "revisions",
+		rvprop: "content",
+		rvslots: "main",
+		titles: fresh.map((f) => f.page).join("|"),
+		redirects: "1",
+		format: "json",
+		formatversion: "2",
+		origin: "*"
+	});
+	const res = await fetch(viaProxy(`https://${HOST$2}/api.php?${qs}`));
+	if (!res.ok) throw new Error(`${HOST$2} → HTTP ${res.status}`);
+	const pages = (await res.json())?.query?.pages ?? [];
+	const key = (s) => s.toLowerCase().replace(/^sp\s+/, "").replace(/[^a-z0-9]/g, "");
+	const out = [];
+	for (const f of fresh) {
+		const w = pages.find((p) => p.title.toLowerCase() === f.page.replace(/_/g, " ").toLowerCase())?.revisions?.[0]?.slots?.main?.content ?? "";
+		const when = /\*\s*([A-Za-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})\s*<sup>[^<]*\bGL\b[^<]*<\/sup>/i.exec(w)?.[1];
+		const start = when ? releaseAt(when) : null;
+		if (start == null || start < now - SCROLL_DAYS * DAY$55 || start > now + 30 * DAY$55) continue;
+		const end = start + SCROLL_DAYS * DAY$55 + 18 * HOUR$26 + 354e4 + 59e3;
+		const name = f.rarity === "SP" ? `SP ${f.name}` : f.name;
+		if (events.some((e) => e.kind === "banner" && +new Date(e.start) < end && +new Date(e.end) > start && e.featured.some((x) => key(x.name) === key(name)))) continue;
+		out.push({
+			id: `${gameId}:banner:new:${key(name)}:${new Date(start).toISOString().slice(0, 10)}`,
+			gameId,
+			kind: "banner",
+			title: `Memory Scrolls ${name}`,
+			description: "⟦d.onmyojiScrolls⟧",
+			start: new Date(start).toISOString(),
+			end: new Date(end).toISOString(),
+			items: [],
+			featured: [{
+				name,
+				rarity: 5,
+				full: f.page.replace(/_/g, " ")
+			}],
+			pulls: 0,
+			source: "api",
+			precision: "estimated"
+		});
+	}
+	return out;
 }
 // src/sources/ptn.ts
 /**
