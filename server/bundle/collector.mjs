@@ -24379,21 +24379,28 @@ async function banners$3(gameId) {
 	for (let n = head?.nextElementSibling; n && n.tagName !== "H2"; n = n.nextElementSibling) {
 		if (n.tagName !== "H3") continue;
 		let info = "", image, skinImg;
+		const cells = [];
 		for (let k = n.nextElementSibling; k && !/^H[23]$/.test(k.tagName); k = k.nextElementSibling) {
-			if (k.tagName === "TABLE") skinImg ??= imgOf$3(k);
-			else image ??= imgOf$3(k);
+			if (k.tagName === "TABLE") {
+				skinImg ??= imgOf$3(k);
+				if (/Skin Drops/i.test(text$17(k))) for (const td of k.querySelectorAll("td")) {
+					const c = text$17(td);
+					if (c && !cells.includes(c)) cells.push(c);
+				}
+			} else image ??= imgOf$3(k);
 			info += " " + text$17(k);
 		}
 		found.push({
 			name: text$17(n),
 			info,
 			image,
-			skinImg
+			skinImg,
+			cells
 		});
 	}
 	const parsed = found.map((f) => {
-		const start = /(?:released on|Release Date)\s+([A-Z][a-z]+ \d{1,2},? \d{4})/i.exec(f.info)?.[1];
-		const end = /(?:until|~|–|-)\s*([A-Z][a-z]+ \d{1,2},? \d{4})/i.exec(f.info.replace(/released on [A-Z][a-z]+ \d{1,2},? \d{4}/i, ""))?.[1];
+		const start = /(?:released on|Release Date|Start Date|available from)\s+([A-Z][a-z]+ \d{1,2},? \d{4})/i.exec(f.info)?.[1];
+		const end = /(?:until|End Date|~|–|-)\s*([A-Z][a-z]+ \d{1,2},? \d{4})/i.exec(f.info.replace(/(?:released on|Start Date|available from) [A-Z][a-z]+ \d{1,2},? \d{4}/gi, ""))?.[1];
 		const r = start ? dnaRange(`${start} - ${end ?? start}`) : null;
 		return {
 			...f,
@@ -24407,8 +24414,8 @@ async function banners$3(gameId) {
 		const e = b.e ?? parsed.find((o) => o.e && o.s === b.s)?.e;
 		const end = e ?? b.s + 41 * DAY$59 - 5 * HOUR$26;
 		if (end < now - 3 * DAY$59) continue;
-		const skin = /\bskin for [^,.]+? called ([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim() ?? /'s skin,\s+([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim() ?? /Skin Drops\s+(.+?)(?=\s+\S+(?:\s+\S+)*\s+Banner and\b|$)/.exec(b.info)?.[1]?.trim();
-		const owner = /skin for ([A-Z][\w:' ]+?) called/.exec(b.info)?.[1] ?? /features ([A-Z][\w:' ]+?)'s skin/.exec(b.info)?.[1];
+		const skin = b.cells[0] ?? /\bskin for [^,.]+? called ([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim() ?? /'s skin,\s+([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim() ?? /Skin Drops\s+(.+?)(?=\s+\S+(?:\s+\S+)*\s+Banner and\b|$)/.exec(b.info)?.[1]?.trim();
+		const owner = /skin for ([A-Z][\w:' ]+?) called/.exec(b.info)?.[1] ?? /features ([A-Z][\w:' ]+?)'s skin/.exec(b.info)?.[1] ?? (skin ? / exclusive ([A-Z][\w' ]+?) skin\b/.exec(b.info.slice(b.info.indexOf(`features the ${skin} `) >>> 0))?.[1] : void 0);
 		out.push({
 			id: `${gameId}:banner:g8:${b.name}:${new Date(b.s).toISOString().slice(0, 10)}`,
 			gameId,
@@ -24419,7 +24426,11 @@ async function banners$3(gameId) {
 			start: new Date(b.s).toISOString(),
 			end: new Date(end).toISOString(),
 			items: [],
-			featured: skin ? [{
+			featured: b.cells.length > 1 ? b.cells.slice(0, 3).map((name, i) => ({
+				name,
+				rarity: 5,
+				icon: i ? void 0 : b.skinImg
+			})) : skin ? [{
 				name: skin,
 				rarity: 5,
 				tag: owner,
@@ -32969,7 +32980,7 @@ function point$1(s, posted, maint, versions, side) {
 			version: ver
 		} : null;
 		const m = maint.get(dayKey$1(day));
-		const after = /after/i.test(s) || side === "start" && !/until/i.test(s);
+		const after = /after/i.test(s) || side === "start" && !/until|before/i.test(s);
 		if (m) return {
 			at: after ? m.end : m.start,
 			approx: false,
@@ -32989,9 +33000,9 @@ function point$1(s, posted, maint, versions, side) {
 		version: ver
 	};
 }
-/** «A - B (UTC)» → periodo. La raya que separa es la que va seguida de una fecha, "Until" o "After". */
+/** «A - B (UTC)» → periodo. La raya que separa es la que va seguida de una fecha, "Until", "Before" o "After". */
 function span$1(line, posted, maint, versions) {
-	const parts = clean$4(line.replace(/^[-–•*]\s*|^(?:\w+\s+)?(?:Open\s+)?Period:\s*/gi, "")).replace(/\s*\(UTC\)\s*$/i, "").split(/\s+[-–~]\s+(?=[A-Z][a-z]+\s+\d|Until|After)/);
+	const parts = clean$4(line.replace(/^[-–•*]\s*|^(?:\w+\s+)?(?:Open\s+)?Period:\s*/gi, "")).replace(/\s*\(UTC\)\s*$/i, "").split(/\s+[-–~]\s+(?=[A-Z][a-z]+\s+\d|Until|Before|After)/);
 	if (parts.length !== 2) return null;
 	const a = point$1(parts[0], posted, maint, versions, "start");
 	const b = point$1(parts[1], posted, maint, versions, "end");
@@ -33103,7 +33114,7 @@ function maintOf$1(a) {
 	const i = lines.findIndex((l) => /^✦\s*maintenance schedule/i.test(l));
 	const l = i >= 0 ? lines[i + 1] : lines.find((l) => /\d{1,2}:\d{2}.*\(UTC\)/.test(l) && /maintenance|^-/i.test(l));
 	if (!l) return null;
-	const m = /([A-Z][a-z]+\s+\d{1,2})\s*\([A-Za-z]{3}\)\s+(\d{1,2}:\d{2})\s*-\s*.*?(\d{2}:\d{2})\s*\(UTC\)/.exec(l);
+	const m = /([A-Z][a-z]+\s+\d{1,2})\s*\([A-Za-z]{3}\)\s+(\d{1,2}:\d{2})\s*-\s*.*(\d{2}:\d{2})/.exec(l);
 	if (!m) return null;
 	const start = dateAt(m[1], a.regDate, m[2]);
 	const end = dateAt(m[1], a.regDate, m[3]);

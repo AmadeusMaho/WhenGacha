@@ -139,22 +139,28 @@ async function banners(gameId: string): Promise<{ events: GameEvent[]; patches: 
   const out: GameEvent[] = []
   const patches: Patch[] = []
   const head = [...doc.querySelectorAll('h2')].find(h => /Limited[- ]Time Myriad/i.test(text(h)))
-  const found: { name: string; info: string; image?: string; skinImg?: string }[] = []
+  const found: { name: string; info: string; image?: string; skinImg?: string; cells: string[] }[] = []
   for (let n = head?.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) {
     if (n.tagName !== 'H3') continue
     let info = '', image: string | undefined, skinImg: string | undefined
+    const cells: string[] = []
     for (let k = n.nextElementSibling; k && !/^H[23]$/.test(k.tagName); k = k.nextElementSibling) {
-      // La tabla "Rate-Up Character Skins" trae la imagen del aspecto (vertical, 400×550): es el retrato del destacado.
-      if (k.tagName === 'TABLE') skinImg ??= imgOf(k)
-      else image ??= imgOf(k)
+      // La tabla "Rate-Up Character Skins" trae la imagen del aspecto (vertical, 400×550): es el retrato del destacado. Sus celdas `<td>` son
+      // los aspectos, uno por celda (9 dic 2026: «The Absolver | Promise of Veiled Ocean»; en el texto salían pegados).
+      if (k.tagName === 'TABLE') {
+        skinImg ??= imgOf(k)
+        // Solo la de aspectos ("… Skin Drops"): antes va otra tabla con "Start Date | End Date".
+        if (/Skin Drops/i.test(text(k))) for (const td of k.querySelectorAll('td')) { const c = text(td); if (c && !cells.includes(c)) cells.push(c) }
+      } else image ??= imgOf(k)
       info += ' ' + text(k)
     }
-    found.push({ name: text(n), info, image, skinImg })
+    found.push({ name: text(n), info, image, skinImg, cells })
   }
   // Los banners de una misma versión acaban juntos: si uno no dice su fin, toma el del otro que empezó el mismo día.
   const parsed = found.map(f => {
-    const start = /(?:released on|Release Date)\s+([A-Z][a-z]+ \d{1,2},? \d{4})/i.exec(f.info)?.[1]
-    const end = /(?:until|~|–|-)\s*([A-Z][a-z]+ \d{1,2},? \d{4})/i.exec(f.info.replace(/released on [A-Z][a-z]+ \d{1,2},? \d{4}/i, ''))?.[1]
+    // 9 dic 2026: Game8 pasó a «Start Date December 1, 2026 End Date January 11, 2027 … available from December 1, 2026 until January 11, 2027».
+    const start = /(?:released on|Release Date|Start Date|available from)\s+([A-Z][a-z]+ \d{1,2},? \d{4})/i.exec(f.info)?.[1]
+    const end = /(?:until|End Date|~|–|-)\s*([A-Z][a-z]+ \d{1,2},? \d{4})/i.exec(f.info.replace(/(?:released on|Start Date|available from) [A-Z][a-z]+ \d{1,2},? \d{4}/gi, ''))?.[1]
     const r = start ? dnaRange(`${start} - ${end ?? start}`) : null
     return { ...f, s: r?.[0], e: end ? r?.[1] : undefined }
   })
@@ -165,14 +171,17 @@ async function banners(gameId: string): Promise<{ events: GameEvent[]; patches: 
     const end = e ?? b.s + 41 * DAY - 5 * HOUR
     if (end < now - 3 * DAY) continue
     // "All Golden-Tier Character Skin Drops Veil in Shadows", "called Veil in the Shadows", "features Su Yi's skin, Volant Viriditiy".
-    const skin = /\bskin for [^,.]+? called ([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim()
+    const skin = b.cells[0] ?? /\bskin for [^,.]+? called ([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim()
       ?? /'s skin,\s+([A-Z][^.]+?)\./.exec(b.info)?.[1]?.trim()
       ?? /Skin Drops\s+(.+?)(?=\s+\S+(?:\s+\S+)*\s+Banner and\b|$)/.exec(b.info)?.[1]?.trim()
+    // «It features the Darling Disaster exclusive Katya skin» (9 dic 2026) → Katya.
     const owner = /skin for ([A-Z][\w:' ]+?) called/.exec(b.info)?.[1] ?? /features ([A-Z][\w:' ]+?)'s skin/.exec(b.info)?.[1]
+      ?? (skin ? / exclusive ([A-Z][\w' ]+?) skin\b/.exec(b.info.slice(b.info.indexOf(`features the ${skin} `) >>> 0))?.[1] : undefined)
     out.push({
       id: `${gameId}:banner:g8:${b.name}:${new Date(b.s).toISOString().slice(0, 10)}`, gameId, kind: 'banner', title: b.name,
       description: '⟦d.dnaMyriad⟧', image: b.image, start: new Date(b.s).toISOString(), end: new Date(end).toISOString(),
-      items: [], featured: skin ? [{ name: skin, rarity: 5, tag: owner, icon: b.skinImg }] : [], pulls: 0, source: 'api', precision: 'approx', open: !e || undefined,
+      items: [], featured: b.cells.length > 1 ? b.cells.slice(0, 3).map((name, i) => ({ name, rarity: 5, icon: i ? undefined : b.skinImg }))
+        : skin ? [{ name: skin, rarity: 5, tag: owner, icon: b.skinImg }] : [], pulls: 0, source: 'api', precision: 'approx', open: !e || undefined,
     })
     const v = /Version (?:update )?(\d+\.\d+)/i.exec(b.info)?.[1]
     if (v && !patches.some(p => p.version === v))

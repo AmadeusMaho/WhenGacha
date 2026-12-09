@@ -79,8 +79,8 @@ function point(s: string, posted: number, maint: Maint, versions: Map<string, nu
     const day = ver ? versions.get(ver) : dateAt(s, posted)
     if (day == null) return ver ? { at: NaN, approx: true, version: ver } : null
     const m = maint.get(dayKey(day))
-    // "After the … Maintenance" = al acabar; "Until the … Maintenance" = al empezar.
-    const after = /after/i.test(s) || (side === 'start' && !/until/i.test(s))
+    // "After the … Maintenance" = al acabar; "Until/Before the … Maintenance" = al empezar (2.5, 9 dic 2026: «Before the December 30 Maintenance»).
+    const after = /after/i.test(s) || (side === 'start' && !/until|before/i.test(s))
     if (m) return { at: after ? m.end : m.start, approx: false, version: ver }
     return { at: day + (after ? MAINT_END : MAINT_START) * HOUR, approx: true, version: ver }
   }
@@ -89,10 +89,10 @@ function point(s: string, posted: number, maint: Maint, versions: Map<string, nu
   return at == null ? null : { at, approx: !hm, version: ver }
 }
 
-/** «A - B (UTC)» → periodo. La raya que separa es la que va seguida de una fecha, "Until" o "After". */
+/** «A - B (UTC)» → periodo. La raya que separa es la que va seguida de una fecha, "Until", "Before" o "After". */
 export function span(line: string, posted: number, maint: Maint, versions: Map<string, number>): Span | null {
   const s = clean(line.replace(/^[-–•*]\s*|^(?:\w+\s+)?(?:Open\s+)?Period:\s*/gi, '')).replace(/\s*\(UTC\)\s*$/i, '')
-  const parts = s.split(/\s+[-–~]\s+(?=[A-Z][a-z]+\s+\d|Until|After)/)
+  const parts = s.split(/\s+[-–~]\s+(?=[A-Z][a-z]+\s+\d|Until|Before|After)/)
   if (parts.length !== 2) return null
   const a = point(parts[0], posted, maint, versions, 'start')
   const b = point(parts[1], posted, maint, versions, 'end')
@@ -174,7 +174,8 @@ export function maintOf(a: Article): { start: number; end: number } | null {
   const i = lines.findIndex(l => /^✦\s*maintenance schedule/i.test(l))
   const l = i >= 0 ? lines[i + 1] : lines.find(l => /\d{1,2}:\d{2}.*\(UTC\)/.test(l) && /maintenance|^-/i.test(l))
   if (!l) return null
-  const m = /([A-Z][a-z]+\s+\d{1,2})\s*\([A-Za-z]{3}\)\s+(\d{1,2}:\d{2})\s*-\s*.*?(\d{2}:\d{2})\s*\(UTC\)/.exec(l)
+  // El fin es la última hora de la línea: «01:00 - 09:0010:0009:30 (UTC)» (tachadas pegadas) o, desde la 2.5 (9 dic 2026), «01:00 - 10:00 (9 hours)», sin "(UTC)".
+  const m = /([A-Z][a-z]+\s+\d{1,2})\s*\([A-Za-z]{3}\)\s+(\d{1,2}:\d{2})\s*-\s*.*(\d{2}:\d{2})/.exec(l)
   if (!m) return null
   const start = dateAt(m[1], a.regDate, m[2])
   const end = dateAt(m[1], a.regDate, m[3])

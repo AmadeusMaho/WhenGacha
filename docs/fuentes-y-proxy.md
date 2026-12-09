@@ -2081,3 +2081,27 @@ ahora los banners principales a los secundarios y, si los vigentes son todos de 
   estimado, las fechas exactas); y conserva las versiones de la copia anterior si el ciclo no trae ninguna (`patchesSeen`, hasta 3 días).
 - Probado con la wiki caída (collect real + `carryOver` contra la copia anterior) y simulando la wiki viva (la copia anterior + las notas): sin
   duplicados; con la wiki viva solo se añade "Sanity Supply" (2 tandas), que la wiki no lista.
+
+## Revisión de los juegos débiles (9 dic 2026)
+
+Con las copias del PC del 9 dic (vigentes por juego) se buscaron los huecos reales, no los recuentos bajos propios del juego (PJSK: un evento
+cada ~9 días; Master Duel: packs).
+- **The Seven Deadly Sins: Origin (6 → 17)**: los avisos de la 2.5 cambiaron de formato y el lector se saltaba todos los banners:
+  - Periodo «After the December 9 Maintenance - **Before** the December 30 Maintenance»: la raya solo se partía ante una fecha, "Until" o "After".
+    `span`/`point` (sevendso.ts) aceptan "Before" como "Until" (el inicio del mantenimiento).
+  - Mantenimiento «December 9 (Wed) 01:00 - 10:00 (9 hours)», sin "(UTC)": `maintOf` lo exigía y sin él no había hora real ni versión 2.5.
+    Ahora el fin es la última hora de la línea. Resultado: Seranox, Escanor y Merlin (con sus aspectos), la prueba, la temporada 9 y su jefe,
+    desde las 10:00 UTC exactas; la 2.5 y la 3.0 estimada. Sin códigos: la 2.5 no trae tabla y los de la 2.4 caducaron el 8 dic.
+- **Duet Night Abyss (0 → 2 banners)**: Game8 pasó a «Start Date December 1, 2026 End Date January 11, 2027» y «available from … until …»;
+  `banners` (dna.ts) solo buscaba "released on"/"Release Date". Los aspectos destacados se leen de las celdas de la tabla "… Skin Drops"
+  (en el texto salían pegados: «The Absolver Promise of Veiled Ocean»); el dueño del aspecto, de «features the X exclusive Y skin».
+- **Path to Nowhere (1)**: cambió de versión el 8 dic con wiki.gg caída; la web oficial aún no ha publicado el aviso (el último, del 10 nov).
+  El banner nuevo llegó por Discord. Se completa solo cuando vuelva cualquiera de los dos.
+- **Epic Seven (1 banner)**: correcto. bannerhistory.app solo tiene el limitado vigente (Cecilia, hasta el 17 dic).
+- **Sin fuente nueva**:
+  - BLEACH: anigacha.com (robots.txt `Allow: /`) tiene artículos con las fechas de cada evento (aniversario: 20 nov 05:00 – 16 dic 04:59:59
+    UTC-2), pero no un calendario: cada actualización es una página nueva y sus fichas de personaje no fechan el banner.
+  - Onmyoji: su Steam (app 551170) no publica desde 2024. Sigue la wiki de Fandom.
+  - Sword Master Story: solo la ficha de Google Play (actualizada el 2 dic), sin fechas.
+- La caída de wiki.gg del 9 dic también tocó a PtN, Limbus, Arknights, SoC y GFL2 (el log lo deja como "una fuente no respondió"): todos
+  conservaron lo anterior con `carryOver`; Arknights tiene además los avisos oficiales.
