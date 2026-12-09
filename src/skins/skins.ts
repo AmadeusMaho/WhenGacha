@@ -129,6 +129,11 @@ export const FONDOS: Record<string, string[]> = {
   exedrawitch: [
     'akemi-homura', 'mahou-shoujo', 'gomffy-purella', 'puella-magi', 'madoka-magica-oktavia-von-seckendorff-theme'
   ],
+  azurlane: [
+    'shoukaku-shiromuku', 'chiyoda-wine-amidst-the-leaves', 'noshiro-sitting-on-the-water', 'amagi-and-kaga', 'u110', 'amagi',
+    'pc-desktop-aurora-butterfly', 'noshiro', 'azur-lane-legend', 'operation-siren', 'azur-lane-vicious', 'azur-lane-3rd-anniversary',
+    'azur-lane-3rd-anniv'
+  ],
   navidad: [
     'christmas-trees', 'anime-christmas', 'genshin-christmas', 'niko-holiday', 'hu-tao-winter'
   ],
