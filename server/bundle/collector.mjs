@@ -22498,12 +22498,13 @@ function dropTweetAuthor(lines) {
 * que acaba en coma cuenta, para no tener que añadir el apodo de cada juego (Stella Sora, 11 nov 2026: el evento se llamaba "Dear Tyrant,").
 */
 var GREETING = /^(?:(?:dear|hello|hi|hey|greetings),?\s+[^.!?:]{1,40}|(?:commanders?|doctors?|sensei|managers?|captains?|trailblazers?|travell?ers?|proxies|trekkers?|tyrants?|everyone|all))\s*[,!]?$/i;
-var isGreeting = (c) => GREETING.test(c) || /^[^.!?:\d]{1,30},$/.test(c);
+var COUNTDOWN = /^(?:only\s+)?(?:\d+|one|two|three)\s+(?:more\s+)?(?:days?|hours?)\s+(?:left|remaining|to go)\s*!*$|^(?:last|final)\s+(?:day|chance|call)\s*!*$/i;
+var isGreeting = (c) => GREETING.test(c) || /^[^.!?:\d]{1,30},$/.test(c) || COUNTDOWN.test(c);
 /**
 * Rótulos de apartado que no son el nombre de nada: "▌ Event Period", "Recruitment Period", "Details", "Rewards". Si se tomaban como cabecera,
 * el evento se llamaba "Event Period".
 */
-var LABEL$5 = /^(?:[\w-]+\s+){0,3}(?:period|duration|time|dates?|schedule|details?|rewards?|notes?|overview|rules|requirements?|(?:unlock\s+)?conditions?|how to (?:join|participate|play))\s*:?$/i;
+var LABEL$5 = /^(?:[\w-]+\s+){0,3}(?:period|duration|time|dates?|schedule|availability|details?|rewards?|notes?|overview|rules|requirements?|(?:unlock\s+)?conditions?|how to (?:join|participate|play))\s*:?$/i;
 /**
 * Nombre dentro de una frase. `loose` añade el patrón "X will be available", que solo vale en la propia línea del periodo (en una frase cualquiera
 * daba nombres como "A new hotfix for Stella Sora").
@@ -22514,7 +22515,7 @@ var LABEL$5 = /^(?:[\w-]+\s+){0,3}(?:period|duration|time|dates?|schedule|detail
 */
 var BANNER_IN = /\b(?:headhunting|banner|recruitment|summon|gacha|warp|wish|pick-?up)\s*[:：]\s*["“]?([^"”.!?:]{3,60}?)["”]?\s+(?:between|from|starting|until|on)\b/i;
 function sentenceName(c, loose = true) {
-	const n = (/\b(?:event|banner|rerun|campaign|collab(?:oration)?)\s*,\s*["“]?(.{3,80}?)["”]?\s*,\s+(?:will|is|has|runs?|starts?|begins?)\b/i.exec(c) ?? /\b(?:event|recruitment|banner|rerun|campaign|collab(?:oration)?|pick-?up|gacha|headhunting|summon)\s*[:：]\s*["“「『]?(.{3,80}?)["”」』]?\s+(?:is (?:coming|here|now|live|back)|will|has (?:begun|started|arrived)|returns?|starts?|begins?|runs?|arrives?)\b/i.exec(c) ?? /^the\s+["“]?(.{3,80}?)["”]?\s+(?:event|campaign)\s+(?:will|is|runs?|starts?|begins?)\b/i.exec(c) ?? /\b(?:event|campaign|recruitment|banner)\s*[[「『]([^\]」』]{2,60})[\]」』]\s*(?:will|is|has|begins?|starts?|returns?|arrives?|opens?|[!,.:]|$)/i.exec(c) ?? /["“]([^"”]{3,60})["”]\s+(?:event|campaign)\s+(?:will|is|has|starts?|begins?)\b/i.exec(c) ?? (loose ? /^["“]?([A-Z][^.!?]{2,70}?)["”]?\s+(?:will be|are|is)\s+(?:available|live|held|running)\b/.exec(c) : null))?.[1].trim().replace(/^[Tt]he\s+(?=[a-z])/, "").replace(/^(?:the\s+)?following\s+/i, "").replace(/^(?:(?:new|limited)\s+)+(?=\S)/i, "");
+	const n = (/\b(?:event|banner|rerun|campaign|collab(?:oration)?)\s*,\s*["“]?(.{3,80}?)["”]?\s*,\s+(?:will|is|has|runs?|starts?|begins?)\b/i.exec(c) ?? /\b(?:event|recruitment|banner|rerun|campaign|collab(?:oration)?|pick-?up|gacha|headhunting|summon)\s*[:：]\s*["“「『]?(.{3,80}?)["”」』]?\s+(?:is (?:coming|here|now|live|back)|will|has (?:begun|started|arrived)|returns?|starts?|begins?|runs?|arrives?)\b/i.exec(c) ?? /^the\s+["“]?(.{3,80}?)["”]?\s+(?:event|campaign)\s+(?:will|is|runs?|starts?|begins?)\b/i.exec(c) ?? /\b(?:event|campaign|recruitment|banner)\s*[[「『]([^\]」』]{2,60})[\]」』]\s*(?:will|is|has|begins?|starts?|returns?|arrives?|opens?|[!,.:]|$)/i.exec(c) ?? /["“]([^"”]{3,60})["”]\s+(?:event|campaign)\s+(?:will|is|has|starts?|begins?)\b/i.exec(c) ?? /["“]([^"”]{3,60})["”](?:\s+for\s+[^.!?]{1,60}?)?\s+(?:will be|is|are)\s+(?:now\s+)?(?:available|live|back)\b/i.exec(c) ?? (loose ? /^["“]?([A-Z][^.!?]{2,70}?)["”]?\s+(?:will be|are|is)\s+(?:available|live|held|running)\b/.exec(c) : null))?.[1].trim().replace(/^[Tt]he\s+(?=[a-z])/, "").replace(/^(?:the\s+)?following\s+/i, "").replace(/^(?:(?:new|limited)\s+)+(?=\S)/i, "");
 	return n ? n.charAt(0).toUpperCase() + n.slice(1) : void 0;
 }
 /**
@@ -22527,7 +22528,7 @@ function tidyName(s) {
 	const lead = /^\[([^\]]{2,60})\]\s+(?:is|are|will)\s+(?:about to|coming|arriving|back|here|now|available|start|begin|open|return)\b/i.exec(s.trim());
 	if (lead) s = lead[1];
 	const bare = (t) => t.replace(/^\[([^[\]]{2,60})\][\s!.]*$/, "$1");
-	return bare(s.replace(/^(?:event\s+)?(?:preview|announcement|notice|reminder)\s*[:：]\s*/i, "").replace(/^announcements\s+(?=\S)/i, "").replace(/^.{0,30}?\bthemed event(?:\s*\d+)?\s*[:：]\s*/i, "").replace(/^limited[- ]time (?:gacha|banner|event)\s*[:：]\s*/i, "").replace(/^(?:rerun\s*[｜|:]\s*)?[\p{Extended_Pictographic}️\s]*(?:upcoming\s+|new\s+)?(?:limited[- ]time\s+)?(?:["“]?debut["”]?\s+)?(?:summon(?:ing)?|recruitment|gacha|rate[- ]up)\s+event\s*[:：]\s*/iu, "").replace(/\s+limited[- ]time (?:gacha|banner)$/i, "").replace(/(?:\s+(?:start|end|opening|closing))?\s+notice$/i, "").replace(/\s+(?:event\s+)?preview$/i, "").replace(/\s+(?:(?:starts?|begins?|returns?)\s+(?:today|now)|is (?:now )?live|now live|is here)\s*!*$|\s+(?:starts?|begins?)\s*!+$/i, "").trim() || s);
+	return bare(s.replace(/^(?:event\s+)?(?:preview|announcement|notice|reminder)\s*[:：]\s*/i, "").replace(/^announcements\s+(?=\S)/i, "").replace(/^.{0,30}?\bthemed event(?:\s*\d+)?\s*[:：]\s*/i, "").replace(/^limited[- ]time (?:gacha|banner|event)\s*[:：]\s*/i, "").replace(/^(?:rerun\s*[｜|:]\s*)?[\p{Extended_Pictographic}️\s]*(?:upcoming\s+|new\s+)?(?:limited[- ]time\s+)?(?:["“]?debut["”]?\s+)?(?:summon(?:ing)?|recruitment|gacha|rate[- ]up)\s+event\s*[:：]\s*/iu, "").replace(/\s+limited[- ]time (?:gacha|banner)$/i, "").replace(/(?:\s+(?:start|end|opening|closing))?\s+notice$/i, "").replace(/\s+(?:event\s+)?preview$/i, "").replace(/\s+(?:will be|are being|have been|has been)\s+(?:added|released|introduced|launched)\s*[.!]*$/i, "").replace(/\s+(?:(?:starts?|begins?|returns?)\s+(?:today|now)|is (?:now )?live|now live|is here)\s*!*$|\s+(?:starts?|begins?)\s*!+$/i, "").trim() || s);
 }
 /** Tipo delante del nombre en una cabecera: "Event: X", "Limited Headhunting: X", "New Pick-Up Recruitment: X". */
 var TYPE_PREFIX = /^(?:(?:new|limited(?:-time)?|special|unique|collab(?:oration)?|rerun)\s+){0,3}(?:event|banner|recruitment|headhunting|pick-?up(?:\s+recruitment)?|gacha|summon|resonance|warp|wish|rerun)\s*[:：]\s*/i;
@@ -22828,6 +22829,7 @@ function parseNotices(gameId, messages) {
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
 	for (const m of messages) {
+		if (/twitter\.com\/ShopYostar\b|x\.com\/ShopYostar\b|\byostar\.store\b/i.test(textOf(m))) continue;
 		const raw = pickRegion(joinStartEnd(dropTweetAuthor(textOf(m).split("\n")).map(noise)));
 		const year = new Date(m.timestamp).getUTCFullYear();
 		const msgZone = zoneOf(raw.join(" ")) ?? SERVER_ZONE[gameId] ?? 0;

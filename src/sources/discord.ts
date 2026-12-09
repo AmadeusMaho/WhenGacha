@@ -303,13 +303,16 @@ export function dropTweetAuthor(lines: string[]): string[] {
  * que acaba en coma cuenta, para no tener que añadir el apodo de cada juego (Stella Sora, 11 nov 2026: el evento se llamaba "Dear Tyrant,").
  */
 const GREETING = /^(?:(?:dear|hello|hi|hey|greetings),?\s+[^.!?:]{1,40}|(?:commanders?|doctors?|sensei|managers?|captains?|trailblazers?|travell?ers?|proxies|trekkers?|tyrants?|everyone|all))\s*[,!]?$/i
-const isGreeting = (c: string) => GREETING.test(c) || /^[^.!?:\d]{1,30},$/.test(c)
+// Cuentas atrás ("⏰ ONLY 3 DAYS LEFT!", Arknights en X, 8 dic 2026): tampoco son el nombre de nada.
+const COUNTDOWN = /^(?:only\s+)?(?:\d+|one|two|three)\s+(?:more\s+)?(?:days?|hours?)\s+(?:left|remaining|to go)\s*!*$|^(?:last|final)\s+(?:day|chance|call)\s*!*$/i
+const isGreeting = (c: string) => GREETING.test(c) || /^[^.!?:\d]{1,30},$/.test(c) || COUNTDOWN.test(c)
 /**
  * Rótulos de apartado que no son el nombre de nada: "▌ Event Period", "Recruitment Period", "Details", "Rewards". Si se tomaban como cabecera,
  * el evento se llamaba "Event Period".
  */
 // Hasta tres palabras delante: "📅 Limited Pick Up Period" (NIKKE, 28 nov 2026) daba un evento llamado así en vez del banner de Quiry.
-const LABEL = /^(?:[\w-]+\s+){0,3}(?:period|duration|time|dates?|schedule|details?|rewards?|notes?|overview|rules|requirements?|(?:unlock\s+)?conditions?|how to (?:join|participate|play))\s*:?$/i
+// "⏰ Availability" (Sword of Convallaria en X, 3 dic 2026): dos tuits distintos salían como un único evento "Availability".
+const LABEL = /^(?:[\w-]+\s+){0,3}(?:period|duration|time|dates?|schedule|availability|details?|rewards?|notes?|overview|rules|requirements?|(?:unlock\s+)?conditions?|how to (?:join|participate|play))\s*:?$/i
 /**
  * Nombre dentro de una frase. `loose` añade el patrón "X will be available", que solo vale en la propia línea del periodo (en una frase cualquiera
  * daba nombres como "A new hotfix for Stella Sora").
@@ -331,6 +334,8 @@ function sentenceName(c: string, loose = true): string | undefined {
     // "Limited collab gear skins will be available between 11/12 - 11/26…" (Azur Lane): sin esto el título era la frase entera cortada.
     // 'Agata - Polaris of Winter's Live Skin "After the Midnight Snow" event will be available!' (Sword of Convallaria): el nombre entre comillas.
     ?? /["“]([^"”]{3,60})["”]\s+(?:event|campaign)\s+(?:will|is|has|starts?|begins?)\b/i.exec(c)
+    // 'The Live Skin "Meowgical Witching Hour" for Beryl [I] The Magician will be now available', '"Convallaria Overture" will be available' (SoC, 3 dic 2026).
+    ?? /["“]([^"”]{3,60})["”](?:\s+for\s+[^.!?]{1,60}?)?\s+(?:will be|is|are)\s+(?:now\s+)?(?:available|live|back)\b/i.exec(c)
     ?? (loose ? /^["“]?([A-Z][^.!?]{2,70}?)["”]?\s+(?:will be|are|is)\s+(?:available|live|held|running)\b/.exec(c) : null)
   // "The following new Augment Modules" / "The collab furniture" / "New Battle UI - …" (Azur Lane) → "Augment Modules", "Collab furniture", "Battle UI - …".
   // "The" solo se quita si sigue una minúscula: "The Frontier Line" (SoC) es el nombre del evento.
@@ -365,6 +370,8 @@ export function tidyName(s: string): string {
     .replace(/(?:\s+(?:start|end|opening|closing))?\s+notice$/i, '')
     // "Vaccine Lab Alliance Tournament Event Preview" (RE Survival Unit, 16 nov 2026) → "Vaccine Lab Alliance Tournament".
     .replace(/\s+(?:event\s+)?preview$/i, '')
+    // "Year-End Special Offers will be added." (RE Survival Unit, 3 dic 2026) → "Year-End Special Offers".
+    .replace(/\s+(?:will be|are being|have been|has been)\s+(?:added|released|introduced|launched)\s*[.!]*$/i, '')
     // "Apex Challenge Starts Today!" (MHO) → "Apex Challenge".
     // Solo con "today/now" o con "!": "Execution Begins" (BLEACH) es el nombre del evento.
     .replace(/\s+(?:(?:starts?|begins?|returns?)\s+(?:today|now)|is (?:now )?live|now live|is here)\s*!*$|\s+(?:starts?|begins?)\s*!+$/i, '').trim() || s)
@@ -653,6 +660,9 @@ export function parseNotices(gameId: string, messages: Message[]): GameSync {
   const out: GameEvent[] = []
   const seen = new Set<string>()
   for (const m of messages) {
+    // Tuits de la tienda de merchandising de Yostar que los canales de Arknights reenvían ("ONLY 3 DAYS LEFT! … Yostar Black Friday Sale", 8 dic 2026):
+    // no son contenido del juego.
+    if (/twitter\.com\/ShopYostar\b|x\.com\/ShopYostar\b|\byostar\.store\b/i.test(textOf(m))) continue
     const raw = pickRegion(joinStartEnd(dropTweetAuthor(textOf(m).split('\n')).map(noise)))
     const year = new Date(m.timestamp).getUTCFullYear()
     // "(server time)" sin zona: la del servidor del juego.
