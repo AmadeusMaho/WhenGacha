@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { CATALOG } from '../catalog'
 import { useLang, type Lang } from '../i18n'
 import LiveWallpaper from './LiveWallpaper'
@@ -24,6 +25,13 @@ const EX_TRY = { girl: ['XeMVu1OYYps', 18], witch: ['epgovgrMnxk', 0] } as const
 /** Pestañas sin fondo animado: muestran el fondo propio de la skin (o el de su tabLive). */
 const NO_LIVE_TABS = new Set(['mine'])
 
+/** Pantalla táctil o estrecha: ahí el menú de skins tapa la página y la vista previa va en la barra flotante (`dock`). */
+const touchLike = () => window.matchMedia('(hover: none), (max-width: 600px)').matches
+/** Cuánto dura como mucho la vista previa con la barra flotante: lo bastante para recorrer las pestañas, no para quedársela. */
+const DOCK_MS = 3 * 60_000
+/** La skin anterior o siguiente del menú, en bucle. */
+const stepSkin = (id: string, d: number) => { const i = SKINS.findIndex(k => k.id === id); return SKINS[(i + d + SKINS.length) % SKINS.length].id }
+
 /** Textos propios (no van en locales.ts para que quitar las skins no toque nada más). */
 const TXT: Record<Lang, Record<string, string>> = {
   es: { title: 'Skin del sitio', none: 'Original', locked: 'Las skins vienen con WhenGacha Premium. Con un solo apoyo de {min} las desbloqueas todas y son tuyas para siempre 💛',
@@ -38,7 +46,8 @@ const TXT: Record<Lang, Record<string, string>> = {
     dark: 'Modo oscuro', darkHint: 'Paneles azul noche en lugar de blancos',
     exMode: 'Modo', exGirl: 'Chica mágica', exWitch: 'Bruja',
     live: 'Fondos animados', liveAuto: 'Auto', liveOn: 'Siempre', liveOff: 'Estáticos',
-    liveHint: 'Auto: se mueven con Wi‑Fi y quedan quietos con datos móviles o conexión lenta (ahorra datos)', liveNow: 'Ahora:', liveMoving: 'en movimiento', liveStill: 'estáticos' },
+    liveHint: 'Auto: se mueven con Wi‑Fi y quedan quietos con datos móviles o conexión lenta (ahorra datos)', liveNow: 'Ahora:', liveMoving: 'en movimiento', liveStill: 'estáticos',
+    dock: 'Vista previa', dockList: 'Skins', dockExit: 'Salir de la vista previa', dockPrev: 'Skin anterior', dockNext: 'Skin siguiente', dockUnlock: 'Desbloquear', dockMusic: 'Música' },
   en: { title: 'Site skin', none: 'Original', locked: "Skins come with WhenGacha Premium. A single {min} support unlocks them all, and they're yours forever 💛",
     support: 'Support and unlock', have: "Enter the email you used to support and I will send you a link to turn on Premium here. It only goes to supporters' emails.",
     email: 'Your email', send: 'Send link', busy: 'Sending…', sent: 'If that email supported the project, a one-time link valid for 30 minutes will arrive in a few minutes (check spam too). Otherwise nothing is sent.',
@@ -51,7 +60,8 @@ const TXT: Record<Lang, Record<string, string>> = {
     dark: 'Dark mode', darkHint: 'Night-blue panels instead of white ones',
     exMode: 'Mode', exGirl: 'Magical girl', exWitch: 'Witch',
     live: 'Animated backgrounds', liveAuto: 'Auto', liveOn: 'Always', liveOff: 'Still',
-    liveHint: 'Auto: they move on Wi‑Fi and stay still on mobile data or slow connections (saves data)', liveNow: 'Now:', liveMoving: 'moving', liveStill: 'still' },
+    liveHint: 'Auto: they move on Wi‑Fi and stay still on mobile data or slow connections (saves data)', liveNow: 'Now:', liveMoving: 'moving', liveStill: 'still',
+    dock: 'Preview', dockList: 'Skins', dockExit: 'Exit preview', dockPrev: 'Previous skin', dockNext: 'Next skin', dockUnlock: 'Unlock', dockMusic: 'Music' },
   zh: { title: '网站皮肤', none: '原版', locked: '皮肤包含在 WhenGacha 高级版中。只需支持一次 {min}，即可解锁全部皮肤，永久拥有 💛',
     support: '支持并解锁', have: '输入支持时使用的邮箱，我会发给你在此设备开启高级版的链接。只会发给支持者的邮箱。',
     email: '你的邮箱', send: '发送链接', busy: '发送中…', sent: '如果该邮箱支持过本项目，几分钟内会收到一次性链接，30 分钟内有效（也请查看垃圾邮件）。否则不会发送任何内容。',
@@ -64,7 +74,8 @@ const TXT: Record<Lang, Record<string, string>> = {
     dark: '深色模式', darkHint: '使用夜蓝色面板代替白色',
     exMode: '模式', exGirl: '魔法少女', exWitch: '魔女',
     live: '动态背景', liveAuto: '自动', liveOn: '始终', liveOff: '静态',
-    liveHint: '自动：Wi‑Fi 下播放，移动数据或网速慢时保持静止（节省流量）', liveNow: '当前：', liveMoving: '播放中', liveStill: '静止' },
+    liveHint: '自动：Wi‑Fi 下播放，移动数据或网速慢时保持静止（节省流量）', liveNow: '当前：', liveMoving: '播放中', liveStill: '静止',
+    dock: '预览', dockList: '皮肤', dockExit: '退出预览', dockPrev: '上一个皮肤', dockNext: '下一个皮肤', dockUnlock: '解锁', dockMusic: '音乐' },
 }
 
 /**
@@ -106,6 +117,13 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
   // Vista del menú: las skins, o "entrar con el correo" (aparte, para no llenar el menú de texto).
   const [view, setView] = useState<'skins' | 'login'>('skins')
   const [dialog, setDialog] = useState(false)
+  // Vista previa en móvil (10 dic 2026, dueño: "en la vista previa en móvil no se puede visualizar bien el skin"): ahí el menú tapa casi toda la
+  // pantalla y la vista previa vivía solo con él abierto. Al tocar una skin, el menú se recoge en una barra flotante abajo (`dock`): la página
+  // queda libre para recorrerla con la skin puesta, con ◀ ▶ para pasar de skin, la lista, desbloquear y ✕. Sigue siendo temporal (no se guarda
+  // y se acaba sola a los DOCK_MS, para que no sirva de skin gratis).
+  const [dock, setDock] = useState(false)
+  // Música de muestra en la barra: arranca sola y ♪ la quita o la vuelve a poner.
+  const [dockMusic, setDockMusic] = useState(false)
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<ApiResult | 'busy' | null>(null)
   // Código de 6 cifras del correo (si el enlace se abrió en el navegador interno de Gmail u otra app).
@@ -125,11 +143,11 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
   // menú) y, como mucho, a los 30 s de sonar cada skin (si no, bastaba con dejar el ratón quieto o, en móvil, el menú abierto).
   const [tryMusic, setTryMusic] = useState<string | null>(null)
   useEffect(() => {
-    if (!open || supporter || !preview) { setTryMusic(null); return }
+    if (!(open || (dock && dockMusic)) || supporter || !preview) { setTryMusic(null); return }
     const t = setTimeout(() => setTryMusic(preview), 500)
     const stop = setTimeout(() => setTryMusic(null), 30_500)
     return () => { clearTimeout(t); clearTimeout(stop) }
-  }, [open, supporter, preview])
+  }, [open, dock, dockMusic, supporter, preview])
   // Magia Exedra en la vista previa (4 dic 2026, dueño): el modo no se elige (la vista previa no debe servir de skin gratis); cambia solo
   // cada 15 s con la transformación, empezando por chica mágica, al ritmo de la música de muestra (que empieza a los 0,5 s y dura 30 s:
   // 15 s de cada modo, cada uno con su canción). Empieza en chica mágica SIN transformación (4 dic 2026, dueño: "empieza como chica mágica").
@@ -159,7 +177,21 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
 
   useEffect(() => { applySkin(active) }, [active])
   // La vista previa solo vive con el menú abierto: al cerrarlo (o en móvil, al tocar fuera) vuelve la vista de siempre.
-  useEffect(() => { if (!open) { endPreview(); setView('skins') } }, [open])
+  useEffect(() => { if (!open && !dock) { endPreview(); setView('skins') } }, [open, dock])
+  // La barra se va si la vista previa acaba por otro lado (activar Premium la convierte en la skin puesta) y, como mucho, a los DOCK_MS.
+  useEffect(() => { if (dock && (!preview || supporter)) setDock(false) }, [dock, preview, supporter])
+  // La música de muestra arranca sola al abrir la barra (dueño, 10 dic 2026), como en el menú; ♪ la quita o la vuelve a poner.
+  useEffect(() => { setDockMusic(dock) }, [dock])
+  // Durante la vista previa con la barra la página se mira pero no se usa (dueño, 10 dic 2026: que no se navegue gratis con la skin): `.app`
+  // queda `inert` (sin clics, toques ni teclado; el scroll de la página sigue). La barra, el reproductor y la secretaria van en portales al
+  // <body>, fuera de `.app`, así que siguen funcionando. Al cerrar la vista previa vuelve todo.
+  useEffect(() => {
+    if (!dock) return
+    const app = document.querySelector<HTMLElement>('.app')
+    app?.setAttribute('inert', '')
+    return () => app?.removeAttribute('inert')
+  }, [dock])
+  useEffect(() => { if (!dock) return; const t = setTimeout(() => { setDock(false); endPreview() }, DOCK_MS); return () => clearTimeout(t) }, [dock])
   // Al volver desde el enlace del correo, se abre el menú con el resultado.
   useEffect(() => { if (notice) setOpen(true) }, [notice])
 
@@ -312,7 +344,7 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
                   // cambiar la vista previa (provocaba un vaivén entre dos filas).
                   onMouseMove={() => { if (!supporter && preview !== k.id) startPreview(k.id) }}
                   onFocus={() => { if (!supporter) startPreview(k.id) }} onBlur={() => { if (!supporter) endPreview() }}
-                  onClick={() => { if (supporter) pick(k.id); else startPreview(k.id) }}>
+                  onClick={() => { if (supporter) pick(k.id); else if (touchLike()) { setDock(true); setOpen(false); startPreview(k.id) } else startPreview(k.id) }}>
                   <img src={CATALOG.find(g => g.id === k.game)?.logo} alt="" width="30" height="30" referrerPolicy="no-referrer" /><span>{k.name}</span>
                   {skin === k.id ? <i className="skin-tick">✓</i> : !supporter && <i className="skin-lock" aria-hidden>🔒</i>}
                 </button>
@@ -335,6 +367,18 @@ export default function SkinPicker({ tab, donateUrl }: { tab?: string; donateUrl
           </>}
         </ul>
       )}
+      {dock && preview && !supporter && createPortal(
+        <div className="skin-dock" role="region" aria-label={`${s.dock} · ${SKINS.find(k => k.id === preview)?.name ?? ''}`}>
+          <button className="skin-dock-arrow" aria-label={s.dockPrev} onClick={() => startPreview(stepSkin(preview, -1))}>‹</button>
+          <button className="skin-dock-name" onClick={() => { setDock(false); setOpen(true) }} title={s.dockList}>
+            <img src={CATALOG.find(g => g.id === SKINS.find(k => k.id === preview)?.game)?.logo} alt="" width="26" height="26" referrerPolicy="no-referrer" />
+            <span><small>{s.dock}</small><b>{(d => d?.short ?? d?.name)(SKINS.find(k => k.id === preview))}</b></span>
+          </button>
+          <button className="skin-dock-arrow" aria-label={s.dockNext} onClick={() => startPreview(stepSkin(preview, 1))}>›</button>
+          <button className={`skin-dock-x skin-dock-music${dockMusic ? ' on' : ''}`} aria-pressed={dockMusic} aria-label={s.dockMusic} title={s.dockMusic} onClick={() => setDockMusic(m => !m)}>♪</button>
+          <button className="btn sm primary skin-dock-unlock" onClick={() => { setDock(false); endPreview(); setDialog(true) }} >{s.dockUnlock}</button>
+          <button className="skin-dock-x" aria-label={s.dockExit} title={s.dockExit} onClick={() => { setDock(false); endPreview() }}>✕</button>
+        </div>, document.body)}
       {dialog && <SupportDialog donateUrl={donateUrl} onClose={() => setDialog(false)}
         onLogin={() => { setDialog(false); toggle(); setView('login') }} />}
       {live && active && <LiveWallpaper key={`${active}:${tab}${def !== baseDef ? ":witch" : ""}`} skin={active} live={live} />}

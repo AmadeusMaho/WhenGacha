@@ -283,6 +283,16 @@ gestión (`npm run premium -- add|revoke|check correo`): **`docs/premium.md`**.
   ya no se puede es compartir un acceso.
 - Los códigos `WG-…` anteriores ya no existen.
 
+## Vista previa en móvil: la barra flotante (10 dic 2026)
+
+En pantallas táctiles o de ≤ 600 px el menú de skins tapa casi toda la página, y la vista previa solo vivía con el menú abierto: no se veía la
+skin. Ahora, sin Premium, tocar una skin recoge el menú en una barra abajo (`.skin-dock`, `SkinPicker.tsx`; estilos al final de `skins.css`):
+icono y nombre corto (tocarlo vuelve a la lista), ‹ › para pasar de skin, ♪ para quitar o volver a poner la música de muestra (arranca sola,
+como en el menú, y sigue con el límite de 30 s), Desbloquear y ✕. La página se puede desplazar para mirarla, pero no usar
+(dueño: que no se navegue gratis con la skin): mientras está la barra, `.app` lleva `inert` (sin clics, toques ni teclado); la barra, el reproductor
+y la secretaria están en portales al `<body>` y siguen funcionando. Sigue siendo temporal: no se guarda, se acaba al recargar o a los 3 minutos (`DOCK_MS`). Mientras está, el reproductor y la
+barra de la secretaria de Azur Lane suben por encima. En escritorio no cambia nada (vista previa al pasar el ratón dentro del menú).
+
 ## Añadir otra skin
 
 1. `public/skins/<id>/` con sus imágenes.

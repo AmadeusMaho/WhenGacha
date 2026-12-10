@@ -1558,3 +1558,36 @@ html[data-ex-witch] .music-dock.tv-exedra[data-playing] .tv-grille { filter: dro
 @keyframes al-sec-idle { 50% { transform: translateY(-4px); } }
 @media (max-width: 700px) { .al-sec { display: none; } }
 @media (prefers-reduced-motion: reduce) { .al-sec-fig { animation: none !important; } .al-sec-say { transition: none; } }
+
+/* ===== Vista previa en móvil: la barra flotante (SkinPicker, `dock`; 10 dic 2026) =====
+   En pantallas táctiles o estrechas el menú de skins tapaba casi toda la página. Al tocar una skin, el menú se recoge en esta barra abajo y la
+   página queda libre. Colores propios (vidrio oscuro con texto blanco) para que se lea igual sobre cualquier skin; solo el botón de desbloquear
+   toma el `.btn.primary` de la skin. El reproductor de muestra sube por encima de la barra. */
+.skin-dock { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 950; display: flex; align-items: center; gap: 6px;
+  padding: 6px; border-radius: 16px; background: rgba(12, 14, 24, .88); backdrop-filter: blur(12px) saturate(1.3); -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); color: #fff; font-family: system-ui, 'Segoe UI', sans-serif;
+  animation: skin-dock-in .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes skin-dock-in { from { transform: translateY(120%); opacity: 0; } }
+.skin-dock button { font: inherit; color: inherit; }
+.skin-dock-arrow, .skin-dock-x { flex: none; display: grid; place-items: center; width: 34px; height: 40px; padding: 0; border: 0; border-radius: 12px; cursor: pointer;
+  background: rgba(255, 255, 255, .1); font-size: 1.5rem; line-height: 1; }
+.skin-dock-x { font-size: 1rem; background: transparent; }
+.skin-dock-arrow:active, .skin-dock-x:active { background: rgba(255, 255, 255, .22); }
+.skin-dock-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px; border: 0; border-radius: 12px; background: transparent;
+  cursor: pointer; text-align: left; }
+.skin-dock-name img { flex: none; border-radius: 8px; }
+.skin-dock-name span { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.skin-dock-name small { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .72); }
+.skin-dock-name b { font-size: .9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skin-dock-music.on { background: rgba(255, 255, 255, .2); }
+.skin-dock .skin-dock-unlock { flex: none; height: 36px; padding: 0 12px; white-space: nowrap; }
+/* Pantallas estrechas: sin el icono del juego y con los botones más justos, para que quepa el nombre de la skin. */
+@media (max-width: 420px) {
+  .skin-dock { gap: 4px; padding: 5px; }
+  .skin-dock-name img { display: none; }
+  .skin-dock-arrow, .skin-dock-x { width: 30px; }
+  .skin-dock .skin-dock-unlock { padding: 0 10px; font-size: .8rem; }
+}
+body:has(> .skin-dock) .music-dock { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+body:has(> .skin-dock) .al-sec-bar { bottom: 76px; }
+@media (prefers-reduced-motion: reduce) { .skin-dock { animation: none; } }
