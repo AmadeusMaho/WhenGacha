@@ -1027,6 +1027,15 @@ html[data-skin="bluearchive"] .btn.goto-btn, html[data-skin="bluearchive"][data-
 .plan-sum-v { margin: 0; font-size: .9rem; font-weight: 600; color: var(--text); }
 .plan-sum.ok .plan-sum-v { color: var(--good); }
 .plan-sum-v.muted { font-weight: 500; color: var(--muted); }
+/* Probabilidad del destacado (odds.ts, 10 dic 2026): debajo del veredicto, separada por una línea; la cifra grande a la derecha. */
+.plan-odds { display: grid; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.plan-odds-k { margin: 0; display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--muted); }
+.plan-odds-k span { flex: 1; min-width: 0; }
+.plan-odds-k b { font-size: 1.35rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-odds.sure .plan-odds-k b { color: var(--good); }
+.plan-odds.low .plan-odds-k b { color: var(--warn); }
+.plan-odds-w { margin: 0; font-size: .8rem; }
+.plan-guar .plan-check { min-height: 0; }
 /* Número de paso en las cabeceras de la columna izquierda (1 Objetivo, 2 Lo que tienes). */
 .plan-step { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--acc);
   color: var(--acc); font-size: .72rem; font-weight: 800; line-height: 1; letter-spacing: 0; }

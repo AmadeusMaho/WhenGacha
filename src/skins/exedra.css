@@ -88,9 +88,14 @@ html[data-skin="exedra"]:not([data-ex-witch]) body:has(> .skin-live)::after { co
 
 /* Cabecera: cristal blanco con la orilla de volantes rosa debajo. "WhenGacha" en Mincho con el degradado rosa, "PUELLA MAGI" encima y la
    estrella de Madoka que titila. En móvil (≤ 700 px) no se tocan tamaños ni rellenos. */
-html[data-skin="exedra"]:not([data-ex-witch]) .app > header { background: rgba(255, 255, 255, .86); backdrop-filter: blur(10px) saturate(1.2); border-bottom: 0; box-shadow: 0 4px 18px rgba(184, 40, 95, .1); }
-html[data-skin="exedra"]:not([data-ex-witch]) .app > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; pointer-events: none; background: var(--g-frill);
-  filter: drop-shadow(0 2px 1px rgba(184, 40, 95, .12)); }
+/* La tela (10 dic 2026; el dueño: "se ve muy repetitivo e IA, tendría que parecer tela de verdad"): raso fruncido renderizado con luz
+   (cloth.webp, scripts/skin-exedra-cloth.py) y debajo el volante de organza con el ribete rosa (cloth-hem.webp). El mosaico mide 1400 px:
+   los pliegues no se repiten a la vista. Los dos van en la misma posición horizontal, así los pliegues del volante siguen a los del raso. */
+html[data-skin="exedra"]:not([data-ex-witch]) .app > header { background: url(/skins/exedra/cloth.webp) 0 0 / 1400px 100% repeat-x, #fffafc; backdrop-filter: none; border-bottom: 0; box-shadow: none; }
+/* Hueco para que el volante cuelgue sin tapar lo de debajo (en los dos modos, para que la página no salte al cambiar de modo). */
+html[data-skin="exedra"] .app > header { margin-bottom: 24px; }
+html[data-skin="exedra"]:not([data-ex-witch]) .app > header::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 34px; pointer-events: none;
+  background: url(/skins/exedra/cloth-hem.webp) 0 0 / 1400px 34px repeat-x; }
 html[data-skin="exedra"]:not([data-ex-witch]) .brand h1 { position: relative; font-family: var(--ex-head); font-weight: 900; letter-spacing: .03em;
   background: linear-gradient(180deg, #c8336f 0%, #a91f55 55%, #8c1a48 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 html[data-skin="exedra"]:not([data-ex-witch]) .brand h1::before { content: "PUELLA · MAGI"; position: absolute; left: 50%; top: -.62em; transform: translateX(-50%); white-space: nowrap; pointer-events: none;

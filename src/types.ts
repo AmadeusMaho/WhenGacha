@@ -131,7 +131,10 @@ export interface PlanCfg {
   /** Puesto elegido en los modos que pagan según tu rango (pullPlan.ts, `choices`): id → índice de la opción (0 = no participo). */
   ranks?: Record<string, number>
   /** Lo que pones a mano en los modos sin tabla (Arena de Epic Seven…): id → moneda por cada vez. */
-  custom?: Record<string, number>
+  custom?: Record<string, number>  /** Probabilidad (odds.ts): tiradas desde el último de rareza máxima (o puntos de canje acumulados), si perdiste el 50/50 y copias que quieres. */
+  pity?: number
+  guar?: boolean
+  copies?: number
 }
 
 export interface AppState {

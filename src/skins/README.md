@@ -256,6 +256,11 @@ Lo que hubo que tocar por skin, en un bloque "Pestaña Tiradas" al final de su C
   static.dotgg.gg, recortado a 96 px; antes, una gema dibujada); Uma, el sticker
   `nav-pulls.webp` = `utx_ico_home_umamusume_06` del zip "Umamusume UI sprites" (la chica con la Carat), activa en naranja.
 - En móvil, "Línea de tiempo" se acorta a "Línea" (`.tab-short`, App.css) para que quepan las cuatro pestañas con cualquier skin.
+- **Probabilidad del destacado** (10 dic 2026, `src/odds.ts`): bajo el veredicto, la probabilidad de tener al destacado (o N copias) con las
+  tiradas que tendrás, calculada exacta (programación dinámica) con el sistema de cada juego: tasa base, pity suave y duro, 50/50 y garantía,
+  canjes (`spark`, una vez o repetible, con puntos que pasan de banner o no). Campos nuevos en la ficha: "Pity que llevas" (o "Puntos de
+  canje"), "Perdí el 50/50" y "Copias del destacado". En los juegos que no publican tasas solo se dice con cuántas tiradas es seguro.
+  Clases `.plan-odds*` en App.css, con variables de tema (cada skin la pinta sola).
 
 ## Chip de servidor en "Mis gachas" (12 nov 2026)
 
@@ -792,6 +797,13 @@ oficial y en volumen, y la vista previa cambia de modo sola.
   TexturePacker). Lista de cada archivo en la cabecera de `exedra.css`, también los que quedaron sin uso desde la 2.ª versión. No hay datamine
   público de Exedra; exedra.wiki prohíbe `/w/` en su robots.txt y The Spriters Resource responde con un desafío de Cloudflare: de ahí no se bajó nada.
 - **Pendiente del dueño**: fondos animados con Wallpaureka para cada modo (`exedra` y `exedrawitch` ya están en `SKIN_NAMES`).
+- **La tela de la cabecera** (10 dic 2026; dueño: "el trapo de arriba se ve muy repetitivo e IA, tendría que parecer tela de verdad"): antes,
+  una fila de semicírculos iguales en CSS (`--g-frill`). Ahora es un raso RENDERIZADO con `scripts/skin-exedra-cloth.py` (numpy + Pillow,
+  semilla fija): `cloth.webp` (el cuerpo: pliegues fruncidos de anchura y fondo irregulares que se ladean al bajar, el frunce apretado de la
+  jareta arriba, luz difusa y el brillo alargado del satén) y `cloth-hem.webp` (el volante de organza: lóbulos de ancho y caída distintos,
+  sombreados como conos que nacen en la costura, el ribete rosa y su sombra sobre la página). Mosaico de 1400 px a 2x: no se ve la repetición.
+  La cabecera deja 24 px debajo (`margin-bottom`, en los dos modos para que la página no salte al cambiar) para que el volante cuelgue sin tapar
+  nada. Los demás volantes (esquina de la línea de tiempo, ventana del evento, pie) siguen con `--g-frill`: son de 7–8 px.
 
 ## Imágenes de las skins en R2 (1 dic 2026)
 
@@ -875,4 +887,19 @@ repositorio llegó a 20,5 MB. De eso, `public/skins/` eran 14 MB y 484 de los 71
     del vídeo; el medidor **SIGNAL** de segmentos que sigue la música (usa `.tv-grille`, que los demás compactos ocultan: hace falta `min-height: 0`,
     `flex: none` y `justify-self: stretch` o queda con ancho 0); los modos como interruptor de dos posiciones; franja de peligro dorada abajo.
     El título va a todo el ancho junto al radar y los rombos bajan a la fila del medidor.
+- **4.ª ronda** (10 dic 2026; dueño: "pulir un poco; el mínimo de calidad es el de Persona"). Se volvió a bajar SOLO `ui/` del cliente EN
+  (azlassets 5.4.0, filtro `whitelist = ["ui/"]`: 4162 paquetes, 1,8 GB, en una carpeta temporal) y se sacaron con UnityPy los atlas
+  `commonui_atlas`, `mainui_atlas`, `eventui_atlas` y `levelmainscene_atlas`:
+  - **Barra de recursos del puerto** (`AlResources.tsx`, montado desde `SkinPicker` como la secretaria): petróleo, monedas y gemas en la cápsula
+    hexagonal del juego (`res-bg.webp` = res_bg_1920) con DATOS DE VERDAD: eventos y desafíos en curso, banners en curso y códigos disponibles
+    de tus juegos (lee `whengacha:v2` cada 20 s). Se oculta por debajo de 760 px.
+  - **Placa del comandante** tras la marca (`player-bg.webp` = player_info_bg2_1920) y la barra de experiencia amarilla bajo "WhenGacha"
+    (`exp-bar.webp` = player_exp_bar); la cabecera lleva un filo de cristal arriba y dos franjas diagonales tenues.
+  - **Botones de la cabecera** como placas oscuras con la esquina cortada; el de skins, con el engranaje de "Settings" del menú lateral
+    (`ico-settings.webp`, recortado de right_settings_1920).
+  - **Ventanas**: corchetes blancos en las cuatro esquinas de paneles y tarjetas (como limit_bg / item_bg) y una franja diagonal arriba a la
+    derecha de las secciones grandes.
+  - **Barras en curso**: un brillo celeste que barre de izquierda a derecha cada 5,5 s (`::after`; el `::before` de la base es el canto de color).
+  - **Fondo**: más visible (brillo .5 → .66 y el velo marino solo abajo).
+  - Contraste (`skin-contrast.js`): las cuatro pestañas sin avisos.
 - **Pendiente del dueño**: fondos animados con Wallpaureka (id `azurlane` ya en `SKIN_NAMES`) y `npm run skins:sync` antes del push.

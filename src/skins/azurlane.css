@@ -382,3 +382,68 @@ html[data-skin="azurlane"] .tl-corner::after { content: ""; position: absolute; 
 /* Ventana de apoyo: Belfast (la secretaria por excelencia) asomando a la derecha. */
 html[data-skin="azurlane"] .support-dialog { background: linear-gradient(90deg, rgba(11, 27, 56, .97) 55%, rgba(11, 27, 56, .75)),
   url(/skins/azurlane/sec-belfast.webp) right -40px top 10px / 210px auto no-repeat, #0b1b38; }
+
+/* ===================== 4.ª ronda (10 dic 2026, dueño: "hay que pulir un poco; el mínimo de calidad es el de Persona") =====================
+   Piezas nuevas del cliente EN (azlassets 5.4.0, solo `ui/`; sprites sacados con UnityPy): commonui_atlas res_bg_1920 (la cápsula hexagonal
+   de los recursos, res-bg.webp), player_info_bg2_1920 (la barra oscura del comandante, player-bg.webp), player_exp_bar (exp-bar.webp),
+   right_settings_1920 (ico-settings.webp). */
+
+/* Fondo: se veía apagado (brillo .5 y velo .75): el arte del puerto asoma más, con el velo solo abajo, donde está el contenido largo. */
+html[data-skin="azurlane"] .skin-live { filter: brightness(.66) saturate(1.1); }
+html[data-skin="azurlane"] body:has(> .skin-live)::after { background: linear-gradient(180deg, rgba(6, 16, 34, .1), rgba(6, 16, 34, .35) 40%, rgba(6, 16, 34, .7)),
+  linear-gradient(rgba(111, 180, 255, .05) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, rgba(111, 180, 255, .05) 1px, transparent 1px) 0 0 / 48px 48px; }
+
+/* Cabecera = la barra superior del puerto: la marca sobre la placa del comandante (player_info_bg2, que se desvanece a la derecha) con la
+   barra de experiencia amarilla debajo del nombre, y una franja de cristal con brillo diagonal en lo alto (como el borde de la pantalla). */
+html[data-skin="azurlane"] .app > header { background: linear-gradient(180deg, rgba(150, 200, 255, .12), transparent 3px),
+  linear-gradient(100deg, transparent 0 62%, rgba(111, 180, 255, .07) 62% 63.5%, transparent 63.5% 66%, rgba(111, 180, 255, .05) 66% 66.6%, transparent 66.6%),
+  linear-gradient(180deg, rgba(16, 38, 78, .96), rgba(8, 22, 46, .97)); }
+html[data-skin="azurlane"] .brand { position: relative; isolation: isolate; }
+html[data-skin="azurlane"] .brand::before { content: ""; position: absolute; z-index: -1; left: -14px; right: -70px; top: -6px; bottom: -6px; pointer-events: none;
+  background: url(/skins/azurlane/player-bg.webp) left center / 100% 100% no-repeat; opacity: .95; }
+html[data-skin="azurlane"] .brand h1 { padding-bottom: 5px; }
+html[data-skin="azurlane"] .brand h1 > .xmas-slot { display: none; }
+html[data-skin="azurlane"] .brand h1::before { content: ""; position: absolute; left: 0; right: -4px; bottom: 0; height: 3px; pointer-events: none; border-radius: 2px;
+  background: url(/skins/azurlane/exp-bar.webp) left center / 100% 100% no-repeat, #1a2b44; box-shadow: 0 0 6px rgba(220, 255, 40, .45);
+  clip-path: inset(0 22% 0 0); }
+
+/* Recursos (AlResources.tsx): la cápsula hexagonal del juego con su "+", el icono encima a la izquierda y la cifra en blanco. */
+html[data-skin="azurlane"] .al-res { display: flex; gap: 6px; align-items: center; margin-right: 4px; }
+html[data-skin="azurlane"] .al-res-i { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; width: 84px; height: 30px; padding: 0 33px 0 30px;
+  background: url(/skins/azurlane/res-bg.webp) center / 100% 100% no-repeat; font: 700 .95rem/1 var(--al-head); color: #fff; text-shadow: 0 1px 2px #000; cursor: default; }
+html[data-skin="azurlane"] .al-res-i i { position: absolute; left: -4px; top: 50%; width: 30px; height: 30px; transform: translateY(-50%); background: center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)); }
+html[data-skin="azurlane"] .al-res-oil i { background-image: url(/skins/azurlane/res-oil.webp); }
+html[data-skin="azurlane"] .al-res-gold i { background-image: url(/skins/azurlane/res-gold.webp); }
+html[data-skin="azurlane"] .al-res-gem i { background-image: url(/skins/azurlane/res-diamond.webp); }
+@media (max-width: 760px) { html[data-skin="azurlane"] .al-res { display: none; } }
+
+/* Botones de la cabecera (skins, idioma, sincronizar): las placas oscuras de la barra del puerto con filo celeste; la paleta, con el
+   engranaje de "Settings" del menú lateral detrás, como en el juego. */
+html[data-skin="azurlane"] .head-actions :is(.btn.sm, .lang-btn) { border-radius: 2px; background: linear-gradient(180deg, #1a3566, #0d1f40); border: 1px solid rgba(111, 180, 255, .45); color: #e4f2ff;
+  box-shadow: inset 0 1px 0 rgba(190, 225, 255, .3), 0 2px 6px rgba(0, 0, 0, .4); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+html[data-skin="azurlane"] .head-actions :is(.btn.sm, .lang-btn):hover { background: linear-gradient(180deg, #24498a, #12305e); color: #fff; }
+html[data-skin="azurlane"] .head-actions .skin-btn { position: relative; color: var(--al-gold); }
+html[data-skin="azurlane"] .head-actions .skin-btn svg { opacity: 0; }
+html[data-skin="azurlane"] .head-actions .skin-btn::after { content: ""; display: block; position: absolute; inset: 1px 4px; z-index: 1; opacity: 1; transform: none; animation: none; pointer-events: none;
+  background: url(/skins/azurlane/ico-settings.webp) center / contain no-repeat; }
+
+/* Ventanas: los corchetes de esquina blancos de las ventanas del juego (limit_bg / item_bg de eventui), en las cuatro esquinas de los
+   paneles grandes, y la franja diagonal tenue arriba a la derecha. */
+html[data-skin="azurlane"] .soon-card { position: relative; }
+html[data-skin="azurlane"] :is(.psec, .gsec, .current, .next-patch, .up-card, .soon-card)::before { content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 1;
+  --b: rgba(215, 236, 255, .85); --l: 12px;
+  background: linear-gradient(var(--b), var(--b)) 0 0 / var(--l) 2px, linear-gradient(var(--b), var(--b)) 0 0 / 2px var(--l),
+    linear-gradient(var(--b), var(--b)) 100% 0 / var(--l) 2px, linear-gradient(var(--b), var(--b)) 100% 0 / 2px var(--l),
+    linear-gradient(var(--b), var(--b)) 0 100% / var(--l) 2px, linear-gradient(var(--b), var(--b)) 0 100% / 2px var(--l),
+    linear-gradient(var(--b), var(--b)) 100% 100% / var(--l) 2px, linear-gradient(var(--b), var(--b)) 100% 100% / 2px var(--l);
+  background-repeat: no-repeat; }
+html[data-skin="azurlane"] :is(.psec, .gsec)::after { content: ""; position: absolute; right: 18px; top: 0; width: 120px; height: 4px; pointer-events: none;
+  background: repeating-linear-gradient(115deg, rgba(111, 180, 255, .55) 0 6px, transparent 6px 11px); }
+
+/* Barras de la línea de tiempo en curso: el brillo celeste que barre de izquierda a derecha (el "scan" de los menús del puerto). */
+html[data-skin="azurlane"] .bar.live:not(.done)::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(100deg, transparent 0 35%, rgba(159, 212, 255, .16) 45%, rgba(255, 255, 255, .22) 50%, rgba(159, 212, 255, .16) 55%, transparent 65%) -100% 0 / 60% 100% no-repeat;
+  animation: al-scan 5.5s ease-in-out infinite; }
+@keyframes al-scan { 0%, 30% { background-position: -100% 0; } 80%, 100% { background-position: 260% 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-skin="azurlane"] .bar.live:not(.done)::after { animation: none; display: none; } }

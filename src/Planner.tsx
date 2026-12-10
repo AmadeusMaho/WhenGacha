@@ -6,6 +6,7 @@ import type { Game, PlanCfg } from './types'
 import { itemIcon } from './images'
 import { GameAvatar, cssVar, fmtDate, type Ctx } from './ui'
 import { Ico, type IconName } from './PlanIcons'
+import { ODDS, chance, pityKind, worstCase } from './odds'
 
 /* ---------- Tiradas (calculadora) ---------- */
 /**
@@ -110,6 +111,13 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
   const hasEvents = !!g.api && (detailsPulls(g) || partialPulls(g))
   const r = planPulls({ ...cfg, events: cfg.events && hasEvents }, until, g, state, now)
   const per = Math.max(1, cfg.per)
+  // Probabilidad de tener al destacado (odds.ts): con las tiradas que tendrás, tu pity actual, si vas garantizado y las copias que quieres.
+  const odds = g.api ? ODDS[g.api] : undefined
+  const copies = Math.max(1, cfg.copies ?? 1)
+  const pity = Math.max(0, cfg.pity ?? 0), guar = !!cfg.guar && !!odds?.guar
+  const pKind = odds ? pityKind(odds) : null
+  const prob = odds && until > 0 ? chance(odds, r.total, copies, pity, guar) : null
+  const worst = odds ? worstCase(odds, copies, pity, guar) : null
   const diff = r.total - cfg.goal
   const pct = cfg.goal > 0 ? Math.min(100, (r.total / cfg.goal) * 100) : 0
   // Base de la barra de aporte de cada fila del desglose: la fila que más da llena la barra (contra el total, todas quedaban cortas).
@@ -164,6 +172,16 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
             <div className="progress"><i style={{ width: `${pct}%` }} /></div>
             <p className="plan-sum-v">{diff >= 0 ? t('plan.reach', { n: diff }) : t('plan.short', { n: -diff, cur: fmt(Math.max(0, -diff * per - r.rest)), c: cur })}</p>
           </> : <p className="plan-sum-v muted">{t('plan.noGoal')}</p>}
+          {/* Probabilidad del destacado: el dato que de verdad importa (llegar al pity no es tenerlo si hay 50/50). */}
+          {odds && (prob !== null || worst !== null) && (
+            <div className={`plan-odds${prob === 1 ? ' sure' : prob !== null && prob < .5 ? ' low' : ''}`}>
+              <p className="plan-odds-k"><Ico name="goal" /><span>{t(copies > 1 ? 'plan.oddsCopies' : 'plan.odds', { n: copies })}</span>
+                <b>{prob === null ? '—' : prob === 1 ? '100 %' : `≈ ${prob >= .995 ? '99' : prob < .01 && prob > 0 ? '<1' : Math.round(prob * 100)} %`}</b></p>
+              {prob !== null && <div className="progress plan-odds-bar"><i style={{ width: `${Math.round(prob * 100)}%` }} /></div>}
+              {worst !== null && <p className="plan-odds-w muted">{r.total >= worst ? t('plan.oddsSafe', { n: worst }) : t('plan.oddsWorst', { n: worst, m: worst - r.total })}</p>}
+              {prob === null && <p className="plan-odds-w muted">{t('plan.oddsNoRates')}</p>}
+            </div>
+          )}
         </div>
       )}
 
@@ -191,6 +209,12 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
                 </div>
               )}
             <Num label={<><Ico name="goal" />{t('plan.goal')}</>} value={cfg.goal} onChange={n => set({ goal: n })} />
+            {odds && <label className="plan-field">
+              <span><Ico name="goal" />{t('plan.copies')}</span>
+              <select value={copies} onChange={e => set({ copies: Number(e.target.value) })}>
+                {[1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>}
           </div>
 
           <h3><span className="plan-step">2</span>{t('plan.have')}</h3>
@@ -206,6 +230,10 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
                 <small>{cur} {t('plan.perDay')}</small>
               </span>}
             </div>
+            {/* Para la probabilidad: el pity que llevas (o los puntos de canje, si pasan de un banner a otro) y si perdiste el 50/50. */}
+            {pKind && <Num label={<><Ico name="repeat" />{t(pKind === 'pity' ? 'plan.pityNow' : 'plan.pointsNow')}</>} value={pity}
+              onChange={n => set({ pity: Math.min(n, odds?.hard ? odds.hard - 1 : odds?.spark ?? n) })} />}
+            {odds?.guar && <div className="plan-field plan-guar"><label className="plan-check"><input type="checkbox" checked={guar} onChange={e => set({ guar: e.target.checked })} /><Ico name="flag" />{t('plan.guar')}</label></div>}
           </div>
 
           {((econ.choices?.length ?? 0) > 0 || (econ.inputs?.length ?? 0) > 0) && <>
