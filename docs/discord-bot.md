@@ -32,6 +32,10 @@ Desde ahí todo es automático: el recolector lee los últimos 100 mensajes de c
 
 Canales configurados (7 nov 2026): stellasora, bluearchive, limbus, arknights, honkai3, azurlane e **infinitynikki** (`1568519866464600217`: #game-news y #redeem-codes). Después: **nikke** (`1569427788492972082`) y **dna** (`1570290121004294244`, 12 nov 2026: anuncios oficiales y tuits de @DNAbyss_EN), y **trickcal** (`1570298824088363058`, 12 nov 2026: tuits de @trickcal_en vía Readybot; única fuente de eventos de Trickcal).
 Pendientes (12 nov 2026, el dueño los está creando): **gfl2** (Girls' Frontline 2; aporta los **códigos**, que no tienen fuente web), **mho** (Monster Hunter Outlanders; horas exactas, GameWith solo da días) y **bleach** (BLEACH: Soul Resonance; **única fuente de eventos y banners**: sin canal, el juego sale "En construcción"). Ids de catálogo: `gfl2`, `mho`, `bleach`.
+Pendiente (10 dic 2026): **hbr** (Heaven Burns Red, servidor global de Yostar). Seguir los canales de anuncios de su Discord oficial (el enlace está en la
+portada de heavenburnsred.yo-star.com, botón de Discord) hacia un canal `#hbr` y añadir `hbr:<id del canal>`. Aporta los avisos semanales de X (Score
+Challenge, logins, banners con su periodo "12/11 0:00 ~ 1/7 23:59 (UTC-7)") que hoy van a mano en `SEEDS` de `src/sources/hbr.ts`, y los códigos si los hay.
+Probado con tres tuits reales (`parseNotices`): fechas bien; el título de banner del tuit lo arregla `hbrPolish`.
 Los mensajes con códigos de canje también se leen (`codesFrom` en `discord.ts`).
 
 Sirve para **cualquier juego**: sigue su canal de anuncios oficial hacia un canal nuevo de tu servidor y añade `<id del juego>:<id del canal>` a `DISCORD_CHANNELS`

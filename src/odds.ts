@@ -74,6 +74,9 @@ export const ODDS: Record<string, Odds> = {
   azurpromilia: { hard: 90, feat: 1 },
   // Tower of Fantasy: SSR a las 80; el arma destacada, a las 120 (Flame Gold).
   tof: { hard: 80, feat: .5, spark: 120, once: true },
+  // Cookie Run: Kingdom: en el gacha legendario de la actualización la Galleta destacada sale con un 0,3006 % por tirada (sus Piedras del Alma
+  // aparte) y cada 250 tiradas se recibe una copia (cookierun.wiki, "Clarion of the First Gacha", tabla de probabilidades del juego).
+  crk: { base: .003006, feat: 1, spark: 250 },
   // MAke Drama: 2 % el destacado, kilometraje de 200 que pasa al siguiente banner.
   makedrama: { base: .02, feat: 1, spark: 200, carry: true },
   // Canjes puros (sin tasa del destacado fiable o con varias tasas): solo la garantía.
@@ -81,6 +84,9 @@ export const ODDS: Record<string, Odds> = {
   suikoden: { spark: 200 }, daphne: { spark: 100 }, feh: { spark: 40, carry: true }, pmex: { spark: 134 }, horizonwalker: { spark: 50, carry: true },
   etheria: { hard: 80, feat: .5 }, morimens: { hard: 90, feat: 1, carry: true },
   petitplanet: { hard: 10, feat: 1 },
+  // Heaven Burns Red (servidor global): 1 punto de canje por tirada y 150 = la Memoria SS destacada (Yostar lo bajó de los 200 de JP; RPG Site,
+  // "Localization Adjustments", nov 2024). Los puntos se pierden al acabar el banner. La tasa del destacado no se publica fuera del juego: solo la garantía.
+  hbr: { spark: 150 },
 }
 
 /** Tiradas que hacen falta, como mucho, para `k` copias del destacado (null si el juego no tiene garantía). */

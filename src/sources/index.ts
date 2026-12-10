@@ -46,6 +46,8 @@ import { syncSk7 } from './sk7rebirth'
 import { MORIMENS_ICONS, syncMorimens } from './morimens'
 import { syncExedra } from './exedra'
 import { syncOvenBreak } from './ovenbreak'
+import { syncCrk } from './crk'
+import { hbrPolish, syncHbr } from './hbr'
 import { PETIT_ICONS, syncPetitPlanet } from './petitplanet'
 import { syncDuelLinks } from './duellinks'
 import { TOF_ICONS, syncTof } from './tof'
@@ -316,7 +318,7 @@ async function cznRecurring(s: GameSync): Promise<GameSync> {
 /** Hora (UTC) a la que suelen salir las versiones: tras el mantenimiento, 11:00 UTC+8 (Endfield, 12:00 UTC+8). Para fechas de la wiki sin hora. */
 const LAUNCH_UTC_HOUR: Record<string, number> = { wuwa: 3, genshin: 3, starrail: 3, zenless: 3, endfield: 4 }
 /** Juegos cuyos banners cruzan versiones: su fin no retrasa la versión estimada (`alignPatches`). */
-const SPANNING_BANNERS = new Set(['exedra', 'ovenbreak', 'petitplanet', 'duellinks'])
+const SPANNING_BANNERS = new Set(['exedra', 'ovenbreak', 'petitplanet', 'duellinks', 'crk'])
 
 /**
  * Iconos de recompensas de los juegos sin wiki (el recolector los busca en la wiki del juego, `withItemIcons` de collector.ts): MHO, la lista de objetos
@@ -385,6 +387,8 @@ const RECURRING_MODES: Partial<Record<string, RegExp>> = {
   mongil: /^Anomaly:/i,
   ptn: /^Suspect Pursuit$/i,
   onmyoji: /Glory Duel/i,
+  // Heaven Burns Red: Score Challenge (cada ~2 semanas, numerado) y Seraph Encounter Drill, si llegan como evento por Discord.
+  hbr: /^Score Challenge\b|Seraph Encounter Drill/i,
 }
 const asChallenges = (gameId: string, events: GameEvent[]): GameEvent[] => {
   const re = RECURRING_MODES[gameId]
@@ -599,7 +603,7 @@ export async function syncSource(game: Game): Promise<GameSync> {
   }
   // Trickcal: imágenes de sus tuits oficiales (sus avisos web no traen ninguna).
   if (game.id === 'trickcal' && discordChannel(game.id)) s0.events = tweetImages(s0.events, await discordMessages(game.id).catch(() => []))
-  const s1 = await withItemIcons(game.id, game.id === 'azurlane' ? azurPolish(s0) : game.id === 'stellasora' ? ssPolish(s0) : s0)
+  const s1 = await withItemIcons(game.id, game.id === 'azurlane' ? azurPolish(s0) : game.id === 'stellasora' ? ssPolish(s0) : game.id === 'hbr' ? hbrPolish(s0) : s0)
   // Descripciones sin HTML y breves (resúmenes al estilo de Endfield; summary.ts).
   const s = { ...s1, events: typeDescriptions(game.id, modeDescriptions(dedupeEvents(s1.events.map(e => (e.description ? { ...e, description: shortDescription(e.description) } : e))))) }
   const aligned = s.patches.length ? { ...s, patches: alignPatches(s.patches, s.events, LAUNCH_UTC_HOUR[game.api ?? ''], game.patchCycleDays, SPANNING_BANNERS.has(game.api ?? '')) } : s
@@ -728,6 +732,9 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'exedra': return syncExedra(id)
     // CookieRun: OvenBreak (3 dic 2026): notas de parche de cookierun.wiki (GMT+9) + cupones de PocketGamer.
     case 'ovenbreak': return syncOvenBreak(id)
+    // Cookie Run: Kingdom (10 dic 2026): cookierun.wiki (lista de actualizaciones, banners globales con fin exacto en UTC, eventos con recompensas)
+    // + códigos de PocketGamer (crk.ts).
+    case 'crk': return syncCrk(id)
     // Petit Planet (4 dic 2026): avisos oficiales de HoYoLAB (gids=10: banners de Starsea Call y eventos con su periodo, en hora del servidor de Asia
     // o UTC+8 fija) + lo anunciado por guías, estimado. Códigos de Game8 (codes.ts).
     case 'petitplanet': return syncPetitPlanet(id)
@@ -735,6 +742,8 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'duellinks': return syncDuelLinks(id)
     // Tower of Fantasy (6 dic 2026): wiki de Fandom (eventos y banners de arma con hora) + versiones de Steam. Códigos de la wiki (codes.ts).
     case 'tof': return syncTof(id)
+    // Heaven Burns Red (10 dic 2026): micrositios de campaña de la web oficial (periodos UTC-7, destacados, recompensas) + avisos de X a mano (hbr.ts).
+    case 'hbr': return syncHbr(id)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)

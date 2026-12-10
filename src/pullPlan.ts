@@ -377,6 +377,11 @@ const ECON: Record<string, Econ> = {
   // Legendaria 9900; mascota épica 1900). La calculadora cuenta en Galletas Épicas. Los Cristales salen de eventos y del modo historia, sin
   // cifra fija: sin fuentes.
   ovenbreak: { currency: 'Crystal', iconUrl: 'https://cdn.wikimg.net/en/cookierunwiki/images/4/41/Crob_item_crystal.png', per: 2900, pass: 0, pity: 0, sources: [] },
+  // Cookie Run: Kingdom (10 dic 2026; cookierun.wiki "Gacha (Kingdom)" y "Clarion of the First Gacha"): 300 Crystals por tirada del Cookie Gacha
+  // (3000 la de 10); Magic Cookie Cutter = 1. El gacha legendario de cada actualización se tira con su moneda de evento (100 por tirada), que la app
+  // cuenta como tiradas (RULES de pulls.ts); su garantía: el destacado cada 250 tiradas (pity 250). Sin ingresos fijos publicados en cifras (las
+  // diarias, la Arena y el pase varían por temporada): sin fuentes.
+  crk: { currency: 'Crystal', iconUrl: 'https://cdn.wikimg.net/en/cookierunwiki/images/8/86/Crk_item_crystal.png', ticket: 'Magic Cookie Cutter', per: 300, pass: 0, pity: 250, sources: [] },
   // Petit Planet (4 dic 2026; avisos oficiales de HoYoLAB y outputlag "Gacha Explained"): cada llamada gasta un Curio Sea Whistle, que la tienda
   // vende por 80 Starberries. Al menos una pieza del conjunto destacado cada 10 llamadas (pity 10). El pase mensual da 180 Starberries al
   // comprarlo y 40 Lucasprouts al día, que no se canjean por silbatos: pase 0. Sin cifra publicada de las diarias.
@@ -400,6 +405,11 @@ const ECON: Record<string, Econ> = {
       { name: '7-Day Sign-In', amount: 20, per: 'week' },
       { key: 'maint', amount: 400, per: 'patch' }] },
   azurpromilia: { currency: '秘虹晶', iconUrl: 'https://img.game8.jp/13271299/0d13025ba184b893985c08f6845d7c2e.webp/show', per: 160, pass: 0, pity: 90, sources: [] },
+  // Heaven Burns Red (servidor global, 10 dic 2026): 300 Quartz por tirada; 150 puntos de canje (uno por tirada) = el destacado, sin pasar de banner
+  // (RPG Site, "Localization Adjustments" de Yostar). Ingresos fijos: ninguna guía en inglés da cifras de las misiones diarias/semanales ni del
+  // Score Challenge (cambian con cada campaña), así que van como campos que rellena cada uno; las campañas con Quartz entran como eventos.
+  hbr: { currency: 'Quartz', iconUrl: 'https://static.wikia.nocookie.net/heavenburnsred/images/c/cf/Quartz.png/revision/latest', per: 300, pass: 0, pity: 150,
+    inputs: [{ id: 'missions', name: 'Daily & Weekly Missions', per: 'week' }, { id: 'score', name: 'Score Challenge', per: 'week' }], sources: [] },
   // Ingresos (1 dic 2026; otome.com y joytify, mismas cifras): 100 puntos de tareas diarias = 50 Diamonds; tareas semanales 150.
   lads: { currency: 'Diamond', iconUrl: 'https://loveanddeepspace.wiki.gg/images/Diamond_icon.png', ticket: 'Deepspace Wish', per: 150, pass: 0, pity: 70, sources: [daily(50), weekly(150)] },
   // Granblue Fantasy (30 nov 2026, gbf.wiki): 300 Crystals por tirada; "spark" a las 300 tiradas (se elige el destacado). Ingresos fijos:
@@ -429,10 +439,13 @@ export function cfgOf(g: Game, saved?: Partial<PlanCfg>): PlanCfg {
 
 const DAY = 86_400_000
 
-/** Banners del juego que aún no han terminado, del que empieza antes al que empieza después. */
+/** Banners del juego que aún no han terminado, del que empieza antes al que empieza después. A la vez, el de destacado de más rareza primero
+ *  (Cookie Run: Kingdom, 10 dic 2026: el gacha legendario de la actualización y el de la Galleta épica empiezan juntos; el objetivo por defecto
+ *  es el legendario, al que se refiere su pity de 250). */
 export function bannersOf(events: GameEvent[], gameId: string, now: number): GameEvent[] {
+  const top = (e: GameEvent) => Math.max(0, ...e.featured.map(f => f.rarity ?? 0))
   return events.filter(e => e.gameId === gameId && e.kind === 'banner' && eventStatus(e, now) !== 'ended')
-    .sort((a, b) => +new Date(a.start) - +new Date(b.start) || +new Date(a.end) - +new Date(b.end))
+    .sort((a, b) => +new Date(a.start) - +new Date(b.start) || top(b) - top(a) || +new Date(a.end) - +new Date(b.end))
 }
 
 /** Lunes (reinicio semanal) entre `from` y `to`. */

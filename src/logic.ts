@@ -29,7 +29,9 @@ const PULL_APIS = new Set(['genshin', 'starrail', 'zenless'])
 export const detailsPulls = (g?: Game) => !g?.api || PULL_APIS.has(g.api)
 /** Juegos cuyos avisos oficiales detallan algunas recompensas (src/sources/pulls.ts): el planificador da un mínimo. */
 // Duel Links (recompensas de las noticias de duellinksmeta) y Tower of Fantasy (las de cada página de evento de su wiki), 6 dic 2026.
-const PARTIAL_PULL_APIS = new Set(['wuwa', 'reverse1999', 'nikke', 'pgr', 'duellinks', 'tof'])
+// Cookie Run: Kingdom (10 dic 2026): las de las páginas de evento de cookierun.wiki.
+// Heaven Burns Red (10 dic 2026): el Quartz que nombran los apartados de su campaña y los avisos de X ("Earn up to 1,000 Quartz").
+const PARTIAL_PULL_APIS = new Set(['wuwa', 'reverse1999', 'nikke', 'pgr', 'duellinks', 'tof', 'crk', 'hbr'])
 export const partialPulls = (g?: Game) => !!g?.api && PARTIAL_PULL_APIS.has(g.api)
 
 /** `label` queda vacío cuando el juego no detalla tiradas: no hay nada que valorar. */

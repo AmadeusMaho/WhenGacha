@@ -1869,6 +1869,8 @@ y de regreso no se listan; los gratis, de selección, garantizados y COLORFUL+, 
 - **Heaven Burns Red (global)**: ni Steam ni sección de noticias en su web (heavenburnsred.yo-star.com: solo un carrusel); los avisos salen en X.
 - **Ash Echoes (global)**: cerró el 18 jun 2026.
 - **Cookie Run: Kingdom**: la wiki (cookierun.wiki) da el día del parche sin horas y su robots.txt cierra el sitio a varios robots; sin otra fuente.
+  **Añadido el 10 dic 2026** (ver «Cookie Run: Kingdom (añadido el 10 dic 2026)»): los robots que cierra son los de IA; la página de Gacha da el fin
+  exacto de cada banner en UTC.
 
 ## BanG Dream! Girls Band Party! y Seven Knights Re:BIRTH (añadidos el 1 dic 2026)
 
@@ -2128,3 +2130,75 @@ cada ~9 días; Master Duel: packs).
 - **Sword Master Story, sin fuente nueva**: prensa coreana solo hasta el 4.º aniversario (dic 2024); el CDN de notas (swordmaster-cdn.supermembers.net)
   no tiene índice (403 o vacío en /next/, /next/notice/, /next/update_note/); Discord oficial (discord.gg/XhMYdjv) = canal `swordmaster`, ya seguido.
 - **RE Survival Unit**: sin cambios; su calendario es por mundo (ver 20 nov 2026).
+
+## Cookie Run: Kingdom (añadido el 10 dic 2026)
+
+`crk`, `src/sources/crk.ts`. Devsisters; global, un servidor (GMT+9). Una actualización grande cada 4 semanas (miércoles) y otra de mitad de ciclo a
+las 2 semanas. Sin fuentes nuevas en el proxy: se amplió la regla `cookierun-wiki` (la de OvenBreak) y la de `pocketgamer`.
+- **Cookie Run Wiki** (robots.txt `Allow: /` para los robots que no son de IA), 3–9 páginas por ciclo, 12 h de caché:
+  - `/w/List_of_Updates_(Kingdom)/<año>` (y la del año anterior en enero): nombre, imagen de título, «Release Date», número de versión (el de sus
+    notas, «7.11»), Galletas nuevas con su retrato (`Crk_head_*.png`) y los eventos nuevos de la actualización y de la de mitad de ciclo.
+  - `/w/Gacha_(Kingdom)`, «Featured Banners → Global»: cada banner vigente con su **fin exacto en UTC** (contador «December 30, 2026 12:00:00 AM
+    UTC») y sus destacados (retrato y rareza; los «Selectable» de la Super Epic Party no cuentan). El gacha legendario de la actualización trae
+    también el icono de su moneda de evento. Los banners de trajes van como secundarios. La sección «冲呀！饼干人：王国» (China) no se lee.
+  - Páginas de los eventos de la actualización en curso (artículos sueltos: la regla admite `/w/<página>` sin espacio de nombres ni subpáginas;
+    como mucho 6 por ciclo, primero los de mitad de ciclo): «It ran from November 18th to December 16th, 2026» y las recompensas de sus tablas
+    (icono `crobIcon` con nombre y cantidad; se saltan las secciones de paquetes, tienda, gacha y probabilidades).
+- **Horas**: la wiki da solo días para eventos y versiones. Lo que sí tiene hora (los banners de la actualización, «Featured Cookie» hasta el 15 dic
+  21:00 UTC; el contador de la portada de la wiki para la siguiente versión) cambia a las **06:00 GMT+9** (21:00 UTC de la víspera), y los eventos
+  duran 28 días justos: inicios y fines con esa hora y `precision: 'approx'`. Los fines de los banners son exactos; su inicio es el de la
+  actualización en curso (aproximado).
+- **Versiones**: la siguiente, estimada a las 4 semanas de la última (todas las de 2026 lo cumplen: 7.12 el 16 dic 06:00 GMT+9).
+- **Lo próximo**: si la wiki ya añade la actualización siguiente a la lista (con fecha o «TBA»), sus Galletas nuevas salen como banner
+  `precision: 'estimated'` desde esa fecha (o la de la versión estimada). Hoy (10 dic) no hay ninguna anunciada: el aviso oficial del 2 dic y el
+  hub oficial (hub.cookierun-kingdom.com, avisos de actualización solo con días GMT+9) no adelantan la 7.12.
+- **Códigos**: PocketGamer (`/cookie-run-kingdom/codes/`).
+- **Tiradas** (`RULES`): Crystals 300 (Cookie Gacha), Magic/Special Cookie Cutter 1 y la moneda del gacha legendario de la actualización (cada vez
+  con otro nombre: Clarion of the First Times, Light of Resolution…), 100 por tirada; `crk.ts` la reconoce por el icono del banner y la cuenta
+  como «Legendary Gacha Token». Calculadora (`ECON`/`ODDS`): Crystal, 300 por tirada; pity 250 (copia garantizada de la Galleta legendaria cada
+  250 tiradas) y 0,3006 % por tirada de la Galleta (tabla de «Clarion of the First Gacha»). El objetivo por defecto es el gacha legendario:
+  `bannersOf` (pullPlan.ts) ordena ahora los banners que empiezan a la vez por la rareza del destacado.
+- **Sin fuente** (comprobado el 10 dic 2026):
+  - **Desafíos**: las temporadas de Kingdom Arena (28 días), Trials of the Nether Realm, Guild Battle y Super Mayhem no tienen calendario al día
+    (la página de Nether Realm se paró en agosto; la de Arena no fecha las temporadas recientes) y los avisos oficiales solo fechan algunas.
+  - **Ingresos fijos** de Cristales (diarias, Arena, pase): sin cifras publicadas.
+  - **Arte de banner**: la wiki no guarda imagen por banner; se usa la imagen de título de la actualización.
+  - Iconos: todos encontrados (`node scripts/check-icons.mjs`, 10 dic 2026).
+
+## Heaven Burns Red (añadido el 10 dic 2026)
+
+`hbr`, `src/sources/hbr.ts`. WFS / Key; servidor global en inglés de Yostar desde el 15 nov 2024, **UTC-7** (horas de sus avisos y de la wiki).
+Fuente nueva en el proxy: `hbr` (12 h de caché, 3 s entre peticiones a heavenburnsred.yo-star.com).
+- **Web oficial** (heavenburnsred.yo-star.com; sin robots.txt: la ruta devuelve la app; es de Yostar, como Azur Lane, y entra por la decisión del dueño del 25 nov 2026 sobre webs oficiales: consulta mínima y caché larga): **no tiene noticias**
+  (portada, historia, personajes, fankit; su `/api/resource/banner` solo da un vídeo de 2024). Lo que publica son **micrositios de campaña**
+  enlazados desde la portada (hoy `/2ndanniversary`). Cada micrositio es una app cuyo script (en `webusstatic.yo-star.com/heaven-burns-red/<proyecto>/
+  prod/assets/index-*.js`) trae cada apartado como objeto (`{id, category, image, alt, period, copy:{titleLines, sections:[{paragraphs}]}, note}`).
+  Se leen periodo («11/27/2026 post maintenance ~ 12/24/2026 23:59 (UTC-7)»), título, imagen, destacados («SS <Resonance> Admiral Memoria
+  [A Promise Beyond Dawn] Nanami Nanase») y recompensas («Earn up to 1,000 Quartz», «obtain the Memoria S [Bound by Love] Satomi Kura»).
+  «post maintenance» no da hora: inicio a las 00:00 UTC-7 de ese día, «≈». Lo que no tiene fin (Anachrony EX, Orb Bosses IV: contenido permanente) no entra.
+  Peticiones por ciclo: portada + `main-*.js` + `Home-*.js` (donde está el enlace a la campaña) + página y script de cada campaña (máx. 3) = 5.
+  Hoy da 9 elementos: el evento de historia «Communication Breakdown», el banner de Nanami Nanase, el del concurso de popularidad (18–31 dic; sus
+  7 Memorias aún sin anunciar), bingo, 10 tiradas gratis diarias, login del aniversario y el pack de la tienda (menor).
+- **X** (@hbr_official_en): los avisos de cada semana («Score Challenge #58 Preview 📅 Event Duration: 12/11 0:00 ~ 12/24 23:59 (UTC-7)», logins,
+  banners). X no se puede leer desde el servidor. Mientras no haya canal de Discord, los avisos que la campaña no trae van a mano en `SEEDS`
+  (hbr.ts; cada uno se apaga solo al acabar). **El tuit manda sobre la campaña**: el banner de Saki Tezuka sale en la web del 18 al 31 dic (script del
+  24 nov) y en el tuit del 4 dic del 11 dic al 7 ene; se usa el tuit (`replaces: 'tezuka'`), con el arte del apartado de la web.
+- **Discord**: pendiente de que el dueño siga el canal oficial (canal `hbr`, ver `docs/discord-bot.md`). El lector de avisos (`parseNotices`) ya lee
+  bien las fechas de los tuits de HBR (probado con tres reales); `hbrPolish` (index.ts) pone nombre y destacado a los banners de tuit («2nd Anniversary
+  Special Memoria [Hope's Dawn]Saki Tezuka, arriving…» → «Saki Tezuka [Hope's Dawn]») y deja uno si el mismo banner llega por dos lados.
+  Score Challenge y Seraph Encounter Drill pasan a rotatorio (`RECURRING_MODES`).
+- **Wiki** (heavenburnsred.fandom.com): sigue el contenido de JP y no registra eventos ni banners de global (la última edición de eventos es de
+  oct 2026). Sí sirve para **iconos**: retratos «<Nombre> Icon.png» («Nanami Icon.png»; algunos por el apellido, «Asakura Icon.png»; `ICON_FILES`),
+  «Quartz.png», «Regular_Recruitment_Ticket.png», «S-or-Above_Guaranteed_Recruitment_Ticket.png».
+- **Tiradas y calculadora**: 300 Quartz por tirada (`RULES`; los billetes Regular / S-or-Above sacan del grupo estándar y no cuentan). `ODDS`:
+  solo la garantía, **150 puntos de canje** (1 por tirada; Yostar lo bajó de los 200 de JP: RPG Site, «Localization Adjustments», nov 2024); los
+  puntos se pierden al acabar el banner. La tasa del destacado no se publica fuera del juego. `hbr` entra en `PARTIAL_PULL_APIS` (logic.ts): el
+  Quartz de los eventos cuenta en «Tiradas».
+- **Sin fuente** (comprobado el 10 dic 2026):
+  - **Códigos**: no hay lista para HBR EN (PocketGamer redirige a la portada del juego, game.guide y mobilematters dan 404, la wiki no tiene
+    página; BlueStacks: «no active codes» desde 2024). Si Yostar publica alguno, llegará por Discord.
+  - **Lo próximo sin fecha**: global no anuncia sus banners hasta una semana antes (va ~1 año por detrás de JP, pero con otro orden y banners propios).
+  - **Score Challenge**: unas dos semanas cada uno pero sin ciclo fijo (#58 el 11 dic, 2 años después del lanzamiento): solo por aviso.
+  - **Ingresos fijos** de Quartz (misiones diarias/semanales, Score Challenge): ninguna guía en inglés da cifras; van como campos a rellenar.
+  - Iconos: falta «SS Memoria Selection Ticket» (la wiki solo tiene «SS Memoria Premium Coupon», que es otro objeto). Gachatracker.app tiene
+    historial de banners de global pero está parado desde el 1 oct 2026 y su API está cerrada en robots.txt.

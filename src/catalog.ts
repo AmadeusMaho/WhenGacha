@@ -84,6 +84,9 @@ const ART: Record<string, string> = {
   morimens: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3052450/library_hero.jpg',
   // Magia Exedra (3 dic 2026): primera captura de la App Store de EE. UU. (apaisada, 2208×1242).
   exedra: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/26/13/85/26138503-58e1-66ae-5b5e-e3abb1110c18/01_2208x1242_en.jpg/1280x1280bb.jpg',
+  // Cookie Run: Kingdom (10 dic 2026): las capturas de la App Store llevan texto encima; la pantalla de título de la 7.11 de cookierun.wiki
+  // (1802×1099, sin texto), la misma CDN que los retratos.
+  crk: 'https://cdn.wikimg.net/en/cookierunwiki/images/6/6f/Crk_version_7.11_title_screen.png',
   // CookieRun: OvenBreak (3 dic 2026): segunda captura de la App Store de EE. UU. (apaisada, 2208×1242; la primera es de interfaz).
   ovenbreak: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/5e/27/0d/5e270d64-e384-5f65-bc4a-939d7f1134d4/63993cc6-1a5a-4eab-bc61-a41463d02a77_20240913_CRO__U1109_U1173_U1110_U1169_U110b_U1165__U1109_U1173_U110f_U1173_U1105_U1175_U11ab_U1109_U1163_U11ba_2208x1242_02_en.jpg/1280x1280bb.jpg',
   // Seven Knights Re:BIRTH (1 dic 2026): las capturas de la App Store son verticales; la imagen del aviso oficial del 1,5 aniversario (foro de Netmarble).
@@ -102,6 +105,8 @@ const ART: Record<string, string> = {
   duellinks: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601510/library_hero.jpg',
   tof: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2064650/library_hero.jpg',
   azurpromilia: 'https://webusstatic.yo-star.com/azurpromilia-jp/azurpromilia-jp-official-2026/prod/azurpromiliajpofficial2026/assets/poster-DGAu94FG.jpg',
+  // Heaven Burns Red (10 dic 2026): las capturas de la App Store son de interfaz; el arte clave de la web oficial global (1560×873, sin texto).
+  hbr: 'https://heavenburnsred.yo-star.com/assets/kv-7e7a3729.jpg',
 }
 
 const def = (id: string, name: string, short: string, publisher: string, color: string, color2: string, patchCycleDays: number,
@@ -261,6 +266,10 @@ export const CATALOG: Game[] = [
   // los cupones de PocketGamer (src/sources/ovenbreak.ts). Un solo servidor global (GMT+9).
   def('ovenbreak', 'CookieRun: OvenBreak', 'CROB', 'Devsisters', '#f5a23c', '#3a230c', 32, '', 'CookieRun: OvenBreak', 'ovenbreak',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/37/b9/b8/37b9b81c-28ae-3de2-1d8f-b043b45065ca/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/256x256bb.jpg'),
+  // Cookie Run: Kingdom (10 dic 2026): cookierun.wiki (lista de actualizaciones, banners globales con fin exacto en UTC y retratos, eventos con
+  // recompensas) y los códigos de PocketGamer (src/sources/crk.ts). Un solo servidor global (GMT+9); una actualización cada 4 semanas.
+  def('crk', 'Cookie Run: Kingdom', 'CRK', 'Devsisters', '#e9b949', '#3d2412', 28, '', 'Cookie Run: Kingdom', 'crk',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a6/f5/27/a6f5277a-71a8-8d3d-f75f-5bfbad9cbdf3/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'),
   // Petit Planet (4 dic 2026): avisos oficiales de HoYoLAB (banners de Starsea Call y eventos con su periodo) y códigos de Game8
   // (src/sources/petitplanet.ts). Cuatro servidores como los demás de HoYoverse (servers.ts). Iconos de su wiki de Fandom.
   def('petitplanet', 'Petit Planet', 'PP', 'HoYoverse', '#8bd17c', '#2f5a3a', 0, 'petit-planet.fandom.com', 'Petit Planet', 'petitplanet',
@@ -285,6 +294,10 @@ export const CATALOG: Game[] = [
     'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1c/63/de/1c63de28-b001-b1c3-ecb6-7fb9895ae0c1/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'), wip: true },
   { ...def('azurlane', 'Azur Lane', 'AL', 'Yostar', '#90caf9', '#1d3a5f', 0, '', 'Azur Lane', 'azurlane',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7d/73/87/7d738738-3260-25a4-89f5-e8d1ddd36054/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'), wip: true },
+  // Heaven Burns Red (Yostar, global desde el 15 nov 2024): micrositios de campaña de su web oficial + avisos de X (a mano hasta conectar el Discord,
+  // canal "hbr") en src/sources/hbr.ts; retratos de su wiki de Fandom.
+  { ...def('hbr', 'Heaven Burns Red', 'HBR', 'Yostar', '#ef5350', '#2a1420', 0, 'heavenburnsred.fandom.com', 'Heaven Burns Red', 'hbr',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/de/a9/68/dea968c9-f795-3b9e-65de-a10650a9bfa8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'), wip: true },
 ]
 
 export const initialState = (): AppState => ({

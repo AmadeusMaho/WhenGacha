@@ -211,6 +211,9 @@ const ICON_FILES: Partial<Record<string, (n: string) => string[]>> = {
   // HI3: arma de 5★/4★ ("Key of Mirroring (5) (Icon).png") y pieza superior del set de estigmas ("Let Time Be Your Name (T).png"); las valquirias, por su página.
   // Tower of Fantasy (6 dic 2026): «Icon Simulacrum Painter.png»; si el destacado es el arma, «Icon Weapon Imperial Staff.png».
   tof: n => [`Icon Simulacrum ${n}.png`, `Icon Weapon ${n}.png`],
+  // Heaven Burns Red (Fandom, 10 dic 2026): el icono va por el nombre de pila ("Nanami Icon.png", "Saki Icon.png", "Bon Ivar Icon.png") y, en
+  // algunos, por el apellido ("Asakura Icon.png" para Karen Asakura).
+  hbr: n => { const w = n.split(/\s+/); return [`${w[0]} Icon.png`, `${w.slice(0, -1).join(' ')} Icon.png`, `${w[w.length - 1]} Icon.png`] },
   honkai3: n => [`${n} (5) (Icon).png`, `${n} (4) (Icon).png`, `${n} (Icon).png`, `${n} (T).png`],
 }
 const MAX_FACES = 40

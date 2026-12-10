@@ -142,6 +142,10 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   exedra: [{ item: /^magica stones?$/i, per: 300 }, { item: /^(?:limited )?fate weave tickets?$/i, per: 1 }],
   // CookieRun: OvenBreak (3 dic 2026, cookierun.wiki "Crystals"): sin gacha de Galletas; 2900 Cristales desbloquean una Galleta Épica.
   ovenbreak: [{ item: /^crystals?$/i, per: 2900 }],
+  // Cookie Run: Kingdom (10 dic 2026, cookierun.wiki "Gacha (Kingdom)" y los gachas legendarios de cada actualización): 300 Crystals por tirada del
+  // Cookie Gacha; Magic Cookie Cutter (destacado) y Special Cookie Cutter (estándar) = 1. El gacha legendario de cada actualización usa su propia
+  // moneda (Clarion of the First Times, Light of Resolution…), 100 por tirada: crk.ts la renombra a «Legendary Gacha Token» antes de contar.
+  crk: [{ item: /^crystals?$/i, per: 300 }, { item: /^(?:magic|special) cookie cutters?$/i, per: 1 }, { item: /^legendary gacha tokens?$/i, per: 100 }],
   // Petit Planet (4 dic 2026; avisos oficiales de HoYoLAB y outputlag "Gacha Explained"): cada llamada de Starsea Call gasta un silbato. Curio Sea
   // Whistle (New Curios, los limitados) y Sea Whistle (Seasonal Picks) = 1; en la tienda valen 80 y 60 Starberries. Los Lucasprouts no se canjean
   // por silbatos en la versión de lanzamiento: no cuentan.
@@ -152,6 +156,9 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   // Nucleus (permanente) no cuentan: no sirven en el banner de arma limitada, que es el que se calcula.
   tof: [{ item: /^red nucle(?:us|i)$/i, per: 1 }, { item: /^dark crystals?$/i, per: 150 }],
   azurpromilia: [{ item: /^(秘虹晶|星虹)$/, per: 160 }],
+  // Heaven Burns Red (10 dic 2026): 300 Quartz por tirada (3000 la de 10). Los billetes "Regular Ticket" y "S-or-Above 10-Roll" sacan del grupo
+  // estándar, no del banner del destacado: no cuentan.
+  hbr: [{ item: /^quartz$/i, per: 300 }],
   granblue: [{ item: /^crystals?$/i, per: 300 }, { item: /^premium 10-part draw tickets?$/i, per: 0.1 }, { item: /^premium draw tickets?$/i, per: 1 }],
   // Pokémon TCG Pocket: 12 Pack Hourglass = 1 sobre (la "tirada" del juego); Pack Stamina recarga 1 sobre cada 12 h.
   ptcgp: [{ item: /^pack hourglass(es)?$/i, per: 12 }, { item: /booster$|^promo pack\b/i, per: 1 }],
