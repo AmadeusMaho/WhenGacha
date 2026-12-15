@@ -72,6 +72,24 @@ export function packRows(items: GameEvent[]): { item: GameEvent; row: number }[]
   })
 }
 
+/**
+ * Por hora de fin (línea de tiempo con "Por hora de fin", 15 dic 2026): lo que acaba antes queda arriba. `exact` = una barra por fila (el orden
+ * de arriba abajo es exactamente el de fin); si no, compacto: se recorren por fin y cada una va a la primera fila libre (el orden es aproximado).
+ * Las que no tienen fin anunciado, al final.
+ */
+export function packByEnd(items: GameEvent[], exact: boolean): { item: GameEvent; row: number }[] {
+  const sorted = [...items].sort((a, b) => Number(!!a.open) - Number(!!b.open) || +new Date(a.end) - +new Date(b.end) || +new Date(a.start) - +new Date(b.start))
+  if (exact) return sorted.map((item, row) => ({ item, row }))
+  const rows: [number, number][][] = []
+  return sorted.map(item => {
+    const s = +new Date(item.start), e = +new Date(item.end)
+    let row = rows.findIndex(list => list.every(([a, b]) => e <= a || s >= b))
+    if (row === -1) { row = rows.length; rows.push([]) }
+    rows[row].push([s, e])
+    return { item, row }
+  })
+}
+
 /** Nombre del tipo (singular) en el idioma actual. */
 export const KIND_LABEL = {
   get event() { return t('kind1.event') },

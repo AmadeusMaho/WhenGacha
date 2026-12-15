@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { evTitle, evTitleFull, t } from './i18n'
 import { bannerArt, eventImage, faceOf, officialArt, splashOf, wallpaperOf } from './images'
-import { KIND_LABEL, countdown, eventStatus, isSkipped, packRows, pullsBefore, trackedGames, verdict } from './logic'
+import { KIND_LABEL, countdown, eventStatus, isSkipped, packByEnd, packRows, pullsBefore, trackedGames, verdict } from './logic'
 import { TimerStrip } from './TimersPanel'
 import { FILTER_ICON, GameAvatar, Img, Tag, TrMark, anyArt, cssVar, fmtDate, fmtEnd, fmtDateTime, ReorderList, ZoneTag, type Ctx } from './ui'
 import { locale } from './i18n'
@@ -91,6 +91,8 @@ export default function TimelineTab(ctx: Ctx & { goMine: () => void; transition:
   const [showMinor, setShowMinor] = useStored<boolean>('whengacha:minor', false)
   const [sort, setSort] = useStored<Sort>('whengacha:sort', 'start')
   const [group, setGroup] = useStored<Group>('whengacha:group', 'game')
+  // Línea de tiempo por hora de fin: compacta (por defecto) o una barra por fila (orden exacto).
+  const [endRows, setEndRows] = useStored<boolean>('whengacha:endRows', false)
   // Los juegos aparecen siempre abiertos al entrar; se pueden cerrar mientras usas la app.
   const [collapsed, setCollapsed] = useState<string[]>([])
   const [ordering, setOrdering] = useState(false)
@@ -136,7 +138,7 @@ export default function TimelineTab(ctx: Ctx & { goMine: () => void; transition:
           <button className={view === 'grid' ? 'on' : ''} onClick={() => transition(() => setView('grid'))}>{t('view.grid')}</button>
         </div>
         {/* Ir a un juego: botón de icono con su menú (el de idioma, `.lang-menu`, que las skins ya estilan). */}
-        {tracked.length > 1 && !ordering && <GotoMenu games={tracked} state={state} onPick={id => jump(id)} />}
+        {tracked.length > 1 && !ordering && group !== 'all' && <GotoMenu games={tracked} state={state} onPick={id => jump(id)} />}
         <ZoneTag now={now} />
         <button className={`btn sm ghost fbtn ${activeFilters ? 'on' : ''}`} onClick={() => setSheet(true)} aria-haspopup="dialog">
           ☰ {t('filters.btn')}{activeFilters > 0 && <b className="badge">{activeFilters}</b>}
@@ -145,8 +147,7 @@ export default function TimelineTab(ctx: Ctx & { goMine: () => void; transition:
       {sheet && (
         <FilterSheet onClose={() => setSheet(false)} kinds={kinds} setKinds={setKinds} hideDone={hideDone} setHideDone={setHideDone}
           hasMinor={hasMinor} showMinor={showMinor} setShowMinor={setShowMinor} timeline={view === 'timeline'} zoom={zoom} setZoom={setZoom}
-          sort={sort} setSort={v => { setSort(v); if (view !== 'grid') transition(() => setView('grid')) }}
-          group={group} setGroup={v => { setGroup(v); if (view !== 'grid') transition(() => setView('grid')) }}
+          sort={sort} setSort={setSort} group={group} setGroup={setGroup} endRows={endRows} setEndRows={setEndRows}
           allFolded={allFolded} onFold={() => setCollapsed(allFolded ? [] : tracked.map(g => g.id))}
           canOrder={tracked.length > 1} onOrder={() => { setSheet(false); setOrdering(true) }} />
       )}
@@ -154,7 +155,7 @@ export default function TimelineTab(ctx: Ctx & { goMine: () => void; transition:
       {ordering
         ? <ReorderList games={games} state={state} setState={ctx.setState} onDone={() => setOrdering(false)} />
         : view === 'timeline'
-        ? <Gantt {...ctx} filters={filters} zoom={zoom} narrow={narrow} fold={{ collapsed, toggle }} />
+        ? <Gantt {...ctx} filters={filters} zoom={zoom} narrow={narrow} fold={{ collapsed, toggle }} sort={sort} group={group} endRows={endRows} />
         : group === 'all'
         ? <AllGrid {...ctx} filters={filters} sort={sort} />
         : <GridView {...ctx} filters={filters} fold={{ collapsed, toggle }} sort={sort} />}
@@ -277,7 +278,10 @@ function FoldButton({ folded, onClick, name }: { folded: boolean; onClick: () =>
   )
 }
 
-function Gantt({ state, games, now, open, filters, zoom, narrow, fold }: Ctx & { filters: Filters; zoom: number; narrow: boolean; fold: Fold }) {
+/** Carril "Todos tus juegos" de la línea de tiempo (Agrupar → Todo junto). */
+const ALL_LANE = 'all'
+
+function Gantt({ state, games, now, open, filters, zoom, narrow, fold, sort, group, endRows }: Ctx & { filters: Filters; zoom: number; narrow: boolean; fold: Fold; sort: Sort; group: Group; endRows: boolean }) {
   const ppd = ZOOMS[zoom].ppd
   const box = useRef<HTMLDivElement>(null)
   const [laneId, setLaneId] = useState<string>()
@@ -294,8 +298,12 @@ function Gantt({ state, games, now, open, filters, zoom, narrow, fold }: Ctx & {
   const width = days * ppd
   const x = (tm: number) => ((tm - t0) / DAY) * ppd
 
-  const lanes = trackedGames(games, state.tracked)
-  useGlow(lanes.find(g => g.id === laneId) ?? lanes[0])
+  const tracked = trackedGames(games, state.tracked)
+  useGlow(tracked.find(g => g.id === laneId) ?? tracked[0])
+  // Un carril por juego o, con "Todo junto", uno solo con todo (cada barra con el color y el nombre corto de su juego).
+  const lanes: { id: string; game?: Game }[] = group === 'all' ? [{ id: ALL_LANE }] : tracked.map(g => ({ id: g.id, game: g }))
+  const pack = (items: GameEvent[]) => (sort === 'end' ? packByEnd(items, endRows) : packRows(items))
+  const gameOf = (id: string) => games.find(g => g.id === id)
   const weeks: number[] = []
   const first = new Date(t0)
   first.setDate(first.getDate() + ((8 - first.getDay()) % 7 || 7))
@@ -327,26 +335,27 @@ function Gantt({ state, games, now, open, filters, zoom, narrow, fold }: Ctx & {
             </div>
           </div>
 
-          {lanes.map(g => {
-            const mine = visible.filter(e => e.gameId === g.id)
-            const folded = fold.collapsed.includes(g.id)
+          {lanes.map(({ id, game: g }) => {
+            const mine = g ? visible.filter(e => e.gameId === g.id) : visible
+            const folded = fold.collapsed.includes(id)
             let y = 26
             const sections = folded ? [] : KIND_ORDER.flatMap(k => {
-              const packed = packRows(mine.filter(e => e.kind === k))
+              const packed = pack(mine.filter(e => e.kind === k))
               if (!packed.length) return []
               const rows = Math.max(...packed.map(p => p.row + 1))
               const sec = { k, packed, top: y, height: HEAD_H + rows * ROW_H + 14 }
               y += sec.height
               return [sec]
             })
-            const patches = state.patches.filter(p => p.gameId === g.id && +new Date(p.date) > t0 && +new Date(p.date) < tEnd)
+            const patches = g ? state.patches.filter(p => p.gameId === g.id && +new Date(p.date) > t0 && +new Date(p.date) < tEnd) : []
+            const name = g?.name ?? t('group.allTitle')
             return (
-              <div key={g.id} id={`g-${g.id}`} className={`tl-lane ${folded ? 'folded' : ''}`} style={cssVar(g)}>
+              <div key={id} id={`g-${id}`} className={`tl-lane ${folded ? 'folded' : ''} ${g ? '' : 'all-lane'}`} style={g ? cssVar(g) : undefined}>
                 <div className="tl-label">
                   <div className="tl-label-in">
-                    <GameAvatar game={g} state={state} size={narrow ? 30 : 36} />
-                    {!narrow && <span><strong>{g.short}</strong><small>{g.name}</small></span>}
-                    <FoldButton folded={folded} onClick={() => fold.toggle(g.id)} name={g.name} />
+                    {g ? <GameAvatar game={g} state={state} size={narrow ? 30 : 36} /> : <span className="all-ico" aria-hidden>{FILTER_ICON.event}</span>}
+                    {!narrow && <span><strong>{g?.short ?? name}</strong>{g && <small>{name}</small>}</span>}
+                    <FoldButton folded={folded} onClick={() => fold.toggle(id)} name={name} />
                   </div>
                 </div>
                 <div className="tl-track" style={{ width, height: folded ? 48 : Math.max(y, 26 + ROW_H) }}>
@@ -368,7 +377,7 @@ function Gantt({ state, games, now, open, filters, zoom, narrow, fold }: Ctx & {
                     </div>
                   ))}
                   {sections.flatMap(sec => sec.packed.map(({ item: e, row }) =>
-                    <Bar key={e.id} e={e} top={sec.top + HEAD_H + row * ROW_H} x={x} maxX={width} now={now} done={!!state.done[e.id]} open={open} />))}
+                    <Bar key={e.id} e={e} top={sec.top + HEAD_H + row * ROW_H} x={x} maxX={width} now={now} done={!!state.done[e.id]} open={open} game={g ? undefined : gameOf(e.gameId)} />))}
                 </div>
               </div>
             )
@@ -382,7 +391,8 @@ function Gantt({ state, games, now, open, filters, zoom, narrow, fold }: Ctx & {
 /** "3 nov 20:00" en la zona del navegador, sin abreviatura de zona (la barra tiene poco sitio; la zona está en el selector de la cabecera). */
 const fmtShort = (ms: number) => new Date(ms).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-function Bar({ e, top, x, maxX, now, done, open }: { e: GameEvent; top: number; x: (tm: number) => number; maxX: number; now: number; done: boolean; open: (e: GameEvent) => void }) {
+/** `game`: solo en el carril "Todos tus juegos": la barra toma el color de su juego y lleva su nombre corto delante del título. */
+function Bar({ e, top, x, maxX, now, done, open, game }: { e: GameEvent; top: number; x: (tm: number) => number; maxX: number; now: number; done: boolean; open: (e: GameEvent) => void; game?: Game }) {
   const s = +new Date(e.start), en = +new Date(e.end)
   const left = Math.max(0, x(s))
   const w = Math.max(14, Math.min(x(en), maxX) - left)
@@ -411,9 +421,9 @@ function Bar({ e, top, x, maxX, now, done, open }: { e: GameEvent; top: number; 
       className={`bar ${e.kind} ${done ? 'done' : ''} ${en < now ? 'past' : ''} ${s < now && en > now ? 'live' : ''} ${e.precision ? 'est' : ''} ${e.open ? 'open' : ''} ${urgency === 'urgent' || urgency === 'soon' ? urgency : ''}${chip ? ' has-chip' : ''}`}
       // --p: dónde cruza la línea de "hoy" la barra en curso, en px desde su borde (lo usan las skins para dibujar ahí efectos); --pn, un
       // número sin unidad que cambia de una barra a otra (para desfasar animaciones).
-      style={{ left, width: w, top, ...(hit > 0 && { '--p': `${Math.round(hit)}px`, '--pn': Math.round(s / 3.6e6) % 97 }) } as React.CSSProperties}
+      style={{ ...(game && cssVar(game)), left, width: w, top, ...(hit > 0 && { '--p': `${Math.round(hit)}px`, '--pn': Math.round(s / 3.6e6) % 97 }) } as React.CSSProperties}
       onClick={() => open(e)}
-      title={`${evTitleFull(e)}\n${range}${e.pulls ? `\n${t('pulls.about', { n: e.pulls })}` : ''}${e.precision ? `\n≈ ${precHint(e.precision)}` : ''}`}
+      title={`${game ? `${game.name} · ` : ''}${evTitleFull(e)}\n${range}${e.pulls ? `\n${t('pulls.about', { n: e.pulls })}` : ''}${e.precision ? `\n≈ ${precHint(e.precision)}` : ''}`}
     >
       <span className="bar-clip">
         {img && <Img className="bar-bg" src={img} />}
@@ -422,7 +432,7 @@ function Bar({ e, top, x, maxX, now, done, open }: { e: GameEvent; top: number; 
       {w >= 70 && <span className="bar-in">
         {faces.length ? faces.map(v => <Img key={v.f.name} className="face" src={v.src} />) : <Img className="thumb" src={img} />}
         <span className="bar-txt">
-          <b>{e.precision && '≈ '}{done && '✓ '}<TrMark e={e} />{evTitle(e)}</b>
+          <b>{e.precision && '≈ '}{done && '✓ '}{game && <span className="bar-game">{game.short} · </span>}<TrMark e={e} />{evTitle(e)}</b>
           {/* Primero el estado (lo que más importa): si falta sitio se recortan las fechas, no el "quedan…". */}
           {w > 90 && !chip && <small>{!e.open && <><span className={`when ${urgency}`}>{state}</span>{w > 130 && ' · '}</>}{(w > 130 || e.open) && short}</small>}
         </span>
@@ -598,6 +608,7 @@ interface SheetProps {
   timeline: boolean; zoom: number; setZoom: (z: number) => void
   sort: Sort; setSort: (v: Sort) => void
   group: Group; setGroup: (v: Group) => void
+  endRows: boolean; setEndRows: (v: boolean) => void
   allFolded: boolean; onFold: () => void
   canOrder: boolean; onOrder: () => void
 }
@@ -631,11 +642,16 @@ function FilterSheet(p: SheetProps) {
         <div className="seg sortseg" role="group" aria-label={t('filters.sort')}>
           {(['start', 'end'] as const).map(v => <button key={v} className={p.sort === v ? 'on' : ''} aria-pressed={p.sort === v} onClick={() => p.setSort(v)}>{t(`sort.${v}`)}</button>)}
         </div>
+        {/* En la línea de tiempo, por hora de fin: compacta o una barra por fila (orden exacto). */}
+        {p.timeline && p.sort === 'end' && (
+          <div className="fopts sort-rows">
+            <SheetOpt on={p.endRows} onClick={() => p.setEndRows(!p.endRows)}>{FILTER_ICON.minor}<span>{t('sort.rows')}</span></SheetOpt>
+          </div>
+        )}
         <h3>{t('filters.group')}</h3>
         <div className="seg sortseg" role="group" aria-label={t('filters.group')}>
           {(['game', 'all'] as const).map(v => <button key={v} className={p.group === v ? 'on' : ''} aria-pressed={p.group === v} onClick={() => p.setGroup(v)}>{t(`group.${v}`)}</button>)}
         </div>
-        {p.timeline && <p className="muted sheet-hint">{t('group.hint')}</p>}
         {p.timeline && (
           <>
             <h3>{t('filters.zoom')}</h3>

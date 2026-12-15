@@ -1224,7 +1224,6 @@ html.skin-wait body { visibility: hidden; }
 .plan-skip { flex: none; padding: 2px 8px; font-size: .72rem; margin-left: 6px; }
 .plan-skiphead { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .plan-skipped .plan-ev-t > span { text-decoration: line-through; color: var(--muted); }
-.sheet-hint { margin: 6px 0 0; font-size: .8rem; }
 .sortseg { flex-wrap: wrap; }
 /* Marcado (temporizador hecho, código usado): el mismo verde que "Copiado ✓", no el degradado de .ichip.on (el ✓ blanco quedaba en 4.3:1). */
 .ichip.tm-tick.on, .ichip.code-used.on { color: #6ee7b7; background: rgba(52, 211, 153, .18); border-color: rgba(52, 211, 153, .45); box-shadow: none; }
@@ -1241,3 +1240,7 @@ html.skin-wait body { visibility: hidden; }
 .tm-list { list-style: none; padding: 0; margin: 0; }
 .tm-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
 .tm-list li + li { border-top: 1px solid var(--line); }
+/* Línea de tiempo con "Todo junto": un solo carril; cada barra con el color (--c) y el nombre corto de su juego. */
+.all-ico { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; flex: none; color: var(--text); border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.bar-game { font-weight: 800; }
+.sort-rows { margin-top: 8px; }
