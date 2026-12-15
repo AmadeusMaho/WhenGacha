@@ -214,6 +214,8 @@ const ICON_FILES: Partial<Record<string, (n: string) => string[]>> = {
   // Heaven Burns Red (Fandom, 10 dic 2026): el icono va por el nombre de pila ("Nanami Icon.png", "Saki Icon.png", "Bon Ivar Icon.png") y, en
   // algunos, por el apellido ("Asakura Icon.png" para Karen Asakura).
   hbr: n => { const w = n.split(/\s+/); return [`${w[0]} Icon.png`, `${w.slice(0, -1).join(' ')} Icon.png`, `${w[w.length - 1]} Icon.png`] },
+  // Silver Palace (Fandom, 15 dic 2026): "Cinderella (Character Avatar).png", "Red Rose (Character Avatar).png".
+  silverpalace: n => [`${n} (Character Avatar).png`],
   honkai3: n => [`${n} (5) (Icon).png`, `${n} (4) (Icon).png`, `${n} (Icon).png`, `${n} (T).png`],
 }
 const MAX_FACES = 40

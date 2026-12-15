@@ -2202,3 +2202,34 @@ Fuente nueva en el proxy: `hbr` (12 h de caché, 3 s entre peticiones a heavenbu
   - **Ingresos fijos** de Quartz (misiones diarias/semanales, Score Challenge): ninguna guía en inglés da cifras; van como campos a rellenar.
   - Iconos: falta «SS Memoria Selection Ticket» (la wiki solo tiene «SS Memoria Premium Coupon», que es otro objeto). Gachatracker.app tiene
     historial de banners de global pero está parado desde el 1 oct 2026 y su API está cerrada en robots.txt.
+
+## Silver Palace (añadido el 15 dic 2026)
+
+Elementa; lanzamiento mundial el 14 dic 2026 a las 11:00 UTC+8 (PC, PS5, iOS, Android). Fuente: `src/sources/silverpalace.ts`, fuente `silverpalace` del proxy.
+
+- **Eventos y banners**: la API JSON de la web oficial que usa su propia sección de noticias (robots.txt `Disallow:` vacío):
+  `/server/index.php/home/news_list?lang=en-us&page=1|2&size=10` y `/server/index.php/home/news_detail?lang=en-us&id=N`. Del detalle se lee
+  "◇ Event Duration" ("From server launch until 2027/01/04 11:59:59 (server time)", "From the Version 1.0 update until … (UTC+8)",
+  "Gifting Period: From Dec 15, 2026, at 10:00 (Server Time) until version update maintenance begins"), "◇ Rate-Up Characters/Motives"
+  (destacados con rareza) y las recompensas. Como mucho 2 listas + 8 detalles por ciclo, caché de 6 h, 3 s entre peticiones.
+  Limited-Time Repertoire = banner de personaje; Limited-Time Monologue = banner de Motive (el "arma"). Packs, "Starlight Gleaning" (sorteo de
+  pago) y pase ("Truthfinder's Warrant"): eventos sin recompensas contadas (los dos primeros, menores).
+- **Lo próximo**: el aviso "Version Calendar" (12 dic 2026) son dos imágenes. Lo que traen va a mano en `SEEDS`: banners de Red Rose
+  ("The Rose Upon the Rood of Blood" + Motive "Wars of the Roses", 4 ene) y de Bunsen con la 1.1 "Of Bygone Dreams and First Snow"
+  ("Twilight Morningstar" + "Neither Longing nor Belonging", 25 ene, fin estimado), eventos (Opening Sign In, Handbook to Short Jaunts, Daily
+  Procurement, A Night in Full Bloom, Anipop's Adventures…) y las fases de **Brainstorm** (desafío, cada dos semanas). Cada uno desaparece solo
+  cuando sale su aviso oficial (mismo nombre, o banner con el mismo destacado a ±2 días). Al salir el calendario de la 1.1, actualizar `SEEDS` y `SP_VERSIONS`.
+- **Servidores**: cuatro (América, Asia, Europa, HK/MO/TW; FAQ oficial). "(server time)" se guarda en hora de Asia (UTC+8) y se desplaza;
+  "(UTC+8)" es el mismo instante en todos. Ningún aviso oficial (inglés, japonés, coreano, chino, alemán, francés, español) da la zona de América
+  ni de Europa: Europa UTC+1 la leyó en el juego tooltip.gg; América UTC-5 es la que dan todas las guías, sin confirmar en el juego.
+- **Horas exactas confirmadas**: banners actuales hasta el 4 ene 11:59:59 (hora del servidor); mantenimiento de la 1.1 desde el 25 ene 06:00 UTC+8
+  ("05:59:59 (UTC+8)", "06:59:59 (KST/JST)" en los avisos); banners de Red Rose del 4 ene 12:00 (servidor) al 25 ene 05:59 UTC+8 (guías; su Motive 5★,
+  "The Bloodbath Mystery"). Sin hora: el fin de los banners de la 1.1 y los eventos del calendario (estimados).
+- **Códigos**: game.guide (`/silver-palace-codes`) y, de respaldo, Game8 (`archives/642430`). Sin página en PocketGamer. Se canjean en la web oficial.
+- **Retratos**: wiki de Fandom, "<Nombre> (Character Avatar).png" (`ICON_FILES`). Bunsen aún sin archivo: la imagen de su página.
+- **Iconos de objetos**: los de la lista de códigos de Game8 (`SP_ICONS`). Sin icono en ninguna fuente (15 dic 2026): **Judgement Shot**,
+  **Deduction Shot** y los **Motives** (ni la wiki ni Game8 los tienen); el Motive 5★ de un banner oficial usa la portada de su aviso.
+- **Calculadora**: 160 Reactor Crystals por tirada, Judgement Shot = 1; 0,8 % de 5★ con 50/50 (0,4 % el limitado), limitado seguro en 100 y la
+  cuenta pasa de banner (avisos oficiales de cada banner y Game8 "Gacha System Explained").
+- **Sin leer**: Discord oficial (discord.gg/jgKn2T9jFW; canal `silverpalace` pendiente en `DISCORD_CHANNELS`) y X (@SilverPalace_EN).
+- Quitado de "Próximos gachas" (`src/upcoming.ts`): ya está en el catálogo.

@@ -48,6 +48,7 @@ import { syncExedra } from './exedra'
 import { syncOvenBreak } from './ovenbreak'
 import { syncCrk } from './crk'
 import { hbrPolish, syncHbr } from './hbr'
+import { SP_ICONS, syncSilverPalace } from './silverpalace'
 import { PETIT_ICONS, syncPetitPlanet } from './petitplanet'
 import { syncDuelLinks } from './duellinks'
 import { TOF_ICONS, syncTof } from './tof'
@@ -318,7 +319,7 @@ async function cznRecurring(s: GameSync): Promise<GameSync> {
 /** Hora (UTC) a la que suelen salir las versiones: tras el mantenimiento, 11:00 UTC+8 (Endfield, 12:00 UTC+8). Para fechas de la wiki sin hora. */
 const LAUNCH_UTC_HOUR: Record<string, number> = { wuwa: 3, genshin: 3, starrail: 3, zenless: 3, endfield: 4 }
 /** Juegos cuyos banners cruzan versiones: su fin no retrasa la versión estimada (`alignPatches`). */
-const SPANNING_BANNERS = new Set(['exedra', 'ovenbreak', 'petitplanet', 'duellinks', 'crk'])
+const SPANNING_BANNERS = new Set(['exedra', 'ovenbreak', 'petitplanet', 'duellinks', 'crk', 'silverpalace'])
 
 /**
  * Iconos de recompensas de los juegos sin wiki (el recolector los busca en la wiki del juego, `withItemIcons` de collector.ts): MHO, la lista de objetos
@@ -332,7 +333,9 @@ const ITEM_ICONS: Partial<Record<string, () => Promise<Map<string, string>>>> = 
   // Petit Planet (4 dic 2026): los iconos .webp de su wiki de Fandom (petitplanet.ts).
   petitplanet: async () => PETIT_ICONS,
   // Tower of Fantasy (6 dic 2026): las monedas del gacha («Icon Currency X.png» de su wiki; los demás objetos, el buscador del recolector).
-  tof: async () => TOF_ICONS }
+  tof: async () => TOF_ICONS,
+  // Silver Palace (15 dic 2026): los iconos de la lista de códigos de Game8 (silverpalace.ts); su wiki aún no tiene iconos de objetos.
+  silverpalace: async () => SP_ICONS }
 async function withItemIcons(id: string, s: GameSync): Promise<GameSync> {
   const load = ITEM_ICONS[id]
   if (!load || !s.events.some(e => e.items.some(i => !i.icon))) return s
@@ -389,6 +392,8 @@ const RECURRING_MODES: Partial<Record<string, RegExp>> = {
   onmyoji: /Glory Duel/i,
   // Heaven Burns Red: Score Challenge (cada ~2 semanas, numerado) y Seraph Encounter Drill, si llegan como evento por Discord.
   hbr: /^Score Challenge\b|Seraph Encounter Drill/i,
+  // Silver Palace: las fases de Brainstorm (el desafío que rota cada dos semanas).
+  silverpalace: /^Brainstorm\b/i,
 }
 const asChallenges = (gameId: string, events: GameEvent[]): GameEvent[] => {
   const re = RECURRING_MODES[gameId]
@@ -744,6 +749,9 @@ async function syncSourceRaw(game: Game): Promise<GameSync> {
     case 'tof': return syncTof(id)
     // Heaven Burns Red (10 dic 2026): micrositios de campaña de la web oficial (periodos UTC-7, destacados, recompensas) + avisos de X a mano (hbr.ts).
     case 'hbr': return syncHbr(id)
+    // Silver Palace (15 dic 2026): API de noticias de la web oficial (eventos y banners con periodo en hora del servidor, destacados, recompensas)
+    // + lo anunciado en el calendario de versión, a mano hasta que sale su aviso (silverpalace.ts). Códigos de game.guide/Game8 (codes.ts).
+    case 'silverpalace': return syncSilverPalace(id, game.patchCycleDays)
     // RE Survival Unit y Sword Master Story: sin web de avisos; parche de la App Store y códigos (mobilegames.ts). Eventos por Discord/Steam.
     case 'resu': return syncResu(id)
     case 'swordmaster': return syncSwordMaster(id)

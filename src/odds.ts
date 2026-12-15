@@ -87,6 +87,9 @@ export const ODDS: Record<string, Odds> = {
   // Heaven Burns Red (servidor global): 1 punto de canje por tirada y 150 = la Memoria SS destacada (Yostar lo bajó de los 200 de JP; RPG Site,
   // "Localization Adjustments", nov 2024). Los puntos se pierden al acabar el banner. La tasa del destacado no se publica fuera del juego: solo la garantía.
   hbr: { spark: 150 },
+  // Silver Palace (avisos oficiales de "Limited-Time Repertoire", 14 dic 2026): 0,8 % de 5★, de ellos el limitado 0,4 % (50/50 en cada 5★, sin
+  // garantía tras perderlo); el limitado es seguro en 100 tiradas y la cuenta pasa al siguiente banner limitado hasta que sale.
+  silverpalace: { base: .008, hard: 100, feat: .5, carry: true },
 }
 
 /** Tiradas que hacen falta, como mucho, para `k` copias del destacado (null si el juego no tiene garantía). */

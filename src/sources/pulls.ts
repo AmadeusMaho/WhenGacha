@@ -159,6 +159,10 @@ const RULES: Record<string, { item: RegExp; per: number }[]> = {
   // Heaven Burns Red (10 dic 2026): 300 Quartz por tirada (3000 la de 10). Los billetes "Regular Ticket" y "S-or-Above 10-Roll" sacan del grupo
   // estándar, no del banner del destacado: no cuentan.
   hbr: [{ item: /^quartz$/i, per: 300 }],
+  // Silver Palace (15 dic 2026; Game8 "Gacha System Explained" y los avisos oficiales de cada banner): 160 Reactor Crystals por tirada; el Judgement
+  // Shot es la tirada del banner limitado de personaje. Simulation Shot (estándar) y Deduction Shot (Motives, el "arma") no cuentan: la calculadora
+  // va por el personaje limitado.
+  silverpalace: [{ item: /^reactor crystals?$/i, per: 160 }, { item: /^judgement shots?$/i, per: 1 }],
   granblue: [{ item: /^crystals?$/i, per: 300 }, { item: /^premium 10-part draw tickets?$/i, per: 0.1 }, { item: /^premium draw tickets?$/i, per: 1 }],
   // Pokémon TCG Pocket: 12 Pack Hourglass = 1 sobre (la "tirada" del juego); Pack Stamina recarga 1 sobre cada 12 h.
   ptcgp: [{ item: /^pack hourglass(es)?$/i, per: 12 }, { item: /booster$|^promo pack\b/i, per: 1 }],

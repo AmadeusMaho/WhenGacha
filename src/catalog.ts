@@ -107,6 +107,9 @@ const ART: Record<string, string> = {
   azurpromilia: 'https://webusstatic.yo-star.com/azurpromilia-jp/azurpromilia-jp-official-2026/prod/azurpromiliajpofficial2026/assets/poster-DGAu94FG.jpg',
   // Heaven Burns Red (10 dic 2026): las capturas de la App Store son de interfaz; el arte clave de la web oficial global (1560×873, sin texto).
   hbr: 'https://heavenburnsred.yo-star.com/assets/kv-7e7a3729.jpg',
+  // Silver Palace (15 dic 2026): primera captura apaisada de la App Store de EE. UU. (2208×1016; el fondo de la web oficial es un vídeo y
+  // las portadas de sus avisos llevan el rótulo encima).
+  silverpalace: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/7f/7c/c8/7f7cc879-ce43-ba4d-4c80-aaa68dbe8de0/01.jpg/1280x1280bb.jpg',
 }
 
 const def = (id: string, name: string, short: string, publisher: string, color: string, color2: string, patchCycleDays: number,
@@ -298,6 +301,11 @@ export const CATALOG: Game[] = [
   // canal "hbr") en src/sources/hbr.ts; retratos de su wiki de Fandom.
   { ...def('hbr', 'Heaven Burns Red', 'HBR', 'Yostar', '#ef5350', '#2a1420', 0, 'heavenburnsred.fandom.com', 'Heaven Burns Red', 'hbr',
     'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/de/a9/68/dea968c9-f795-3b9e-65de-a10650a9bfa8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg'), wip: true },
+  // Silver Palace (Elementa, mundial desde el 14 dic 2026): API de noticias de su web oficial (eventos y banners con periodo, destacados y
+  // recompensas) + lo anunciado en su calendario de versión (src/sources/silverpalace.ts). Cuatro servidores como HoYoverse (servers.ts);
+  // retratos de su wiki de Fandom. Versiones de unas 6 semanas (la 1.0, del 14 dic al 25 ene).
+  def('silverpalace', 'Silver Palace', 'SP', 'Elementa', '#9fa8da', '#221d3d', 42, 'silverpalace.fandom.com', 'Silver Palace', 'silverpalace',
+    'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ab/53/2d/ab532d4c-7950-9ce0-b6f6-2814953d8805/AppIcon-0-0-1x_U007emarketing-0-4-85-220.png/256x256bb.jpg'),
 ]
 
 export const initialState = (): AppState => ({

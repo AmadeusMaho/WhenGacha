@@ -50,16 +50,7 @@ export interface UpcomingGame {
 const APPICON = (path: string) => `https://is1-ssl.mzstatic.com/image/thumb/${path}/256x256bb.jpg`
 
 export const UPCOMING: UpcomingGame[] = [
-  {
-    id: 'silverpalace', name: 'Silver Palace', publisher: 'Elementa', regions: ['Global'],
-    date: '2026-12-14T00:00:00+08:00', precision: 'day', confirmed: true, status: 'prereg', platforms: 'PC · PS5 · iOS · Android',
-    url: 'https://silverpalace.elementagames.com/en-us/home',
-    icon: APPICON('Purple221/v4/ba/b8/ea/bab8ea17-9a7f-142b-d900-8c3198487673/AppIcon-0-0-1x_U007emarketing-0-4-85-220.png'),
-    color: '#c9b37e', color2: '#3a2f1e',
-    sources: ['https://automaton-media.com/en/news/open-world-anime-style-detective-arpg-silver-palace-gets-december-14-global-release-date/',
-      'https://www.invenglobal.com/articles/28054/silver-palace-sets-december-14th-global-launch-on-pc-ps5-and-mobile', 'App Store id6758292278 (14 dic 2026)'],
-    checked: '2026-11-12',
-  },
+  // Silver Palace salió el 14 dic 2026: ya está en el catálogo (catalog.ts, src/sources/silverpalace.ts).
   {
     id: 'azurehaven', name: 'Azure Haven', publisher: 'MoeFantasy', regions: ['CN'],
     date: '2026-12-01T00:00:00+08:00', precision: 'month', confirmed: false, status: 'prereg', platforms: 'iOS · Android',

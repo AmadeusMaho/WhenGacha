@@ -408,6 +408,11 @@ const ECON: Record<string, Econ> = {
   // Heaven Burns Red (servidor global, 10 dic 2026): 300 Quartz por tirada; 150 puntos de canje (uno por tirada) = el destacado, sin pasar de banner
   // (RPG Site, "Localization Adjustments" de Yostar). Ingresos fijos: ninguna guía en inglés da cifras de las misiones diarias/semanales ni del
   // Score Challenge (cambian con cada campaña), así que van como campos que rellena cada uno; las campañas con Quartz entran como eventos.
+  // Silver Palace (15 dic 2026; Game8 "Gacha System Explained" y avisos oficiales): 160 Reactor Crystals por tirada; Judgement Shot = 1 en el
+  // banner limitado. El limitado es seguro en 100 tiradas y la cuenta pasa de banner (pity 100). Pase "Truthfinder's Warrant" de pago: sus 680
+  // Reactor Crystals son del camino de pago, no se cuentan. Sin cifra publicada de las diarias/semanales: campos que rellena cada uno.
+  silverpalace: { currency: 'Reactor Crystal', iconUrl: 'https://img.game8.co/uyk998f1vm4d18e5hicbxe79y78d/show', ticket: 'Judgement Shot', per: 160, pass: 0, pity: 100,
+    inputs: [{ id: 'missions', name: 'Daily & Weekly Records', per: 'week' }], sources: [] },
   hbr: { currency: 'Quartz', iconUrl: 'https://static.wikia.nocookie.net/heavenburnsred/images/c/cf/Quartz.png/revision/latest', per: 300, pass: 0, pity: 150,
     inputs: [{ id: 'missions', name: 'Daily & Weekly Missions', per: 'week' }, { id: 'score', name: 'Score Challenge', per: 'week' }], sources: [] },
   // Ingresos (1 dic 2026; otome.com y joytify, mismas cifras): 100 puntos de tareas diarias = 50 Diamonds; tareas semanales 150.

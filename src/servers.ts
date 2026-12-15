@@ -44,6 +44,11 @@ const REGIONS: Record<string, Regions> = {
   // Petit Planet (4 dic 2026): los mismos cuatro servidores (FAQ oficial del lanzamiento), reinicio a las 06:00 de cada uno. Sus avisos dan
   // "(Server Time)" (= Asia) o "(UTC+8)" fija; petitplanet.ts guarda en `servers` el mismo instante para los de UTC+8.
   petitplanet: HOYO,
+  // Silver Palace (15 dic 2026): cuatro servidores aislados, América, Asia, Europa y HK/MO/TW (FAQ oficial del lanzamiento). Sus avisos dan
+  // "(server time)" (cada región a su hora local, "subject to the in-game display") o "(UTC+8)" fija; silverpalace.ts guarda las horas en la
+  // de Asia y, para las de UTC+8, el mismo instante en `servers`. Ningún aviso oficial (en ningún idioma, revisado el 15 dic 2026) da la zona de América ni
+  // de Europa: Europa UTC+1 la leyó en el juego tooltip.gg; América UTC-5 es la que dan todas las guías, sin confirmar en el juego.
+  silverpalace: HOYO,
   // HI3: su wiki y los avisos globales dan la hora del servidor de América ("2026-10-22 05:00" = fin del mantenimiento en UTC-5; honkai3.ts).
   honkai3: { ...HOYO, base: 'na' },
   // Kuro: "server time" de cada región; kuro.ts, Reverie y Prydwen usan América.

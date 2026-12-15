@@ -34,6 +34,8 @@ const GAME8_CODES: Record<string, string> = {
   aniimo: 'Aniimo/archives/619365',
   // Petit Planet (4 dic 2026): "Lucasprout ×60" (con el signo ×), "Curio Sea Whistle x10". Sin página en PocketGamer.
   petitplanet: 'Petit-Planet/archives/636577',
+  // Silver Palace (15 dic 2026): respaldo de game.guide (GAMEGUIDE); "Reactor Crystal : 1,600".
+  silverpalace: 'Silver-Palace/archives/642430',
 }
 
 /**
@@ -69,7 +71,8 @@ export async function syncGameGuideCodes(page: string): Promise<PromoCode[]> {
 }
 
 /** Juegos cuya lista principal es la de game.guide; su wiki (PAGES) queda de respaldo. */
-const GAMEGUIDE: Record<string, string> = { nte: 'neverness-to-everness-codes' }
+// Silver Palace (15 dic 2026): game.guide primero (Game8 rechaza las IP del servidor; ver PG_FALLBACK); sin página en PocketGamer.
+const GAMEGUIDE: Record<string, string> = { nte: 'neverness-to-everness-codes', silverpalace: 'silver-palace-codes' }
 
 export const hasWikiCodes = (api: string) => api in PAGES || api in GAME8_CODES || api in GAMEGUIDE
 

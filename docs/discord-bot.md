@@ -36,6 +36,8 @@ Pendiente (10 dic 2026): **hbr** (Heaven Burns Red, servidor global de Yostar). 
 portada de heavenburnsred.yo-star.com, botón de Discord) hacia un canal `#hbr` y añadir `hbr:<id del canal>`. Aporta los avisos semanales de X (Score
 Challenge, logins, banners con su periodo "12/11 0:00 ~ 1/7 23:59 (UTC-7)") que hoy van a mano en `SEEDS` de `src/sources/hbr.ts`, y los códigos si los hay.
 Probado con tres tuits reales (`parseNotices`): fechas bien; el título de banner del tuit lo arregla `hbrPolish`.
+Pendiente (15 dic 2026): **silverpalace** (Silver Palace). Su Discord oficial es discord.gg/jgKn2T9jFW: seguir su canal de anuncios hacia `#silverpalace`
+y añadir `silverpalace:<id del canal>`. La web oficial ya da eventos y banners; Discord aportaría los avisos que solo salen en X y los códigos nuevos.
 Los mensajes con códigos de canje también se leen (`codesFrom` en `discord.ts`).
 
 Sirve para **cualquier juego**: sigue su canal de anuncios oficial hacia un canal nuevo de tu servidor y añade `<id del juego>:<id del canal>` a `DISCORD_CHANNELS`
