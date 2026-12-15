@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { evTitle, featName, isTranslated, t, tx } from './i18n'
 import { bannerArt, eventImage, faceOf, splashOf } from './images'
-import { KIND_LABEL, countdown, eventStatus, partialPulls, pullsBefore, verdict } from './logic'
+import { KIND_LABEL, autoSkipped, countdown, eventStatus, isSkipped, partialPulls, pullsBefore, verdict } from './logic'
 import { GameAvatar, Img, Tag, TrMark, fmtDateTime, fmtEnd, ratioOf, useArtShape, type Ctx } from './ui'
 import type { GameEvent } from './types'
 
@@ -16,11 +16,14 @@ export default function EventModal({ event: e, onClose, closing, ...ctx }: Ctx &
   const { state, setState, now, gameOf } = ctx
   const g = gameOf(e.gameId)
   const st = eventStatus(e, now)
-  const v = verdict(e, now, g)
   const done = !!state.done[e.id]
   const box = useRef<HTMLDivElement>(null)
   const [pop, setPop] = useState(false) // chispa ✦ al marcar como completado
   const isBanner = e.kind === 'banner'
+  // Omitido en las tiradas (sorteo, invitación o quitado a mano): se ve en la etiqueta y se puede volver a contar abajo.
+  const skippable = !isBanner && e.pulls > 0
+  const skipped = skippable && isSkipped(e, state.skipped)
+  const v = skipped && st !== 'ended' ? { label: t('skip.tag'), tone: 'off' as const } : verdict(e, now, g)
   const art = isBanner ? bannerArt(e) : eventImage(e)
   const plan = pullsBefore(e, state, g, now)
   const f0Splash = isBanner ? splashOf(e.gameId, e.featured[0]) : undefined
@@ -76,7 +79,8 @@ export default function EventModal({ event: e, onClose, closing, ...ctx }: Ctx &
             <strong>{when}</strong>
             <span className="muted">{fmtDateTime(e.start, true)} → {e.open ? t('time.open') : fmtEnd(e, true)}</span>
           </div>
-          {e.pulls > 0 && <p className="pulls">{t('modal.pulls', { n: e.pulls })}{e.hours ? t('modal.pullsHours', { h: e.hours }) : ''}</p>}
+          {e.pulls > 0 && <p className={`pulls ${skipped ? 'skipped-pulls' : ''}`}>{t('modal.pulls', { n: e.pulls })}{e.hours ? t('modal.pullsHours', { h: e.hours }) : ''}</p>}
+          {skipped && <p className="desc muted skip-note">{t(autoSkipped(e, state.skipped) ? 'skip.auto' : 'skip.manual')}</p>}
           {e.description && <p className="desc">{tx(e.description)}</p>}
           {/* "Hora aprox." ya lo dice la etiqueta ≈; solo se explica la fecha estimada (aún sin anunciar). */}
           {e.precision === 'estimated' && <p className="desc muted">{t('prec.estimatedHint')}</p>}
@@ -129,6 +133,11 @@ export default function EventModal({ event: e, onClose, closing, ...ctx }: Ctx &
             }}>
               {!done && <span className="spark" aria-hidden>✦</span>}{done ? t('modal.undo') : t('modal.markDone')}
             </button>
+            {skippable && (
+              <button className="btn ghost skip-btn" aria-pressed={skipped} onClick={() => setState(s => ({ ...s, skipped: { ...s.skipped, [e.id]: !skipped } }))}>
+                {skipped ? t('skip.undo') : t('skip.short')}
+              </button>
+            )}
           </div>
         </div>
       </div>

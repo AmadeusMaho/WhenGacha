@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { evTitle, evTitleFull, t } from './i18n'
 import { bannerArt, eventImage, faceOf, officialArt, splashOf, wallpaperOf } from './images'
-import { KIND_LABEL, countdown, eventStatus, packRows, pullsBefore, trackedGames, verdict } from './logic'
+import { KIND_LABEL, countdown, eventStatus, isSkipped, packRows, pullsBefore, trackedGames, verdict } from './logic'
+import { TimerStrip } from './TimersPanel'
 import { FILTER_ICON, GameAvatar, Img, Tag, TrMark, anyArt, cssVar, fmtDate, fmtEnd, fmtDateTime, ReorderList, ZoneTag, type Ctx } from './ui'
 import { locale } from './i18n'
 import { cssParallax } from './lite'
@@ -26,6 +27,10 @@ const SOON_DAYS = 14
 const COLLAPSE_OVER = 12
 const ZOOMS = [{ key: 'zoom.2w', ppd: 56 }, { key: 'zoom.6w', ppd: 28 }, { key: 'zoom.3m', ppd: 14 }] as const
 type View = 'timeline' | 'grid'
+/** Orden de la cuadrícula: lo que está en curso primero (por fin) y lo próximo después (por inicio), o todo por hora de fin. */
+type Sort = 'start' | 'end'
+/** La cuadrícula por juego o todos los juegos mezclados en una sola lista. */
+type Group = 'game' | 'all'
 
 const precLabel = (p: NonNullable<GameEvent['precision']>) => t(p === 'estimated' ? 'prec.estimated' : 'prec.approx')
 // Hora aproximada: basta la etiqueta ("Hora aprox."); "Fechas reales, horas aproximadas" no aportaba nada (pedido del dueño, 12 nov 2026).
@@ -80,9 +85,12 @@ export default function TimelineTab(ctx: Ctx & { goMine: () => void; transition:
   const view: View = picked ?? (narrow ? 'grid' : 'timeline')
   const setView = setPicked
   const [zoom, setZoom] = useStored<number>('whengacha:zoom', narrow ? 0 : 1)
-  const [kinds, setKinds] = useState<Record<Kind, boolean>>({ event: true, banner: true, challenge: true })
-  const [hideDone, setHideDone] = useState(false)
+  // Filtros de "Mostrar" y de la vista: se guardan en este navegador (antes se perdían al recargar; aviso de una usuaria, 15 dic 2026).
+  const [kinds, setKinds] = useStored<Record<Kind, boolean>>('whengacha:kinds', { event: true, banner: true, challenge: true })
+  const [hideDone, setHideDone] = useStored<boolean>('whengacha:hideDone', false)
   const [showMinor, setShowMinor] = useStored<boolean>('whengacha:minor', false)
+  const [sort, setSort] = useStored<Sort>('whengacha:sort', 'start')
+  const [group, setGroup] = useStored<Group>('whengacha:group', 'game')
   // Los juegos aparecen siempre abiertos al entrar; se pueden cerrar mientras usas la app.
   const [collapsed, setCollapsed] = useState<string[]>([])
   const [ordering, setOrdering] = useState(false)
@@ -90,7 +98,7 @@ export default function TimelineTab(ctx: Ctx & { goMine: () => void; transition:
   const tracked = useMemo(() => trackedGames(games, state.tracked), [games, state.tracked])
   const hasMinor = state.events.some(e => e.minor && state.tracked.includes(e.gameId))
   const filters: Filters = { kinds, hideDone, showMinor }
-  const activeFilters = KIND_ORDER.filter(k => !kinds[k]).length + (hideDone ? 1 : 0) + (showMinor ? 1 : 0)
+  const activeFilters = KIND_ORDER.filter(k => !kinds[k]).length + (hideDone ? 1 : 0) + (showMinor ? 1 : 0) + (sort !== 'start' ? 1 : 0) + (group !== 'game' ? 1 : 0)
 
   // Ir a un juego (desde "Mis gachas" o el selector "Ir a…"): se despliega y se baja hasta su fila / sección.
   const jump = useCallback((id: string, done?: () => void) => {
@@ -120,6 +128,7 @@ export default function TimelineTab(ctx: Ctx & { goMine: () => void; transition:
   return (
     <>
       <EndingSoon state={state} games={games} now={now} open={open} showMinor={showMinor} />
+      <TimerStrip state={state} setState={ctx.setState} games={games} now={now} goMine={goMine} />
 
       <div className="mbar">
         <div className="seg view" role="group" aria-label={t('view.aria')}>
@@ -136,6 +145,8 @@ export default function TimelineTab(ctx: Ctx & { goMine: () => void; transition:
       {sheet && (
         <FilterSheet onClose={() => setSheet(false)} kinds={kinds} setKinds={setKinds} hideDone={hideDone} setHideDone={setHideDone}
           hasMinor={hasMinor} showMinor={showMinor} setShowMinor={setShowMinor} timeline={view === 'timeline'} zoom={zoom} setZoom={setZoom}
+          sort={sort} setSort={v => { setSort(v); if (view !== 'grid') transition(() => setView('grid')) }}
+          group={group} setGroup={v => { setGroup(v); if (view !== 'grid') transition(() => setView('grid')) }}
           allFolded={allFolded} onFold={() => setCollapsed(allFolded ? [] : tracked.map(g => g.id))}
           canOrder={tracked.length > 1} onOrder={() => { setSheet(false); setOrdering(true) }} />
       )}
@@ -144,7 +155,9 @@ export default function TimelineTab(ctx: Ctx & { goMine: () => void; transition:
         ? <ReorderList games={games} state={state} setState={ctx.setState} onDone={() => setOrdering(false)} />
         : view === 'timeline'
         ? <Gantt {...ctx} filters={filters} zoom={zoom} narrow={narrow} fold={{ collapsed, toggle }} />
-        : <GridView {...ctx} filters={filters} fold={{ collapsed, toggle }} />}
+        : group === 'all'
+        ? <AllGrid {...ctx} filters={filters} sort={sort} />
+        : <GridView {...ctx} filters={filters} fold={{ collapsed, toggle }} sort={sort} />}
     </>
   )
 }
@@ -425,8 +438,46 @@ const byWhen = (now: number) => (a: GameEvent, b: GameEvent) => {
   const ua = eventStatus(a, now) === 'upcoming', ub = eventStatus(b, now) === 'upcoming'
   return Number(ua) - Number(ub) || +new Date(ua ? a.start : a.end) - +new Date(ub ? b.start : b.end)
 }
+/** Por hora de fin (lo que acaba antes, arriba); los que no tienen fin anunciado, al final. */
+const byEnd = (a: GameEvent, b: GameEvent) => Number(!!a.open) - Number(!!b.open) || +new Date(a.end) - +new Date(b.end) || +new Date(a.start) - +new Date(b.start)
+const sorter = (sort: Sort, now: number) => (sort === 'end' ? byEnd : byWhen(now))
 
-function GridView({ state, games, now, open, filters, fold }: Ctx & { filters: Filters; fold: Fold }) {
+/** Cuántas tarjetas se ven en la lista mezclada antes de "Mostrar más". */
+const ALL_SHOWN = 24
+
+/** Todos los juegos en una sola lista (pedido de una usuaria, 15 dic 2026), ordenada por inicio o por hora de fin. */
+function AllGrid({ state, games, now, open, filters, sort }: Ctx & { filters: Filters; sort: Sort }) {
+  const tracked = useMemo(() => trackedGames(games, state.tracked), [games, state.tracked])
+  const [more, setMore] = useState(false)
+  useGlow(tracked[0])
+  const list = useMemo(() => filterEvents(state, filters).filter(e => eventStatus(e, now) !== 'ended').sort(sorter(sort, now)), [state, filters, now, sort])
+  const shown = more ? list : list.slice(0, ALL_SHOWN)
+  const live = list.filter(e => eventStatus(e, now) === 'active').length
+  const gameOf = (id: string) => games.find(g => g.id === id)
+  return (
+    <div className="gsecs all-list">
+      <section className="gsec" style={tracked[0] ? cssVar(tracked[0]) : undefined}>
+        <header className="gsec-head">
+          <div className="grow"><h2>{t('group.allTitle')}</h2><small>{t('grid.counts', { a: live, u: list.length - live })} · {t(sort === 'end' ? 'sort.end' : 'sort.start')}</small></div>
+        </header>
+        {!list.length && <p className="muted">{t('grid.none')}</p>}
+        <div className="grid">
+          {shown.map((e, i) => {
+            const g = gameOf(e.gameId)
+            return g ? <EventCard key={e.id} e={e} g={g} i={i} now={now} done={!!state.done[e.id]} open={open} left={pullsBefore(e, state, g, now)?.total} skipped={isSkipped(e, state.skipped)} /> : null
+          })}
+        </div>
+        {list.length > ALL_SHOWN && (
+          <div className="more-row">
+            <button className="btn ghost" onClick={() => setMore(m => !m)}>{more ? t('grid.less') : t('grid.more', { n: list.length - ALL_SHOWN })}</button>
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
+
+function GridView({ state, games, now, open, filters, fold, sort }: Ctx & { filters: Filters; fold: Fold; sort: Sort }) {
   const tracked = useMemo(() => trackedGames(games, state.tracked), [games, state.tracked])
   const [active, setActive] = useState<string | undefined>(tracked[0]?.id)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
@@ -474,7 +525,7 @@ function GridView({ state, games, now, open, filters, fold }: Ctx & { filters: F
       </div>
       <div className="gsecs">
         {tracked.map(g => {
-          const list = events.filter(e => e.gameId === g.id).sort(byWhen(now))
+          const list = events.filter(e => e.gameId === g.id).sort(sorter(sort, now))
           const live = list.filter(e => eventStatus(e, now) === 'active').length
           const folded = fold.collapsed.includes(g.id)
           return (
@@ -491,6 +542,7 @@ function GridView({ state, games, now, open, filters, fold }: Ctx & { filters: F
                 if (!items.length) return null
                 const key = `${g.id}:${k}`
                 const soon = items.filter(e => eventStatus(e, now) === 'active' || +new Date(e.start) - now <= SOON_DAYS * DAY)
+                // "Mostrar más" deja ver lo que empieza más tarde; ordenado por fin no está necesariamente al final, así que se recorta igual por número.
                 const trim = items.length > COLLAPSE_OVER && !expanded[key]
                 const shown = trim ? items.slice(0, Math.max(soon.length, 6)) : items
                 const hidden = items.length - shown.length
@@ -500,7 +552,7 @@ function GridView({ state, games, now, open, filters, fold }: Ctx & { filters: F
                   <div key={k} className={`kind-group ${k} ${tall ? 'tall' : ''}`}>
                     <h3 className="kind-head"><span className="sec-ico">{FILTER_ICON[k]}</span>{SECTION_LABEL[k]} <small>{items.length}</small></h3>
                     <div className="grid">
-                      {shown.map((e, i) => <EventCard key={e.id} e={e} g={g} i={i} now={now} done={!!state.done[e.id]} open={open} left={pullsBefore(e, state, g, now)?.total} />)}
+                      {shown.map((e, i) => <EventCard key={e.id} e={e} g={g} i={i} now={now} done={!!state.done[e.id]} open={open} left={pullsBefore(e, state, g, now)?.total} skipped={isSkipped(e, state.skipped)} />)}
                     </div>
                     {(hidden > 0 || (expanded[key] && items.length > COLLAPSE_OVER)) && (
                       <div className="more-row">
@@ -544,6 +596,8 @@ interface SheetProps {
   hideDone: boolean; setHideDone: (v: boolean) => void
   hasMinor: boolean; showMinor: boolean; setShowMinor: (v: boolean) => void
   timeline: boolean; zoom: number; setZoom: (z: number) => void
+  sort: Sort; setSort: (v: Sort) => void
+  group: Group; setGroup: (v: Group) => void
   allFolded: boolean; onFold: () => void
   canOrder: boolean; onOrder: () => void
 }
@@ -573,6 +627,15 @@ function FilterSheet(p: SheetProps) {
           <SheetOpt on={p.hideDone} onClick={() => p.setHideDone(!p.hideDone)}>{FILTER_ICON.hideDone}<span>{t('f.hideDone')}</span></SheetOpt>
           {p.hasMinor && <SheetOpt on={p.showMinor} onClick={() => p.setShowMinor(!p.showMinor)}>{FILTER_ICON.minor}<span>{t('f.minor')}</span></SheetOpt>}
         </div>
+        <h3>{t('filters.sort')}</h3>
+        <div className="seg sortseg" role="group" aria-label={t('filters.sort')}>
+          {(['start', 'end'] as const).map(v => <button key={v} className={p.sort === v ? 'on' : ''} aria-pressed={p.sort === v} onClick={() => p.setSort(v)}>{t(`sort.${v}`)}</button>)}
+        </div>
+        <h3>{t('filters.group')}</h3>
+        <div className="seg sortseg" role="group" aria-label={t('filters.group')}>
+          {(['game', 'all'] as const).map(v => <button key={v} className={p.group === v ? 'on' : ''} aria-pressed={p.group === v} onClick={() => p.setGroup(v)}>{t(`group.${v}`)}</button>)}
+        </div>
+        {p.timeline && <p className="muted sheet-hint">{t('group.hint')}</p>}
         {p.timeline && (
           <>
             <h3>{t('filters.zoom')}</h3>
@@ -595,8 +658,9 @@ function Precision({ e }: { e: GameEvent }) {
   return e.precision ? <span className="prec" title={precHint(e.precision)}>≈ {precLabel(e.precision)}</span> : null
 }
 
-function EventCard({ e, g, i, now, done, open, left }: { e: GameEvent; g: Game; i: number; now: number; done: boolean; open: (e: GameEvent) => void; left?: number }) {
-  const v = verdict(e, now, g)
+function EventCard({ e, g, i, now, done, open, left, skipped }: { e: GameEvent; g: Game; i: number; now: number; done: boolean; open: (e: GameEvent) => void; left?: number; skipped?: boolean }) {
+  // Omitido en las tiradas (sorteo, invitación o quitado a mano): su veredicto ("Imprescindible" por 30 tiradas que casi nadie consigue) no vale.
+  const v = skipped && e.kind !== 'banner' && eventStatus(e, now) !== 'ended' ? { label: t('skip.tag'), tone: 'off' as const } : verdict(e, now, g)
   const st = eventStatus(e, now)
   const stagger = { '--i': Math.min(i, 12) } as React.CSSProperties
   const when = st === 'upcoming' ? t('card.startsIn', { t: countdown(+new Date(e.start) - now) }) : e.open ? t('time.open') : t('card.endsIn', { t: countdown(+new Date(e.end) - now) })
@@ -645,7 +709,7 @@ function EventCard({ e, g, i, now, done, open, left }: { e: GameEvent; g: Game; 
         <small>{g.short} · {KIND_LABEL[e.kind]} <Precision e={e} /></small>
         <h4>{done ? '✓ ' : ''}<TrMark e={e} />{evTitle(e)}</h4>
         <p className="muted">{fmtDate(e.start)} → {e.open ? t('time.open') : fmtEnd(e)}</p>
-        <p><strong>{when}</strong>{e.pulls > 0 && <span className="muted"> · {t('pulls.about', { n: e.pulls })}</span>}</p>
+        <p><strong>{when}</strong>{e.pulls > 0 && <span className={`muted ${skipped ? 'skipped-pulls' : ''}`}> · {t('pulls.about', { n: e.pulls })}</span>}</p>
         {left !== undefined && <p className="pull-left">{t('pull.left', { n: left })}</p>}
         <Progress e={e} now={now} />
       </div>

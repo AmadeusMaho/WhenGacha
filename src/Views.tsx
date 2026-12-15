@@ -10,7 +10,9 @@ import type { Game, GameEvent, Patch } from './types'
 import { regionsOf, serverOf } from './servers'
 import { isLite, setLite, subscribeLite } from './lite'
 import { upcomingList, type UpcomingGame } from './upcoming'
-import { notExpired } from './sources/codes'
+import { codeUntil, notExpired } from './sources/codes'
+import { TimersPanel } from './TimersPanel'
+import { isCustomGame } from './timers'
 import { seasonNow } from './seasonal'
 
 const DAY = 86_400_000
@@ -56,7 +58,8 @@ export function MyGachas({ ctx, goGame }: { ctx: Ctx; goGame: (id: string) => vo
   const q = query.trim().toLowerCase()
   const match = (g: Game) => !q || `${g.name} ${g.short} ${g.publisher}`.toLowerCase().includes(q)
   const auto = games.filter(g => g.api && match(g))
-  const soon = games.filter(g => !g.api && match(g))
+  // Los "juegos" propios de los temporizadores (Timers.tsx) no son juegos del catálogo: no salen aquí.
+  const soon = games.filter(g => !g.api && !isCustomGame(g) && match(g))
   const wipEmpty = useWipEmpty(games, state.events, now)
   // El catálogo se pliega tras un botón (salvo en la primera visita, si aún no sigues ninguno o mientras buscas).
   const showAdd = addOpen || !mine.length || !!q
@@ -108,6 +111,8 @@ export function MyGachas({ ctx, goGame }: { ctx: Ctx; goGame: (id: string) => vo
         </section>
       )}
 
+      <TimersPanel ctx={ctx} />
+
       <section>
         <h3>{t('mine.settings')}</h3>
         <div className="group notify-row">
@@ -158,6 +163,8 @@ function Pick({ g, on, state, onClick, disabled, wip }: { g: Game; on?: boolean;
 
 /** Un código cuenta como "nuevo" durante 3 días desde que apareció (y mientras no lo canjees). */
 const NEW_CODE_MS = 3 * DAY
+/** Un código sin usar "caduca pronto" cuando le quedan menos de 3 días (según su «Until …»). */
+const EXPIRING_MS = 3 * DAY
 /** Cuántos banners activos se listan en la tarjeta; el resto, en la línea de tiempo. */
 const MAX_BANNERS = 3
 /** Topes de "Terminan pronto" y "Próximos", para que todas las tarjetas midan lo mismo. */
@@ -346,9 +353,14 @@ function Codes({ g, ctx }: { g: Game; ctx: Ctx }) {
   const key = (code: string) => `${g.id}:${code.toUpperCase()}`
   const wasCopied = (code: string) => !!copiedMap[key(code)]
   const isNew = (code: string) => !wasCopied(code) && now - (seenMap[key(code)] ?? 0) < NEW_CODE_MS
+  // Lo que le queda a un código sin usar, si caduca en menos de 3 días.
+  const expiresIn = (c: (typeof codes)[number]) => { const u = codeUntil(c, now); return u !== undefined && !wasCopied(c.code) && u - now < EXPIRING_MS ? Math.max(0, u - now) : undefined }
+  const expiring = codes.filter(c => expiresIn(c) !== undefined).length
   // Los más recientes primero. No depende de si ya lo copiaste: así el código no salta de sitio al copiarlo.
   const sorted = [...codes].sort((a, b) => (seenMap[key(b.code)] ?? 0) - (seenMap[key(a.code)] ?? 0))
   const fresh = codes.filter(c => isNew(c.code)).length
+  // Marcar a mano como usado (o deshacerlo), sin copiarlo: p. ej. si lo canjeaste desde otro sitio.
+  const toggleUsed = (code: string) => setState(s => { const c = { ...s.copied }; if (c[key(code)]) delete c[key(code)]; else c[key(code)] = true; return { ...s, copied: c } })
   // Copiar lo deja marcado (se recuerda): el botón y el código cambian de color.
   const copy = (code: string) => {
     // Solo se marca si de verdad se copió (el navegador puede negar el portapapeles).
@@ -366,6 +378,7 @@ function Codes({ g, ctx }: { g: Game; ctx: Ctx }) {
         </span>
         <span className="cc-txt">{codes.length === 1 ? t('card.codesOne') : t('card.codesChip', { n: codes.length })}</span>
         {fresh > 0 && <span className="cc-new">{fresh === 1 ? t('code.newOne') : t('code.newCount', { n: fresh })}</span>}
+        {expiring > 0 && <span className="cc-new cc-exp">⌛ {expiring}</span>}
         <span className="cc-chev" aria-hidden>▾</span>
       </summary>
       <ul className="list">
@@ -378,8 +391,13 @@ function Codes({ g, ctx }: { g: Game; ctx: Ctx }) {
                 <code>{c.code}</code> {isNew(c.code) && <Tag tone="great">{t('code.newTag')}</Tag>}
                 {items.length > 0 && <><br /><small className="muted">{items.join(' · ')}</small></>}
                 {until && <><br /><small className="code-until">{t('code.until', { d: until })}</small></>}
+                {expiresIn(c) !== undefined && <> <Tag tone="bad">{t('code.expiresIn', { t: countdown(expiresIn(c)!) })}</Tag></>}
               </span>
-              <button className={`btn sm copy-btn ${done ? 'done' : ''}`} onClick={() => copy(c.code)}>{done ? t('btn.copied') : t('btn.copy')}</button>
+              <span className="code-acts">
+                <button className={`ichip code-used ${done ? 'on' : ''}`} onClick={() => toggleUsed(c.code)} aria-pressed={done}
+                  aria-label={`${done ? t('code.unmark') : t('code.markUsed')}: ${c.code}`} title={done ? t('code.unmark') : t('code.markUsed')}>✓</button>
+                <button className={`btn sm copy-btn ${done ? 'done' : ''}`} onClick={() => copy(c.code)}>{done ? t('btn.copied') : t('btn.copy')}</button>
+              </span>
             </li>
           )
         })}

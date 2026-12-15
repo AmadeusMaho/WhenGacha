@@ -322,4 +322,6 @@ export const initialState = (): AppState => ({
   leadHours: 24,
   planner: {},
   servers: {},
+  timers: [],
+  skipped: {},
 })

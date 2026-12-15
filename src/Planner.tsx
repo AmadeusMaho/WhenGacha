@@ -92,6 +92,7 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
   const econ = econOf(g)
   const cfg = cfgOf(g, state.planner?.[g.id])
   const set = (patch: Partial<PlanCfg>) => setState(s => ({ ...s, planner: { ...s.planner, [g.id]: { ...s.planner?.[g.id], ...patch } } }))
+  const skip = (id: string, on: boolean) => setState(s => ({ ...s, skipped: { ...s.skipped, [id]: on } }))
   const cur = econ.currency || t('plan.currency')
   const auto = econ.sources.length > 0
 
@@ -304,12 +305,23 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
                       <span className="plan-name">{e.image ? <img className="plan-ev-art" src={e.image} alt="" loading="lazy" /> : <Ico name="flag" />}
                         <span className="plan-ev-t"><span>{evTitle(e)}</span><small>{t('plan.evLeft', { n: left, date: fmtDate(e.end) })}</small></span></span>
                       <Val cur="" pulls={`+${fmt(e.pulls)}`} share={e.pulls / tot} />
+                      {/* Omitir (sorteos, invitaciones…): sale de la suma y pasa a "Omitidos", abajo. */}
+                      <button className="btn sm ghost plan-skip" onClick={ev => { ev.stopPropagation(); skip(e.id, true) }} title={t('skip.btn')} aria-label={`${t('skip.btn')}: ${evTitle(e)}`}>{t('skip.short')}</button>
                     </li>
                   )
                 })}
                 {hasEvents && cfg.events && evList.length > 6 && <li className="plan-ev-more">
                   <button className="plan-ev-toggle" aria-expanded={evOpen} onClick={() => setEvOpen(o => !o)}>
                     {evOpen ? t('plan.hideEvents') : t('plan.moreEvents', { n: evList.length - 5 })} <span aria-hidden>{evOpen ? '▴' : '▾'}</span></button></li>}
+                {/* Omitidos: a la vista (tachados) y con su botón para volver a contarlos. */}
+                {hasEvents && cfg.events && r.skippedList.length > 0 && <li className="plan-group plan-skiphead"><span>{t('plan.skippedHead', { n: r.skippedList.length })}</span><small className="muted">{t('plan.skippedHint')}</small></li>}
+                {hasEvents && cfg.events && r.skippedList.map(e => (
+                  <li key={e.id} className="clickable plan-ev plan-skipped" onClick={() => open(e)}>
+                    <span className="plan-name">{e.image ? <img className="plan-ev-art" src={e.image} alt="" loading="lazy" /> : <Ico name="flag" />}
+                      <span className="plan-ev-t"><span>{evTitle(e)}</span><small className="skipped-pulls">~{fmt(e.pulls)}✦</small></span></span>
+                    <button className="btn sm ghost" onClick={ev => { ev.stopPropagation(); skip(e.id, false) }}>{t('skip.undo')}</button>
+                  </li>
+                ))}
                 <li className="plan-total"><span className="plan-name"><Ico name="sum" />{t('plan.total')}</span><b>{r.total}</b></li>
               </ul>
               {econ.more && <p className="plan-more"><Ico name="chart" />{t('plan.more')} <a href={econ.more.url} target="_blank" rel="noopener noreferrer">{econ.more.name} ↗</a></p>}

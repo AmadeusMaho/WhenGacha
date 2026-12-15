@@ -1174,3 +1174,70 @@ img.plan-ico { object-fit: contain; }
 /* Skin guardada cargándose (skins.ts, hojas bajo demanda): la página espera oculta a su hoja, como mucho 1,5 s, en vez de salir un instante
    con el aspecto original. */
 html.skin-wait body { visibility: hidden; }
+
+/* ---------- Temporizadores propios, orden de la cuadrícula, códigos usados y eventos omitidos (15 dic 2026) ---------- */
+/* Usa las piezas de siempre (.soon-strip/.soon-card, .list, .tag, .ichip, .btn, inputs) para que cada skin los vista sola. */
+.timer-strip h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.timer-card { cursor: default; }
+.timer-card:hover { transform: none; }
+.tm-check { flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s; }
+.tm-check:hover { border-color: var(--c, var(--acc)); background: color-mix(in srgb, var(--c, var(--acc)) 25%, transparent); }
+.tm-check:focus-visible, .tm-tick:focus-visible, .code-used:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
+.timers .lead { margin-top: 0; }
+/* Fondo: un velo del color del texto de la página (no var(--panel): en las skins de paneles claros, como Genshin, --panel es crema y el texto de fuera también). */
+.tm-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px 14px; align-items: end; padding: 14px; margin-bottom: 14px; border-radius: 16px; background: color-mix(in srgb, var(--text) 6%, transparent); border: 1px solid var(--line); }
+.tm-form label { display: grid; gap: 4px; font-size: .82rem; }
+.tm-form label > span:first-child { color: var(--muted); font-weight: 600; }
+.tm-form input, .tm-form select { width: 100%; min-width: 0; font: inherit; color: var(--text); }
+.tm-form select option { color: #16161d; background: #fff; }
+.tm-wide { grid-column: 1 / -1; }
+.tm-newgroup { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.tm-newgroup label { flex: 1 1 220px; }
+.tm-newgroup .tm-colors { padding-bottom: 6px; }
+.tm-colors { display: flex; gap: 8px; }
+.tm-color { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.tm-color.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg, #000); }
+.tm-every { display: flex; align-items: center; gap: 8px; }
+.tm-every input { width: 90px; }
+.tm-err { grid-column: 1 / -1; margin: 0; color: #fca5a5; font-weight: 600; }
+.tm-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 14px; }
+.tm-group { --c: var(--acc); padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--text) 6%, transparent); border: 1px solid var(--line); border-top: 3px solid var(--c); }
+.tm-head { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: .95rem; }
+.tm-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: none; }
+.tm-list li { gap: 8px; }
+.tm-txt { display: grid; min-width: 0; line-height: 1.3; }
+.tm-txt b { overflow-wrap: anywhere; }
+.tm-txt small { overflow-wrap: anywhere; }
+.tm-tick { width: 32px; height: 30px; flex: none; font-weight: 700; }
+.tm-done .tm-txt b { text-decoration: line-through; color: var(--muted); }
+.tm-list .tag { flex: none; }
+@media (max-width: 600px) {
+  .tm-list li { flex-wrap: wrap; }
+  .tm-list .tm-txt { flex: 1 1 calc(100% - 44px); }
+  .tm-list .tag { margin-left: 40px; }
+}
+.code-acts { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.code-used { width: 30px; height: 28px; font-weight: 700; }
+.cc-exp { background: rgba(244, 63, 94, .22); color: #fda4af; }
+.skipped-pulls { text-decoration: line-through; }
+.skip-note { font-size: .86rem; }
+.plan-skip { flex: none; padding: 2px 8px; font-size: .72rem; margin-left: 6px; }
+.plan-skiphead { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.plan-skipped .plan-ev-t > span { text-decoration: line-through; color: var(--muted); }
+.sheet-hint { margin: 6px 0 0; font-size: .8rem; }
+.sortseg { flex-wrap: wrap; }
+/* Marcado (temporizador hecho, código usado): el mismo verde que "Copiado ✓", no el degradado de .ichip.on (el ✓ blanco quedaba en 4.3:1). */
+.ichip.tm-tick.on, .ichip.code-used.on { color: #6ee7b7; background: rgba(52, 211, 153, .18); border-color: rgba(52, 211, 153, .45); box-shadow: none; }
+.tm-top { flex-wrap: wrap; gap: 8px 10px; }
+.tm-top h3 { margin: 0; }
+.tm-info { margin: 0; }
+.tm-info > summary.btn { padding: 2px 9px; }
+/* Abierto, el texto baja a su propia línea bajo el título (no ensancha la fila). */
+.tm-info[open] { display: contents; }
+.tm-info > p { order: 1; flex-basis: 100%; margin: 0 !important; }
+/* Sin marcar, el ✓ con el color del texto de su panel (algunas skins pintan .ichip para el fondo de la página). */
+.codes .list .ichip.code-used:not(.on), .tm-list .ichip.tm-tick:not(.on) { color: var(--text); border-color: var(--line); background: transparent; }
+/* Lista propia (no `.list`: las skins pintan `.list li` como tarjeta de su panel, y aquí va sobre la página). */
+.tm-list { list-style: none; padding: 0; margin: 0; }
+.tm-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.tm-list li + li { border-top: 1px solid var(--line); }

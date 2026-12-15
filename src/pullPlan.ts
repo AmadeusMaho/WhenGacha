@@ -1,4 +1,4 @@
-import { eventStatus } from './logic'
+import { eventStatus, isSkipped } from './logic'
 import type { Game, GameEvent, Patch, PlanCfg } from './types'
 
 /**
@@ -579,6 +579,8 @@ export interface PlanResult {
   manual: number
   events: number
   eventList: GameEvent[]
+  /** Eventos pendientes que no cuentan (omitidos: sorteos, invitaciones o quitados a mano). */
+  skippedList: GameEvent[]
   /** Tiradas en total (hacia abajo: una tirada a medias no se puede hacer). */
   total: number
   /** Moneda que sobra tras las tiradas enteras. */
@@ -586,7 +588,7 @@ export interface PlanResult {
 }
 
 /** Cuenta las tiradas hasta `until`. Diarias: un reinicio por día completo que queda (la de hoy se supone hecha). */
-export function planPulls(cfg: PlanCfg, until: number, game: Game, state: { events: GameEvent[]; done: Record<string, boolean>; patches: Patch[] }, nowMs: number): PlanResult {
+export function planPulls(cfg: PlanCfg, until: number, game: Game, state: { events: GameEvent[]; done: Record<string, boolean>; patches: Patch[]; skipped?: Record<string, boolean> }, nowMs: number): PlanResult {
   const econ = econOf(game)
   const span = Math.max(0, until - nowMs)
   const days = until ? Math.floor(span / DAY) : 0
@@ -643,15 +645,18 @@ export function planPulls(cfg: PlanCfg, until: number, game: Game, state: { even
     const times = timesOf(src)
     rows.push({ src, times, amount: times * amount })
   }
-  const eventList = until && cfg.events
+  const pending = until && cfg.events
     ? state.events.filter(e => e.gameId === game.id && e.kind !== 'banner' && !claimed.has(e.id) && e.pulls > 0 && !state.done[e.id] && eventStatus(e, nowMs) !== 'ended' && +new Date(e.start) < until)
       .sort((a, b) => +new Date(a.end) - +new Date(b.end))
     : []
+  // Omitidos (sorteos, invitaciones o los que quitaste tú): fuera de la suma, pero se listan aparte para poder volver a contarlos.
+  const eventList = pending.filter(e => !isSkipped(e, state.skipped))
+  const skippedList = pending.filter(e => isSkipped(e, state.skipped))
   const pass = cfg.pass ? days * Math.max(0, cfg.passDaily) : 0
   const manual = days * Math.max(0, cfg.daily) + mondays(nowMs, until || nowMs) * Math.max(0, cfg.weekly)
   const currency = Math.max(0, cfg.cur) + rows.reduce((n, r) => n + (r.src.tickets ? 0 : r.amount), 0) + pass + manual
   const ticketRows = rows.reduce((n, r) => n + (r.src.tickets ? r.amount : 0), 0)
   const events = Math.round(eventList.reduce((n, e) => n + e.pulls, 0) * 10) / 10
   const exact = currency / per + Math.max(0, cfg.tickets) + ticketRows + events
-  return { until, days, now: cfg.cur / per + cfg.tickets, rows, pass, manual, events, eventList, total: Math.floor(exact + 1e-9), rest: Math.round(currency % per) }
+  return { until, days, now: cfg.cur / per + cfg.tickets, rows, pass, manual, events, eventList, skippedList, total: Math.floor(exact + 1e-9), rest: Math.round(currency % per) }
 }

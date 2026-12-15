@@ -235,3 +235,17 @@ export function segments(n: number, titles: number[], marks: { title: number; du
     return [start, end]
   })
 }
+
+/**
+ * Eventos cuyas tiradas casi nadie consigue (pedido de una usuaria, 15 dic 2026): sorteos, invitaciones y "trae a un amigo". Ejemplo:
+ * "New Federation Encounters" de WuWa (30 tiradas sobre el papel, por invitación o sorteo). Se marcan como omitidos por defecto: no cuentan en
+ * "tiradas antes de que acabe" ni en la calculadora. El usuario puede volver a contarlos (`AppState.skipped[id] = false`).
+ * Solo por el título, salvo invitar a jugadores que vuelven / amigos (eso lo dice la descripción): "Giveaway" en la descripción suele ser un regalo
+ * por iniciar sesión (Endfield, GFL2), y los "Invite" de HSR son billetes de moda.
+ */
+const LOTTERY_TITLE = /federation encounters?|invite[- ]a[- ]friend|friend invitation|refer(?:ral|-a-friend)|\braffle\b|\blotter(?:y|ies)\b|sweepstakes?|lucky draw|\bgiveaway\b/i
+const LOTTERY_DESC = /\binvit(?:e|ing) (?:returning|new|your)? ?(?:friends?|players|trailblazers|travel(?:l)?ers)\b|\b(?:raffle|lottery|sweepstakes?|lucky draw)\b/i
+export function autoSkip(e: { kind: string; title: string; description?: string }): boolean {
+  if (e.kind === 'banner') return false
+  return LOTTERY_TITLE.test(e.title) || LOTTERY_DESC.test(e.description ?? '')
+}

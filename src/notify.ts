@@ -1,5 +1,7 @@
 import { CATALOG } from './catalog'
 import { evTitle, t } from './i18n'
+import { codeUntil, notExpired } from './sources/codes'
+import { timerAlerts } from './timers'
 import type { AppState } from './types'
 
 const SEEN_KEY = 'whengacha:notified'
@@ -25,6 +27,19 @@ export function buildAlerts(state: AppState, now = Date.now()): Alert[] {
       end,
     })
   }
+  // Códigos de canje sin usar de tus juegos: aviso al aparecer uno nuevo (no los que ya estaban al empezar a seguirlo) y antes de que caduque.
+  for (const id of state.tracked) {
+    const g = games.find(x => x.id === id)
+    for (const c of notExpired(state.codes[id] ?? [], now)) {
+      const k = `${id}:${c.code.toUpperCase()}`
+      if (state.copied?.[k]) continue
+      const seenAt = state.codeSeen?.[k] ?? 0
+      if (seenAt > 0) out.push({ key: `code-new:${k}`, title: `🎁 ${g?.short ?? ''} · ${c.code}`, body: t('notif.codeNew'), at: seenAt, end: seenAt + 3 * 24 * HOUR })
+      const until = codeUntil(c, now)
+      if (until !== undefined && until > now) out.push({ key: `code-exp:${k}`, title: `⌛ ${g?.short ?? ''} · ${c.code}`, body: t('notif.codeExpiring'), at: until - state.leadHours * HOUR, end: until })
+    }
+  }
+  out.push(...timerAlerts(state, now, id => games.find(x => x.id === id)?.short))
   return out
 }
 
@@ -42,7 +57,7 @@ export async function show(title: string, body: string) {
 export async function fireDue(state: AppState, now = Date.now()) {
   if (!state.notify || typeof Notification === 'undefined' || Notification.permission !== 'granted') return
   const done = seen()
-  const due = buildAlerts(state, now).filter(a => a.at <= now && !done[a.key])
+  const due = buildAlerts(state, now).filter(a => a.at <= now && a.end > now && !done[a.key])
   for (const a of due.slice(0, 5)) {
     await show(a.title, a.body)
     done[a.key] = now

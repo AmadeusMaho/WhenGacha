@@ -2233,3 +2233,22 @@ Elementa; lanzamiento mundial el 14 dic 2026 a las 11:00 UTC+8 (PC, PS5, iOS, An
   cuenta pasa de banner (avisos oficiales de cada banner y Game8 "Gacha System Explained").
 - **Sin leer**: Discord oficial (discord.gg/jgKn2T9jFW; canal `silverpalace` pendiente en `DISCORD_CHANNELS`) y X (@SilverPalace_EN).
 - Quitado de "Próximos gachas" (`src/upcoming.ts`): ya está en el catálogo.
+
+## Recompensas de Twitch, directos y códigos (15 dic 2026)
+
+Pedido de una usuaria: avisar de las recompensas de Twitch (drops) y seguir los códigos que salen en los directos. Lo que se hizo y lo que no:
+
+- **Twitch y directos: sin fuente permitida, no se añaden.** La API de Twitch (Helix) pide una aplicación registrada con su clave y token,
+  y los drops ("Drops Inventory", campañas por juego) solo se ven con la sesión del usuario; la web de Twitch es una aplicación de JavaScript
+  sin HTML que leer y sus condiciones prohíben el scraping. YouTube igual (API con clave y cuota). Meter una clave del servidor o consultarlo
+  desde el navegador rompe las reglas de este documento (todo por `/proxy`, sin claves en el navegador, sin peticiones "por visita").
+  Los códigos que se dan en los directos (los "Special Program" de HoYoverse y similares) **ya llegan** por las listas de códigos de siempre
+  (`src/sources/codes.ts`, ennead para HoYoverse) en cuanto las wikis o guías los publican, normalmente el mismo día.
+- **Cómo se cubre:** con los **temporizadores propios** (`src/timers.ts`, `src/TimersPanel.tsx`, en "Mis gachas"): el usuario apunta él mismo
+  el directo o la campaña de drops (una vez, o repetido), y le llega el aviso a la hora. Todo queda en su navegador; no hay ninguna fuente nueva.
+- **Códigos (sin fuentes nuevas):** se pueden marcar como usados a mano (✓, también deshacerlo), los que caducan en menos de 3 días llevan
+  "Caduca en…" y un ⌛ en el chip de la tarjeta, y los avisos (notify.ts) avisan de un código nuevo y de uno sin usar que está por caducar
+  (con la misma antelación que los eventos). Usa lo que ya se descargaba (`codeSeen`, el «Until …» de cada código).
+- **Eventos que distorsionan las tiradas** (sorteos, invitaciones, "New Federation Encounters" de WuWa): `autoSkip` en `src/sources/pulls.ts`
+  los marca por el título (o, si invitan a amigos o a jugadores que vuelven, por la descripción) y quedan "Omitido": fuera de "tiradas antes de
+  que acabe" y de la calculadora, a la vista en Tiradas → "Omitidos" con su botón "Contar". El usuario puede omitir cualquier otro (`AppState.skipped`).

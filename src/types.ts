@@ -137,6 +137,26 @@ export interface PlanCfg {
   copies?: number
 }
 
+/** Repetición de un temporizador propio (timers.ts): una vez, cada día/semana/mes, cada N horas o días, o sin fecha (recordatorio fijo). */
+export type Repeat = 'once' | 'daily' | 'weekly' | 'monthly' | 'hours' | 'days' | 'none'
+
+/** Temporizador o recordatorio propio del usuario. Solo vive en su navegador (localStorage, con el resto del estado). */
+export interface Timer {
+  id: string
+  title: string
+  /** Juego al que pertenece (id del catálogo o de `customGames`); vacío = "General". */
+  group: string
+  note?: string
+  repeat: Repeat
+  /** Primera vez que toca (ISO). Las repeticiones se cuentan desde aquí. Sin uso en 'none'. */
+  at: string
+  /** N de "cada N horas/días". */
+  every?: number
+  /** Hecho: en los repetidos, el vencimiento (ms) de la vuelta que marcaste; en 'once' y 'none', cuándo lo marcaste. */
+  done?: number
+  created: number
+}
+
 export interface AppState {
   tracked: string[]
   customGames: Game[]
@@ -162,4 +182,11 @@ export interface AppState {
   planner: Record<string, Partial<PlanCfg>>
   /** Servidor elegido por juego (id → servers.ts); sin entrada, el servidor de la fuente. */
   servers?: Record<string, string>
+  /** Temporizadores y recordatorios propios (timers.ts). */
+  timers?: Timer[]
+  /**
+   * Eventos que no cuentan en las tiradas (id → true = omitido; false = lo vuelves a contar aunque se detecte como sorteo o invitación).
+   * Sin entrada, decide `autoSkip` (sources/pulls.ts).
+   */
+  skipped?: Record<string, boolean>
 }

@@ -1,4 +1,5 @@
 import { t } from './i18n'
+import { autoSkip } from './sources/pulls'
 import type { Game, GameEvent } from './types'
 
 const DAY = 86_400_000
@@ -101,17 +102,22 @@ export function placeTracked(tracked: string[], id: string, overId: string): str
   return out
 }
 
+/** Omitido en el cálculo de tiradas: lo marcaste tú o se detectó como sorteo/invitación (`autoSkip`) y no lo volviste a contar. */
+export const isSkipped = (e: GameEvent, skipped?: Record<string, boolean>) => skipped?.[e.id] ?? autoSkip(e)
+/** Omitido solo por la detección automática (para explicarlo en la ventana del evento). */
+export const autoSkipped = (e: GameEvent, skipped?: Record<string, boolean>) => skipped?.[e.id] === undefined && autoSkip(e)
+
 export interface PullPlan { total: number; items: GameEvent[] }
 
 /**
  * Tiradas que aún puedes sumar antes de que termine `banner`: eventos del mismo juego sin completar,
  * sin terminar y que empiezan antes del fin del banner. Juegos que detallan sus recompensas (HoYoverse) o parte de ellas (`partialPulls`: un mínimo).
  */
-export function pullsBefore(banner: GameEvent, state: { events: GameEvent[]; done: Record<string, boolean> }, game: Game | undefined, now: number): PullPlan | null {
+export function pullsBefore(banner: GameEvent, state: { events: GameEvent[]; done: Record<string, boolean>; skipped?: Record<string, boolean> }, game: Game | undefined, now: number): PullPlan | null {
   if (banner.kind !== 'banner' || !game?.api || !(detailsPulls(game) || partialPulls(game)) || eventStatus(banner, now) === 'ended') return null
   const end = +new Date(banner.end)
   const items = state.events
-    .filter(e => e.gameId === banner.gameId && e.kind !== 'banner' && e.pulls > 0 && !state.done[e.id] && eventStatus(e, now) !== 'ended' && +new Date(e.start) < end)
+    .filter(e => e.gameId === banner.gameId && e.kind !== 'banner' && e.pulls > 0 && !state.done[e.id] && !isSkipped(e, state.skipped) && eventStatus(e, now) !== 'ended' && +new Date(e.start) < end)
     .sort((a, b) => +new Date(a.end) - +new Date(b.end))
   return { total: Math.round(items.reduce((n, e) => n + e.pulls, 0) * 10) / 10, items }
 }
