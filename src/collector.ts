@@ -50,15 +50,32 @@ export function carryOver(prev: Snapshot | null | undefined, next: Snapshot, now
   const fresh = (o: GameEvent) => now - (o.seen ?? prev.updated) < DAY
   // Lo que llega de la fuente de respaldo (Endfield: el aviso oficial, sin recompensas, imagen ni retratos y con el fin "antes de la próxima versión"
   // estimado) se completa con lo que la copia anterior ya sabía del mismo evento (la wiki, de hace menos de 24 h). Solo se rellena lo que falta.
-  const events = next.events.map(n => {
-    const o = prev.events.find(p => fresh(p) && same(n, p))
-    if (!o) return n
+  // Del mismo evento de antes: primero el de su mismo id, luego el de su mismo título y solo después uno parecido ("Iliad" para "Iliad - Part 2").
+  const before = (n: GameEvent) => {
+    const all = prev.events.filter(p => fresh(p) && same(n, p))
+    return all.find(p => p.id === n.id) ?? all.find(p => tkey(p.title) && tkey(p.title) === tkey(n.title)) ?? all[0]
+  }
+  // Partes de un mismo evento ("Iliad" / "Iliad - Part 2", "Pa gur yv y porthaur? I" / "II"): la recompensa es una y la lleva una sola parte. Sin esto,
+  // las demás la heredaban de la copia anterior y se contaba varias veces (17 dic 2026: GFL2, 42 tiradas en vez de 14; Reverse: 1999, 60 en vez de 20).
+  const base = (t: string) => tkey(t.replace(/[\s–-]*(?:(?:part|phase)\s*)?(?:\d+(?:\.\d+)?|\b[IVX]+)\s*$/i, ''))
+  const kin = (a: GameEvent, b: GameEvent) => a.id !== b.id && a.kind === b.kind && tkey(a.title) !== tkey(b.title)
+    && base(a.title).length >= 4 && base(a.title) === base(b.title)
+  const loot = (e: GameEvent) => e.items.map(i => `${i.name}x${i.amount}`).sort().join()
+  const events: GameEvent[] = []
+  for (const n of next.events) {
+    const found = before(n)
+    if (!found) { events.push(n); continue }
+    // Las otras partes, tal como llegan ahora y como ya quedaron en este repaso.
+    const family = [...next.events, ...events].filter(m => kin(m, n))
+    const counted = family.some(m => (found.pulls > 0 && m.pulls === found.pulls) || (found.items.length > 0 && loot(m) === loot(found)))
+    const o = { ...found, ...(counted ? { items: [], pulls: 0 } : {}),
+      ...(found.description && family.some(m => m.description === found.description) ? { description: undefined } : {}) }
     const exact = n.precision === 'estimated' && !o.precision
-    return { ...n, image: n.image ?? o.image, items: n.items.length ? n.items : o.items, pulls: n.pulls || o.pulls, servers: n.servers ?? o.servers,
+    events.push({ ...n, image: n.image ?? o.image, items: n.items.length ? n.items : o.items, pulls: n.pulls || o.pulls, servers: n.servers ?? o.servers,
       description: o.description && (!n.description || o.description.startsWith(n.description)) ? o.description : n.description,
       featured: n.featured.map(f => (f.icon ? f : { ...f, icon: o.featured.find(g => tkey(g.name) === tkey(f.name))?.icon })),
-      ...(exact ? { start: o.start, end: o.end, precision: undefined } : {}) }
-  })
+      ...(exact ? { start: o.start, end: o.end, precision: undefined } : {}) })
+  }
   const kept = prev.events
     .filter(o => Date.parse(o.end) > now && fresh(o) && !next.events.some(n => same(n, o)))
     .map(o => ({ ...o, seen: o.seen ?? prev.updated }))

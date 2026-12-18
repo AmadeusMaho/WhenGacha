@@ -381,10 +381,12 @@ export async function syncPersona5x(gameId: string, now = Date.now()): Promise<G
   // la web no trae (Shadow Hunt, New Bonds…). Se emparejan por destacado (banners) o por nombre contenido en el otro.
   const events: GameEvent[] = []
   const used = new Set<GameEvent>()
+  // "New battle mode: Harmonious Gallery" (web) y "Harmonious Gallery Event" (Steam): sin el rótulo de delante ni el "Event" final.
+  const plainKey = (t: string) => key(t.replace(/^new [a-z ]+:\s*/i, '').replace(/\s+event$/i, '')) || key(t)
   for (const o of official) {
     const twin = synced.events.find(s => !used.has(s) && s.kind === o.kind && (o.featured.length
       ? s.featured.some(f => o.featured.some(g => key(g.name) === key(f.name)))
-      : key(s.title).includes(key(o.title)) || key(o.title).includes(key(s.title))) && Math.abs(Date.parse(s.end) - Date.parse(o.end)) <= DAY)
+      : plainKey(s.title).includes(plainKey(o.title)) || plainKey(o.title).includes(plainKey(s.title))) && Math.abs(Date.parse(s.end) - Date.parse(o.end)) <= DAY)
     if (twin) used.add(twin)
     events.push({ ...o, image: twin?.image ?? o.image, featured: o.featured.map(f => ({ ...f, icon: f.icon ?? twin?.featured.find(g => key(g.name) === key(f.name))?.icon })),
       items: o.items.length ? o.items : twin?.items ?? [], pulls: o.pulls || twin?.pulls || 0, description: o.description ?? twin?.description, minor: o.minor ?? twin?.minor })

@@ -29275,8 +29275,9 @@ async function syncPersona5x(gameId, now = Date.now()) {
 	const official = off.notices.filter((n) => n.news.category === "events").flatMap((n) => p5xOfficialEvents(gameId, n, off.maint)).filter((e) => Date.parse(e.end) > now - 3 * DAY$47);
 	const events = [];
 	const used = /* @__PURE__ */ new Set();
+	const plainKey = (t) => key$10(t.replace(/^new [a-z ]+:\s*/i, "").replace(/\s+event$/i, "")) || key$10(t);
 	for (const o of official) {
-		const twin = synced.events.find((s) => !used.has(s) && s.kind === o.kind && (o.featured.length ? s.featured.some((f) => o.featured.some((g) => key$10(g.name) === key$10(f.name))) : key$10(s.title).includes(key$10(o.title)) || key$10(o.title).includes(key$10(s.title))) && Math.abs(Date.parse(s.end) - Date.parse(o.end)) <= DAY$47);
+		const twin = synced.events.find((s) => !used.has(s) && s.kind === o.kind && (o.featured.length ? s.featured.some((f) => o.featured.some((g) => key$10(g.name) === key$10(f.name))) : plainKey(s.title).includes(plainKey(o.title)) || plainKey(o.title).includes(plainKey(s.title))) && Math.abs(Date.parse(s.end) - Date.parse(o.end)) <= DAY$47);
 		if (twin) used.add(twin);
 		events.push({
 			...o,
@@ -29813,7 +29814,8 @@ function withArknightsNews(wiki, news) {
 *    3 = Originite Prime, 4 = Distinction Certificate; fuente = misiones, Annihilation, tienda, pase mensual… o lo propio del evento.
 * Se usan solo las fuentes de cada evento (`EVENT_SOURCES`): las diarias, semanales, Annihilation y la tienda ya las cuenta el planificador
 * (pullPlan.ts) y el pase mensual es de pago. Con ellas:
-*  1. un evento de nuestras fuentes sin recompensas que empieza el mismo día (±2) que uno de imivi toma las de imivi;
+*  1. un evento de nuestras fuentes sin recompensas que es el mismo que uno de imivi (mismo título a menos de 45 días, o empieza el mismo día ±2)
+*     toma las de imivi; las fechas que valen son las nuestras;
 *  2. los eventos de imivi que aún no tenemos y empiezan en el futuro se añaden "estimados", con su banner si trae operadores.
 * Los nombres de las variables cambian en cada compilación de su web: las tablas se buscan por su contenido. 2 peticiones (HTML y JS, caché 12 h).
 */
@@ -29916,14 +29918,35 @@ async function withImivi(s, gameId, now = Date.now()) {
 	if (!list.length) return s;
 	const ours = s.events.filter((e) => e.kind === "event" && !e.minor);
 	const sameStart = (x) => ours.find((e) => Math.abs(Date.parse(e.start) - x.start) <= 2 * DAY$44 && Date.parse(e.end) - Date.parse(e.start) >= 7 * DAY$44);
+	const isRerun = (t) => /rerun\)?\s*$/i.test(t);
+	const titleKey = (t) => t.toLowerCase().replace(/\s*[-(]?\s*rerun\)?\s*$/i, "").replace(/[^\p{L}\p{N}]/gu, "");
+	const sameTitle = (x) => ours.find((e) => titleKey(e.title) === titleKey(x.title) && isRerun(e.title) === (x.rerun || isRerun(x.title)) && Math.abs(Date.parse(e.start) - x.start) <= 45 * DAY$44);
+	const hasBanner = (x) => s.events.some((e) => e.kind === "banner" && x.ops.some((op) => `${e.title} ${e.featured.map((f) => f.name).join(" ")}`.toLowerCase().includes(op.toLowerCase())));
 	const filled = /* @__PURE__ */ new Map();
 	const extra = [];
+	const endOf = (x, start) => start + x.days * DAY$44 - 216e5 - 1e3;
+	const bannerOf = (x, start) => ({
+		id: `${gameId}:banner:imivi:${x.id}:${new Date(start).toISOString().slice(0, 10)}`,
+		gameId,
+		kind: "banner",
+		title: x.ops.join(" / "),
+		start: new Date(start).toISOString(),
+		end: new Date(endOf(x, start)).toISOString(),
+		items: [],
+		featured: x.ops.map((name) => ({ name })),
+		pulls: 0,
+		source: "api",
+		precision: x.confirmed ? "approx" : "estimated"
+	});
 	for (const x of list) {
-		const end = x.start + x.days * DAY$44 - 216e5 - 1e3;
+		const end = endOf(x, x.start);
 		if (end < now) continue;
-		const match = sameStart(x);
+		const titled = sameTitle(x);
+		const match = titled ?? sameStart(x);
 		if (match) {
-			if (!match.items.length && x.items.length) filled.set(match.id, x.items);
+			if (x.items.length && (!match.items.length || !match.pulls && pullsOf(x.items) > 0)) filled.set(match.id, [...x.items, ...match.items.filter((i) => !x.items.some((y) => y.name === i.name))]);
+			const start = Date.parse(match.start);
+			if (titled && start > now && !x.rerun && x.ops.length && !hasBanner(x)) extra.push(bannerOf(x, start));
 			continue;
 		}
 		if (x.start <= now) continue;
@@ -29942,19 +29965,7 @@ async function withImivi(s, gameId, now = Date.now()) {
 			source: "api",
 			precision: x.confirmed ? "approx" : "estimated"
 		});
-		if (x.ops.length && !x.rerun) extra.push({
-			id: `${gameId}:banner:imivi:${x.id}:${day}`,
-			gameId,
-			kind: "banner",
-			title: x.ops.join(" / "),
-			start: new Date(x.start).toISOString(),
-			end: new Date(end).toISOString(),
-			items: [],
-			featured: x.ops.map((name) => ({ name })),
-			pulls: 0,
-			source: "api",
-			precision: x.confirmed ? "approx" : "estimated"
-		});
+		if (x.ops.length && !x.rerun) extra.push(bannerOf(x, x.start));
 	}
 	const events = s.events.map((e) => {
 		const items = filled.get(e.id);
@@ -31192,7 +31203,7 @@ function serebiiScout(page, url) {
 		rarity: 5
 	}));
 }
-var norm$2 = (s) => s.toLowerCase().replace(/\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}$/, "").replace(/pok[eé]mon/g, "pokemon").replace(/[^a-z0-9]/g, "");
+var norm$2 = (s) => s.toLowerCase().replace(/\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}$/, "").replace(/\s+(?:no\.\s*\d+|20\d{2})$/, "").replace(/pok[eé]mon/g, "pokemon").replace(/[^a-z0-9]/g, "");
 var get$5 = async (url) => {
 	const r = await fetch(viaProxy(url));
 	if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
@@ -42031,7 +42042,8 @@ async function withItemIcons$1(id, s) {
 /**
 * Último paso común: el mismo evento con dos nombres porque una fuente deja el prefijo genérico y otra no ("Limited Event: Map the Uncharted…"
 * del tuit de Stella Sora y "Map the Uncharted…" de su web, 12 nov 2026). Mismo tipo, mismo nombre sin prefijo y mismo periodo (±1 h): se queda
-* uno, con la imagen, descripción y recompensas que tenga cualquiera de los dos.
+* uno, con la imagen, descripción y recompensas que tenga cualquiera de los dos. Si el título es idéntico se admite hasta 1 día de diferencia en
+* inicio y fin (17 dic 2026: el mismo login de Trickcal en dos tuits, dos campañas de Daphne en dos avisos); se quedan las fechas exactas antes que las "≈".
 */
 var GENERIC_PREFIX = /^(?:(?:limited|time-limited|limited-time|new|special)\s+)?(?:event|recruitment|gacha)\s*[:：]\s*/i;
 function dedupeEvents(events) {
@@ -42041,12 +42053,21 @@ function dedupeEvents(events) {
 			...e0,
 			title: e0.title.replace(GENERIC_PREFIX, "").trim()
 		} : e0;
-		const i = out.findIndex((o) => o.kind === e.kind && key(o.title) === key(e.title) && Math.abs(+new Date(o.start) - +new Date(e.start)) <= HOUR && Math.abs(+new Date(o.end) - +new Date(e.end)) <= HOUR);
+		const i = out.findIndex((o) => {
+			if (o.kind !== e.kind || key(o.title) !== key(e.title)) return false;
+			const slack = e.kind === "event" && o.title.toLowerCase() === e.title.toLowerCase() ? DAY$1 : HOUR;
+			return Math.abs(+new Date(o.start) - +new Date(e.start)) <= slack && Math.abs(+new Date(o.end) - +new Date(e.end)) <= slack;
+		});
 		if (i < 0) {
 			out.push(e);
 			continue;
 		}
-		const o = out[i];
+		const o = out[i].precision && !e.precision ? {
+			...out[i],
+			start: e.start,
+			end: e.end,
+			precision: void 0
+		} : out[i];
 		out[i] = {
 			...o,
 			image: o.image ?? e.image,
@@ -42518,11 +42539,32 @@ function carryOver(prev, next, now = Date.now()) {
 	const overlap = (a, b) => Date.parse(a.start) < Date.parse(b.end) && Date.parse(b.start) < Date.parse(a.end);
 	const same = (n, o) => n.id === o.id || n.kind === "banner" === (o.kind === "banner") && (tkey(n.title) === tkey(o.title) || tkey(n.title).includes(tkey(o.title)) || tkey(o.title).includes(tkey(n.title)) || similar(n.title, o.title) || n.kind === "banner" && n.featured.some((f) => o.featured.some((g) => tkey(g.name) === tkey(f.name)))) && (Math.abs(Date.parse(n.end) - Date.parse(o.end)) <= 2 * DAY || overlap(n, o));
 	const fresh = (o) => now - (o.seen ?? prev.updated) < DAY;
-	const events = next.events.map((n) => {
-		const o = prev.events.find((p) => fresh(p) && same(n, p));
-		if (!o) return n;
+	const before = (n) => {
+		const all = prev.events.filter((p) => fresh(p) && same(n, p));
+		return all.find((p) => p.id === n.id) ?? all.find((p) => tkey(p.title) && tkey(p.title) === tkey(n.title)) ?? all[0];
+	};
+	const base = (t) => tkey(t.replace(/[\s–-]*(?:(?:part|phase)\s*)?(?:\d+(?:\.\d+)?|\b[IVX]+)\s*$/i, ""));
+	const kin = (a, b) => a.id !== b.id && a.kind === b.kind && tkey(a.title) !== tkey(b.title) && base(a.title).length >= 4 && base(a.title) === base(b.title);
+	const loot = (e) => e.items.map((i) => `${i.name}x${i.amount}`).sort().join();
+	const events = [];
+	for (const n of next.events) {
+		const found = before(n);
+		if (!found) {
+			events.push(n);
+			continue;
+		}
+		const family = [...next.events, ...events].filter((m) => kin(m, n));
+		const counted = family.some((m) => found.pulls > 0 && m.pulls === found.pulls || found.items.length > 0 && loot(m) === loot(found));
+		const o = {
+			...found,
+			...counted ? {
+				items: [],
+				pulls: 0
+			} : {},
+			...found.description && family.some((m) => m.description === found.description) ? { description: void 0 } : {}
+		};
 		const exact = n.precision === "estimated" && !o.precision;
-		return {
+		events.push({
 			...n,
 			image: n.image ?? o.image,
 			items: n.items.length ? n.items : o.items,
@@ -42538,8 +42580,8 @@ function carryOver(prev, next, now = Date.now()) {
 				end: o.end,
 				precision: void 0
 			} : {}
-		};
-	});
+		});
+	}
 	const kept = prev.events.filter((o) => Date.parse(o.end) > now && fresh(o) && !next.events.some((n) => same(n, o))).map((o) => ({
 		...o,
 		seen: o.seen ?? prev.updated

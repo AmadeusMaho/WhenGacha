@@ -13,7 +13,8 @@ import { pullsIn } from './pulls'
  *    3 = Originite Prime, 4 = Distinction Certificate; fuente = misiones, Annihilation, tienda, pase mensual… o lo propio del evento.
  * Se usan solo las fuentes de cada evento (`EVENT_SOURCES`): las diarias, semanales, Annihilation y la tienda ya las cuenta el planificador
  * (pullPlan.ts) y el pase mensual es de pago. Con ellas:
- *  1. un evento de nuestras fuentes sin recompensas que empieza el mismo día (±2) que uno de imivi toma las de imivi;
+ *  1. un evento de nuestras fuentes sin recompensas que es el mismo que uno de imivi (mismo título a menos de 45 días, o empieza el mismo día ±2)
+ *     toma las de imivi; las fechas que valen son las nuestras;
  *  2. los eventos de imivi que aún no tenemos y empiezan en el futuro se añaden "estimados", con su banner si trae operadores.
  * Los nombres de las variables cambian en cada compilación de su web: las tablas se buscan por su contenido. 2 peticiones (HTML y JS, caché 12 h).
  */
@@ -108,14 +109,33 @@ export async function withImivi(s: GameSync, gameId: string, now = Date.now()): 
   if (!list.length) return s
   const ours = s.events.filter(e => e.kind === 'event' && !e.minor)
   const sameStart = (x: ImiviEvent) => ours.find(e => Math.abs(Date.parse(e.start) - x.start) <= 2 * DAY && Date.parse(e.end) - Date.parse(e.start) >= 7 * DAY)
+  // Mismo título y ambos reposición o ninguno: las fechas proyectadas de imivi bailan unos días respecto a las de la wiki y, solo por fecha, el evento
+  // salía dos veces y sus tiradas contaban doble (17 dic 2026: Act or Die, Ato y Till the Lands Become an Orange, con 3-5 días de diferencia).
+  const isRerun = (t: string) => /rerun\)?\s*$/i.test(t)
+  const titleKey = (t: string) => t.toLowerCase().replace(/\s*[-(]?\s*rerun\)?\s*$/i, '').replace(/[^\p{L}\p{N}]/gu, '')
+  const sameTitle = (x: ImiviEvent) => ours.find(e => titleKey(e.title) === titleKey(x.title) && isRerun(e.title) === (x.rerun || isRerun(x.title))
+    && Math.abs(Date.parse(e.start) - x.start) <= 45 * DAY)
+  const hasBanner = (x: ImiviEvent) => s.events.some(e => e.kind === 'banner' && x.ops.some(op => `${e.title} ${e.featured.map(f => f.name).join(' ')}`.toLowerCase().includes(op.toLowerCase())))
   const filled = new Map<string, RewardItem[]>()
   const extra: GameEvent[] = []
+  const endOf = (x: ImiviEvent, start: number) => start + x.days * DAY - 6 * 3_600_000 - 1000
+  const bannerOf = (x: ImiviEvent, start: number): GameEvent => ({
+    id: `${gameId}:banner:imivi:${x.id}:${new Date(start).toISOString().slice(0, 10)}`, gameId, kind: 'banner', title: x.ops.join(' / '),
+    start: new Date(start).toISOString(), end: new Date(endOf(x, start)).toISOString(),
+    items: [], featured: x.ops.map(name => ({ name })), pulls: 0, source: 'api', precision: x.confirmed ? 'approx' : 'estimated',
+  })
   for (const x of list) {
-    const end = x.start + x.days * DAY - 6 * 3_600_000 - 1000
+    const end = endOf(x, x.start)
     if (end < now) continue
-    const match = sameStart(x)
+    const titled = sameTitle(x)
+    const match = titled ?? sameStart(x)
     if (match) {
-      if (!match.items.length && x.items.length) filled.set(match.id, x.items)
+      // Sin recompensas, o con las de la wiki pero sin nada que dé tiradas (Ato: LMD y materiales): las de imivi delante.
+      if (x.items.length && (!match.items.length || (!match.pulls && pullsOf(x.items) > 0)))
+        filled.set(match.id, [...x.items, ...match.items.filter(i => !x.items.some(y => y.name === i.name))])
+      // Su banner, si nuestras fuentes aún no lo traen, con el inicio de nuestro evento.
+      const start = Date.parse(match.start)
+      if (titled && start > now && !x.rerun && x.ops.length && !hasBanner(x)) extra.push(bannerOf(x, start))
       continue
     }
     if (x.start <= now) continue
@@ -125,11 +145,7 @@ export async function withImivi(s: GameSync, gameId: string, now = Date.now()): 
       description: x.rerun ? '⟦d.rerun⟧' : undefined, start: new Date(x.start).toISOString(), end: new Date(end).toISOString(),
       items: x.items, featured: [], pulls: pullsOf(x.items), source: 'api', precision: x.confirmed ? 'approx' : 'estimated',
     })
-    if (x.ops.length && !x.rerun) extra.push({
-      id: `${gameId}:banner:imivi:${x.id}:${day}`, gameId, kind: 'banner', title: x.ops.join(' / '),
-      start: new Date(x.start).toISOString(), end: new Date(end).toISOString(),
-      items: [], featured: x.ops.map(name => ({ name })), pulls: 0, source: 'api', precision: x.confirmed ? 'approx' : 'estimated',
-    })
+    if (x.ops.length && !x.rerun) extra.push(bannerOf(x, x.start))
   }
   const events = s.events.map(e => {
     const items = filled.get(e.id)

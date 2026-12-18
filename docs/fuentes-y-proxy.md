@@ -2252,3 +2252,16 @@ Pedido de una usuaria: avisar de las recompensas de Twitch (drops) y seguir los 
 - **Eventos que distorsionan las tiradas** (sorteos, invitaciones, "New Federation Encounters" de WuWa): `autoSkip` en `src/sources/pulls.ts`
   los marca por el título (o, si invitan a amigos o a jugadores que vuelven, por la descripción) y quedan "Omitido": fuera de "tiradas antes de
   que acabe" y de la calculadora, a la vista en Tiradas → "Omitidos" con su botón "Contar". El usuario puede omitir cualquier otro (`AppState.skipped`).
+
+## Eventos repetidos y recompensas contadas varias veces (17 dic 2026)
+
+Revisadas las copias de los 63 juegos a raíz de "Act or Die (Rerun)" de Arknights, que salía dos veces.
+
+- **Arknights** (`imivi.ts`): los eventos de imivi se emparejaban solo por fecha (±2 días). Ahora también por título (mismo nombre, ambos reposición o
+  ninguno, a menos de 45 días); valen las fechas de la wiki. El banner que solo trae imivi se conserva con el inicio de la wiki. Si la wiki da
+  recompensas pero ninguna de tiradas (Ato), se suman las de imivi.
+- **GFL2 y Reverse: 1999** (`carryOver`, collector.ts): las partes de un mismo evento ("Iliad", "Iliad - Part 2"; "… I", "… II") heredaban de la copia
+  anterior la recompensa de otra parte. Ahora la lleva una sola. Iliad: 42 tiradas → 14; login de la 4.0 de R:1999: 60 → 20 (el aviso dice "x20 in total").
+- **Trickcal y Daphne** (`dedupeEvents`): mismo título exacto en dos avisos con hasta 1 día de diferencia en inicio y fin = un solo evento.
+- **PMEX** ("Super Sparring No. 26", "The Hottest Present 2026" de Serebii) y **Persona 5X** ("New battle mode: Harmonious Gallery" / "Harmonious Gallery
+  Event"): se comparan sin número, año ni rótulo.

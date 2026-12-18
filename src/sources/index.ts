@@ -348,17 +348,21 @@ async function withItemIcons(id: string, s: GameSync): Promise<GameSync> {
 /**
  * Último paso común: el mismo evento con dos nombres porque una fuente deja el prefijo genérico y otra no ("Limited Event: Map the Uncharted…"
  * del tuit de Stella Sora y "Map the Uncharted…" de su web, 12 nov 2026). Mismo tipo, mismo nombre sin prefijo y mismo periodo (±1 h): se queda
- * uno, con la imagen, descripción y recompensas que tenga cualquiera de los dos.
+ * uno, con la imagen, descripción y recompensas que tenga cualquiera de los dos. Si el título es idéntico se admite hasta 1 día de diferencia en
+ * inicio y fin (17 dic 2026: el mismo login de Trickcal en dos tuits, dos campañas de Daphne en dos avisos); se quedan las fechas exactas antes que las "≈".
  */
 const GENERIC_PREFIX = /^(?:(?:limited|time-limited|limited-time|new|special)\s+)?(?:event|recruitment|gacha)\s*[:：]\s*/i
 function dedupeEvents(events: GameEvent[]): GameEvent[] {
   const out: GameEvent[] = []
   for (const e0 of events) {
     const e = GENERIC_PREFIX.test(e0.title) ? { ...e0, title: e0.title.replace(GENERIC_PREFIX, '').trim() } : e0
-    const i = out.findIndex(o => o.kind === e.kind && key(o.title) === key(e.title)
-      && Math.abs(+new Date(o.start) - +new Date(e.start)) <= HOUR && Math.abs(+new Date(o.end) - +new Date(e.end)) <= HOUR)
+    const i = out.findIndex(o => {
+      if (o.kind !== e.kind || key(o.title) !== key(e.title)) return false
+      const slack = e.kind === 'event' && o.title.toLowerCase() === e.title.toLowerCase() ? DAY : HOUR
+      return Math.abs(+new Date(o.start) - +new Date(e.start)) <= slack && Math.abs(+new Date(o.end) - +new Date(e.end)) <= slack
+    })
     if (i < 0) { out.push(e); continue }
-    const o = out[i]
+    const o = out[i].precision && !e.precision ? { ...out[i], start: e.start, end: e.end, precision: undefined } : out[i]
     out[i] = { ...o, image: o.image ?? e.image, description: o.description ?? e.description,
       items: o.items.length ? o.items : e.items, pulls: o.pulls || e.pulls, featured: o.featured.length ? o.featured : e.featured }
   }

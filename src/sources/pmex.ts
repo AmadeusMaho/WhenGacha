@@ -108,8 +108,8 @@ export function serebiiScout(page: string, url: string): Featured[] {
   return rows.filter(r => r.rate === top && top > 0).slice(0, 6).map(r => ({ name: r.name, icon: r.icon, rarity: 5 }))
 }
 
-// Serebii añade el mes ("Eevee Tales November 2026") y el aviso oficial un prefijo de campaña ("Eevee Day Celebration! Eevee Tales").
-const norm = (s: string) => s.toLowerCase().replace(/\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}$/, '')
+// Serebii añade el mes, el año o el número ("Eevee Tales November 2026", "The Hottest Present 2026", "Super Sparring No. 26") y el aviso oficial un prefijo de campaña ("Eevee Day Celebration! Eevee Tales").
+const norm = (s: string) => s.toLowerCase().replace(/\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}$/, '').replace(/\s+(?:no\.\s*\d+|20\d{2})$/, '')
   .replace(/pok[eé]mon/g, 'pokemon').replace(/[^a-z0-9]/g, '')
 const get = async (url: string) => { const r = await fetch(viaProxy(url)); if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`); return r.text() }
 
