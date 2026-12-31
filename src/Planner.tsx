@@ -5,6 +5,7 @@ import { bannersOf, cfgOf, econOf, planPulls, type Source, type SourceRow } from
 import type { Game, PlanCfg } from './types'
 import { itemIcon } from './images'
 import { GameAvatar, cssVar, fmtDate, type Ctx } from './ui'
+import { useNarrow } from './Timeline'
 import { Ico, type IconName } from './PlanIcons'
 import { ODDS, chance, pityKind, worstCase } from './odds'
 
@@ -133,6 +134,11 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
   const groups: { id: GroupId; rows: Row[] }[] = (['routine', 'endgame', 'rank', 'version'] as const).map(id => ({ id, rows: [] }))
   const add = (id: GroupId, row: Row) => groups.find(x => x.id === id)!.rows.push(row)
   const [evOpen, setEvOpen] = useState(false)
+  // En móvil cada ficha enseña solo la respuesta (el resumen) y el resto se abre con "Detalles": con cinco juegos había que bajar 11 pantallas.
+  // Sin resumen (falta elegir fecha) no hay nada que resumir y sale abierta.
+  const narrow = useNarrow()
+  const [more, setMore] = useState(false)
+  const folds = narrow && until > 0
   // Lista de eventos abierta de entrada; si son más de 6, los 5 primeros hasta pulsar "N más".
   const evShown = evOpen || evList.length <= 6 ? Infinity : 5
   // Los modos de dificultad se listan aunque estén quitados del cálculo (para poder volver a marcarlos): se cuentan aparte.
@@ -161,7 +167,7 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
       {until > 0 && (
         <div className={`plan-sum${cfg.goal > 0 ? (diff >= 0 ? ' ok' : ' short') : ''}`}>
           <div className="plan-sum-top">
-            <p className="plan-sum-k"><Ico name={useDate ? 'calendar' : 'flag'} />
+            <p className="plan-sum-k"><Ico name={useDate ? 'calendar' : 'star'} />
               {/* Solo el nombre y, en pequeño, cuánto falta (pedido del dueño, 12 nov 2026: menos texto). */}
               <span>{!useDate && banner && <b>{evTitle(banner)}</b>}
                 <small className="plan-sum-d">{t(!useDate && banner && cfg.at === 'start' && !started ? 'plan.sumStarts' : 'plan.sumLeft', { date: fmtDate(until), n: r.days })}</small></span></p>
@@ -176,7 +182,7 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
           {/* Probabilidad del destacado: el dato que de verdad importa (llegar al pity no es tenerlo si hay 50/50). */}
           {odds && (prob !== null || worst !== null) && (
             <div className={`plan-odds${prob === 1 ? ' sure' : prob !== null && prob < .5 ? ' low' : ''}`}>
-              <p className="plan-odds-k"><Ico name="goal" /><span>{t(copies > 1 ? 'plan.oddsCopies' : 'plan.odds', { n: copies })}</span>
+              <p className="plan-odds-k"><Ico name="dice" /><span>{t(copies > 1 ? 'plan.oddsCopies' : 'plan.odds', { n: copies })}</span>
                 <b>{prob === null ? '—' : prob === 1 ? '100 %' : `≈ ${prob >= .995 ? '99' : prob < .01 && prob > 0 ? '<1' : Math.round(prob * 100)} %`}</b></p>
               {prob !== null && <div className="progress plan-odds-bar"><i style={{ width: `${Math.round(prob * 100)}%` }} /></div>}
               {worst !== null && <p className="plan-odds-w muted">{r.total >= worst ? t('plan.oddsSafe', { n: worst }) : t('plan.oddsWorst', { n: worst, m: worst - r.total })}</p>}
@@ -186,13 +192,15 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
         </div>
       )}
 
-      <div className="plan-grid">
+      {folds && <button className="btn sm plan-toggle" aria-expanded={more} onClick={() => setMore(o => !o)}>
+        {t('plan.details')} <span aria-hidden>{more ? '▴' : '▾'}</span></button>}
+      <div className="plan-grid" hidden={folds && !more}>
         <div className="plan-col">
           {/* Pasos en el orden en que se piensa: a qué apuntas, qué tienes ya y, al final, los ajustes finos. */}
           <h3><span className="plan-step">1</span>{t('plan.target')}</h3>
           <div className="plan-fields">
             <label className="plan-field wide">
-              <span><Ico name="flag" />{t('plan.banner')}</span>
+              <span><Ico name="star" />{t('plan.banner')}</span>
               <select value={useDate ? 'date' : banner?.id ?? ''} onChange={e => set({ target: e.target.value })}>
                 {banners.map(b => <option key={b.id} value={b.id}>{evTitle(b)} · {fmtDate(b.start)} → {fmtDate(b.end)}</option>)}
                 <option value="date">{t('plan.ownDate')}</option>
@@ -209,9 +217,9 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
                   </div>
                 </div>
               )}
-            <Num label={<><Ico name="goal" />{t('plan.goal')}</>} value={cfg.goal} onChange={n => set({ goal: n })} />
+            <Num label={<><Ico name="target" />{t('plan.goal')}</>} value={cfg.goal} onChange={n => set({ goal: n })} />
             {odds && <label className="plan-field">
-              <span><Ico name="goal" />{t('plan.copies')}</span>
+              <span><Ico name="copies" />{t('plan.copies')}</span>
               <select value={copies} onChange={e => set({ copies: Number(e.target.value) })}>
                 {[1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{n}</option>)}
               </select>
@@ -234,7 +242,7 @@ function PlanCard({ g, ctx, i }: { g: Game; ctx: Ctx; i: number }) {
             {/* Para la probabilidad: el pity que llevas (o los puntos de canje, si pasan de un banner a otro) y si perdiste el 50/50. */}
             {pKind && <Num label={<><Ico name="repeat" />{t(pKind === 'pity' ? 'plan.pityNow' : 'plan.pointsNow')}</>} value={pity}
               onChange={n => set({ pity: Math.min(n, odds?.hard ? odds.hard - 1 : odds?.spark ?? n) })} />}
-            {odds?.guar && <div className="plan-field plan-guar"><label className="plan-check"><input type="checkbox" checked={guar} onChange={e => set({ guar: e.target.checked })} /><Ico name="flag" />{t('plan.guar')}</label></div>}
+            {odds?.guar && <div className="plan-field plan-guar"><label className="plan-check"><input type="checkbox" checked={guar} onChange={e => set({ guar: e.target.checked })} /><Ico name="shield" />{t('plan.guar')}</label></div>}
           </div>
 
           {((econ.choices?.length ?? 0) > 0 || (econ.inputs?.length ?? 0) > 0) && <>

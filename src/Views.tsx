@@ -47,6 +47,9 @@ function useWipEmpty(games: Game[], events: GameEvent[], now: number): Set<strin
   return new Set(games.filter(g => g.wip && !(counts[g.id] ?? 0) && !events.some(e => e.gameId === g.id && +new Date(e.end) > now)).map(g => g.id))
 }
 
+/** Los que salen primero al añadir juegos (elegidos a mano: la web no mide qué sigue cada quien). */
+const POPULAR = ['genshin', 'hsr', 'zzz', 'wuwa', 'nikke', 'bluearchive', 'arknights', 'uma']
+
 export function MyGachas({ ctx, goGame }: { ctx: Ctx; goGame: (id: string) => void }) {
   const { state, games, setState, now } = ctx
   const [msg, setMsg] = useState('')
@@ -61,6 +64,14 @@ export function MyGachas({ ctx, goGame }: { ctx: Ctx; goGame: (id: string) => vo
   // Los "juegos" propios de los temporizadores (Timers.tsx) no son juegos del catálogo: no salen aquí.
   const soon = games.filter(g => !g.api && !isCustomGame(g) && match(g))
   const wipEmpty = useWipEmpty(games, state.events, now)
+  // Los más jugados, arriba; al buscar, una sola lista.
+  const popular = q ? [] : POPULAR.flatMap(id => auto.filter(g => g.id === id))
+  const pick = (g: Game) => {
+    const on = state.tracked.includes(g.id)
+    // En construcción y sin eventos: desactivado (salvo que ya lo siguieras, para poder quitarlo).
+    const wip = wipEmpty.has(g.id) && !on
+    return <Pick key={g.id} g={g} on={on} state={state} onClick={() => toggle(g.id)} disabled={wip} wip={wip} />
+  }
   // El catálogo se pliega tras un botón (salvo en la primera visita, si aún no sigues ninguno o mientras buscas).
   const showAdd = addOpen || !mine.length || !!q
 
@@ -81,14 +92,12 @@ export function MyGachas({ ctx, goGame }: { ctx: Ctx; goGame: (id: string) => vo
         <button className="btn add-toggle" onClick={() => setAddOpen(o => !o)} aria-expanded={showAdd}>{showAdd ? '− ' : '＋ '}{t('mine.add')}</button>
         <div className={`add-body ${showAdd ? 'open' : ''}`}>
           <input className="pick-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('mine.search')} aria-label={t('mine.search')} />
-          <div className="picks">
-            {auto.map(g => {
-              const on = state.tracked.includes(g.id)
-              // En construcción y sin eventos: desactivado (salvo que ya lo siguieras, para poder quitarlo).
-              const wip = wipEmpty.has(g.id) && !on
-              return <Pick key={g.id} g={g} on={on} state={state} onClick={() => toggle(g.id)} disabled={wip} wip={wip} />
-            })}
-          </div>
+          {popular.length > 0 && <>
+            <h4 className="picks-h">{t('mine.popular')}</h4>
+            <div className="picks">{popular.map(pick)}</div>
+            <h4 className="picks-h">{t('mine.rest')}</h4>
+          </>}
+          <div className="picks">{auto.filter(g => !popular.includes(g)).map(pick)}</div>
           {!auto.length && !soon.length && <p className="muted">{t('mine.noMatch')}</p>}
         {soon.length > 0 && (
           <details className="soon">

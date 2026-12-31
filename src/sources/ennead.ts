@@ -132,11 +132,12 @@ async function getJson<T>(url: string): Promise<T> {
 function patchesFrom(gameId: string, banners: Raw[]): Patch[] {
   const byVersion = new Map<string, { start: number; end: number }>()
   for (const b of banners.filter(valid)) {
-    if (!b.version) continue
-    const cur = byVersion.get(b.version) ?? { start: Infinity, end: 0 }
+    // Solo versiones de verdad: ZZZ trae rangos («3.4~3.5») en banners que cruzan dos.
+    if (!/^\d+\.\d+$/.test(b.version ?? '')) continue
+    const cur = byVersion.get(b.version!) ?? { start: Infinity, end: 0 }
     cur.start = Math.min(cur.start, b.start_time!)
     cur.end = Math.max(cur.end, b.end_time!)
-    byVersion.set(b.version, cur)
+    byVersion.set(b.version!, cur)
   }
   const out: Patch[] = []
   for (const [v, { start, end }] of byVersion) {

@@ -540,3 +540,6 @@ html[data-skin="pgr"] .premium-badge::after { background: linear-gradient(105deg
 html[data-skin="pgr"] .brand h1 { position: relative; }
 @media (min-width: 701px) { html[data-skin="pgr"] .brand h1::after { content: "// WHENGACHA"; position: absolute; left: 1px; bottom: -10px; pointer-events: none; white-space: nowrap;
   font: .5rem/1 'PGR Virus', 'Barlow', sans-serif; letter-spacing: .3em; color: rgba(255, 107, 114, .7); } }
+/* Móvil (31 dic 2026): las cuatro pestañas medían 4 px más que la pantalla y ensanchaban la página. */
+@media (max-width: 400px) { html[data-skin="pgr"] header nav button { padding-right: 5px !important; padding-left: 25px !important; }
+  html[data-skin="pgr"] header nav button:nth-of-type(4) { padding-left: 29px !important; } }

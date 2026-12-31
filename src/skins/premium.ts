@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
 /**
- * WhenGacha Premium en el navegador: sesión (token firmado por el servidor, server/supporter.mjs), enlace de acceso del correo y
+ * Founders (antes "WhenGacha Premium": quienes donaron hasta el 31 dic 2026) en el navegador: sesión (token firmado por el servidor, server/supporter.mjs), enlace de acceso del correo y
  * configuración del apoyo (el pago se hace en Ko-fi, que avisa al servidor; el navegador no interviene).
  * Nada de esto es secreto en el navegador: la sesión solo vale porque el servidor la firmó y la revalida cada 12 h.
  */

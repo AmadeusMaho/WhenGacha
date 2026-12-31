@@ -114,7 +114,16 @@ export function finalize(patches: Patch[], cycleDays: number): Patch[] {
 export function alignPatches(patches: Patch[], events: GameEvent[], launchUtcHour?: number, cycleDays?: number, spanning = false): Patch[] {
   if (!patches.length) return patches
   const starts = events.filter(e => e.kind === 'banner' && !e.precision).map(e => +new Date(e.start)).filter(n => !isNaN(n))
-  const aligned = patches.map(p => {
+  // Una estimada demasiado cerca de la anterior (< 80 % del ciclo) cae en el cambio de fase, no de versión: se lleva a su ciclo ANTES de alinear. Si no,
+  // el banner de la fase 2 la daba por anunciada (Genshin, 31 dic 2026: la 7.4 salía «Anunciado» el 5 ene, a mitad de la 7.3).
+  const byDate = [...patches].sort((a, b) => +new Date(a.date) - +new Date(b.date))
+  const paced = byDate.map((p, i) => {
+    if (!cycleDays || !p.estimated || !i) return p
+    const prev = +new Date(byDate[i - 1].date)
+    if (+new Date(p.date) >= prev + 0.8 * cycleDays * DAY) return p
+    return { ...p, date: new Date(prev + cycleDays * DAY).toISOString(), end: new Date(prev + 2 * cycleDays * DAY).toISOString() }
+  })
+  const aligned = paced.map(p => {
     const d = +new Date(p.date)
     const near = starts.filter(s => s >= d - DAY && s <= d + 2 * DAY)
     // Sin banner con el que alinear: un día sin hora (00:00 UTC) pasa a la hora habitual de lanzamiento del juego.

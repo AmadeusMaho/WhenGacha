@@ -1,6 +1,6 @@
 // Servidor de WhenGacha: sirve la app compilada (dist/) y un proxy con caché para las fuentes de datos.
 // Sin dependencias: solo módulos de Node. Variables opcionales: PORT (3000), HOST (0.0.0.0), CACHE_MB (64), RATE_PER_MIN (600). El proxy vive en proxy.mjs.
-// WhenGacha Premium (apoyo con PayPal y acceso por correo, supporter.mjs): SUPPORTER_SECRET, PAYPAL_*, DONORS_*, RESEND_API_KEY, MAIL_FROM,
+// Donaciones y acceso de los Founders por correo (supporter.mjs): SUPPORTER_SECRET, PAYPAL_*, DONORS_*, RESEND_API_KEY, MAIL_FROM,
 // PUBLIC_URL y SUPPORT_*. Guía: docs/premium.md.
 import { envFileKeys } from './env.mjs' // primero: carga .env (Botkeep) antes de que los demás módulos lean process.env
 import { createReadStream } from 'node:fs'
@@ -139,7 +139,7 @@ const server = http.createServer(async (req, res) => {
     let url
     try { url = new URL(req.url ?? '/', 'http://localhost') } catch { url = null }
     if (!url || url.host !== 'localhost') return send(res, 400, {}, 'Petición no válida')
-    // WhenGacha Premium (apoyo, acceso por correo y sesión): las únicas rutas con POST. server/supporter.mjs
+    // Donaciones y Founders (acceso por correo y sesión): las únicas rutas con POST. server/supporter.mjs
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url)
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { allow: 'GET, HEAD' }, 'Método no permitido')
     if (url.pathname === '/healthz') return send(res, 200, { 'content-type': 'text/plain' }, 'ok')
@@ -186,7 +186,7 @@ server.listen(PORT, HOST, async () => {
   if (process.env.UPCOMING_ENABLED !== '0') startUpcomingLive().catch(err => console.error('[upcoming]', err))
   if (envFileKeys.length) console.log(`[env] cargadas de .env: ${envFileKeys.join(', ')}`) // solo nombres, nunca valores
   const premium = supportProblems() // si el host no pasa las variables al proceso, aquí se ve cuáles (solo nombres)
-  console.log(premium.length ? `[premium] desactivado. Faltan o no valen: ${premium.join(', ')}` : '[premium] activo')
+  console.log(premium.length ? `[founders] desactivado. Faltan o no valen: ${premium.join(', ')}` : '[founders] activo')
   if (!built) console.error(`[server] AVISO: no existe ${ROOT}/index.html. La app no está compilada: ejecuta "npm run build:prod" y sube dist/.`)
 })
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => flushCache().finally(() => server.close(() => process.exit(0))))

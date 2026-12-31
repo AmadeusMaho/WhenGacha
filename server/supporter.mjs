@@ -1,9 +1,7 @@
-// WhenGacha Premium: apoyo con Ko-fi y acceso por correo (sustituye a los códigos de apoyo "WG-…", que se podían publicar).
+// Donaciones con Ko-fi y acceso de los Founders por correo (antes "WhenGacha Premium", que desbloqueaba las skins; gratis desde el 31 dic 2026).
 //
-//  1. Pago: la ventana de apoyo enlaza a la página de Ko-fi. Ko-fi cobra y avisa al servidor con un webhook (support/kofi.mjs) que
-//     trae el correo de quien pagó, el importe y nuestro token secreto.
-//  2. Alta: con el aviso verificado se guarda solo la huella del correo en la lista de donantes (support/donors.mjs, repo privado de
-//     GitHub) y se le envía un enlace de acceso (support/mail.mjs). Un mismo pago de Ko-fi no da acceso dos veces.
+//  1. Donación: los botones de donar enlazan a la página de Ko-fi, que avisa con un webhook (support/kofi.mjs). Solo se apunta en el registro.
+//  2. Founders: quienes donaron antes de esa fecha siguen en la lista (la huella del correo, support/donors.mjs, repo privado de GitHub).
 //  3. Otro dispositivo (o si el correo se perdió): escribe su correo en el pincel y le llega otro enlace (un solo uso, 30 min).
 //  4. Sesión: token firmado de 60 días que el navegador revalida cada 12 h (cada revalidación da otro de 60); si se anula al donante, pierde el acceso.
 //
@@ -14,7 +12,7 @@
 //   POST /api/login/verify     { token }                 → { session } | 403
 //   POST /api/login/code       { email, code }           → { session } | 403      (el código de 6 cifras del mismo correo)
 //   POST /api/session          { session }               → { session } | 401
-import { OrderUsed, addDonor, donorsConfigured, isDonor } from './support/donors.mjs'
+import { donorsConfigured, isDonor } from './support/donors.mjs'
 import { currency, kofiConfigured, kofiUrl, minAmount, parseWebhook } from './support/kofi.mjs'
 import { mailConfigured, publicUrl, sendAccessLink } from './support/mail.mjs'
 import { checkLoginCode, emailHash, loginCode, normEmail, secretConfigured, sign, validEmail, verify } from './support/tokens.mjs'
@@ -72,20 +70,15 @@ async function readJson(req) {
   try { return JSON.parse(body || '{}') } catch { throw Object.assign(new Error('bad-json'), { status: 400 }) }
 }
 
-/** Webhook de Ko-fi. Responde 200 a todo aviso auténtico (aunque no dé Premium) para que Ko-fi no lo reintente; 5xx si falló guardarlo. */
+/** Webhook de Ko-fi. Responde 200 a todo aviso auténtico para que Ko-fi no lo reintente. */
 async function kofiWebhook(req, res) {
   if (!supportEnabled()) return json(res, 503, { error: 'not-configured' })
   const r = parseWebhook(await readBody(req, 64 * 1024))
   if (!r.ok) { console.warn('[kofi] aviso rechazado:', r.why); return json(res, r.why === 'token' ? 401 : 400, { error: r.why }) }
-  if (!r.grant) { console.log(`[kofi] aviso ${r.tx || '?'} sin Premium: ${r.why}`); return json(res, 200, { ok: true }) }
-  const email = normEmail(r.email)
-  if (!validEmail(email)) { console.warn(`[kofi] aviso ${r.tx}: correo no válido, dalo de alta a mano`); return json(res, 200, { ok: true }) }
-  const h = emailHash(email)
-  try { await addDonor(h, { id: `kofi:${r.tx}`, amount: r.amount.toFixed(2), currency: r.currency }) }
-  catch (e) { if (e instanceof OrderUsed) return json(res, 200, { ok: true, repeated: true }); throw e }
-  console.log(`[kofi] Premium dado (${r.amount.toFixed(2)} ${r.currency})`)
-  sendAccessLink(email, accessLink(sign('login', { h }, TTL.login)), 'es', true, loginCode(h))
-    .catch(e => console.error('[kofi] correo de bienvenida:', e.message))
+  if (!r.grant) { console.log(`[kofi] aviso ${r.tx || '?'}: ${r.why}`); return json(res, 200, { ok: true }) }
+  // Desde el 31 dic 2026 las skins son gratis y "Founder" es solo para quien donó antes: una donación nueva no da de alta a nadie ni manda
+  // correo. Para hacer Founder a alguien a mano: `npm run premium -- add correo`.
+  console.log(`[kofi] donación recibida (${r.amount.toFixed(2)} ${r.currency})`)
   return json(res, 200, { ok: true })
 }
 

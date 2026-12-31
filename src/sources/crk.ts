@@ -260,9 +260,13 @@ async function getText(url: string): Promise<string> {
 
 export async function syncCrk(gameId: string, now = Date.now()): Promise<GameSync> {
   const y = new Date(now + TZ * 3_600_000).getUTCFullYear()
-  const years = new Date(now + TZ * 3_600_000).getUTCMonth() === 0 ? [y - 1, y] : [y]
-  const lists = await Promise.all(years.map(yy => getText(`${WIKI}/w/List_of_Updates_(Kingdom)/${yy}`).catch(e => (yy === y ? Promise.reject(e) : ''))))
+  // En enero y febrero, también la lista del año anterior: la wiki tarda en crear la página del año nuevo (31 dic 2026: la de 2027 daba 404 y
+  // el juego entero se quedaba sin actualizar). Si falta, basta con la anterior.
+  const early = new Date(now + TZ * 3_600_000).getUTCMonth() <= 1
+  const years = early ? [y - 1, y] : [y]
+  const lists = await Promise.all(years.map(yy => getText(`${WIKI}/w/List_of_Updates_(Kingdom)/${yy}`).catch(e => { if (!early) throw e; return '' })))
   const ups = lists.flatMap(updates)
+  if (!ups.length) throw new Error('cookierun.wiki (Kingdom): sin lista de actualizaciones')
   const gacha = banners(await getText(`${WIKI}/w/Gacha_(Kingdom)`).catch(() => ''))
   const cur = ups.filter(u => u.date != null && u.date <= now + DAY).sort((a, b) => b.date! - a.date!)[0]
   const pages: EventPage[] = []

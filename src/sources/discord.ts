@@ -3,6 +3,7 @@ import type { GameEvent, Kind, Patch, PromoCode } from '../types'
 import type { GameSync } from './ennead'
 import { pullsIn } from './pulls'
 import { summarize } from './summary'
+import { yearNear } from './year'
 
 /**
  * Anuncios oficiales que llegan a NUESTRO servidor de Discord: cada canal "sigue" (función Follow de Discord) el canal de anuncios oficial de un juego
@@ -85,6 +86,12 @@ function dateIn(s: string, year: number): { y: number; mo: number; d: number; h?
 }
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+
+/** `dateIn` con el año corregido según la fecha del mensaje cuando el texto no lo trae (year.ts). */
+function dateNear(s: string, year: number, postedAt?: number): ReturnType<typeof dateIn> {
+  const x = dateIn(s, year)
+  return x && !/\d{4}/.test(s) ? { ...x, y: yearNear(x.y, x.mo, x.d, postedAt) } : x
+}
 
 /** Marcas de tiempo de Discord (`<t:1793318400:F>`, las que usan los anuncios oficiales) → "2026/10/30 07:00 (UTC)", que el resto del lector entiende. */
 export function discordStamps(s: string): string {
@@ -228,7 +235,7 @@ export function rangeIn(line: string, year: number, fallbackZone: number, posted
     x.h !== undefined ? Date.UTC(x.y, x.mo, x.d, x.h - zone, x.mi ?? 0) : own ? Date.UTC(x.y, x.mo, x.d, own[0], own[1]) : Date.UTC(x.y, x.mo, x.d, h - zone, mi)
   const lasts = LASTS.exec(line.trim())
   if (lasts) {
-    const a = dateIn(lasts[1], year)
+    const a = dateNear(lasts[1], year, postedAt)
     if (!a) return null
     const after = /after (the )?(maintenance|update)/i.test(lasts[1])
     const start = def(a, 0, 0, hours?.start)
@@ -252,19 +259,19 @@ export function rangeIn(line: string, year: number, fallbackZone: number, posted
   if (parts.length < 2) return null
   // Fin sin anunciar: se dibuja 6 semanas (`open`: la app no lo muestra como fecha).
   if (OPEN_END.test(parts.slice(1).join(' '))) {
-    const a = dateIn(parts[0], year)
+    const a = dateNear(parts[0], year, postedAt)
     if (!a) return null
     const after = /after (the )?(maintenance|update)/i.test(parts[0])
     const start = def(a, 0, 0, hours?.start)
     return { start, end: start + 42 * DAY, afterMaint: after ? `${a.y}-${a.mo}-${a.d}` : null, approx: !after && a.h === undefined, open: true }
   }
   if (postedAt !== undefined && /^\s*(?:from\s+)?(?:now|today)\s*$/i.test(parts[0])) {
-    const b = dateIn(parts.slice(1).join(' '), new Date(postedAt).getUTCFullYear())
+    const b = dateNear(parts.slice(1).join(' '), new Date(postedAt).getUTCFullYear(), postedAt)
     if (!b) return null
     const end = Date.UTC(b.y, b.mo, b.d, (b.h ?? 23) - zone, b.mi ?? 59) + 59_000
     return { start: postedAt, end, afterMaint: null, approx: b.h === undefined }
   }
-  const a = dateIn(parts[0], year), b = dateIn(parts.slice(1).join(' '), a?.y ?? year)
+  const a = dateNear(parts[0], year, postedAt), b = dateIn(parts.slice(1).join(' '), a?.y ?? year)
   if (!a || !b) return null
   if (b.y === a.y && (b.mo < a.mo || (b.mo === a.mo && b.d < a.d)) && !/\d{4}/.test(parts.slice(1).join(' '))) b.y++
   const after = /after (the )?(maintenance|update)/i.test(parts[0])
@@ -640,7 +647,7 @@ export function parseNotices(gameId: string, messages: Message[]): GameSync {
     for (const line of joinStartEnd(text.split('\n'))) {
       if (!/maintenance|time|period/i.test(line)) continue
       const parts = line.split(SEP)
-      const a = dateIn(parts[0] ?? '', year)
+      const a = dateNear(parts[0] ?? '', year, +new Date(m.timestamp))
       const tail = parts.slice(1).join(' ')
       const tEnd = /(\d{1,2}):(\d{2})/.exec(tail)
       if (a && a.h !== undefined && !tEnd && parts.length === 1 && /\bmaintenance\s+(?:on|at|from)\b/i.test(line)) {
@@ -850,7 +857,11 @@ export function codesFrom(msgs: { text: string; at: number }[]): PromoCode[] {
     const until = /(?:valid until|until|expires?(?: on)?|expiration(?: date)?)\s*:?\s*([A-Za-z]{3,9}\.? \d{1,2}(?:,? \d{4})?|\d{4}[/-]\d{1,2}[/-]\d{1,2})/i.exec(text)?.[1]
       ?? /validity\s*:[^\n]*?[~～]\s*(?:\d{1,2}:\d{2},?\s*)?([A-Za-z]{3,9}\.? \d{1,2})/i.exec(text)?.[1] // "Validity: Today ~ 23:59, DEC 11 (UTC+8)"
     // Ya caducado (el día entero de margen por la zona horaria): no se ofrece.
-    const untilAt = until ? Date.parse(/\d{4}/.test(until) ? until.replace(/\//g, '-') : `${until.replace('.', '')} ${new Date(at).getUTCFullYear()}`) : NaN
+    const inYear = (y: number) => Date.parse(`${until!.replace('.', '')} ${y}`)
+    const postedY = new Date(at).getUTCFullYear()
+    // "Until Jan 5" publicado en diciembre: el del año siguiente (antes se daba por caducado y no salía).
+    const untilAt = !until ? NaN : /\d{4}/.test(until) ? Date.parse(until.replace(/\//g, '-'))
+      : inYear(postedY) < +new Date(at) - 240 * DAY ? inYear(postedY + 1) : inYear(postedY)
     if (untilAt && untilAt + DAY < Date.now()) continue
     for (const code of found) {
       if (out.some(c => c.code.toUpperCase() === code.toUpperCase()) || /^(?:code|codes)$/i.test(code)) continue

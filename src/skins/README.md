@@ -5,7 +5,7 @@ Botón con un pincel en la cabecera, al lado del idioma: "Original" o una skin d
 
 - `skins.ts`: lista de skins (`SKINS`), guardado (`localStorage`, clave `whengacha:skin`) y `data-skin` en `<html>`.
 - `SkinPicker.tsx` + `skins.css`: el botón y su menú.
-- `SupporterBadge.tsx`: insignia dorada **"Premium"** junto al nombre de la web, solo con el desbloqueo de apoyo (mismo estado que las skins).
+- `SupporterBadge.tsx`: insignia **"Founder"** junto al nombre de la web, para quien donó cuando las skins eran de pago.
   En `App.tsx` va dentro de `.brand`, marcada con `{/* skins */}`.
 - `wuwa.css` (2.ª versión, 10 nov 2026): la skin **Wuthering Waves**. Solo aplica con `<html data-skin="wuwa">`. La 1.ª era carbón y
   dorado con las piezas negras de la interfaz antigua; esta sigue la interfaz ACTUAL del juego (capturas del dueño: "Upgraded", formación
@@ -271,27 +271,16 @@ El chip solo dice el nombre ("Servidor · America"); la zona va en la lista y en
 escritorio y 375 px: sin avisos. **ZZZ**: con su letra ancha no cabía junto al de códigos; en esa skin el pie es algo más compacto y el
 servidor elegido va en amarillo. En móvil, en las skins de letra ancha, los dos chips se apilan.
 
-## Solo para WhenGacha Premium
+## Gratis para todos (31 dic 2026)
 
-Las skins (y la insignia) son de **WhenGacha Premium**: se consigue apoyando en Ko-fi (enlazado desde el pincel) y se entra con el correo
-(enlace de un solo uso), así que no hay nada que se pueda publicar. "Original" siempre está disponible. Configuración, variables y
-gestión (`npm run premium -- add|revoke|check correo`): **`docs/premium.md`**.
+Las skins eran de **WhenGacha Premium** (apoyo en Ko-fi). Desde el 31 dic 2026 el dueño las abrió a todo el mundo: un clic en el pincel las pone y
+se guardan. Ya no hay candados, vista previa ni barra flotante (`.skin-dock`), ni ventana de apoyo; en el pincel queda un botón **Donar**.
 
-- `premium.ts`: sesión (token firmado por el servidor, `whengacha:session`, revalidada cada 12 h), enlace del correo (`?acceso=…`) y configuración del apoyo.
-- `SupportDialog.tsx`: ventana de apoyo (pasos y enlace a Ko-fi; el pago y el alta los hace el webhook de Ko-fi).
-- Sigue siendo posible activar una skin a mano tocando el código de la web (el CSS y las imágenes siempre se pueden descargar); lo que
-  ya no se puede es compartir un acceso.
-- Los códigos `WG-…` anteriores ya no existen.
-
-## Vista previa en móvil: la barra flotante (10 dic 2026)
-
-En pantallas táctiles o de ≤ 600 px el menú de skins tapa casi toda la página, y la vista previa solo vivía con el menú abierto: no se veía la
-skin. Ahora, sin Premium, tocar una skin recoge el menú en una barra abajo (`.skin-dock`, `SkinPicker.tsx`; estilos al final de `skins.css`):
-icono y nombre corto (tocarlo vuelve a la lista), ‹ › para pasar de skin, ♪ para quitar o volver a poner la música de muestra (arranca sola,
-como en el menú, y sigue con el límite de 30 s), Desbloquear y ✕. La página se puede desplazar para mirarla, pero no usar
-(dueño: que no se navegue gratis con la skin): mientras está la barra, `.app` lleva `inert` (sin clics, toques ni teclado); la barra, el reproductor
-y la secretaria están en portales al `<body>` y siguen funcionando. Sigue siendo temporal: no se guarda, se acaba al recargar o a los 3 minutos (`DOCK_MS`). Mientras está, el reproductor y la
-barra de la secretaria de Azur Lane suben por encima. En escritorio no cambia nada (vista previa al pasar el ratón dentro del menú).
+- **Founder**: la insignia de quienes ya tenían Premium. Entran con su correo desde el pincel (`premium.ts`, **`docs/premium.md`**). Una donación
+  nueva no la da; a mano, `npm run premium -- add correo`. La clase sigue siendo `.premium-badge` (la visten todas las skins).
+- **Aviso de una sola vez** (`SkinNews.tsx`): "Ahora todas las skins son gratis", con Ver skins y Donar. Se apunta en `whengacha:skins-free`.
+- `SkinMusic.tsx` conserva la opción `preview` de cuando había vista previa; hoy no la usa nadie.
+- Lo que este documento diga más abajo de "sin Premium" o "vista previa" es de antes de esta fecha.
 
 ## Añadir otra skin
 

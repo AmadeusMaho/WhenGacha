@@ -328,3 +328,6 @@ html[data-skin="genshin"] .premium-badge { border-radius: 3px; color: var(--gi-s
 html[data-skin="genshin"] .brand h1 { position: relative; }
 html[data-skin="genshin"] .brand h1::after { content: ""; position: absolute; left: -7px; top: -7px; width: 15px; height: 15px; pointer-events: none;
   background: url(/skins/genshin/star.png) center / contain no-repeat; filter: drop-shadow(0 0 4px rgba(248, 222, 151, .9)); }
+/* Probabilidad del destacado (31 dic 2026): cifra y barra en los tonos oscuros; el ámbar y el verde de la base no se leían sobre el crema. */
+html[data-skin="genshin"] .plan .plan-odds { --warn: #8a5600; --good: #2f6b34; }
+html[data-skin="genshin"] .skin-panel .skin-unlock .skin-founder { color: #2f6b34; }

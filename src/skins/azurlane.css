@@ -344,7 +344,7 @@ html[data-skin="azurlane"] .today-flag::before { content: ""; position: absolute
 
 /* Cabeceras de sección de la línea de tiempo: el banner es una "construcción" (el cubo dorado de BUILD); los eventos y desafíos, los rombos
    de sub-capítulo del mapa. */
-html[data-skin="azurlane"] .sec-band.banner .sec-title { padding-left: 30px; position: relative; }
+html[data-skin="azurlane"] .sec-band.banner .sec-title { padding-left: 30px; } /* sin position: relative: con el `left` de la base se corría 176 px; `sticky` ya ancla el ::before */
 html[data-skin="azurlane"] .sec-band.banner .sec-title::before { content: ""; position: absolute; left: 7px; top: 50%; width: 18px; height: 21px; transform: translateY(-52%);
   background: url(/skins/azurlane/build.webp) center / contain no-repeat; filter: brightness(.55) sepia(1) saturate(2.5); }
 

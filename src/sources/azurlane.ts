@@ -4,6 +4,7 @@ import type { GameSync } from './ennead'
 import { md5 } from './md5'
 import { syncMobileMattersCodes } from './codes'
 import { discordChannel, discordMessages } from './discord'
+import { yearNear } from './year'
 
 /**
  * Azur Lane (Yostar; servidor global/EN, horas UTC-7). Fuentes revisadas el 13 nov 2026:
@@ -31,13 +32,13 @@ const text = (s: string) => s.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, 
   .replace(/&#8220;|&#8221;/g, '"').replace(/&amp;/g, '&').replace(/&nbsp;|&#160;/g, ' ').replace(/&#\d+;/g, '')
 
 /** "between 11/12 – 11/26, 11:59 P.M. (UTC-7)" → [inicio, fin]; el inicio, a la hora en que acaba el mantenimiento del aviso. */
-export function azurPeriod(s: string, year: number, maintEnd: number | undefined): [number, number] | null {
+export function azurPeriod(s: string, year: number, maintEnd: number | undefined, posted?: number): [number, number] | null {
   // "between 11/24 – 12/9, 11:59 P.M." y, con año, "between 12/1/2026 – 1/31/2027, 11:59 P.M." (25 nov 2026).
   const m = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s*[–-]\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?(?:,\s*(\d{1,2}):(\d{2})\s*([AP])\.?M\.?)?/i.exec(s)
   if (!m) return null
   const h = m[7] ? +m[7] % 12 + (/p/i.test(m[9]) ? 12 : 0) : 23
   const mi = m[8] ? +m[8] : 59
-  const sy = m[3] ? +m[3] : year
+  const sy = m[3] ? +m[3] : yearNear(year, +m[1] - 1, +m[2], posted)
   const day = Date.UTC(sy, +m[1] - 1, +m[2]) - TZ * HOUR
   const start = maintEnd && maintEnd >= day && maintEnd < day + DAY ? maintEnd : day
   let ey = m[6] ? +m[6] : sy
@@ -103,9 +104,10 @@ export function azurNotice(gameId: string, html: string, posted: Date, ends?: Ma
   const image = /<img[^>]+src="(https:\/\/azurlane\.yo-star\.com\/news\/wp-content\/uploads\/20\d\d\/[^"]+)"/.exec(body)?.[1]
   // "Headquarters will carry out maintenance on 11/12, 12:00 A.M. (UTC-7) for approximately 6 hours".
   const mt = /maintenance on (\d{1,2})\/(\d{1,2}),\s*(\d{1,2}):(\d{2})\s*([AP])\.?M\.?\s*\(UTC-7\)(?:[^.]*?approximately (\d+) hours?)?/i.exec(text(body))
+  const my = mt ? yearNear(year, +mt[1] - 1, +mt[2], +posted) : year
   // Con el tuit de fin de mantenimiento, la hora real (exacta); si no, la del aviso + la duración aproximada ("≈").
-  const real = mt ? ends?.get(new Date(Date.UTC(year, +mt[1] - 1, +mt[2])).toISOString().slice(0, 10)) : undefined
-  const maintEnd = real ?? (mt ? Date.UTC(year, +mt[1] - 1, +mt[2], (+mt[3] % 12) + (/p/i.test(mt[5]) ? 12 : 0) - TZ + (mt[6] ? +mt[6] : 0), +mt[4]) : undefined)
+  const real = mt ? ends?.get(new Date(Date.UTC(my, +mt[1] - 1, +mt[2])).toISOString().slice(0, 10)) : undefined
+  const maintEnd = real ?? (mt ? Date.UTC(my, +mt[1] - 1, +mt[2], (+mt[3] % 12) + (/p/i.test(mt[5]) ? 12 : 0) - TZ + (mt[6] ? +mt[6] : 0), +mt[4]) : undefined)
   const out: GameEvent[] = []
   const add = (e: Omit<GameEvent, 'id' | 'gameId' | 'source' | 'official' | 'precision' | 'items' | 'featured' | 'pulls'> & Partial<GameEvent>) => {
     const id = `${gameId}:${e.kind}:yostar:${e.title}:${e.start.slice(0, 10)}`
@@ -116,7 +118,7 @@ export function azurNotice(gameId: string, html: string, posted: Date, ends?: Ma
   for (const blk of blocksOf(body)) {
     const label = blk.label
     const when = blk.when
-    const r = azurPeriod(when, year, maintEnd)
+    const r = azurPeriod(when, year, maintEnd, +posted)
     if (!r || r[1] < Date.now() - 3 * DAY) continue
     const content = blk.lines
     const start = new Date(r[0]).toISOString(), end = new Date(r[1]).toISOString()

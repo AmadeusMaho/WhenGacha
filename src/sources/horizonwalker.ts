@@ -2,6 +2,7 @@ import { viaProxy } from '../net'
 import type { Featured, GameEvent, Patch, PromoCode, RewardItem } from '../types'
 import type { GameSync } from './ennead'
 import { postLines, type SteamPost } from './aniimo'
+import { yearNear } from './year'
 
 /**
  * Horizon Walker (Gentlemaniac; Corea desde 2024, global en Steam, Google Play, App Store y Erolabs desde el 25 ago 2025). Juego para adultos: en la
@@ -62,16 +63,16 @@ const iso = (t: number) => new Date(t).toISOString()
 export const hwKey = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[‘’'"“”]/g, '').replace(/\s*[–—-]\s*part \d+\s*$/i, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
 /** Día KST («Nov 19, 2026», «November 5») → medianoche KST en ms (UTC). */
-function dayOf(s: string, year: number): number | null {
+function dayOf(s: string, year: number, posted?: number): number | null {
   const m = /([A-Z][a-z]{2,8})\.?\s+(\d{1,2})(?:,\s*(\d{4}))?/.exec(s)
   const mo = m ? MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) : -1
   if (!m || mo < 0) return null
-  return Date.UTC(m[3] ? +m[3] : year, mo, +m[2]) - KST * HOUR
+  return Date.UTC(m[3] ? +m[3] : yearNear(year, mo, +m[2], posted), mo, +m[2]) - KST * HOUR
 }
 
 /** Un extremo del periodo: «Nov 19, 2026 (Thu) after maintenance», «Dec 3, 2026 (Thu) before maintenance», «Dec 17, 2026 (Thu) 10:00 KST». */
-function pointOf(s: string, year: number): number | null {
-  const d = dayOf(s, year)
+function pointOf(s: string, year: number, posted?: number): number | null {
+  const d = dayOf(s, year, posted)
   if (d == null) return null
   const hm = /(\d{1,2}):(\d{2})/.exec(s.replace(/\(\w{3}\)/, ''))
   if (hm) return d + +hm[1] * HOUR + +hm[2] * 60_000
@@ -80,10 +81,10 @@ function pointOf(s: string, year: number): number | null {
   return d + AFTER * HOUR
 }
 
-export function periodOf(s: string, year: number): { start: number; end: number } | null {
+export function periodOf(s: string, year: number, posted?: number): { start: number; end: number } | null {
   const [a, b] = s.split(/\s*~\s*/)
   if (!a || !b) return null
-  const start = pointOf(a, year), end = pointOf(b, year)
+  const start = pointOf(a, year, posted), end = pointOf(b, year, posted ?? start ?? undefined)
   return start != null && end != null && end > start ? { start, end } : null
 }
 
@@ -112,7 +113,7 @@ export function hwPost(post: SteamPost): { raws: HwRaw[]; art: Map<string, strin
   const titles = new Map<string, string>()
   // «◈ November 19 Maintenance Patch Notes»: el día de la actualización (12:00 KST).
   const day = lines.map(l => /^◈\s*([A-Z][a-z]+ \d{1,2}) Maintenance/i.exec(l)?.[1]).find(Boolean)
-  const d = day ? dayOf(day, year) : null
+  const d = day ? dayOf(day, year, post.date * 1000) : null
   const update = d != null ? d + AFTER * HOUR : null
   let headline: string | undefined
   // "Título, Nombre" en los pases y logins de cualquier aviso: «[Intelligence Division's Wildcard, Yui Pass]», «[The Ever-Reborn Phoenix, Garud]».
@@ -144,7 +145,7 @@ export function hwPost(post: SteamPost): { raws: HwRaw[]; art: Map<string, strin
     // aniversario no caduca ("not a limited-time Search"): no se muestra.
     const dash = /fairynet:\s*(.+?dash)\s+will be available from\s+([A-Z][a-z]+\.? \d{1,2})\s+to\s+([A-Z][a-z]+\.? \d{1,2})/i.exec(l)
     if (dash) {
-      const a = dayOf(dash[2], year), b = dayOf(dash[3], year)
+      const a = dayOf(dash[2], year, post.date * 1000), b = dayOf(dash[3], year, post.date * 1000)
       const at = lines.findIndex((x, k) => k > i && /^available vanguards/i.test(x))
       const pool: string[] = []
       for (let k = at + 1; at > 0 && k < lines.length && !/^◆/.test(lines[k]) && pool.length < 12; k++) if (/^[A-Z][A-Za-z' -]{1,30}$/.test(lines[k])) pool.push(clean(lines[k]))
@@ -156,7 +157,7 @@ export function hwPost(post: SteamPost): { raws: HwRaw[]; art: Map<string, strin
       if (b) { pending = { who: b[3].split(/\s+\/\s+/).map(clean).filter(Boolean), rerun: /rerun/i.test(b[2]) }; continue }
       const p = /^\*?\s*period\s*:\s*(.+)$/i.exec(l)
       if (p && pending) {
-        const r = periodOf(p[1], year)
+        const r = periodOf(p[1], year, post.date * 1000)
         if (r) for (const who of pending.who) raws.push({ kind: 'banner', title: who, who, ...r, rerun: pending.rerun })
         pending = null
       }
@@ -164,7 +165,7 @@ export function hwPost(post: SteamPost): { raws: HwRaw[]; art: Map<string, strin
     }
     const pm = /^[ㆍ*·-]?\s*event period\s*:\s*(.+)$/i.exec(l)
     if (!pm || !section) continue
-    const r = periodOf(pm[1], year)
+    const r = periodOf(pm[1], year, post.date * 1000)
     if (!r) continue
     const ev = /^event\s*:\s*(.+)$/i.exec(section)
     if (ev) {

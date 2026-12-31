@@ -1,7 +1,7 @@
 import './install' // registra el evento de instalación al cargar (el botón está en los ajustes de avisos)
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { seasonNow, useSeason } from './seasonal'
-import { usePreview, useSkin } from './skins/skins' // skins: sin ellas, el interruptor de adornos sale siempre que haya temporada
+import { useSkin } from './skins/skins' // skins: sin ellas, el interruptor de adornos sale siempre que haya temporada
 import ConsentBanner from './ConsentBanner'
 import { consentEnabled, reopenConsent } from './ads'
 import { flushSync } from 'react-dom'
@@ -153,7 +153,7 @@ export default function App() {
       <div className="aurora" aria-hidden />
       {season && <Suspense fallback={null}><Festive season={season} snow={state.snow ?? 'auto'} /></Suspense>}
       <header>
-        <div className="brand"><span className="logo-wrap"><img className="logo" src="/logo.webp" alt="" width="40" height="40" /></span><h1>WhenGacha<span className="xmas-slot" /></h1><SupporterBadge /> {/* skins */}</div>
+        <div className="brand"><span className="logo-wrap"><img className="logo" src="/logo.webp" alt="" width="40" height="40" /></span><div className="brand-name"><h1>WhenGacha<span className="xmas-slot" /></h1><SupporterBadge /> {/* skins */}</div></div>
         <nav ref={navRef}>
           {/* Indicador que se desliza bajo la pestaña activa (posición medida en useLayoutEffect). */}
           <span className="nav-ind" aria-hidden />
@@ -166,7 +166,7 @@ export default function App() {
           <FestiveToggle on={state.festive !== false} onToggle={() => setState(s => ({ ...s, festive: s.festive === false }))} />
           <SkinPicker tab={tab} donateUrl={donateUrl} /> {/* skins */}
           <LangSwitch />
-          <button className={`btn sm ${status.busy ? 'busy' : ''}`} onClick={() => sync(true)} title={t('sync.title')}>
+          <button className={`btn sm ${status.busy ? 'busy' : ''}`} onClick={() => sync(true)} title={`${t('sync.title')} (${ago(Math.max(0, ...Object.values(state.synced)))})`}>
             <span className={status.busy ? 'spin on' : 'spin'}>⟳</span> <span className="sync-t">{status.busy ? t('sync.busy') : ago(Math.max(0, ...Object.values(state.synced)))}</span>
           </button>
         </div>
@@ -198,8 +198,8 @@ export default function App() {
  * temporada y la skin es la base (las de juego no llevan adornos). Icono propio: un arbolito, tachado cuando están apagados; mide lo mismo que el botón de skins (`lang-btn`).
  */
 function FestiveToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
-  const skin = useSkin(), preview = usePreview()
-  if (skin || preview || !seasonNow()) return null
+  const skin = useSkin()
+  if (skin || !seasonNow()) return null
   const label = t(on ? 'festive.hide' : 'festive.show')
   return (
     // Envuelto como el de skins (`.skin` es un bloque): así ambos miden exactamente lo mismo en la fila de la cabecera.

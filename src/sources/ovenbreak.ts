@@ -165,9 +165,13 @@ async function getText(url: string): Promise<string> {
 
 export async function syncOvenBreak(gameId: string, now = Date.now()): Promise<GameSync> {
   const y = new Date(now + TZ * 3_600_000).getUTCFullYear()
-  const years = new Date(now + TZ * 3_600_000).getUTCMonth() === 0 ? [y - 1, y] : [y]
-  const lists = await Promise.all(years.map(yy => getText(`${WIKI}/w/List_of_Updates_(OvenBreak)/${yy}`).catch(e => (yy === y ? Promise.reject(e) : ''))))
+  // En enero y febrero, también la lista del año anterior: la wiki tarda en crear la página del año nuevo (31 dic 2026: la de 2027 daba 404 y
+  // el juego entero se quedaba sin actualizar). Si falta, basta con la anterior.
+  const early = new Date(now + TZ * 3_600_000).getUTCMonth() <= 1
+  const years = early ? [y - 1, y] : [y]
+  const lists = await Promise.all(years.map(yy => getText(`${WIKI}/w/List_of_Updates_(OvenBreak)/${yy}`).catch(e => { if (!early) throw e; return '' })))
   const ups = lists.flatMap(updates)
+  if (!ups.length) throw new Error('cookierun.wiki (OvenBreak): sin lista de actualizaciones')
   const pages = [...new Set(ups.flatMap(u => u.notes))].map(page => ({ page, date: noteDate(page) ?? 0 }))
     .filter(p => p.date && p.date <= now + 3 * DAY).sort((a, b) => b.date - a.date).slice(0, 2)
   const notes: { page: string; date: number; html: string }[] = []

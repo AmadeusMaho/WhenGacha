@@ -1,17 +1,17 @@
 import { useLang, type Lang } from '../i18n'
-import { useSupporter } from './skins'
+import { useSupporter } from './premium'
 
 const TXT: Record<Lang, { label: string; tip: string }> = {
-  es: { label: 'Premium', tip: 'Gracias por apoyar WhenGacha 💛' },
-  en: { label: 'Premium', tip: 'Thanks for supporting WhenGacha 💛' },
-  zh: { label: '高级版', tip: '感谢支持 WhenGacha 💛' },
+  es: { label: 'Founder', tip: 'Founder: apoyaste WhenGacha desde el principio. ¡Gracias! 💛' },
+  en: { label: 'Founder', tip: 'Founder: you supported WhenGacha from the start. Thank you! 💛' },
+  zh: { label: 'Founder', tip: 'Founder：你从一开始就支持 WhenGacha，谢谢！💛' },
 }
 
-/** Insignia "Premium" junto al nombre de la web, solo para quien apoya el proyecto (mismo desbloqueo que las skins). */
+/** Insignia "Founder" debajo del nombre de la web (fuera del flujo: la cabecera mide lo mismo con ella y sin ella), para quien donó cuando las skins eran de pago (hasta el 31 dic 2026; antes decía "Premium"). */
 export default function SupporterBadge() {
   const lang = useLang()
   const supporter = useSupporter()
   if (!supporter) return null
   const s = TXT[lang] ?? TXT.es
-  return <span className="premium-badge" title={s.tip}>{s.label}</span>
+  return <span className="badge-slot"><span className="premium-badge" title={s.tip}>{s.label}</span></span>
 }

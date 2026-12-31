@@ -598,3 +598,5 @@ html[data-skin="arknights"] {
    cortada y el texto en Bender. */
 html[data-skin="arknights"] .premium-badge { border-radius: 0; color: #15171a; background: var(--ak-yel); font-family: 'AK Bender', 'Barlow', sans-serif; letter-spacing: .08em;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%); box-shadow: none; }
+/* "Ir a…" y "Ver todos" (31 dic 2026): son placas blancas y su texto salía en el azul claro del acento (~1,6:1): en el azul oscuro. */
+html[data-skin="arknights"] .btn.goto-btn { color: #075a86 !important; }

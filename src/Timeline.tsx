@@ -57,7 +57,7 @@ function useStored<T>(key: string, fallback: T) {
 }
 
 /** true en pantallas de celular (ancho ≤ 700 px). */
-function useNarrow() {
+export function useNarrow() {
   const q = '(max-width: 700px)'
   const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches)
   useEffect(() => {
@@ -236,7 +236,7 @@ function EndingSoon({ state, games, now, open, showMinor }: Pick<Ctx, 'state' | 
   return (
     <section className="soon-strip" aria-label={t('soon.title')}>
       <h3>
-        <span className="soon-ttl">{t('soon.title')} {items.length > 0 && <small>{items.length}</small>}</span>
+        <span className="soon-ttl">{t('soon.title')} {items.length > 0 && <small className="count-pill">{items.length}</small>}</span>
         {items.length > 1 && (
           // Mismo botón que "Ir a…" (`.btn.goto-btn`: acento de la skin y la forma que cada skin da a `.btn`), con su flechita.
           // En pantallas estrechas solo la flechita (App.css): con el texto no cabía junto al título y bajaba a otra línea.
@@ -270,6 +270,18 @@ function EndingSoon({ state, games, now, open, showMinor }: Pick<Ctx, 'state' | 
 }
 
 /* ---------- Línea de tiempo ---------- */
+/**
+ * Recorte de la línea de "hoy": se interrumpe a la altura de los títulos de sección (BANNERS, EVENTOS…), que antes quedaban tachados.
+ * Es un `clip-path` en px, con margen a los lados, para no cortar el brillo ni los adornos que cada skin le pone a la línea.
+ */
+function lineGaps(tops: number[]): string | undefined {
+  if (!tops.length) return undefined
+  const end = '100%'
+  const cuts = tops.map(y => [`${y + 3}px`, `${y + HEAD_H - 3}px`])
+  const from = ['-20px', ...cuts.map(c => c[1])], to = [...cuts.map(c => c[0]), end]
+  return `polygon(${from.map((a, i) => `-20px ${a}, 22px ${a}, 22px ${to[i]}, -20px ${to[i]}`).join(', ')})`
+}
+
 function FoldButton({ folded, onClick, name }: { folded: boolean; onClick: () => void; name: string }) {
   return (
     <button className="fold" onClick={onClick} aria-expanded={!folded} aria-label={t(folded ? 'fold.expand' : 'fold.collapse', { name })} title={t(folded ? 'fold.expandT' : 'fold.collapseT')}>
@@ -362,7 +374,7 @@ function Gantt({ state, games, now, open, filters, zoom, narrow, fold, sort, gro
                   {weeks.map(w => <i key={w} className="grid-line" style={{ left: x(w) }} />)}
                   {months.map(m => <i key={m.tm} className="grid-line month-line" style={{ left: x(m.tm) }} />)}
                   {months.map((m, i) => i % 2 ? <i key={`b${m.tm}`} className="month-band" style={{ left: x(m.tm), width: x(months[i + 1]?.tm ?? tEndAll) - x(m.tm) }} /> : null)}
-                  <i className="now-line" style={{ left: x(now) }} />
+                  <i className="now-line" style={{ left: x(now), clipPath: lineGaps(sections.map(s => s.top)) }} />
                   {folded && <span className="lane-empty">{t('lane.folded', { n: mine.length })}</span>}
                   {!folded && patches.map(p => (
                     <span key={p.id} className={`patch-mark ${p.estimated ? 'est' : ''}`} style={{ left: x(+new Date(p.date)) }}

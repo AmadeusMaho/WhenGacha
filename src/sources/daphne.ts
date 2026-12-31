@@ -3,6 +3,7 @@ import type { Featured, GameEvent, RewardItem } from '../types'
 import type { GameSync } from './ennead'
 import { syncPocketGamerCodes } from './codes'
 import { pullsIn } from './pulls'
+import { yearNear } from './year'
 
 /**
  * Wizardry Variants Daphne (Drecom). Fuentes revisadas el 14 nov 2026:
@@ -54,10 +55,11 @@ function jstAt(m: string, d: string, y: string | undefined, hh: string | undefin
 }
 
 /** "11/12/2026 17:30 – 12/2/2026 23:59 JST" (también "10/29 (Thu) – 11/25 (Wed) 23:59") → [inicio, fin]. `year`: el del aviso. */
-export function daphneRange(s: string, year: number): [number, number] | null {
+export function daphneRange(s: string, year: number, posted?: number): [number, number] | null {
   const D = String.raw`(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?:\s*\([A-Za-z]{3}\))?(?:\s+(\d{1,2}):(\d{2}))?`
   const m = new RegExp(`${D}\\s*[–—~～-]\\s*${D}`).exec(s.replace(/&#8211;/g, '–'))
   if (!m) return null
+  year = yearNear(year, +m[1] - 1, +m[2], posted)
   const a = jstAt(m[1], m[2], m[3], m[4], m[5], false, year)
   let b = jstAt(m[6], m[7], m[8], m[9], m[10], true, m[3] ? +m[3] : year)
   // "12/30 – 1/5" sin año: el fin es del año siguiente.
@@ -168,7 +170,7 @@ export function daphnePost(gameId: string, post: DaphnePost, adventurers: Advent
   if (kind === 'banner') {
     // Banner: el título del aviso y su primer "Featured Period".
     const i = blocks.findIndex(b => 'h' in b && /^featured period$/i.test(b.t))
-    const range = i >= 0 ? blocks.slice(i + 1, i + 4).map(b => ('p' in b ? daphneRange(b.p, year) : null)).find(Boolean) : null
+    const range = i >= 0 ? blocks.slice(i + 1, i + 4).map(b => ('p' in b ? daphneRange(b.p, year, post.posted) : null)).find(Boolean) : null
     if (!range || range[1] < now - 3 * DAY) return []
     const title = bannerTitle(post.title)
     // "Only the legendary adventurers listed below will appear": los nombres, en la lista que sigue. Si no, los del título ("A and B").
@@ -194,7 +196,7 @@ export function daphnePost(gameId: string, post: DaphnePost, adventurers: Advent
   const seen = new Set<string>()
   blocks.forEach((b, k) => {
     if (!('p' in b)) return
-    const range = daphneRange(b.p, year)
+    const range = daphneRange(b.p, year, post.posted)
     if (!range) return
     // "11/12/2026 – 11/18/2026 23:59" (sin hora de inicio) el día del aviso: empieza al publicarse, tras el mantenimiento, no a las 00:00 JST.
     if ((range[0] + TZ * HOUR) % DAY === 0 && post.posted > range[0] && post.posted - range[0] < DAY) range[0] = post.posted

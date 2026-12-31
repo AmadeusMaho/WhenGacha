@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react'
-import { isSupporter, subscribe, useSupporter } from './premium'
 
 /**
  * Skins del sitio (prototipo, 9 nov 2026): cambian TODO el aspecto (botones, paneles, línea de tiempo, cursor…) al estilo de un gacha.
@@ -245,49 +244,20 @@ const store = {
 // Restos del sistema anterior de códigos "WG-…" (se podían publicar): se borran y ya no desbloquean nada.
 store.set('whengacha:supporter', null)
 
-// Las skins son de WhenGacha Premium (premium.ts): sin sesión de apoyo no se aplica ninguna.
-let current = (() => { const raw = store.get(KEY); return isSupporter() && raw && SKINS.some(s => s.id === raw) ? raw : null })()
+// Gratis para todos desde el 31 dic 2026 (antes eran de WhenGacha Premium).
+let current = (() => { const raw = store.get(KEY); return raw && SKINS.some(s => s.id === raw) ? raw : null })()
 
 const listeners = new Set<() => void>()
 
 export function setSkin(id: string | null) {
-  if (id && !isSupporter()) return
   current = id
   store.set(KEY, id)
   applySkin(id)
   listeners.forEach(l => l())
 }
 
-const sub = (cb: () => void) => { listeners.add(cb); const off = subscribe(cb); return () => { listeners.delete(cb); off() } }
+const sub = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb) } }
 export const useSkin = (): string | null => useSyncExternalStore(sub, () => current)
-// Si se cierra la sesión (o la anulan), vuelve la vista original.
-subscribe(() => { if (current && !isSupporter()) { current = null; applySkin(preview) } })
-export { useSupporter }
-
-/*
- * Vista previa: sin Premium, cualquiera puede ver una skin puesta en la web para decidir si le gusta. Es temporal: no se guarda
- * (desaparece al recargar o al salir) y la barra de abajo lo deja claro. Si activa Premium durante la vista previa, se queda con esa skin.
- */
-let preview: string | null = null
-export const usePreview = (): string | null => useSyncExternalStore(sub, () => preview)
-
-export function startPreview(id: string) {
-  if (!SKINS.some(s => s.id === id)) return
-  preview = id
-  applySkin(id)
-  listeners.forEach(l => l())
-}
-
-export function endPreview() {
-  if (!preview) return
-  preview = null
-  applySkin(current)
-  listeners.forEach(l => l())
-}
-
-subscribe(() => {
-  if (preview && isSupporter()) { const keep = preview; preview = null; setSkin(keep) }
-})
 
 /*
  * Hojas de cada skin bajo demanda (4 dic 2026): antes las 15 iban en el CSS principal (unos 640 kB, 117 kB comprimidos) y las descargaba toda

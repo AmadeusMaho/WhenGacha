@@ -47,12 +47,10 @@
 @media (max-width: 700px) {
   /* cabecera: logo + acciones en la primera fila, pestañas en la segunda */
   header { padding: 8px 12px; gap: 6px 4px; }
-  /* La marca cede espacio (con la insignia Premium) en vez de mandar las acciones a otra fila: logo + acciones siempre en la primera. */
+  /* La marca cede espacio en vez de mandar las acciones a otra fila: logo + acciones siempre en la primera. */
   .brand { order: 1; gap: 6px; min-width: 0; }
   .brand .logo { width: 30px; height: 30px; border-radius: 10px; }
   .brand h1 { font-size: 1.1rem; white-space: nowrap; flex: none; }
-  /* Insignia Premium mini al lado del nombre: así no manda las acciones a otra fila (antes bajaba toda la cabecera). */
-  .brand .premium-badge { flex: none; margin-left: -3px; padding: 0 4px; font-size: .45rem; letter-spacing: 0; line-height: 1.5; }
   .head-actions { order: 2; margin-left: auto; gap: 4px; flex: none; }
   .head-actions .btn.sm { padding: 5px 6px; }
   .sync-t { display: none; }
@@ -163,3 +161,32 @@
 .pick-txt small { color: rgba(255, 255, 255, .72); }
 .pick .check { position: relative; z-index: 1; background: rgba(12, 15, 28, .7); border: 1px solid rgba(255, 255, 255, .18); }
 .pick:disabled .pick-art img { filter: grayscale(.8); opacity: .3; }
+/* Escritorio estrecho (981–1100 px, p. ej. 1024): con «hace un momento» los botones bajaban a una segunda fila y todo el contenido saltaba 43 px al
+   sincronizar. Como en móvil, queda solo el icono (la hora sigue al pasar el ratón). */
+@media (min-width: 981px) and (max-width: 1100px) { .sync-t { display: none; } }
+
+/* ====== Ronda de diseño (31 dic 2026) ====== */
+/* Cuenta junto a un título ("Termina pronto 2"): en píldora, para que no se lea como parte de la frase. Toma el color del título de cada skin. */
+.soon-ttl .count-pill { display: inline-grid; place-items: center; min-width: 1.7em; padding: .15em .5em; margin-left: .25em; border-radius: 999px; font-size: .72em; font-weight: 700;
+  line-height: 1.3; letter-spacing: 0; vertical-align: .12em; border: 1px solid currentColor; font-variant-numeric: tabular-nums; }
+/* Tiradas: la probabilidad no es la misma medida que las tiradas, así que su barra va en verde (ámbar si es baja) y más fina. */
+.plan .plan-sum .plan-odds .plan-odds-bar.progress { height: 6px; }
+.plan .plan-sum .plan-odds .plan-odds-bar.progress i { background: var(--good) !important; box-shadow: none !important; }
+.plan .plan-sum .plan-odds.low .plan-odds-bar.progress i { background: var(--warn) !important; }
+.plan-toggle { width: 100%; justify-content: center; min-height: 40px; }
+.plan-toggle[aria-expanded="true"] { margin-bottom: 14px; }
+.plan-grid[hidden] { display: none; }
+/* Elegir juegos: "Populares" y "Todos". */
+.picks-h { margin: 14px 0 8px; font-size: .92rem; }
+.picks-h:first-of-type { margin-top: 4px; }
+/* Botones de la cabecera en móvil: ~38 px para el dedo (medían 28). */
+@media (max-width: 700px) {
+  .head-actions .btn.sm { min-width: 38px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+  .gsec-head { top: 100px; }
+}
+@media (max-width: 359px) {
+  .head-actions .btn.sm { min-width: 0; } /* a 320 px no hay ancho de sobra: crecen solo a lo alto */
+  /* Pestañas de estas skins: tampoco cabían a 320 px (mismo ajuste que las de arriba). */
+  html[data-skin="azurlane"] header nav { zoom: .82; }
+  html[data-skin="persona5x"] header nav { zoom: .9; }
+}

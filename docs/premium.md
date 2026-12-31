@@ -1,4 +1,9 @@
-# WhenGacha Premium: configuración
+# Donaciones y Founders (antes "WhenGacha Premium")
+
+> **Desde el 31 dic 2026 las skins son gratis.** Quien ya tenía Premium es ahora **Founder**: conserva su acceso y su insignia, y entra igual
+> (correo → enlace o código). Una donación nueva en Ko-fi solo se apunta en el registro (`[kofi] donación recibida`): no da de alta a nadie ni
+> manda correo. Para hacer Founder a alguien a mano: `npm run premium -- add correo`. Lo de abajo sobre ganar Premium al pagar (pasos 1 a 4)
+> describe cómo funcionaba antes; las variables siguen haciendo falta para el acceso de los Founders y el botón de donar.
 
 Premium desbloquea las skins y la insignia "Premium". Se consigue apoyando en **Ko-fi** y se entra con el correo
 (enlace de un solo uso). No hay códigos que se puedan publicar. Código: `server/supporter.mjs` + `server/support/`
