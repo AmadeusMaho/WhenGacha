@@ -1,6 +1,7 @@
 import './install' // registra el evento de instalación al cargar (el botón está en los ajustes de avisos)
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { seasonNow, useSeason } from './seasonal'
+import { fitHeader } from './fitHeader'
 import { useSkin } from './skins/skins' // skins: sin ellas, el interruptor de adornos sale siempre que haya temporada
 import ConsentBanner from './ConsentBanner'
 import { consentEnabled, reopenConsent } from './ads'
@@ -50,6 +51,8 @@ export default function App() {
   const season = useSeason(state.festive !== false)
   const [tab, setTab] = useState<Tab>(() => (state.tracked.length ? 'timeline' : 'mine'))
   const navRef = useRef<HTMLElement>(null)
+  // Cabecera en una sola línea a cualquier ancho (fitHeader.ts).
+  useLayoutEffect(() => { const h = navRef.current?.closest('header'); return h ? fitHeader(h) : undefined }, [])
   // Coloca el indicador bajo la pestaña activa; se recalcula al cambiar de pestaña, de idioma (otro ancho) o de tamaño de ventana.
   useLayoutEffect(() => {
     const nav = navRef.current

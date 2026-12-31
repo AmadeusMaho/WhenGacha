@@ -65,15 +65,19 @@
   .gsec .kind-group.tall .grid > .bcard, .gsec .kind-group.tall .grid > .ecard { aspect-ratio: 1 / 1.02; }
   .bcard-info h3 { font-size: 1.15rem; }
 }
-/* Tabletas (701–980 px): logo, pestañas y botones no caben en una fila (faltan ~160 px) y los botones bajaban solos a una segunda línea.
-   Como en móvil: logo y botones en una línea y las pestañas debajo, a todo el ancho. */
-@media (min-width: 701px) and (max-width: 980px) {
-  .brand { order: 1; }
-  .head-actions { order: 2; margin-left: auto; }
-  header nav { order: 3; width: 100%; }
-  header nav button { flex: 1; }
-  .gsec-head { top: 128px; } /* bajo la cabecera, que aquí ocupa dos filas */
-}
+/* Escritorio y tabletas: la cabecera en una línea; fitHeader.ts mide y pone el nivel que hace falta. */
+header:is([data-head="1"], [data-head="2"], [data-head="3"], [data-head="4"], [data-head="5"]) .sync-t { display: none; }
+header:is([data-head="2"], [data-head="3"], [data-head="4"], [data-head="5"]) nav .tab-full { display: none; }
+header:is([data-head="2"], [data-head="3"], [data-head="4"], [data-head="5"]) nav .tab-short { display: inline; }
+html[data-skin] .app > header:is([data-head="3"], [data-head="4"], [data-head="5"]) .brand::after { display: none; }
+html[data-skin] .app > header:is([data-head="3"], [data-head="4"], [data-head="5"]) .al-res { display: none; }
+header[data-head="4"] { column-gap: 8px; }
+header[data-head="4"] nav { zoom: .84; }
+header[data-head="5"] .brand { order: 1; }
+header[data-head="5"] .head-actions { order: 2; }
+header[data-head="5"] nav { order: 3; width: 100%; }
+header[data-head="5"] nav button { flex: 1; }
+header[data-head="5"] ~ main .gsec-head { top: 128px; } /* bajo la cabecera, que aquí ocupa dos filas */
 /* Móviles estrechos (≤ 359 px, p. ej. 320): logo y botones en UNA fila. A 320 px se pasaban por ~24 px y los botones bajaban a una
    segunda línea; se ajustan rellenos y huecos, sin quitar nada. */
 @media (max-width: 359px) {
@@ -163,7 +167,6 @@
 .pick:disabled .pick-art img { filter: grayscale(.8); opacity: .3; }
 /* Escritorio estrecho (981–1100 px, p. ej. 1024): con «hace un momento» los botones bajaban a una segunda fila y todo el contenido saltaba 43 px al
    sincronizar. Como en móvil, queda solo el icono (la hora sigue al pasar el ratón). */
-@media (min-width: 981px) and (max-width: 1100px) { .sync-t { display: none; } }
 
 /* ====== Ronda de diseño (31 dic 2026) ====== */
 /* Cuenta junto a un título ("Termina pronto 2"): en píldora, para que no se lea como parte de la frase. Toma el color del título de cada skin. */
